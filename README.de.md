@@ -9,7 +9,7 @@ danach genau, was du in deinem Programm einträgst. Menüs und Frequenz deines G
 
 ![Die Menüs eines FT-991A (hier auf Niederländisch): eines muss geändert werden](docs/images/menus.png)
 
-**Dies ist eine erste Testversion:** FT8 mit WSJT-X, JTDX, MSHV, WS oder WSJT-Z und SSTV mit MMSSTV oder YONIQ (Windows) oder QSSTV (Linux) und Packet mit AX25Chat, neu und teils noch ungetestet, mit Icom IC-7300 und IC-9700 sowie Yaesu FT-991 und FT-991A. Andere Geräte
+**Dies ist eine erste Testversion:** FT8 mit WSJT-X, JTDX, MSHV, WS oder WSJT-Z und SSTV mit MMSSTV oder YONIQ (Windows) oder QSSTV (Linux) und Packet mit AX25Chat, neu und teils noch ungetestet, mit Icom IC-7300 und IC-9700 sowie Yaesu FT-991 und FT-991A. FTX-1, FTDX3000 und FT-897 sind nach Handbuch enthalten und suchen noch Tester. Andere Geräte
 werden manchmal auch gefunden, aber ihr Menü kann RigReady noch nicht prüfen. Dein Programm kann auch über Ham Radio Deluxe
 laufen (neu, noch nicht mit einem echten Funkgerät getestet). CW und Sprechfunk kommen später.
 

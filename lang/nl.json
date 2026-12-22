@@ -329,5 +329,17 @@
  "about.text": "RigReady zoekt je set, kijkt zijn instellingen na en helpt je radioprogramma's aan de gang.",
  "about.makers": "Gemaakt door Gert de Haan (PD3PAM) en Claude.AI.",
  "about.license": "Vrije software onder de EUPL-1.2. De besturing van sets gaat via Hamlib (LGPL).",
- "about.code": "Broncode op GitHub"
+ "about.code": "Broncode op GitHub",
+ "find.family_found": "Er antwoordt een Yaesu",
+ "find.family": "Welke set is het?",
+ "find.family_sub": "Deze sets geven de computer precies hetzelfde antwoord. Kies zelf welke je hebt; dan kloppen de menu's en de kaart.",
+ "menus.firmware": "vanaf firmware {version}",
+ "share.title": "Mogen we dit delen?",
+ "share.text": "Je {name} werkt met deze instellingen. Als je dat deelt, vindt RigReady zo'n set bij anderen sneller en weten we dat de menu's kloppen. Je roepnaam gaat niet mee.",
+ "share.firmware": "Firmware van je set (mag leeg)",
+ "share.do": "Delen",
+ "share.done": "Bedankt voor het delen. Zo helpt je test ook anderen.",
+ "share.failed": "Delen lukte niet. Probeer het later nog eens.",
+ "about.data": "Setgegevens van ied.nl, bijgewerkt op {date} (nummer {n})",
+ "about.data_own": "Setgegevens: de ingebouwde lijst. RigReady haalt nieuwere op zodra er internet is."
 }

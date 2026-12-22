@@ -69,6 +69,25 @@ class TestWithHamlib(unittest.TestCase):
         self.assertEqual(cat.status(found[0]), {"hz": 14074000, "mode": "PKTUSB"})
         self.assertIsNone(self.fake.poll(), self.lines())
 
+    def test_ftx1(self):
+        self.full_round("ftx1", 1051, "Yaesu FTX-1", "yaesu", 4800, ["RPTT SELECT"])
+
+    def test_ft897(self):
+        """Seems to be an FT-818, because that is asked first; its mode DIG is what programs need."""
+        port = self.start("ft897")
+        with mock.patch.object(cat.usb, "name", lambda p: "usb-Silicon_Labs_CP2105_X-if00-port0"), \
+                mock.patch.dict(cat.SPEEDS, {cat.YAESU_SEARCH: [38400]}):
+            found, _ = cat.search([(port, "yaesu")])
+        self.assertIn(found[0]["model"], cat.FAMILY)
+        rig = dict(found[0], model=1043, name="Yaesu FT-897D")
+        self.assertEqual(cat.status(rig), {"hz": 14074000, "mode": "PKTUSB"})
+        self.assertNotIn("PTT 1", self.lines())
+        result = menus.check(rig)
+        self.assertEqual((result["error"], result["by_hand"], {c["status"] for c in result["checked"]}), ("", True, {"unknown"}))
+        k = cat.key(rig, 1)
+        self.assertEqual((k["ok"], k["off"]), (True, True), k)
+        self.assertEqual([x for x in self.lines() if x.startswith("PTT")][-1], "PTT 0")
+
     def test_ic7300(self):
         self.full_round("ic7300", 3073, "Icom IC-7300", "icom", 115200, [])
 

@@ -84,6 +84,8 @@ YAESU_SEARCH = 1040
 SPEEDS[YAESU_SEARCH] = [4800, 38400, 9600, 19200]
 # Models that only exist in a new Hamlib, with an older one that speaks (nearly) the same CAT protocol.
 SUBSTITUTE = {1051: 1035, 1049: 1035}
+# These answer the same way, so whichever is tried first seems to be found: the user has to tell which one it is.
+FAMILY = {1020: "Yaesu FT-817", 1041: "Yaesu FT-818", 1022: "Yaesu FT-857", 1023: "Yaesu FT-897", 1043: "Yaesu FT-897D"}
 ICOM_ADDRESS = {3081: 0xA2, 3073: 0x94, 3085: 0xA4, 3070: 0x88, 3068: 0x7C, 3044: 0x60, 3071: 0x8C,
                 3078: 0x98, 3063: 0x7A, 3067: 0x80, 3061: 0x76}                                    # default CI-V
 
@@ -258,7 +260,9 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
         known = kind in ("yaesu", "icom") or len(models) == 1
         rounds = [(m, b, h) for m in models for h in (("", "none") if m in HANDSHAKE_HW and known else ("",))
                   for b in SPEEDS[m]]
-        first = [x for x in (preferred(usb.usb_id(port)) if preferred else []) if x[0] in MODEL_NAME]
+        # If the port tells which transceiver it is, only settings for that one; otherwise also for models outside our list
+        first = [x for x in (preferred(usb.usb_id(port)) if preferred else [])
+                 if x[0] in models or (x[0] in MODEL_NAME and len(models) > 1)]
         for model, baud, handshake in first + [x for x in rounds if x not in first]:
             if time.time() - begin > max_seconds:
                 events.append({"code": "time_up"})
@@ -289,7 +293,7 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
 
 def find(preferred=None, attempts=None, progress=None):
     """Everything at once: look at USB, search via CAT and combine. Returns {rigs, groups, events}.
-    A rig: the result of probe() plus {card, guessed, kind}. groups: the USB groups, also those without CAT answer."""
+    A rig: the result of probe() plus {card, guessed, kind, unsure}; unsure: one of FAMILY, ask which. groups: the USB groups, also those without CAT answer."""
     groups = usb.inventory()
     ports = [p for g in groups for p in g["ports"]]
     loose = [p for g in groups if g["kind"] == "serial" and not g["card"] for p, _ in g["ports"]]
@@ -297,7 +301,7 @@ def find(preferred=None, attempts=None, progress=None):
     rigs = []
     for f in found:
         g = next(g for g in groups if f["port"] in [p for p, _ in g["ports"]])
-        rigs.append(dict(f, card=g["card"], guessed=g["guessed"], kind=g["kind"]))
+        rigs.append(dict(f, card=g["card"], guessed=g["guessed"], kind=g["kind"], unsure=f["model"] in FAMILY))
     return {"rigs": rigs, "groups": groups, "events": events}
 
 

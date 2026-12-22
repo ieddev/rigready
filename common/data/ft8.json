@@ -259,6 +259,236 @@
     "en": "Hamlib, which RigReady uses to control your transceiver, sets menu 032 CAT TOT of this transceiver to 100 ms by itself. That is fine.",
     "de": "Hamlib, womit RigReady dein Funkgerät steuert, stellt bei diesem Gerät das Menü 032 CAT TOT selbst auf 100 ms. Das ist in Ordnung."
    }
+  },
+  {
+   "hamlib_model": 1051,
+   "name": "Yaesu FTX-1",
+   "checks": [
+    {
+     "command": "EX010413",
+     "name": "MOD SOURCE",
+     "path": "FUNC > RADIO SETTING > MODE DATA",
+     "values": {
+      "0": "MIC",
+      "1": "USB",
+      "2": "Bluetooth",
+      "3": "AUTO"
+     },
+     "good": [
+      1,
+      3
+     ],
+     "verified": false,
+     "why": {
+      "nl": "Anders komt het geluid van de computer niet bij de set. AUTO is de standaard en mag ook.",
+      "en": "Otherwise the sound from the computer does not reach the transceiver. AUTO is the default and is fine too.",
+      "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an. AUTO ist der Standard und geht auch."
+     }
+    },
+    {
+     "command": "EX010415",
+     "name": "RPTT SELECT",
+     "path": "FUNC > RADIO SETTING > MODE DATA",
+     "values": {
+      "0": "OFF",
+      "1": "RTS",
+      "2": "DTR"
+     },
+     "good": [
+      0
+     ],
+     "verified": false,
+     "why": {
+      "nl": "{program} laat de set zenden via CAT. Met RTS of DTR kan de set gaan zenden zodra een programma een COM-poort opent.",
+      "en": "{program} makes the transceiver transmit via CAT. With RTS or DTR it may start transmitting as soon as a program opens a COM port.",
+      "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit RTS oder DTR kann es senden, sobald ein Programm einen COM-Port öffnet."
+     }
+    },
+    {
+     "command": "EX010414",
+     "name": "USB MOD GAIN",
+     "path": "FUNC > RADIO SETTING > MODE DATA",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+      "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+      "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+     }
+    },
+    {
+     "command": "EX010411",
+     "name": "USB OUT LEVEL",
+     "path": "FUNC > RADIO SETTING > MODE DATA",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+      "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+      "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+     }
+    }
+   ]
+  },
+  {
+   "hamlib_model": 1037,
+   "name": "Yaesu FTDX3000",
+   "checks": [
+    {
+     "command": "EX067",
+     "name": "067 DATA MODE",
+     "values": {
+      "0": "PSK",
+      "1": "OTHERS"
+     },
+     "good": [
+      1
+     ],
+     "verified": false,
+     "why": {
+      "nl": "Voor digitale modes zoals FT8, SSTV en packet op HF.",
+      "en": "For digital modes such as FT8, SSTV and packet on HF.",
+      "de": "Für digitale Betriebsarten wie FT8, SSTV und Packet auf KW."
+     }
+    },
+    {
+     "command": "EX075",
+     "name": "075 DATA IN SELECT",
+     "values": {
+      "0": "DATA",
+      "1": "USB"
+     },
+     "good": [
+      1
+     ],
+     "verified": false,
+     "why": {
+      "nl": "Dan gaat het geluid via de USB-kabel. Kies DATA als je een losse geluidskaart op de DATA-aansluiting hebt.",
+      "en": "Then the sound goes through the USB cable. Choose DATA if you have a separate sound card on the DATA jack.",
+      "de": "Dann geht der Ton über das USB-Kabel. Wähle DATA, wenn eine eigene Soundkarte an der DATA-Buchse hängt."
+     }
+    },
+    {
+     "command": "EX077",
+     "name": "077 DATA OUT LEVEL",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+      "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+      "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+     }
+    }
+   ]
+  },
+  {
+   "hamlib_model": 1043,
+   "name": "Yaesu FT-897D",
+   "checks": [
+    {
+     "name": "038 DIG MODE",
+     "wanted": "USER-U",
+     "verified": false,
+     "why": {
+      "nl": "Anders werkt DIG als RTTY. Alleen voor SSTV onder 10 MHz kies je USER-L.",
+      "en": "Otherwise DIG works as RTTY. Only for SSTV below 10 MHz choose USER-L.",
+      "de": "Sonst arbeitet DIG als RTTY. Nur für SSTV unter 10 MHz wählst du USER-L."
+     }
+    },
+    {
+     "name": "037 DIG GAIN",
+     "wanted": "50",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+      "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+      "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+     }
+    },
+    {
+     "name": "036 DIG DISP",
+     "wanted": "0 Hz",
+     "verified": false,
+     "why": {
+      "nl": "Anders staat er een andere frequentie op de set dan in {program}.",
+      "en": "Otherwise the transceiver shows another frequency than {program}.",
+      "de": "Sonst zeigt das Funkgerät eine andere Frequenz als {program}."
+     }
+    },
+    {
+     "name": "039 DIG SHIFT",
+     "wanted": "0 Hz",
+     "verified": false,
+     "why": {
+      "nl": "Anders zend en ontvang je naast de frequentie.",
+      "en": "Otherwise you transmit and receive beside the frequency.",
+      "de": "Sonst sendest und empfängst du neben der Frequenz."
+     }
+    },
+    {
+     "name": "040 DIG VOX",
+     "wanted": "0",
+     "verified": false,
+     "why": {
+      "nl": "Anders gaat de set vanzelf zenden bij elk geluid van de computer.",
+      "en": "Otherwise the transceiver starts transmitting at any sound from the computer.",
+      "de": "Sonst sendet das Funkgerät bei jedem Ton des Computers von selbst."
+     }
+    }
+   ]
+  },
+  {
+   "hamlib_model": 1023,
+   "name": "Yaesu FT-897",
+   "checks": [
+    {
+     "name": "038 DIG MODE",
+     "wanted": "USER-U",
+     "verified": false,
+     "why": {
+      "nl": "Anders werkt DIG als RTTY. Alleen voor SSTV onder 10 MHz kies je USER-L.",
+      "en": "Otherwise DIG works as RTTY. Only for SSTV below 10 MHz choose USER-L.",
+      "de": "Sonst arbeitet DIG als RTTY. Nur für SSTV unter 10 MHz wählst du USER-L."
+     }
+    },
+    {
+     "name": "037 DIG GAIN",
+     "wanted": "50",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+      "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+      "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+     }
+    },
+    {
+     "name": "036 DIG DISP",
+     "wanted": "0 Hz",
+     "verified": false,
+     "why": {
+      "nl": "Anders staat er een andere frequentie op de set dan in {program}.",
+      "en": "Otherwise the transceiver shows another frequency than {program}.",
+      "de": "Sonst zeigt das Funkgerät eine andere Frequenz als {program}."
+     }
+    },
+    {
+     "name": "039 DIG SHIFT",
+     "wanted": "0 Hz",
+     "verified": false,
+     "why": {
+      "nl": "Anders zend en ontvang je naast de frequentie.",
+      "en": "Otherwise you transmit and receive beside the frequency.",
+      "de": "Sonst sendest und empfängst du neben der Frequenz."
+     }
+    },
+    {
+     "name": "040 DIG VOX",
+     "wanted": "0",
+     "verified": false,
+     "why": {
+      "nl": "Anders gaat de set vanzelf zenden bij elk geluid van de computer.",
+      "en": "Otherwise the transceiver starts transmitting at any sound from the computer.",
+      "de": "Sonst sendet das Funkgerät bei jedem Ton des Computers von selbst."
+     }
+    }
+   ]
   }
  ]
 }

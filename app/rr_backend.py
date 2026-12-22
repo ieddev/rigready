@@ -1,6 +1,6 @@
 """
 rr_backend.py - everything the wizard asks of the transceiver, in one place: the real one (Backend) and a simulated one
-(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic9700, digirig, busy, none).
+(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic9700, ft897, digirig, busy, none).
 """
 
 import sys
@@ -11,6 +11,7 @@ import rig_audio as audio
 import rig_cat as cat
 import rig_hrd as hrd
 import rig_menus as menus
+import rig_profiles as profiles
 import rig_system as system
 
 
@@ -21,7 +22,7 @@ class Backend:
         return system.running_programs()
 
     def find(self, attempts, progress):
-        return cat.find(attempts=attempts, progress=progress)
+        return cat.find(lambda usb_id: profiles.preferred(usb_id, "windows" if sys.platform == "win32" else "linux"), attempts, progress)
 
     def menus(self, rig, goal):
         return menus.to_look_at(rig, goal) if cat.no_cat(rig) else menus.check(rig, goal.lower())
@@ -52,7 +53,8 @@ class Backend:
 class Demo(Backend):
     RIGS = {"ft991a": (1035, "Yaesu FT-991A", "yaesu", 38400, 14074000),
             "ic7300": (3073, "Icom IC-7300", "icom", 115200, 14074000),
-            "ic9700": (3081, "Icom IC-9700", "icom", 115200, 144174000)}
+            "ic9700": (3081, "Icom IC-9700", "icom", 115200, 144174000),
+            "ft897": (1041, "Yaesu FT-818", "yaesu", 38400, 14074000)}       # what the search really says for an FT-897
     # The menu values of the simulated transceivers; EX070 = MIC is wrong until the menu is read for the second time
     VALUES = {1035: {"EX062": 1, "EX070": 0, "EX072": 1, "EX073": 50,
                      "EX074": 1, "EX075": 55, "EX077": 0, "EX079": 0},
@@ -89,20 +91,19 @@ class Demo(Backend):
         attempts.append({"port": "COM5", "model": model, "baud": baud, "hz": hz, "result": "found", "detail": "demo",
                          "seconds": 0.4})
         return {"rigs": [{"model": model, "name": name, "port": "COM5", "baud": baud, "handshake": "", "hz": hz,
-                          "card": "USB Audio CODEC", "guessed": False, "kind": kind}], "groups": [group], "events": []}
+                          "card": "USB Audio CODEC", "guessed": False, "kind": kind, "unsure": model in cat.FAMILY}], "groups": [group], "events": []}
 
     def menus(self, rig, goal):
         self.goal = goal
         time.sleep(self.pause)
         if cat.no_cat(rig):
             return menus.to_look_at(rig, goal)
+        if rig["model"] in cat.FAMILY:      # nothing to read, so the real one does not ask it either
+            return menus.check(rig, goal.lower())
         p, values = menus.profile(rig["model"], goal.lower(), rig["hz"]), self.values[rig["model"]]
-        checked = [{"name": c["name"], "command": c["command"], "path": c.get("path", ""),
-                    "value": menus.value_text(c, values[c["command"]]), "raw": values[c["command"]],
-                    "wanted": menus.wanted_text(c), "status": menus.judge(c, values[c["command"]]),
-                    "verified": bool(c.get("verified")), "why": c["why"]} for c in p["checks"]]
+        checked = menus.judged(p["checks"], values)
         for c in p["checks"]:                             # "the user changes the menu"
-            if menus.judge(c, values[c["command"]]) == "change":
+            if menus.judge(c, values.get(c.get("command"))) == "change":
                 values[c["command"]] = c["good"][0]
         return {"known": True, "checked": checked, "error": "", "programs": [], "detail": "", "note": p.get("note")}
 

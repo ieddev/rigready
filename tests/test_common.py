@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "common"))
 import rig_audio as audio  # noqa: E402
 import rig_cat as cat  # noqa: E402
 import rig_menus as menus  # noqa: E402
+import rig_profiles as profiles  # noqa: E402
 
 YAESU = "usb-Silicon_Labs_CP2105_X-if00-port0"
 
@@ -142,10 +143,10 @@ class TestKey(unittest.TestCase):
 
 class TestMenus(unittest.TestCase):
     def test_data(self):
-        for model in (1035, 3073, 3081):
+        for model in (1035, 1037, 1051, 3073, 3081):
             p = menus.profile(model)
             for c in p["checks"]:
-                self.assertRegex(c["command"], r"^(EX\d{3}|1A05\d{4})$")
+                self.assertTrue(profiles.reads_only(c["command"], model), c["name"])
                 self.assertTrue(all(c["why"].get(x) for x in menus.LANGUAGES), c["name"])
                 self.assertTrue(all(str(g) in c["values"] for g in c.get("good", [])), c["name"])
                 self.assertIsInstance(c.get("verified"), bool)

@@ -50,6 +50,8 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Geen set gevonden:** je ziet wat er wel op USB zit. Kijk of de set aan staat en of de driver geïnstalleerd is.
 - **Bekijk wat we geprobeerd hebben:** hier staat elke poging, met het antwoord van je set of van de computer. Handig om mee te sturen.
 - **Er ging iets mis in RigReady zelf:** een fout van ons, niet van je set. Klik op *Stuur de gegevens*; dan kunnen we het oplossen.
+- **Welke set is het?** De FT-817, 818, 857 en 897 geven de computer hetzelfde antwoord. Kies zelf welke je hebt. Zulke sets hebben geen eigen
+  USB; je hebt er een interface met CAT en geluid voor nodig, zoals een SCU-17.
 - **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
   DigiRig*. Een set die alleen FM doet, is niet geschikt voor FT8 op de gebruikelijke frequenties.
 - **Waarschijnlijk van deze set:** Windows vertelde niet bij welke set de geluidskaart hoort. Het is de enige, dus het klopt bijna altijd.
@@ -61,6 +63,15 @@ set en klik op *Opnieuw uitlezen*. *Uit de handleiding* betekent: nog niet verge
 
 RigReady verandert zelf geen menu's. Eén uitzondering zit in Hamlib, het hulpprogramma dat ook in WSJT-X zit: bij de FT-991 en
 FT-991A zet dat menu 032 CAT TOT op 100 ms.
+
+Sommige menu's kan de computer niet uitlezen, zoals bij de FT-817, 818, 857 en 897. Dan staat er *zelf nakijken*. Kijk ze na op de set voordat je test.
+Bij *Test besturing* zie je wel of DIG MODE (menu 038 van de FT-897) goed staat: er hoort *DIG (USER-U)* te staan, niet *DIG (RTTY)*.
+
+### Gegevens van ied.nl
+
+Welke menu's tellen en met welke snelheid een set bij anderen werkte, haalt RigReady bij het starten en daarna elke dag op van ied.nl. Zo kan er een
+set of menu bij komen zonder nieuwe versie. Zonder internet gebruikt het de laatst opgehaalde of de ingebouwde lijst. Bij het ophalen gaan alleen de versie, Windows of
+Linux en een willekeurig nummer mee, om te tellen hoeveel mensen RigReady gebruiken. Bij *Over* zie je welke lijst je hebt.
 
 ## 5 Testen
 
@@ -76,6 +87,12 @@ FT-991A zet dat menu 032 CAT TOT op 100 ms.
    de set gestopt is, kijk dan op de set en zet hem zo nodig uit.
 
 Je mag tests overslaan. De kaart zegt dan wat nog niet getest is.
+
+### Delen wat werkte
+
+Zag je de set zenden met vermogen, dan vraagt RigReady bij FT8 en SSTV of je dat wilt delen. Er gaat niets weg voordat je op *Delen* klikt, en overslaan mag.
+*Bekijk wat we meesturen* laat alles zien: set, snelheid, mode, geluidskaart, USB-chip zonder serienummer, uitgelezen menustanden, je programma, versies en het willekeurige
+nummer. Vul je de firmware van je set in, dan gaat die ook mee. Je roepnaam niet. Bij packet vraagt AX25Chat het zelf, na een echte verbinding.
 
 ## 6 Klaar
 

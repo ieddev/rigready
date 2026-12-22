@@ -329,5 +329,17 @@
  "about.text": "RigReady finds your transceiver, checks its settings and gets your ham radio software working.",
  "about.makers": "Made by Gert de Haan (PD3PAM) and Claude.AI.",
  "about.license": "Free software under the EUPL-1.2. Transceivers are controlled through Hamlib (LGPL).",
- "about.code": "Source code on GitHub"
+ "about.code": "Source code on GitHub",
+ "find.family_found": "A Yaesu answers",
+ "find.family": "Which transceiver is it?",
+ "find.family_sub": "These transceivers give the computer exactly the same answer. Choose the one you have; then the menus and the card are right.",
+ "menus.firmware": "from firmware {version}",
+ "share.title": "May we share this?",
+ "share.text": "Your {name} works with these settings. If you share that, RigReady finds such a transceiver faster for others and we know that the menus are right. Your call sign is not sent.",
+ "share.firmware": "Firmware of your transceiver (optional)",
+ "share.do": "Share",
+ "share.done": "Thank you for sharing. Your test helps others too.",
+ "share.failed": "Sharing failed. Please try again later.",
+ "about.data": "Transceiver data from ied.nl, updated on {date} (number {n})",
+ "about.data_own": "Transceiver data: the built-in list. RigReady gets newer data when there is internet."
 }

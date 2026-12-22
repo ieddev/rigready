@@ -48,13 +48,17 @@ class Wizard:
 
     def may(self, step):
         """Can the user go to this step already?"""
-        if step in ("menus", "test", "card") and not self.rig:
+        if step in ("menus", "test", "card") and not self.known():
             return False
         return STEPS.index(step) <= self.furthest
 
+    def known(self):
+        """Do we know which transceiver it is? Some answer the same way as another; then the user tells first."""
+        return bool(self.rig) and not self.rig.get("unsure")
+
     def go(self, step):
         i = STEPS.index(step)
-        if self.busy() or i > self.furthest + 1 or (i > 0 and not self.program) or (i > 2 and not self.rig):
+        if self.busy() or i > self.furthest + 1 or (i > 0 and not self.program) or (i > 2 and not self.known()):
             return
         self.step, self.furthest = step, max(i, self.furthest)
         if step == "link":
@@ -107,6 +111,13 @@ class Wizard:
     def choose(self, number):
         if self.result and 0 <= number < len(self.result["rigs"]) and not self.busy():
             self.rig, self.menus, self.tests = self.result["rigs"][number], None, {}
+            self.furthest = STEPS.index("find")
+
+    def choose_model(self, model):
+        """The user tells which of the transceivers that answer the same way it is."""
+        if self.rig and self.rig["model"] in cat.FAMILY and model in cat.FAMILY and not self.busy():
+            self.rig.update(model=model, name=cat.FAMILY[model], unsure=False)
+            self.menus, self.tests = None, {}
             self.furthest = STEPS.index("find")
 
     def choose_without_cat(self, name):
