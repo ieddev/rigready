@@ -89,6 +89,8 @@ class TestLinux(unittest.TestCase):
         root = tempfile.mkdtemp()
 
         def link(target, *name):
+            if sys.platform == "win32":                      # no ':' in file names there; it only marks the interface
+                target = target.replace(":", "_")
             os.makedirs(os.path.join(root, target), exist_ok=True)
             os.makedirs(os.path.join(root, *name[:-1]), exist_ok=True)
             os.symlink(os.path.join(root, target), os.path.join(root, *name))
