@@ -75,6 +75,7 @@
  "find.none_silent": "Wir sehen zwar etwas an USB, aber es antwortet nicht. Ist das Gerät eingeschaltet? Prüfe bei Yaesu auch das Menü CAT RATE und bei Icom CI-V USB Baud Rate.",
  "find.none_digirig": "Wir sehen dein DigiRig, aber nicht, welches Funkgerät daran hängt. Ein Funkgerät über ein DigiRig einrichten kann RigReady noch nicht; das kommt später. Kann dein Funkgerät nur FM, wie viele Mobil- und Handfunkgeräte? Dann ist es für FT8 auf den üblichen Frequenzen nicht geeignet.",
  "find.seen": "Das haben wir an USB gesehen",
+ "find.log": "Ansehen, was wir versucht haben",
  "find.help": "Frag uns um Hilfe",
  "kind.icom": "Icom",
  "kind.yaesu": "Yaesu oder ein anderes Gerät mit diesem USB-Chip",

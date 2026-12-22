@@ -364,6 +364,7 @@ class TestDigirig(Site):
         self.wait()
         page = self.page()
         self.assertIn("We zien je DigiRig", page)
+        self.assertIn("Bekijk wat we geprobeerd hebben", page)
         self.assertNotIn("geen enkele set", page)
         self.assertNotIn("Windows", page)
 

@@ -75,6 +75,7 @@
  "find.none_silent": "We do see something on USB, but it does not answer. Is the transceiver on? With a Yaesu also check the menu CAT RATE, with an Icom check CI-V USB Baud Rate.",
  "find.none_digirig": "We see your DigiRig, but not which rig is connected to it. RigReady cannot set up a rig through a DigiRig yet; that comes later. Is yours an FM-only rig, like many mobile and handheld radios? Then it is not suitable for FT8 on the usual frequencies.",
  "find.seen": "This is what we saw on USB",
+ "find.log": "See what we tried",
  "find.help": "Ask us for help",
  "kind.icom": "Icom",
  "kind.yaesu": "Yaesu, or another transceiver with this USB chip",

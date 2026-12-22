@@ -29,6 +29,7 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
 
 - **Port ist belegt:** Schließe das genannte Programm und klicke auf *Erneut suchen*.
 - **Kein Funkgerät gefunden:** Du siehst, was an USB hängt. Prüfe, ob das Gerät eingeschaltet und der Treiber installiert ist.
+- **Ansehen, was wir versucht haben:** jeder Versuch, mit der Antwort deines Funkgeräts oder des Computers. Nützlich zum Mitschicken.
 - **DigiRig:** RigReady sieht das DigiRig, kann Geräte daran aber noch nicht einrichten. Ein Gerät, das nur FM kann, ist für FT8 auf den
   üblichen Frequenzen nicht geeignet.
 - **Wahrscheinlich von diesem Gerät:** Windows hat nicht mitgeteilt, zu welchem Gerät die Soundkarte gehört. Es ist die einzige, also stimmt es fast immer.

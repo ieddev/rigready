@@ -75,6 +75,7 @@
  "find.none_silent": "We zien wel iets op USB, maar het antwoordt niet. Staat de set aan? Kijk bij een Yaesu ook naar het menu CAT RATE en bij een Icom naar CI-V USB Baud Rate.",
  "find.none_digirig": "We zien je DigiRig, maar niet welke set eraan hangt. Een set via een DigiRig instellen kan RigReady nog niet; dat komt later. Doet je set alleen FM, zoals veel mobiele sets en portofoons? Dan is hij niet geschikt voor FT8 op de gebruikelijke frequenties.",
  "find.seen": "Dit zagen we op USB",
+ "find.log": "Bekijk wat we geprobeerd hebben",
  "find.help": "Vraag ons om hulp",
  "kind.icom": "Icom",
  "kind.yaesu": "Yaesu, of een andere set met deze USB-chip",

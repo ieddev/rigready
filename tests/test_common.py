@@ -44,6 +44,14 @@ class TestSearch(unittest.TestCase):
         found, events = self.search(lambda cmd: self.fail("must not open the port"))
         self.assertEqual((found, events), ([], [{"code": "port_busy", "port": "COM3", "programs": ["Ham Radio Deluxe"]}]))
 
+    def test_busy_by_a_program_of_someone_else(self):
+        answer = mock.Mock(returncode=2, stdout="", stderr="rig_open: error = /dev/ttyUSB0 Device or resource busy \n")
+        with mock.patch.object(cat.system, "port_busy", return_value=None), \
+                mock.patch.object(cat.system, "run", return_value=answer) as run:
+            found, events = cat.search([("/dev/ttyUSB0", "icom")])
+        self.assertEqual((found, events), ([], [{"code": "port_busy", "port": "/dev/ttyUSB0", "programs": []}]))
+        self.assertEqual(run.call_count, 1)
+
     def test_without_handshake(self):
         found, _ = self.search(lambda cmd: Result("7074000\nID0670\n") if "serial_handshake=None" in " ".join(cmd) and "38400" in cmd
                                else Result(returncode=2, stderr="rig_open: error = Communication timed out"))

@@ -207,7 +207,8 @@ class App:
             if sys.platform == "win32" and not silent and not digirig:
                 text += " " + t("find.none_driver")
             why = "" if blocked else f'<p class="sub">{text}</p>'
-            return (f'<h1>{t("find.none")}</h1>{why}{self.events()}{seen}'
+            log = f'<details><summary>{t("find.log")}</summary><pre>{e(self.attachment())}</pre></details>'
+            return (f'<h1>{t("find.none")}</h1>{why}{self.events()}{seen}{log}'
                     + self.foot("link", self.link_ask(t("find.help"), "problem"), self.button("search", t("find.again"))))
         r = w.rig
         choice = ""
