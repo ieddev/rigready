@@ -511,6 +511,10 @@ class TestMessage(Site):
 
 
 class TestPrograms(unittest.TestCase):
+    def test_version(self):
+        with open(os.path.join(os.path.dirname(__file__), "..", "install", "version.txt"), encoding="utf-8") as f:
+            self.assertRegex(f.read(), r"^\d+\.\d+(\.\d+)?\n$", "the name of the release and of the packages")
+
     def test_which_program(self):
         for path, key in ((r"C:\WSJT\wsjtx\bin\wsjtx.exe", "wsjtx"), (r"C:\WSJT\wsjtz\bin\wsjtx.exe", "wsjtz"),
                           (r"C:\WS\3.2.1\bin\ws.exe", "ws"), (r"C:\WS\3.2.1\bin\wsmap.exe", ""), (r"C:\x\news.exe", ""),
