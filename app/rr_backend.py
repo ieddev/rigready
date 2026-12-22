@@ -1,0 +1,99 @@
+"""
+rr_backend.py - everything the wizard asks of the transceiver, in one place: the real one (Backend) and a simulated one
+(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic9700, busy, none).
+"""
+
+import time
+
+import rig_audio as audio
+import rig_cat as cat
+import rig_menus as menus
+import rig_system as system
+
+
+class Backend:
+    demo = ""
+
+    def programs(self):
+        return system.running_programs()
+
+    def find(self, attempts, progress):
+        return cat.find(attempts=attempts, progress=progress)
+
+    def menus(self, rig):
+        return menus.check(rig)
+
+    def status(self, rig):
+        return cat.status(rig)
+
+    def listen(self, rig, progress):
+        return audio.listen(rig["card"], 10, progress)
+
+    def send(self, rig):
+        """Key the transceiver for 2 seconds with a soft tone. The tone starts first: without sound we do not key."""
+        with audio.Tone(rig["card"]) as tone:
+            if tone.error:
+                return {"error": tone.error, "detail": tone.detail}
+            return cat.key(rig, 2)
+
+
+class Demo(Backend):
+    RIGS = {"ft991a": (1035, "Yaesu FT-991A", "yaesu", 38400, 14074000),
+            "ic7300": (3073, "Icom IC-7300", "icom", 115200, 14074000),
+            "ic9700": (3081, "Icom IC-9700", "icom", 115200, 144174000)}
+    # The menu values of the simulated transceivers; EX070 = MIC is wrong until the menu is read for the second time
+    VALUES = {1035: {"EX062": 1, "EX070": 0, "EX072": 1, "EX073": 50},
+              3073: {"1A050067": 3, "1A050078": 0, "1A050065": 128, "1A050060": 128, "1A050074": 1},
+              3081: {"1A050116": 3, "1A050120": 4, "1A050113": 128, "1A050106": 115, "1A050129": 1}}
+    pause = 0.4
+
+    def __init__(self, kind):
+        self.demo = kind if kind in (*self.RIGS, "busy", "none") else "ft991a"
+        self.values = {m: dict(v) for m, v in self.VALUES.items()}
+        self.first_search = self.first_menus = True
+
+    def programs(self):
+        return ["Ham Radio Deluxe"] if self.demo == "busy" and self.first_search else []
+
+    def find(self, attempts, progress):
+        model, name, kind, baud, hz = self.RIGS.get(self.demo, self.RIGS["ft991a"])
+        for speed in cat.SPEEDS[model][:2]:
+            progress("COM5", cat.MODEL_NAME[model], speed)
+            time.sleep(self.pause)
+        group = {"card": "USB Audio CODEC", "kind": kind, "name": "", "guessed": False, "ports": [("COM5", kind)]}
+        if self.demo == "none":
+            return {"rigs": [], "groups": [group], "events": []}
+        if self.demo == "busy" and self.first_search:
+            self.first_search = False
+            return {"rigs": [], "groups": [group],
+                    "events": [{"code": "port_busy", "port": "COM5", "programs": ["Ham Radio Deluxe"]}]}
+        attempts.append({"port": "COM5", "model": model, "baud": baud, "hz": hz, "result": "found", "detail": "demo",
+                         "seconds": 0.4})
+        return {"rigs": [{"model": model, "name": name, "port": "COM5", "baud": baud, "handshake": "", "hz": hz,
+                          "card": "USB Audio CODEC", "guessed": False, "kind": kind}], "groups": [group], "events": []}
+
+    def menus(self, rig):
+        time.sleep(self.pause)
+        p, values = menus.profile(rig["model"]), self.values[rig["model"]]
+        checked = [{"name": c["name"], "command": c["command"], "path": c.get("path", ""),
+                    "value": menus.value_text(c, values[c["command"]]), "raw": values[c["command"]],
+                    "wanted": menus.wanted_text(c), "status": menus.judge(c, values[c["command"]]),
+                    "verified": bool(c.get("verified")), "why": c["why"]} for c in p["checks"]]
+        for c in p["checks"]:                             # "the user changes the menu"
+            if menus.judge(c, values[c["command"]]) == "change":
+                values[c["command"]] = c["good"][0]
+        return {"known": True, "checked": checked, "error": "", "programs": [], "detail": "", "note": p.get("note")}
+
+    def status(self, rig):
+        time.sleep(self.pause)
+        return {"hz": rig["hz"], "mode": "PKTUSB"}
+
+    def listen(self, rig, progress):
+        for i in range(6):
+            time.sleep(self.pause)
+            progress((i + 1) / 6, 38 + i % 3)
+        return {"result": "good", "db": 39, "peak": 900}
+
+    def send(self, rig):
+        time.sleep(self.pause * 3)
+        return {"ok": True, "off": True, "detail": ""}

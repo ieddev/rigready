@@ -1,0 +1,485 @@
+"""
+rr_web.py - the screens of RigReady: a small web server on this computer only, shown in its own window (rigready.py) or
+in the browser. One screen per step; all texts come from lang/.
+
+Safety: it listens on 127.0.0.1 only, refuses requests for another host name, and accepts an action (such as the
+transmit test) only with the secret token that is in its own pages. So no website can operate the transceiver.
+"""
+
+import html
+import http.server
+import json
+import os
+import secrets
+import sys
+import time
+import urllib.parse
+import uuid
+
+import program_wsjtx as wsjtx
+import rr_report as report
+import rr_text
+from rr_wizard import STEPS
+
+STATIC = os.path.join(rr_text.BASE, "app", "static")
+GITHUB = "https://github.com/ieddev/rigready"
+FILES = {"rigready.css": "text/css", "rigready.js": "text/javascript", "rigready.svg": "image/svg+xml"}
+e = html.escape
+
+CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>'
+
+
+def data_folder():
+    if os.environ.get("RIGREADY_FOLDER"):
+        return os.environ["RIGREADY_FOLDER"]
+    if sys.platform == "win32":
+        return os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "RigReady")
+    return os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "rigready")
+
+
+class App:
+    """The wizard plus everything around it: language, version, the message to the makers."""
+
+    def __init__(self, wizard, version="test"):
+        self.wizard, self.version = wizard, version
+        self.token = secrets.token_urlsafe(24)
+        self.settings_file = os.path.join(data_folder(), "settings.json")
+        try:
+            with open(self.settings_file, encoding="utf-8") as f:
+                self.settings = dict(json.load(f))
+        except (OSError, ValueError, TypeError):
+            self.settings = {}
+        self.settings.setdefault("installation", str(uuid.uuid4()))
+        self.t = rr_text.Text(self.settings.get("lang") or rr_text.system_language())
+        self.message = {"kind": "problem", "text": "", "call": "", "mail": self.settings.get("mail", ""), "include": True}
+        self.sent = None                                   # None, True or the key of an error text
+        self.last_seen = time.time()
+
+    def save(self, **values):
+        self.settings.update(values)
+        try:
+            os.makedirs(os.path.dirname(self.settings_file), exist_ok=True)
+            with open(self.settings_file, "w", encoding="utf-8") as f:
+                json.dump(self.settings, f)
+        except OSError as error:
+            print(f"settings: {error}", flush=True)
+
+    # -------------------------------------------------------------- building blocks
+
+    def form(self, action, inner, cls="", **hidden):
+        fields = "".join(f'<input type="hidden" name="{k}" value="{e(str(v))}">' for k, v in hidden.items())
+        return (f'<form method="post" action="/do" class="{cls}"><input type="hidden" name="token" value="{self.token}">'
+                f'<input type="hidden" name="action" value="{action}">{fields}{inner}</form>')
+
+    def button(self, action, text, cls="primary", **hidden):
+        return self.form(action, f'<button class="{cls}">{text}</button>', "inline", **hidden)
+
+    def foot(self, back="", *right):
+        left = self.button("go", self.t("back"), "quiet", step=back) if back else "<span></span>"
+        return f'<div class="foot">{left}<div class="right">{"".join(right)}</div></div>'
+
+    def next(self, step, text=""):
+        return self.button("go", text or self.t("next"), step=step)
+
+    @staticmethod
+    def note(kind, text, role=""):
+        return f'<div class="note {kind}"{f" role={role}" if role else ""}>{text}</div>'
+
+    @staticmethod
+    def option(title, sub, state="", tag="", tag_cls=""):
+        """A tile: state 'on' (chosen) or 'off' (comes later)."""
+        return (f'<div class="tile {state}"{" aria-current=true" if state == "on" else ""}><b>{title}</b><small>{sub}</small>'
+                + (f'<span class="tag {tag_cls}">{tag}</span>' if tag else "") + "</div>")
+
+    def page(self, body, title="", step=""):
+        t, w = self.t, self.wizard
+        busy = w.busy()
+        items = []
+        for i, s in enumerate(STEPS):
+            here = s == step
+            done = not here and w.may(s)
+            mark = CHECK if done and i < STEPS.index(w.step) else str(i + 1)
+            label = f'<i>{mark}</i><span>{t("step." + s)}</span>'
+            state = "now" if here else "done" if done and i < STEPS.index(w.step) else ""
+            if done and not busy:
+                label = self.button("go", label, "step", step=s)
+            else:
+                label = f'<div class="step">{label}</div>'
+            items.append(f'<li class="{state}"{" aria-current=step" if here else ""}>{label}</li>')
+        langs = "".join(self.button("lang", x.upper(), "lang" + (" on" if x == t.lang else ""), lang=x)
+                        for x in rr_text.LANGUAGES)
+        demo = f'<div class="demo">{t("demo")}</div>' if w.backend.demo else ""
+        return f"""<!doctype html><html lang="{t.lang}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title or "RigReady"}</title>
+<link rel="icon" href="/rigready.svg"><link rel="stylesheet" href="/rigready.css"></head>
+<body{' data-busy="1"' if busy else ""} data-copied="{t("copied")}">
+<header><a class="brand" href="/"><img src="/rigready.svg" alt="">RigReady</a><div class="tools">
+<a href="/ask">{t("nav.ask")}</a><a href="/about">{t("nav.about")}</a><div class="langs">{langs}</div></div></header>
+{demo}<nav aria-label="RigReady"><ol>{"".join(items)}</ol></nav><main>{body}</main>
+<script src="/rigready.js"></script></body></html>"""
+
+    # -------------------------------------------------------------- the steps
+
+    def step_page(self):
+        step = self.wizard.step
+        return self.page(getattr(self, "page_" + step)(), self.t("step." + step) + " · RigReady", step)
+
+    def page_goal(self):
+        t = self.t
+        found = wsjtx.installed() or bool(self.wizard.backend.demo)
+        later = t("later")
+        goals = (self.option("FT8 / FT4", t("goal.ft8"), "on") + self.option("Packet", t("goal.packet"), "off", later)
+                 + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
+        programs = (self.option("WSJT-X", t("goal.installed" if found else "goal.not_installed"), "on")
+                    + self.option("JTDX", "FT8 / FT4", "off", later) + self.option("AX25Chat", "Packet", "off", later))
+        missing = "" if found else self.note("info", f'{t("goal.download")} <a href="{wsjtx.DOWNLOAD}" data-extern '
+                                             f'target="_blank" rel="noopener">{t("goal.download_link")}</a>')
+        return (f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
+                f'<h2>{t("goal.program")}</h2><div class="tiles four">{programs}</div>{missing}' + self.foot("", self.next("link")))
+
+    def page_link(self):
+        t, w = self.t, self.wizard
+        later = t("later")
+        tiles = (self.option(t("link.direct"), t("link.direct_sub"), "on", t("link.advice"), "good")
+                 + self.option("Ham Radio Deluxe", t("link.hrd_sub"), "off", later)
+                 + self.option(t("link.other"), t("link.other_sub"), "off", later))
+        note = (self.note("warn", t("link.running", programs=t.names(w.programs))) if w.programs
+                else self.note("good", t("link.free")))
+        return (f'<h1>{t("link.title")}</h1><p class="sub">{t("link.sub")}</p><div class="tiles three">{tiles}</div>{note}'
+                + self.foot("goal", self.next("find")))
+
+    def working(self, title):
+        """The screen while a job runs; rigready.js fills in the progress and reloads when it is done."""
+        return (f'<div class="working" aria-live="polite"><div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>'
+                f'<h1>{title}</h1><p class="sub" data-progress>&nbsp;</p></div>')
+
+    def events(self):
+        t, out = self.t, ""
+        for ev in self.wizard.result["events"]:
+            if ev["code"] == "port_busy":
+                out += self.busy_note(ev["port"], ev["programs"])
+            else:
+                out += self.note("warn", t("event." + ev["code"], port=ev.get("port", "")))
+        return out
+
+    def busy_note(self, port, programs):
+        t = self.t
+        who = t("busy.by", who=t.names(programs)) if programs else t("busy.unknown")
+        return self.note("bad", f'<b>{t("busy.title", port=port)}.</b> {who} {t("busy.do")}', "alert")
+
+    def page_find(self):
+        t, w = self.t, self.wizard
+        if w.job["name"] == "find":
+            return self.working(t("find.busy_title"))
+        if not w.result:
+            todo = "".join(f"<li>{t('find.before' + n)}</li>" for n in "123")
+            return (f'<h1>{t("find.title")}</h1><p class="sub">{t("find.sub")}</p><section class="card"><h2>{t("find.before")}</h2>'
+                    f'<ul class="todo">{todo}</ul></section>' + self.foot("link", self.button("search", t("find.start"))))
+        if not w.rig:
+            silent = any(g["kind"] in ("icom", "yaesu", "serial") for g in w.result["groups"])
+            rows = "".join(f'<tr><td>{e(g["name"]) or t("kind." + g["kind"])}</td>'
+                           f'<td>{e(", ".join(p.split("/")[-1] for p, _ in g["ports"])) or "–"}</td><td>{e(g["card"]) or "–"}</td></tr>'
+                           for g in w.result["groups"])
+            seen = (f'<h2>{t("find.seen")}</h2><table><tr><th>{t("find.part")}</th><th>{t("find.control")}</th>'
+                    f'<th>{t("find.sound")}</th></tr>{rows}</table>') if rows else ""
+            blocked = any(x["code"] in ("port_busy", "no_hamlib", "no_permission") for x in w.result["events"])
+            why = "" if blocked else f'<p class="sub">{t("find.none_silent" if silent else "find.none_usb")}</p>'
+            return (f'<h1>{t("find.none")}</h1>{why}{self.events()}{seen}'
+                    + self.foot("link", self.link_ask(t("find.help"), "problem"), self.button("search", t("find.again"))))
+        r = w.rig
+        choice = ""
+        if len(w.result["rigs"]) > 1:
+            tiles = "".join(self.button("choose", f'<b>{e(x["name"])}</b><small>{e(x["port"].split("/")[-1])}</small>',
+                                        "tile" + (" on" if x is r else ""), number=i) for i, x in enumerate(w.result["rigs"]))
+            choice = f'<h2>{t("find.which")}</h2><div class="tiles three">{tiles}</div>'
+        ok = f'<span class="state good">{CHECK}'
+        sound = (f'{ok}{t("find.sound_ok")}</span>' if r["card"] and not r["guessed"] else
+                 f'<span class="state warn">{t("find.sound_guess" if r["card"] else "find.sound_none")}</span>')
+        table = (f'<table><tr><th>{t("find.part")}</th><th>{t("find.what")}</th><th></th></tr>'
+                 f'<tr><td>{t("find.control")}</td><td>{t("find.baud", port=r["port"], baud=r["baud"])}</td>'
+                 f'<td>{ok}{t("find.answers")}</span></td></tr>'
+                 f'<tr><td>{t("find.ptt")}</td><td>{t("find.via_cat")}</td><td><span class="state">{t("find.test_later")}</span></td></tr>'
+                 f'<tr><td>{t("find.sound")}</td><td>{e(r["card"]) or "–"}</td><td>{sound}</td></tr></table>')
+        unknown = "" if self.has_profile() else self.note("info", t("find.no_profile"))
+        return (f'<h1>{t("find.found", name=r["name"])}</h1><p class="sub">{t("find.found_sub", mhz=t.mhz(r["hz"]))}</p>'
+                f'{choice}{table}{unknown}{self.events()}'
+                + self.foot("link", self.link_ask(t("find.not_mine"), "rig"), self.button("search", t("find.again"), "second"),
+                            self.next("menus", t("find.right"))))
+
+    def has_profile(self):
+        import rig_menus
+        return bool(rig_menus.profile(self.wizard.rig["model"]))
+
+    def link_ask(self, text, kind):
+        return f'<a class="quiet" href="/ask?kind={kind}">{text}</a>'
+
+    def page_menus(self):
+        t, w = self.t, self.wizard
+        if w.job["name"] == "menus" or not w.menus:
+            return self.working(t("menus.busy"))
+        m = w.menus
+        head = f'<h1>{t("menus.title", name=w.rig["name"].split(" ", 1)[1])}</h1><p class="sub">{t("menus.sub", goal="FT8")}</p>'
+        again = self.button("menus", t("menus.again"), "second")
+        if m["error"] == "port_busy":
+            return head + self.busy_note(w.rig["port"], m["programs"]) + self.foot("find", again, self.next("test"))
+        if not m["known"]:
+            return head + self.note("info", t("menus.none")) + self.foot("find", self.next("test"))
+        states = [c["status"] for c in m["checked"]]
+        change = states.count("change")
+        note = (self.note("bad", t("menus.no_answer"), "alert") if m["error"] else
+                self.note("warn", t("menus.change_one") if change == 1 else t("menus.change_more", n=change)) if change else
+                self.note("warn", t("menus.some_unknown")) if "unknown" in states else self.note("good", t("menus.all_good")))
+        rows, manual = "", False
+        for c in sorted(m["checked"], key=lambda c: c["status"] != "change"):
+            st = c["status"]
+            cls = {"good": "good", "change": "warn", "unknown": "warn"}.get(st, "")
+            mark = f'<span class="state {cls}">{CHECK if st == "good" else ""}{t("menus." + st)}</span>'
+            source = "" if c["verified"] else f' <span class="source">{t("menus.manual")}</span>'
+            manual |= not c["verified"]
+            path = f'<small class="path">{e(c["path"])}</small>' if c["path"] else ""
+            rows += (f'<tr class="{st}"><td>{path}<b>{e(c["name"])}</b>{source}<small>{t.pick(c["why"])}</small></td>'
+                     f'<td data-label="{t("menus.wanted")}">{e(c["wanted"]) or t("menus.any")}</td>'
+                     f'<td data-label="{t("menus.now")}">{e(c["value"]) or "–"}</td><td>{mark}</td></tr>')
+        table = (f'<table class="menus"><tr><th>{t("menus.menu")}</th><th>{t("menus.wanted")}</th><th>{t("menus.now")}</th>'
+                 f'<th></th></tr>{rows}</table>')
+        extra = f'<p class="hint">{t.pick(m["note"])}</p>' if m.get("note") else ""
+        tell = extra + f'<p class="hint">{t("menus.manual_note" if manual else "menus.tested")} <a href="/ask?kind=rig">{t("menus.tell")}</a></p>'
+        return head + note + table + tell + self.foot("find", again, self.next("test"))
+
+    def mode_name(self, mode):
+        """How this transceiver itself calls the mode, for the modes that matter here."""
+        brand = self.wizard.rig["name"].split()[0]
+        return wsjtx.MODE_NAMES.get(brand, "DATA-USB") if mode == wsjtx.MODE else mode
+
+    def page_test(self):
+        t, w = self.t, self.wizard
+        job, tests = w.job["name"], w.tests
+        off = " disabled" if job else ""
+
+        def card(number, name, body, outcome=""):
+            running = job == name
+            content = (f'<div class="running"><p data-progress>{t("test.running")}</p><div class="bar"><i data-bar></i></div></div>'
+                       if running else body)
+            return (f'<section class="card test {outcome}"><h2><i>{CHECK if outcome == "good" else number}</i>{t("test." + key[name])}</h2>'
+                    f'<p class="hint">{t("test." + key[name] + "_sub")}</p>{"" if running else result.get(name, "")}{content}</section>')
+
+        key = {"control": "control", "receive": "receive", "send": "send"}
+        result, state = {}, {}
+
+        def say(name, kind, text):
+            state[name], result[name] = kind, f'<p class="outcome {kind}">{text}</p>'
+
+        c = tests.get("control")
+        if c:
+            if c.get("error") == "port_busy":
+                say("control", "warn", f'{t("busy.title", port=w.rig["port"])}. {t("busy.do")}')
+            elif "error" in c:
+                say("control", "warn", t("test.no_answer"))
+            else:
+                right = c["mode"] == wsjtx.MODE
+                say("control", "good" if right else "warn", t("test.mode_ok" if right else "test.mode_wrong", mhz=t.mhz(c["hz"]),
+                    mode=self.mode_name(c["mode"]), wanted=self.mode_name(wsjtx.MODE)))
+        r = tests.get("receive")
+        if r:
+            name = r["result"]
+            if name in ("nothing", "soft") and sys.platform != "win32" and not w.backend.demo:
+                name += "_linux"
+            level = f' <small>{t("test.level", db=r["db"])}</small>' if "db" in r else ""
+            say("receive", "good" if name == "good" else "warn", t("test." + name) + level)
+        s = tests.get("send")
+        question = ""
+        if s:
+            error = s["error"]
+            if not error:
+                answer = tests.get("answer")
+                say("send", {"yes": "good", None: ""}.get(answer, "warn"), t("test.answer_" + answer) if answer else t("test.sent"))
+                if not answer:
+                    question = f'<div class="ask"><b>{t("test.question")}</b><div>' + "".join(
+                        self.button("answer", t("test." + a), "second", answer=a) for a in ("yes", "nopower", "no")) + "</div></div>"
+            elif error == "port_busy":
+                say("send", "warn", f'{t("busy.title", port=w.rig["port"])}. {t("busy.do")}')
+            else:
+                say("send", "bad" if error == "stuck" else "warn", t(
+                    "test." + error, mode=s.get("mode", ""), wanted=self.mode_name(wsjtx.MODE), mhz=t.mhz(s.get("hz") or 0)))
+        warn = "".join(f"<li>{t('test.warn' + n)}</li>" for n in "123")
+        send = self.form("send", f'<div class="before"><b>{t("test.warn")}</b><ul>{warn}</ul></div><label class="tick"><input type="checkbox" '
+                         f'name="confirmed" value="1" required{off}><span>{t("test.confirm")}</span></label>'
+                         f'<button class="danger"{off}>{t("test.do_send")}</button>')
+        cards = (card(1, "control", self.form("control", f'<button class="second"{off}>{t("test.do_control")}</button>'), state.get("control", ""))
+                 + card(2, "receive", self.form("receive", f'<button class="second"{off}>{t("test.do_receive")}</button>'), state.get("receive", ""))
+                 + card(3, "send", question or send, state.get("send", "")))
+        return (f'<h1>{t("test.title")}</h1><p class="sub">{t("test.sub")}</p><div class="tests">{cards}</div>'
+                + self.foot("menus", "" if job else self.next("card")))
+
+    def page_card(self):
+        t, w = self.t, self.wizard
+        parts = ""
+        for tab, fields in wsjtx.settings(w.rig):
+            rows = "".join(f'<tr><td>{e(f)}</td><td><b>{e(v)}</b></td><td><button type="button" class="copy" '
+                           f'data-copy="{e(v)}">{t("copy")}</button></td></tr>' for f, v in fields)
+            parts += f'<section><h2>{t("card.tab", tab=tab)}</h2><table class="values">{rows}</table></section>'
+        if sys.platform != "win32" and w.rig["card"] and not w.backend.demo:
+            parts += self.note("info", t("card.linux_sound", card=w.rig["card"]))
+        open_ = [t.plain("test." + n) for n, ok in (
+            ("control", "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") == "good"),
+            ("send", w.tests.get("answer") == "yes")) if not ok]
+        notes = self.note("warn", t("card.open_test", what=", ".join(open_).lower() if t.lang != "de" else ", ".join(open_))) if open_ else ""
+        if w.menus and any(c["status"] == "change" for c in w.menus["checked"]):
+            notes += self.note("warn", t("card.open_menus"))
+        last = "".join(f"<li>{t('card.last' + n)}</li>" for n in "123")
+        return (f'<h1>{t("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, FT8. {t("card.sub")}</p>{notes}'
+                f'<div class="sheet">{parts}</div><p class="hint">{t("card.rest")}</p>'
+                f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
+                + self.foot("test", self.button("restart", t("card.restart"), "second"),
+                            f'<button type="button" class="primary" data-print>{t("card.print")}</button>'))
+
+    # -------------------------------------------------------------- message and about
+
+    def attachment(self):
+        return report.attachment(self.version, self.t.lang, self.wizard)
+
+    def ask_page(self):
+        t, m = self.t, self.message
+        title = f'<h1>{t("ask.title")}</h1>'
+        if self.sent is True:
+            reply = " " + t("ask.sent_reply", mail=m["mail"]) if m["mail"] else ""
+            return self.page(title + self.note("good", t("ask.sent") + reply, "status")
+                             + f'<div class="foot"><a class="quiet" href="/">{t("back")}</a></div>')
+        kinds = "".join(f'<label class="tile"><input type="radio" name="kind" value="{k}"{" checked" if m["kind"] == k else ""}>'
+                        f'<b>{t("ask." + k)}</b><small>{t("ask." + k + "_sub")}</small></label>' for k in report.KINDS)
+        error = self.note("bad", t(self.sent), "alert") if self.sent else ""
+        save = f'<button class="second" name="save" value="1">{t("ask.save")}</button>' if self.sent == "ask.failed" else ""
+        body = (f'<div class="tiles three">{kinds}</div>'
+                f'<label class="field"><span>{t("ask.text")}</span><textarea name="text" rows="5" required maxlength="3900">{e(m["text"])}</textarea></label>'
+                f'<div class="two"><label class="field"><span>{t("ask.call")}</span><input name="call" maxlength="12" value="{e(m["call"])}"></label>'
+                f'<label class="field"><span>{t("ask.mail")}</span><input name="mail" type="email" maxlength="120" value="{e(m["mail"])}"></label></div>'
+                f'<label class="tick"><input type="checkbox" name="include" value="1"{" checked" if m["include"] else ""}>'
+                f'<span>{t("ask.include")}</span></label><details><summary>{t("ask.look")}</summary><pre>{e(self.attachment())}</pre></details>'
+                f'<div class="foot"><a class="quiet" href="/">{t("back")}</a><div class="right">{save}'
+                f'<button class="primary">{t("ask.send")}</button></div></div>')
+        return self.page(f'{title}<p class="sub">{t("ask.sub")}</p>{error}{self.form("message", body)}')
+
+    def about_page(self):
+        t = self.t
+        return self.page(f'<h1>{t("about.title")}</h1><section class="card about"><img src="/rigready.svg" alt=""><div>'
+                         f'<p><b>{t("about.version", version=self.version)}</b></p><p>{t("about.text")}</p><p>{t("about.makers")}</p>'
+                         f'<p>{t("about.license")}</p><p><a href="{GITHUB}" data-extern target="_blank" rel="noopener">{t("about.code")}</a></p>'
+                         f'</div></section><div class="foot"><a class="quiet" href="/">{t("back")}</a></div>')
+
+    # -------------------------------------------------------------- actions
+
+    def do(self, form):
+        """Carry out an action. Returns the page to go to, or (file name, text) to download."""
+        w, action = self.wizard, form.get("action", "")
+        if action == "go" and form.get("step") in STEPS:
+            w.go(form["step"])
+        elif action == "lang" and form.get("lang") in rr_text.LANGUAGES:
+            self.t = rr_text.Text(form["lang"])
+            self.save(lang=form["lang"])
+        elif action == "search" and w.step == "find":
+            w.search()
+        elif action == "choose" and form.get("number", "").isdigit():
+            w.choose(int(form["number"]))
+        elif action == "restart" and not w.busy():
+            w.reset()
+        elif w.rig and action == "menus":
+            w.read_menus()
+        elif w.rig and action == "control":
+            w.test_control()
+        elif w.rig and action == "receive":
+            w.test_receive()
+        elif w.rig and action == "send":
+            w.test_send(form.get("confirmed") == "1")
+        elif action == "answer" and w.tests.get("send") and form.get("answer") in ("yes", "nopower", "no"):
+            w.tests["answer"] = form["answer"]
+        elif action == "message":
+            return self.do_message(form)
+        return "/"
+
+    def do_message(self, form):
+        m = self.message = {"kind": form.get("kind") if form.get("kind") in report.KINDS else "problem",
+                            "text": form.get("text", ""), "call": form.get("call", "")[:12],
+                            "mail": form.get("mail", "").strip(), "include": form.get("include") == "1"}
+        extra = self.attachment() if m["include"] else ""
+        if form.get("save"):
+            return "rigready.txt", report.full_text(m["kind"], m["text"], extra)
+        self.sent = report.check(m["text"], m["mail"]) or None
+        if not self.sent:
+            ok, detail = report.send(self.settings["installation"], self.version, self.t.lang, m["kind"], m["text"],
+                                     m["call"], m["mail"], extra)
+            print(f"message sent: {ok} {detail}", flush=True)
+            self.sent = True if ok else "ask.failed"
+            self.save(mail=m["mail"])
+        return "/ask?result=1"
+
+    def job(self):
+        j = self.wizard.job
+        text = self.t.plain(j["key"], **j["values"]) if j["key"] else ""
+        return {"busy": bool(j["name"]), "text": text, "part": j["part"]}
+
+
+def make_server(app, port=0):
+    class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *_):
+            pass
+
+        def host_ok(self):
+            return self.headers.get("Host", "") in (f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}")
+
+        def answer(self, body, kind="text/html; charset=utf-8", status=200, **headers):
+            data = body if isinstance(body, bytes) else body.encode("utf-8")
+            self.send_response(status)
+            for k, v in {"Content-Type": kind, "Content-Length": str(len(data)), "Cache-Control": "no-store",
+                         "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+                         "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; "
+                                                    "form-action 'self'", **headers}.items():
+                self.send_header(k.replace("_", "-"), v)
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            if not self.host_ok():
+                return self.answer("", status=403)
+            app.last_seen = time.time()
+            url = urllib.parse.urlsplit(self.path)
+            query = dict(urllib.parse.parse_qsl(url.query))
+            name = url.path.lstrip("/")
+            if name in FILES:
+                with open(os.path.join(STATIC, name), "rb") as f:
+                    return self.answer(f.read(), FILES[name])
+            if name == "job.json":
+                return self.answer(json.dumps(app.job()), "application/json")
+            if name == "ping.json":
+                return self.answer('{"program": "RigReady"}', "application/json")
+            if name == "ask":
+                if "result" not in query:
+                    app.sent = None
+                    if query.get("kind") in report.KINDS:
+                        app.message["kind"] = query["kind"]
+                return self.answer(app.ask_page())
+            if name == "about":
+                return self.answer(app.about_page())
+            if name == "":
+                return self.answer(app.step_page())
+            return self.answer("", status=404)
+
+        def do_POST(self):
+            size = int(self.headers.get("Content-Length") or 0)
+            if size > 100000:
+                self.close_connection = True
+                return self.answer("", status=413)
+            form = dict(urllib.parse.parse_qsl(self.rfile.read(size).decode("utf-8", errors="replace"), keep_blank_values=True))
+            if self.path != "/do" or not self.host_ok() or not secrets.compare_digest(form.get("token", "").encode(), app.token.encode()):
+                return self.answer("", status=403)
+            app.last_seen = time.time()
+            to = app.do(form)
+            if isinstance(to, tuple):
+                return self.answer(to[1], "text/plain; charset=utf-8", Content_Disposition=f'attachment; filename="{to[0]}"')
+            return self.answer("", status=303, Location=to)
+
+    class Server(http.server.ThreadingHTTPServer):
+        daemon_threads = True
+
+    return Server(("127.0.0.1", port), Handler)
