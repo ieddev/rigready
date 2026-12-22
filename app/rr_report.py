@@ -1,0 +1,89 @@
+"""
+rr_report.py - send a question or problem to the makers, through the existing route on ied.nl (POST /probleem of the
+plugin setprofielen, which mails it on and keeps nothing). Only after the user clicks Send, and the user can see
+beforehand what is sent along. Standard Python only.
+"""
+
+import json
+import os
+import platform
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+import rig_cat as cat
+
+URL = os.environ.get("RIGREADY_REPORT_URL") or "https://ied.nl/wp-json/setprofielen/v1/probleem"
+AGENT = "RigReady-report (+https://github.com/ieddev/rigready)"
+KINDS = {"problem": "Probleem", "question": "Vraag", "rig": "Set ontbreekt of menu heet anders"}   # read by the maker
+MAX_TEXT = 4000
+EMAIL = re.compile(r"^[^@\s<>\"']{1,64}@[^@\s<>\"']{1,180}\.[A-Za-z]{2,}$")
+
+
+def check(text, mail):
+    """The key of the error text, or ''."""
+    if len(text.strip()) < 5:
+        return "ask.short"
+    if len(text) > MAX_TEXT - 100:                       # room for the line with kind and language
+        return "ask.long"
+    return "ask.bad_mail" if mail and not EMAIL.match(mail) else ""
+
+
+def attachment(version, lang, wizard):
+    """What RigReady found, as plain text. No names, folders or addresses of the user."""
+    lines = [f"RigReady {version} - {time.strftime('%Y-%m-%d %H:%M')}",
+             f"System: {platform.system()} {platform.release()} ({platform.machine()}), language {lang}",
+             f"Hamlib: {cat.hamlib_version() or 'missing'}",
+             f"Goal: {wizard.goal or '-'}, program {wizard.program or '-'}, step {wizard.step}" + (f", DEMO {wizard.backend.demo}" if wizard.backend.demo else ""),
+             f"Running CAT programs: {', '.join(wizard.programs) or '-'}"]
+    if wizard.result:
+        lines += ["", "== USB =="]
+        for g in wizard.result["groups"]:
+            ports = ", ".join(f"{p} [{k}] {cat.usb.usb_id(p)}".strip() for p, k in g["ports"])
+            lines.append(f"{g['kind']} {g['name']}: card {g['card'] or '-'}{' (guessed)' if g['guessed'] else ''}; {ports or '-'}")
+        lines += ["", "== Search =="] + [f"event: {e}" for e in wizard.result["events"]]
+        for a in wizard.attempts:
+            lines.append(f"{a['port']} model {a['model']} {a['baud']} baud {a.get('handshake') or ''}: {a['result']} "
+                         f"{a['detail']} ({a['seconds']} s)")
+    if wizard.rig:
+        r = wizard.rig
+        lines += ["", "== Rig ==", f"{r['name']} (Hamlib {r['model']}) {r['port']} {r['baud']} baud, handshake "
+                  f"{r['handshake'] or 'default'}, card {r['card'] or '-'}, {r['hz']} Hz"]
+    if wizard.menus:
+        lines += ["", f"== Menus == {wizard.menus['error']} {wizard.menus['detail']}".rstrip()]
+        for c in wizard.menus["checked"]:
+            lines.append(f"{c['status']:8}{c['name']} ({c['command']}): {c['value'] or '-'} [{c['raw']}]"
+                         + (f", wanted {c['wanted']}" if c["wanted"] else ""))
+    if wizard.tests:
+        lines += ["", "== Tests =="] + [f"{k}: {v}" for k, v in wizard.tests.items()]
+    return "\n".join(lines) + "\n"
+
+
+def full_text(kind, text, extra):
+    return f"[{KINDS.get(kind, KINDS['problem'])}]\n\n{text.strip()}\n\n{extra}"
+
+
+def send(installation, version, lang, kind, text, call="", mail="", extra="", timeout=20):
+    """Returns (sent, detail for the log, reason the server gave for refusing it or '')."""
+    body = {"installatie": installation, "programma": "RigReady", "versie": version,
+            "platform": "windows" if sys.platform == "win32" else "linux", "roepnaam": call.strip().upper(),
+            "contact": mail, "omschrijving": f"[{KINDS.get(kind, KINDS['problem'])}, taal {lang}]\n{text.strip()}",
+            "bijlage": extra}
+    request = urllib.request.Request(URL, data=json.dumps(body).encode(), method="POST", headers={
+        "User-Agent": AGENT, "Accept": "application/json", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as r:
+            answer = json.loads(r.read().decode() or "{}")
+        return bool(isinstance(answer, dict) and answer.get("ok")), str(answer)[:300], ""
+    except urllib.error.HTTPError as error:
+        data = error.read()[:2000]
+        try:
+            answer = json.loads(data.decode())
+            reason = str(answer.get("fout") or answer.get("message") or "")
+        except (ValueError, AttributeError):
+            reason = ""
+        return False, f"HTTP {error.code}: {data[:300]!r}", f"{reason[:200]} (HTTP {error.code})".strip()
+    except (OSError, ValueError) as error:
+        return False, str(error), ""

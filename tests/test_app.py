@@ -1,0 +1,338 @@
+"""The screens: texts in all languages, the whole wizard over HTTP, and above all: when it may and may not transmit."""
+
+import http.client
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import urllib.parse
+from unittest import mock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, "..", "app"), os.path.join(HERE, "..", "common")]
+os.environ["RIGREADY_FOLDER"] = tempfile.mkdtemp()
+
+import program_wsjtx as wsjtx  # noqa: E402
+import programs  # noqa: E402
+import rr_backend  # noqa: E402
+import rr_report as report  # noqa: E402
+import rr_text  # noqa: E402
+import rr_web  # noqa: E402
+from rr_wizard import Wizard  # noqa: E402
+
+rr_backend.Demo.pause = 0.01
+
+
+class TestTexts(unittest.TestCase):
+    def test_languages_are_complete(self):
+        texts = {x: rr_text.load(x) for x in rr_text.LANGUAGES}
+        for lang in ("en", "de"):
+            self.assertEqual(set(texts[lang]), set(texts["nl"]), lang)
+            for key, text in texts[lang].items():
+                self.assertEqual(sorted(re.findall(r"{\w+}", text)), sorted(re.findall(r"{\w+}", texts["nl"][key])), f"{lang} {key}")
+                self.assertEqual(text.count("**"), texts["nl"][key].count("**"), f"{lang} {key}")
+
+    def test_used_texts_exist(self):
+        texts = rr_text.load("nl")
+        for file in ("rr_web.py", "rr_report.py", "rr_wizard.py"):
+            with open(os.path.join(HERE, "..", "app", file), encoding="utf-8") as f:
+                code = f.read()
+            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|ask|about|nav)\.[a-z_0-9]+)"(?! \+)', code):
+                self.assertIn(key, texts, file)
+
+    def test_values_are_escaped(self):
+        self.assertIn("&lt;b&gt;", rr_text.Text("nl")("find.found", name="<b>"))
+        self.assertEqual(rr_text.Text("de").mhz(144174000), "144,174 MHz")
+        self.assertEqual(rr_text.Text("en").mhz(7000000), "7.000 MHz")
+
+
+class Site(unittest.TestCase):
+    demo = "ft991a"
+
+    def setUp(self):
+        self.wizard = Wizard(rr_backend.Demo(self.demo))
+        self.app = rr_web.App(self.wizard, "0.0")
+        self.app.t = rr_text.Text("nl")
+        self.server = rr_web.make_server(self.app)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def request(self, method, path, body=None, host=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        try:
+            c.request(method, path, body, {"Host": host or f"127.0.0.1:{self.server.server_port}"})
+            r = c.getresponse()
+            return r.status, r.read().decode()
+        finally:
+            c.close()
+
+    def page(self, path="/"):
+        self.wait()
+        status, text = self.request("GET", path)
+        self.assertEqual(status, 200)
+        return text
+
+    def do(self, action, **fields):
+        fields.setdefault("token", self.app.token)
+        return self.request("POST", "/do", urllib.parse.urlencode({"action": action, **fields}))[0]
+
+    def wait(self):
+        end = time.time() + 5
+        while self.wizard.busy() and time.time() < end:
+            time.sleep(0.01)
+        self.assertFalse(self.wizard.busy())
+
+    def choose(self, program="wsjtx"):
+        self.do("goal", goal="FT8")
+        self.do("program", program=program)
+
+    def until_test(self):
+        self.choose()
+        self.do("go", step="link")
+        self.do("go", step="find")
+        self.do("search")
+        self.wait()
+        self.do("go", step="menus")
+        self.wait()
+        self.do("go", step="test")
+
+
+class TestWizard(Site):
+    def test_whole_round(self):
+        page = self.page()
+        self.assertIn("Wat wil je gaan doen?", page)
+        self.assertNotIn("WSJT-X", page, "the programs come after the goal")
+        self.assertNotIn('"tile on"', page, "nothing is chosen beforehand")
+        self.do("go", step="link")
+        self.assertEqual(self.wizard.step, "goal", "not without a program")
+        self.do("goal", goal="FT8")
+        page = self.page()
+        self.assertIn("WSJT-Z", page)
+        self.assertIn('<button class="primary" disabled>', page)
+        self.do("program", program="wsjtx")
+        self.do("go", step="link")
+        self.assertIn("We zien geen ander programma", self.page())
+        self.do("go", step="find")
+        self.assertIn("Sluit een antenne of dummyload aan", self.page())
+        self.do("search")
+        self.assertIn("Gevonden: Yaesu FT-991A", self.page())
+        self.do("go", step="menus")
+        page = self.page()
+        self.assertIn("1 menu staat anders", page)
+        self.assertLess(page.index("070 DATA IN SELECT"), page.index("062 DATA MODE"), "what must change comes first")
+        self.do("menus")
+        self.assertIn("Alles staat goed", self.page())
+        self.do("go", step="test")
+        self.do("control")
+        self.assertIn("14,074 MHz, DATA-USB", self.page())
+        self.do("receive")
+        self.assertIn("Het geluid komt goed binnen", self.page())
+        self.do("send", confirmed="1")
+        self.assertIn("Ging je set zenden?", self.page())
+        self.do("answer", answer="yes")
+        self.do("go", step="card")
+        page = self.page()
+        for text in ("Yaesu FT-991", "COM5", "38400", "Data/Pkt", "Fake It"):
+            self.assertIn(f"<b>{text}</b>", page)
+        self.assertNotIn("Nog niet getest", page)
+        self.do("lang", lang="de")
+        self.assertIn("Das trägst du in WSJT-X ein", self.page())
+
+    def test_cannot_skip_the_search(self):
+        for step in ("menus", "test", "card"):
+            self.do("go", step=step)
+        self.assertEqual(self.wizard.step, "goal")
+
+    def test_card_says_what_was_not_tested(self):
+        self.until_test()
+        self.do("go", step="card")
+        page = self.page()
+        self.assertIn("Nog niet getest: besturing, ontvangen, zenden", page)
+        self.assertIn("nog menu&#x27;s anders", page)
+
+
+class TestBusy(Site):
+    demo = "busy"
+
+    def test_busy_then_found(self):
+        self.choose("ws")
+        self.do("go", step="link")
+        page = self.page()
+        self.assertIn("Nu open: Ham Radio Deluxe.", page)
+        self.assertIn("Alleen WS<", page)
+        self.do("go", step="find")
+        self.do("search")
+        page = self.page()
+        self.assertIn("COM5 is bezet", page)
+        self.assertIn("Waarschijnlijk door Ham Radio Deluxe", page)
+        self.do("search")
+        self.assertIn("Gevonden", self.page())
+
+
+class TestSafety(Site):
+    def test_only_with_token_and_own_host(self):
+        self.until_test()
+        with mock.patch.object(self.wizard.backend, "send") as send:
+            self.assertEqual(self.do("send", confirmed="1", token="wrong"), 403)
+            body = urllib.parse.urlencode({"action": "send", "confirmed": "1", "token": self.app.token})
+            self.assertEqual(self.request("POST", "/do", body, host="evil.example")[0], 403)
+            self.assertEqual(self.request("GET", "/", host="evil.example")[0], 403)
+            self.assertEqual(self.request("GET", "/do?" + body)[0], 404)
+            self.wait()
+            send.assert_not_called()
+
+    def refuse(self, expected, status=None, confirmed="1", card="USB Audio CODEC"):
+        self.until_test()
+        self.wizard.rig["card"] = card
+        with mock.patch.object(self.wizard.backend, "send") as send, \
+                mock.patch.object(self.wizard.backend, "status", return_value=status or {"hz": 14074000, "mode": "PKTUSB"}):
+            self.do("send", confirmed=confirmed)
+            self.assertIn(expected, self.page())
+            send.assert_not_called()
+
+    def test_not_without_tick(self):
+        self.refuse("Zet eerst het vinkje", confirmed="")
+
+    def test_not_in_another_mode(self):
+        self.refuse("je set staat op FM. Zet hem op DATA-USB", {"hz": 14074000, "mode": "FM"})
+
+    def test_not_outside_amateur_bands(self):
+        self.refuse("27,235 MHz ligt niet in een amateurband", {"hz": 27235000, "mode": "PKTUSB"})
+
+    def test_not_without_sound_card(self):
+        self.refuse("geen geluidskaart gevonden", card="")
+
+    def test_not_when_the_port_is_busy(self):
+        self.refuse("COM5 is bezet", {"error": "port_busy", "programs": ["WSJT-X"], "detail": ""})
+
+    def test_no_sound_no_transmission(self):
+        with mock.patch.object(rr_backend.audio, "available", return_value=False), mock.patch.object(rr_backend.cat, "key") as key:
+            self.assertEqual(rr_backend.Backend().send({"card": "x"})["error"], "unavailable")
+            key.assert_not_called()
+
+    def test_warns_if_it_may_still_transmit(self):
+        for ok in (True, False):
+            self.until_test()
+            with mock.patch.object(self.wizard.backend, "send", return_value={"ok": ok, "off": False, "detail": ""}):
+                self.do("send", confirmed="1")
+                self.assertIn("Zendt hij nog, zet hem dan uit", self.page())
+
+
+class TestMessage(Site):
+    def test_sent_and_failed(self):
+        self.until_test()
+        sent = {}
+
+        def urlopen(request, timeout):
+            sent.update(json.loads(request.data))
+            answer = mock.MagicMock()
+            answer.__enter__.return_value.read.return_value = b'{"ok": true}'
+            return answer
+        fields = {"kind": "rig", "text": "Mijn <set> ontbreekt", "call": "pd3pam", "mail": "a@example.com", "include": "1"}
+        with mock.patch.object(report.urllib.request, "urlopen", urlopen):
+            self.do("message", **fields)
+        self.assertIn("Verstuurd, dank je", self.page("/ask?result=1"))
+        self.assertEqual((sent["programma"], sent["roepnaam"], sent["contact"]), ("RigReady", "PD3PAM", "a@example.com"))
+        self.assertIn("Set ontbreekt", sent["omschrijving"])
+        self.assertIn("070 DATA IN SELECT (EX070): MIC [0], wanted REAR", sent["bijlage"])
+        self.assertNotIn(os.path.expanduser("~"), sent["bijlage"])
+        with mock.patch.object(report.urllib.request, "urlopen", side_effect=OSError("offline")):
+            self.do("message", **fields)
+        page = self.page("/ask?result=1")
+        self.assertIn("Versturen lukte niet", page)
+        self.assertIn("Mijn &lt;set&gt; ontbreekt", page)
+        self.assertIn('name="save"', page)
+        self.assertNotIn("Antwoord van de server", page)
+        refused = report.urllib.error.HTTPError("u", 400, "", {}, io.BytesIO(b'{"ok": false, "fout": "programma <onbekend>"}'))
+        with mock.patch.object(report.urllib.request, "urlopen", side_effect=refused):
+            self.do("message", **fields)
+        self.assertIn("Antwoord van de server: programma &lt;onbekend&gt; (HTTP 400)", self.page("/ask?result=1"))
+
+    def test_checks(self):
+        self.assertEqual([report.check("hoi", ""), report.check("x" * 5000, ""), report.check("goed zo", "a@b"), report.check("goed zo", "")],
+                         ["ask.short", "ask.long", "ask.bad_mail", ""])
+
+
+class TestPrograms(unittest.TestCase):
+    def test_which_program(self):
+        for path, key in ((r"C:\WSJT\wsjtx\bin\wsjtx.exe", "wsjtx"), (r"C:\WSJT\wsjtz\bin\wsjtx.exe", "wsjtz"),
+                          (r"C:\WS\3.2.1\bin\ws.exe", "ws"), (r"C:\WS\3.2.1\bin\wsmap.exe", ""), (r"C:\x\news.exe", ""),
+                          (r"C:\JTDX64\2.2.159\bin\jtdx.exe", "jtdx"), (r"D:\MSHV\MSHV_WIN64.exe", "mshv"),
+                          (r"D:\MSHV\uninstall.exe", "")):
+            self.assertEqual(programs.kind(path), key, path)
+
+    def test_running_ones_get_their_own_name(self):
+        system = wsjtx.system
+        paths = {1: r"C:\WSJT\wsjtz\bin\wsjtx.exe", 2: r"C:\WSJT\wsjtx\bin\wsjtx.exe"}
+        with mock.patch.object(system.sys, "platform", "win32"), mock.patch.object(system, "_win_process_path", paths.get), \
+                mock.patch.object(system, "_win_processes", return_value=[(1, "wsjtx"), (2, "wsjtx"), (3, "ws"), (4, "notepad"), (5, "MSHV_WIN64")]):
+            self.assertEqual(system.running_programs(), ["WSJT-Z", "WSJT-X", "WS", "MSHV"])
+
+    @unittest.skipUnless(sys.platform == "win32", "reads the registry of Windows")
+    def test_looks_in_the_real_registry(self):
+        self.assertTrue(wsjtx.system.installed_programs(), "GitHub's Windows has installed programs")
+        self.assertEqual(wsjtx.system._win_process_path(os.getpid()).lower(), sys.executable.lower())
+
+    def test_without_handshake(self):
+        rig = {"model": 1035, "port": "COM3", "baud": 38400, "handshake": "none", "card": ""}
+        tabs = dict(programs.settings("wsjtx", rig))
+        radio = dict(tabs["Radio"])
+        self.assertEqual((radio["Rig"], radio["Handshake"], radio["Force Control Lines, RTS"]), ("Yaesu FT-991", "None", "High"))
+        self.assertNotIn("Audio", tabs)
+        self.assertEqual(dict(dict(programs.settings("jtdx", rig))["Radio"])["Port"], "COM3")
+
+    def test_mshv_order(self):
+        rig = {"model": 1035, "port": "COM3", "baud": 38400, "handshake": "", "card": "USB Audio CODEC"}
+        (_, control), (_, sound) = programs.settings("mshv", rig)
+        self.assertEqual([f for f, _ in control], ["RIG", "RIG Mode", "PTT Method", "Baud Rate", "Enable Read RTS ON", "Port"])
+        self.assertEqual(len(sound), 2)
+        self.assertNotIn("Enable Read RTS ON", dict(programs.settings("mshv", dict(rig, model=3073))[0][1]))
+
+    def test_mshv_next_to_its_uninstaller_or_running(self):
+        folder = tempfile.mkdtemp()
+        for name in ("uninstall.exe", "MSHV_WIN64.exe"):
+            open(os.path.join(folder, name), "w").close()
+        with mock.patch.object(programs.sys, "platform", "win32"), \
+                mock.patch.object(programs.system, "installed_programs", return_value=[os.path.join(folder, "uninstall.exe")]):
+            self.assertIn("mshv", programs.installed())
+        self.assertIn("mshv", programs.installed(["MSHV"]))
+
+
+class TestCards(Site):
+    def test_every_program_has_a_card(self):
+        for key, p in programs.PROGRAMS.items():
+            self.until_test()
+            self.do("program", program=key)
+            self.do("go", step="card")
+            page = self.page()
+            self.assertIn(p["name"], page)
+            self.assertEqual("Interface Control" in page, key == "mshv")
+            self.assertEqual("Test CAT" in page, key != "mshv")
+            self.assertEqual("uit de broncode" in page, not p["tested"])
+            self.wizard.reset()
+
+
+class TestDigirig(Site):
+    def test_says_what_it_sees(self):
+        name = "usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_9855-if00-port0"
+        group = {"card": "Device", "kind": "digirig", "name": "", "guessed": False, "ports": [("/dev/serial/by-id/" + name, "digirig")]}
+        self.wizard.backend.find = lambda *_: {"rigs": [], "groups": [group], "events": []}
+        self.choose()
+        self.do("go", step="link")
+        self.do("go", step="find")
+        self.do("search")
+        self.wait()
+        page = self.page()
+        self.assertIn("We zien je DigiRig", page)
+        self.assertNotIn("geen enkele set", page)
+        self.assertNotIn("Windows", page)
+
+
+if __name__ == "__main__":
+    unittest.main()

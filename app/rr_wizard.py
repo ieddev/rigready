@@ -1,0 +1,142 @@
+"""
+rr_wizard.py - where the user is and what was found so far. The slow work (searching, reading menus, testing) runs in a
+background thread, one job at a time; the page asks for the progress.
+"""
+
+import threading
+import traceback
+
+import programs
+import rig_cat as cat
+import rig_usb as usb
+
+STEPS = ("goal", "link", "find", "menus", "test", "card")
+
+
+class Wizard:
+    def __init__(self, backend):
+        self.backend = backend
+        self.lock = threading.Lock()
+        self.job = {"name": "", "key": "", "values": {}, "part": 0.0}
+        self.programs = []
+        self.closing = False
+        self.goal = self.program = ""                      # nothing chosen beforehand
+        self.reset()
+
+    def reset(self):
+        """Another transceiver. The goal and the program stay as they were."""
+        self.step, self.furthest = "goal", 0
+        self.forget_rig()
+
+    def forget_rig(self):
+        self.result, self.rig, self.menus, self.tests, self.attempts = None, None, None, {}, []
+
+    # ------------------------------------------------------------------ steps
+
+    def may(self, step):
+        """Can the user go to this step already?"""
+        if step in ("menus", "test", "card") and not self.rig:
+            return False
+        return STEPS.index(step) <= self.furthest
+
+    def go(self, step):
+        i = STEPS.index(step)
+        if self.busy() or i > self.furthest + 1 or (i > 0 and not self.program) or (i > 2 and not self.rig):
+            return
+        self.step, self.furthest = step, max(i, self.furthest)
+        if step == "link":
+            self.programs = self.backend.programs()
+        if step == "menus" and not self.menus:
+            self.read_menus()
+
+    # ------------------------------------------------------------------ jobs
+
+    def busy(self):
+        return bool(self.job["name"])
+
+    def start(self, name, work):
+        with self.lock:
+            if self.busy():
+                return False
+            self.job = {"name": name, "key": "", "values": {}, "part": 0.0}
+
+        def run():
+            try:
+                work()
+            except Exception:                              # never leave the page waiting
+                traceback.print_exc()
+                self.tests.setdefault("crash", traceback.format_exc()[-1500:])
+            finally:
+                self.job = {"name": "", "key": "", "values": {}, "part": 0.0}
+        self.thread = threading.Thread(target=run, name=name)     # not a daemon: a running test finishes properly
+        self.thread.start()
+        return True
+
+    def tell(self, key="", part=0.0, **values):
+        if self.closing:                                   # the program is being closed: stop searching or listening
+            raise SystemExit
+        self.job = dict(self.job, key=key, values=values, part=part)
+
+    def search(self):
+        def work():
+            self.forget_rig()
+            self.furthest = STEPS.index("find")
+            self.tell("find.usb")
+            self.programs = self.backend.programs()
+            result = self.backend.find(self.attempts, lambda port, model, baud:
+                                       self.tell("find.trying", port=usb.short_port(port), model=model, baud=baud))
+            self.result = result
+            if result["rigs"]:
+                self.rig = result["rigs"][0]
+        return self.start("find", work)
+
+    def choose(self, number):
+        if self.result and 0 <= number < len(self.result["rigs"]) and not self.busy():
+            self.rig, self.menus, self.tests = self.result["rigs"][number], None, {}
+            self.furthest = STEPS.index("find")
+
+    def read_menus(self):
+        def work():
+            self.menus = self.backend.menus(self.rig)
+        return self.start("menus", work)
+
+    def test_control(self):
+        def work():
+            self.tests["control"] = self.backend.status(self.rig)
+        return self.start("control", work)
+
+    def test_receive(self):
+        def work():
+            if not self.rig["card"]:
+                self.tests["receive"] = {"result": "no_card"}
+                return
+            self.tests["receive"] = self.backend.listen(
+                self.rig, lambda part, db: self.tell("test.level", part, db=round(db)))
+        return self.start("receive", work)
+
+    def test_send(self, confirmed):
+        """Only after the tick, only in the right mode and only in an amateur band."""
+        def work():
+            self.tests.pop("answer", None)
+            self.tests["send"] = self._send(confirmed)
+        return self.start("send", work)
+
+    def _send(self, confirmed):
+        if not confirmed:
+            return {"error": "need_confirm"}
+        if not self.rig["card"]:
+            return {"error": "no_card"}
+        status = self.backend.status(self.rig)
+        if "error" in status:
+            return status
+        self.tests["control"] = status
+        if status["mode"] != programs.MODE:
+            return {"error": "not_mode", "mode": status["mode"]}
+        if not cat.in_band(status["hz"]):
+            return {"error": "not_band", "hz": status["hz"]}
+        result = self.backend.send(self.rig)
+        if result.get("error"):
+            return result
+        # Uncertain whether it stopped is always worth a warning, also if the command itself seemed to fail
+        return dict(result, error="" if result["ok"] and result["off"] else
+                    "stuck" if not result["off"] else "not_keyed")

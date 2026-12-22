@@ -1,0 +1,34 @@
+"""
+program_mshv.py - MSHV by LZ2HV: where is it, and what does the user enter in it? It controls the transceiver with its own
+code instead of Hamlib. Names of windows, fields and choices come from its source code (version 2.76.8).
+"""
+
+import os
+
+import rig_cat as cat
+import rig_usb as usb
+
+
+def places(drive, program_files):
+    """It is also distributed as a zip that can be unpacked anywhere; then only a running MSHV gives it away."""
+    return ((drive, "MSHV*", "MSHV_WIN*.exe"), (program_files, "MSHV*", "MSHV_WIN*.exe"))
+
+
+def kind(path):
+    name = path.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    return "mshv" if name.startswith("mshv_win") and name.endswith(".exe") else ""
+
+
+def settings(program, rig):
+    """[(menu, [(field, value)])]. The order counts: choosing a RIG changes the Baud Rate, and choosing the Port opens it."""
+    yaesu = cat.MODEL_NAME[rig["model"]].startswith("Yaesu")
+    control = [("RIG", "Yaesu FT-991" if rig["model"] == 1035 else cat.MODEL_NAME[rig["model"]]),
+               ("RIG Mode", "DIGU"),
+               ("PTT Method", "PTT Via CAT COMMAND"),
+               ("Baud Rate", str(rig["baud"]))]
+    if yaesu:                                            # MSHV opens the port with RTS off; menu CAT RTS may wait for it
+        control.append(("Enable Read RTS ON", "✓"))
+    control.append(("Port", os.path.realpath(rig["port"]) if "/" in rig["port"] else rig["port"]))
+    names = usb.sound_names(rig["card"])
+    sound = [("Output Devices", names["out"]), ("Input Devices", names["in"])] if rig["card"] else []
+    return [("Options > Interface Control (Ctrl+I)", control)] + ([("Options > Sound Settings (Ctrl+S)", sound)] if sound else [])

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="256" height="256">
+  <!-- RigReady: a transceiver with an antenna and a check mark in its display -->
+  <rect width="108" height="108" rx="22" fill="#1D4F91"/>
+  <path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M32 42V20M24 26l8-6 8 6"/>
+  <rect x="20" y="42" width="68" height="42" rx="7" fill="#fff"/>
+  <path fill="none" stroke="#1D4F91" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M29 63l8 8 15-17"/>
+  <circle cx="72" cy="63" r="9" fill="none" stroke="#1D4F91" stroke-width="4"/>
+  <path stroke="#1D4F91" stroke-width="4" stroke-linecap="round" d="M72 63v-5"/>
+</svg>

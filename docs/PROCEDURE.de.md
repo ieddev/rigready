@@ -1,0 +1,76 @@
+# Anleitung RigReady
+
+Du brauchst: dein Funkgerät, ein USB-Kabel zum Computer und eine Antenne oder Dummyload.
+
+## Starten
+
+RigReady öffnet sich in einem eigenen Fenster. Geht das nicht, öffnet es sich im Browser; unter Windows kannst du das auch selbst im
+Startmenü wählen (*RigReady (im Browser)*). Oben rechts wählst du Niederländisch, Englisch oder Deutsch. Hell oder dunkel folgt deinem
+System. Zum Ausprobieren ohne Funkgerät wähle *RigReady (Beispiel ohne Funkgerät)* im Startmenü oder gib unter Linux `rigready --demo` ein.
+
+## 1 Ziel
+
+Wähle zuerst, was du machen willst, und dann mit welchem Programm. In dieser Version: FT8 oder FT4 mit WSJT-X, JTDX, MSHV, WS (früher WSJT-X
+Improved) oder WSJT-Z. Du siehst, welche davon auf diesem Computer sind. Was mit *später* markiert ist, funktioniert noch nicht. Ein
+anderes Programm kannst du jederzeit wählen: Klicke oben auf *Ziel*. WSJT-X und WSJT-Z speichern ihre Einstellungen am selben Ort;
+was du in einem einträgst, gilt also auch im anderen.
+MSHV hat keinen festen Ordner. Steht dort *nicht gefunden*, obwohl du es hast, starte MSHV kurz oder wähle es einfach.
+
+## 2 Verbindung
+
+Der Port deines Funkgeräts kann nur von einem Programm gleichzeitig benutzt werden. Läuft ein Programm, das den Port belegen kann, zum
+Beispiel Ham Radio Deluxe, dann nennt RigReady es. Schließe es zuerst. RigReady schließt nie selbst ein Programm.
+
+## 3 Gerät suchen
+
+Schalte das Funkgerät ein und schließe eine Antenne oder Dummyload an: Manche Geräte senden ganz kurz, wenn ein Programm den Port öffnet.
+RigReady probiert die bekannten Geräte und Geschwindigkeiten an jedem USB-Port und hört nach anderthalb Minuten auf. Danach siehst du
+Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen, wählst du eines aus.
+
+- **Port ist belegt:** Schließe das genannte Programm und klicke auf *Erneut suchen*.
+- **Kein Funkgerät gefunden:** Du siehst, was an USB hängt. Prüfe, ob das Gerät eingeschaltet und der Treiber installiert ist.
+- **DigiRig:** RigReady sieht das DigiRig, kann Geräte daran aber noch nicht einrichten. Ein Gerät, das nur FM kann, ist für FT8 auf den
+  üblichen Frequenzen nicht geeignet.
+- **Wahrscheinlich von diesem Gerät:** Windows hat nicht mitgeteilt, zu welchem Gerät die Soundkarte gehört. Es ist die einzige, also stimmt es fast immer.
+
+## 4 Menüs
+
+RigReady liest die Menüs aus, die für FT8 wichtig sind. Was geändert werden muss, steht oben in Orange, mit dem Grund dazu. Ändere es am
+Gerät und klicke auf *Erneut auslesen*. *Aus dem Handbuch* heißt: noch nicht mit einem echten Gerät verglichen.
+
+RigReady ändert selbst keine Menüs. Eine Ausnahme steckt in Hamlib, dem Hilfsprogramm, das auch WSJT-X benutzt: Beim FT-991 und FT-991A
+stellt es das Menü 032 CAT TOT auf 100 ms.
+
+## 5 Testen
+
+1. **Steuerung** liest Frequenz und Betriebsart. Für FT8 muss das Gerät auf USB-D (Icom) oder DATA-USB (Yaesu) stehen.
+2. **Empfangen** hört 10 Sekunden zu. Der Pegel entspricht ungefähr der Anzeige in WSJT-X. 15 bis 70 dB sind gut; etwa 30 dB nur mit Rauschen
+   sind ideal.
+3. **Senden** lässt das Gerät 2 Sekunden einen leisen Ton von 1500 Hz senden, auf der eingestellten Frequenz. Das geht nur, wenn du das
+   Häkchen setzt, das Gerät in der richtigen Betriebsart ist, die Frequenz in einem Amateurband liegt und eine Soundkarte da ist. Der Befehl
+   zum Aufhören wird schon vorher mitgegeben, also hört das Gerät auch auf, wenn RigReady mittendrin beendet wird. Meldet RigReady, dass
+   es nicht sicher ist, ob das Gerät aufgehört hat, sieh am Gerät nach und schalte es notfalls aus.
+
+Du darfst Tests überspringen. Die Karte sagt dann, was noch nicht getestet ist.
+
+## 6 Fertig
+
+Die Karte benutzt dieselben Wörter wie das gewählte Programm (*File*, *Settings*). Die meisten Werte wählst du dort aus einer Liste. Mit *Drucken oder als PDF
+speichern* bewahrst du die Karte auf. Schließe RigReady, bevor du in deinem Programm auf *Test CAT* klickst.
+
+MSHV ist anders: Dort füllst du zwei Fenster aus dem Menü *Options* aus, und die Reihenfolge zählt. Den Port wählst du zuletzt. Die Karten
+für JTDX und MSHV stammen aus dem Quellcode dieser Programme und wurden noch nicht mit einem echten Gerät getestet; das steht auch dabei.
+
+Unter Linux heißt der Port zum Beispiel `/dev/ttyUSB0`. Diese Nummer kann sich ändern, wenn du das Kabel neu einsteckst; die Karte nennt deshalb auch den festen Namen.
+
+## Frage oder Problem
+
+Deine Nachricht geht über ied.nl per E-Mail an die Entwickler. Trage deine E-Mail-Adresse ein, wenn du eine Antwort möchtest. *Ansehen, was
+mitgeschickt wird* zeigt genau, was dabei ist: USB-Ports, gefundenes Gerät, Menüeinstellungen und Testergebnisse. Entferne das Häkchen, wenn
+du das nicht möchtest. Klappt das Senden nicht, kannst du die Nachricht als Datei speichern.
+
+## Gut zu wissen
+
+- RigReady läuft nur auf deinem eigenen Computer. Andere Computer in deinem Netzwerk haben keinen Zugriff.
+- Einstellungen (Sprache, E-Mail-Adresse) stehen in `%APPDATA%\RigReady` (Windows) oder `~/.local/share/rigready` (Linux).
+- Unter Linux gibt das Paket demjenigen, der am Computer sitzt, Zugriff auf serielle USB-Geräte. Mitglied der Gruppe `dialout` musst du nicht sein.
