@@ -39,6 +39,14 @@ def run(cmd, timeout=10, **kwargs):
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=NO_WINDOW, **kwargs)
 
 
+def in_wine():
+    """Is this the Windows version running on Linux (or a Mac) through Wine? USB is not visible from there."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    return hasattr(ctypes.WinDLL("ntdll"), "wine_get_version")      # only the ntdll of Wine has this function
+
+
 # ---------------------------------------------------------------------------
 # Who is using a serial port? (Ham Radio Deluxe, WSJT-X, flrig ...)
 # ---------------------------------------------------------------------------
@@ -56,6 +64,7 @@ CAT_PROGRAMS = {
     "mixw": "MixW", "mixw4": "MixW", "logger32": "Logger32", "swisslog": "Swisslog", "mshv": "MSHV",
     "mshv_win64": "MSHV", "mshv_win32": "MSHV",
     "ft8call": "FT8Call", "sdrconsole": "SDR Console", "hdsdr": "HDSDR", "direwolf": "Direwolf",
+    "gridtracker2": "GridTracker2",                       # only opens the port if its Rig Control is on
     "ucxlog": "UcxLog", "dxlog": "DXLog", "wintelex": "Wintelex", "chirp": "CHIRP", "rt systems": "RT Systems",
 }
 
@@ -139,7 +148,11 @@ def _linux_users(port):
         except OSError:
             continue                                       # someone else's process (no rights) or already gone
         for fd in fds:
-            if os.path.realpath(f"/proc/{pid}/fd/{fd}") == target:
+            try:
+                file = os.readlink(f"/proc/{pid}/fd/{fd}")
+            except OSError:
+                continue                                   # closed meanwhile, or a protected program (password manager)
+            if file == target:
                 out.append((pid, name))
                 break
     return out

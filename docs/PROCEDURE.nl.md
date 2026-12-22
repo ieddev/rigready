@@ -8,6 +8,9 @@ RigReady opent in een eigen venster. Lukt dat niet, dan opent het in de browser;
 het Startmenu (*RigReady (in de browser)*). Rechtsboven kies je Nederlands, Engels of Duits. Licht of donker volgt je systeem.
 Wil je eerst kijken zonder set, kies dan *RigReady (voorbeeld zonder set)* in het Startmenu, of typ op Linux `rigready --demo`.
 
+Op Linux heb je het `.deb`-bestand nodig. De Windows-versie start daar soms ook, via Wine, maar vindt je set dan niet; RigReady meldt dat
+bovenaan het scherm.
+
 ## 1 Doel
 
 Kies eerst wat je wilt doen en daarna met welk programma. In deze versie: FT8 of FT4 met WSJT-X, JTDX, MSHV,
@@ -28,6 +31,8 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 
 - **Poort is bezet:** sluit het genoemde programma en klik op *Opnieuw zoeken*.
 - **Geen set gevonden:** je ziet wat er wel op USB zit. Kijk of de set aan staat en of de driver geïnstalleerd is.
+- **Bekijk wat we geprobeerd hebben:** hier staat elke poging, met het antwoord van je set of van de computer. Handig om mee te sturen.
+- **Er ging iets mis in RigReady zelf:** een fout van ons, niet van je set. Klik op *Stuur de gegevens*; dan kunnen we het oplossen.
 - **DigiRig:** RigReady ziet de DigiRig, maar kan sets die eraan hangen nog niet instellen. Een set die alleen FM doet, is niet geschikt
   voor FT8 op de gebruikelijke frequenties.
 - **Waarschijnlijk van deze set:** Windows vertelde niet bij welke set de geluidskaart hoort. Het is de enige, dus het klopt bijna altijd.
@@ -61,6 +66,18 @@ MSHV werkt anders: daar vul je twee schermen uit het menu *Options* in, en de vo
 JTDX en MSHV komen uit de broncode van die programma's en zijn nog niet met een echte set getest; dat staat er ook bij.
 
 Op Linux heet de poort bijvoorbeeld `/dev/ttyUSB0`. Dat nummer kan veranderen als je de kabel opnieuw aansluit; de kaart noemt daarom ook de vaste naam.
+
+### GridTracker2 of Log4OM ernaast
+
+Deze programma's zitten elkaar op twee plekken in de weg:
+
+- **De poort van je set.** Alleen je FT8-programma opent die. GridTracker2 opent de poort alleen als je daar *Rig Control* met *Connect*
+  gebruikt; Log4OM als CAT daar aanstaat. Laat dat uit. Delen via OmniRig, flrig of Hamlib komt later in RigReady.
+- **De berichten van je FT8-programma** (UDP, poort 2237). Normaal kan maar één programma die ontvangen. Gebruik je er één, dan ontvangt
+  dat ze. Gebruik je ze allebei, dan ontvangt GridTracker2 ze en stuurt het gelogde verbindingen via poort 2236 door naar Log4OM.
+
+Onderaan de kaart staat per programma wat je invult. Is een van de twee open als RigReady ernaar kijkt, dan staat dat deel al open. Alleen
+wat openstaat, wordt afgedrukt. Deze gegevens zijn nog niet getest.
 
 ## Vraag of probleem
 

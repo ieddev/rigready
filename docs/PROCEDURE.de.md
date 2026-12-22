@@ -8,6 +8,9 @@ RigReady öffnet sich in einem eigenen Fenster. Geht das nicht, öffnet es sich 
 Startmenü wählen (*RigReady (im Browser)*). Oben rechts wählst du Niederländisch, Englisch oder Deutsch. Hell oder dunkel folgt deinem
 System. Zum Ausprobieren ohne Funkgerät wähle *RigReady (Beispiel ohne Funkgerät)* im Startmenü oder gib unter Linux `rigready --demo` ein.
 
+Auf Linux brauchst du die `.deb`-Datei. Die Windows-Version startet dort manchmal auch, über Wine, findet dein Funkgerät dann aber nicht;
+RigReady meldet das oben im Fenster.
+
 ## 1 Ziel
 
 Wähle zuerst, was du machen willst, und dann mit welchem Programm. In dieser Version: FT8 oder FT4 mit WSJT-X, JTDX, MSHV, WS (früher WSJT-X
@@ -29,6 +32,8 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
 
 - **Port ist belegt:** Schließe das genannte Programm und klicke auf *Erneut suchen*.
 - **Kein Funkgerät gefunden:** Du siehst, was an USB hängt. Prüfe, ob das Gerät eingeschaltet und der Treiber installiert ist.
+- **Ansehen, was wir versucht haben:** jeder Versuch, mit der Antwort deines Funkgeräts oder des Computers. Nützlich zum Mitschicken.
+- **In RigReady selbst ist etwas schiefgegangen:** unser Fehler, nicht dein Funkgerät. Klicke auf *Angaben senden*, dann können wir es beheben.
 - **DigiRig:** RigReady sieht das DigiRig, kann Geräte daran aber noch nicht einrichten. Ein Gerät, das nur FM kann, ist für FT8 auf den
   üblichen Frequenzen nicht geeignet.
 - **Wahrscheinlich von diesem Gerät:** Windows hat nicht mitgeteilt, zu welchem Gerät die Soundkarte gehört. Es ist die einzige, also stimmt es fast immer.
@@ -62,6 +67,18 @@ MSHV ist anders: Dort füllst du zwei Fenster aus dem Menü *Options* aus, und d
 für JTDX und MSHV stammen aus dem Quellcode dieser Programme und wurden noch nicht mit einem echten Gerät getestet; das steht auch dabei.
 
 Unter Linux heißt der Port zum Beispiel `/dev/ttyUSB0`. Diese Nummer kann sich ändern, wenn du das Kabel neu einsteckst; die Karte nennt deshalb auch den festen Namen.
+
+### GridTracker2 oder Log4OM daneben
+
+Diese Programme kommen sich an zwei Stellen in die Quere:
+
+- **Der Port deines Funkgeräts.** Nur dein FT8-Programm öffnet ihn. GridTracker2 öffnet den Port nur, wenn du dort *Rig Control* mit
+  *Connect* benutzt; Log4OM, wenn CAT dort eingeschaltet ist. Lass das aus. Teilen über OmniRig, flrig oder Hamlib kommt später in RigReady.
+- **Die Meldungen deines FT8-Programms** (UDP, Port 2237). Normalerweise kann nur ein Programm sie empfangen. Benutzt du eines, empfängt
+  dieses sie. Benutzt du beide, empfängt GridTracker2 sie und gibt geloggte Verbindungen über Port 2236 an Log4OM weiter.
+
+Unten auf der Karte steht, was du in jedem Programm einträgst. Ist eines der beiden offen, wenn RigReady nachsieht, ist dieser Teil schon
+aufgeklappt. Nur was aufgeklappt ist, wird gedruckt. Diese Angaben sind noch nicht getestet.
 
 ## Frage oder Problem
 

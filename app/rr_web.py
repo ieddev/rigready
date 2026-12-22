@@ -16,7 +16,9 @@ import time
 import urllib.parse
 import uuid
 
+import companions
 import programs
+import rig_system as system
 import rig_usb as usb
 import rr_report as report
 import rr_text
@@ -45,6 +47,7 @@ class App:
         self.wizard, self.version = wizard, version
         self.token = secrets.token_urlsafe(24)
         self.window = False                                # shown by pywebview, whose bridge needs eval in the page
+        self.wine = system.in_wine()
         self.settings_file = os.path.join(data_folder(), "settings.json")
         try:
             with open(self.settings_file, encoding="utf-8") as f:
@@ -112,6 +115,9 @@ class App:
         langs = "".join(self.button("lang", x.upper(), "lang" + (" on" if x == t.lang else ""), lang=x)
                         for x in rr_text.LANGUAGES)
         demo = f'<div class="demo">{t("demo")}</div>' if w.backend.demo else ""
+        if self.wine:
+            demo += (f'<div class="demo" role="alert">{t("wine")} <a href="{GITHUB}/releases" data-extern target="_blank" rel="noopener">'
+                     f'{t("wine.get")}</a></div>')
         return f"""<!doctype html><html lang="{t.lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{title or "RigReady"}</title>
 <link rel="icon" href="/rigready.svg"><link rel="stylesheet" href="/rigready.css"></head>
@@ -124,8 +130,10 @@ class App:
     # -------------------------------------------------------------- the steps
 
     def step_page(self):
-        step = self.wizard.step
-        return self.page(getattr(self, "page_" + step)(), self.t("step." + step) + " · RigReady", step)
+        step, crash = self.wizard.step, ""
+        if self.wizard.tests.get("crash") and not self.wizard.busy():
+            crash = self.note("bad", f'{self.t("crash")} {self.link_ask(self.t("crash.send"), "problem")}', "alert")
+        return self.page(crash + getattr(self, "page_" + step)(), self.t("step." + step) + " · RigReady", step)
 
     @property
     def program(self):
@@ -157,8 +165,11 @@ class App:
         tiles = (self.option(t("link.direct", program=self.program), t("link.direct_sub", program=self.program), "on", t("link.advice"), "good")
                  + self.option("Ham Radio Deluxe", t("link.hrd_sub", program=self.program), "off", later)
                  + self.option(t("link.other"), t("link.other_sub"), "off", later))
-        note = (self.note("warn", t("link.running", programs=t.names(w.programs))) if w.programs
-                else self.note("good", t("link.free")))
+        close = [p for p in w.programs if p != companions.GRIDTRACKER]
+        note = self.note("warn", t("link.running", programs=t.names(close))) if close else ""
+        if companions.GRIDTRACKER in w.programs:             # may stay open, it usually leaves the port alone
+            note += self.note("info", t("link.gridtracker"))
+        note = note or self.note("good", t("link.free"))
         return (f'<h1>{t("link.title")}</h1><p class="sub">{t("link.sub")}</p><div class="tiles three">{tiles}</div>{note}'
                 + self.foot("goal", self.next("find")))
 
@@ -179,7 +190,8 @@ class App:
     def busy_note(self, port, programs):
         t = self.t
         who = t("busy.by", who=t.names(programs)) if programs else t("busy.unknown")
-        return self.note("bad", f'<b>{t("busy.title", port=usb.short_port(port))}.</b> {who} {t("busy.do")}', "alert")
+        grid = " " + t("busy.gridtracker") if companions.GRIDTRACKER in (programs or ()) else ""
+        return self.note("bad", f'<b>{t("busy.title", port=usb.short_port(port))}.</b> {who} {t("busy.do")}{grid}', "alert")
 
     def page_find(self):
         t, w = self.t, self.wizard
@@ -202,7 +214,8 @@ class App:
             if sys.platform == "win32" and not silent and not digirig:
                 text += " " + t("find.none_driver")
             why = "" if blocked else f'<p class="sub">{text}</p>'
-            return (f'<h1>{t("find.none")}</h1>{why}{self.events()}{seen}'
+            log = f'<details><summary>{t("find.log")}</summary><pre>{e(self.attachment())}</pre></details>'
+            return (f'<h1>{t("find.none")}</h1>{why}{self.events()}{seen}{log}'
                     + self.foot("link", self.link_ask(t("find.help"), "problem"), self.button("search", t("find.again"))))
         r = w.rig
         choice = ""
@@ -334,12 +347,27 @@ class App:
         own = f"card.{name}.{self.wizard.program}"
         return self.t(own if self.t.has(own) else "card." + name, program=self.program, **values)
 
+    @staticmethod
+    def values(fields):
+        return '<table class="values">' + "".join(f'<tr><td>{e(f)}</td><td><b>{e(v)}</b></td></tr>' for f, v in fields) + "</table>"
+
+    def companions(self):
+        """The card: how to run GridTracker2 and Log4OM next to the program. What is open now is unfolded."""
+        t, now = self.t, companions.in_use(self.wizard.programs)
+        where, fields = companions.sender(self.wizard.program)
+        setups = "".join(
+            f'<details{" open" if key == now else ""}><summary>{t("with." + key)}</summary><p>{t("with." + key + "_sub")}</p>'
+            + "".join(f'<h3>{e(place)}</h3>{self.values(rows)}' for place, rows in parts) + "</details>"
+            for key, parts in companions.SETUPS.items())
+        return (f'<section class="card with"><h2>{t("with.title")}</h2><p>{t("with.port", program=self.program)}</p>'
+                f'<p>{t("with.messages", program=self.program)}</p><h3>{self.program}: {e(where)}</h3>{self.values(fields)}'
+                f'{setups}<p class="hint">{t("with.source")}</p></section>')
+
     def page_card(self):
         t, w = self.t, self.wizard
         parts = ""
         for tab, fields in programs.settings(w.program, w.rig):
-            rows = "".join(f'<tr><td>{e(f)}</td><td><b>{e(v)}</b></td></tr>' for f, v in fields)
-            parts += f'<section><h2>{self.card_text("tab", tab=tab)}</h2><table class="values">{rows}</table></section>'
+            parts += f'<section><h2>{self.card_text("tab", tab=tab)}</h2>{self.values(fields)}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo:
             parts += self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
         if w.rig["port"].startswith("/dev/serial/"):
@@ -355,6 +383,7 @@ class App:
         return (f'<h1>{t("card.title", program=self.program)}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, FT8. {self.card_text("sub")}</p>{notes}'
                 f'<div class="sheet">{parts}</div><p class="hint">{t("card.rest")}</p>{source}'
                 f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
+                + self.companions()
                 + self.foot("test", self.button("restart", t("card.restart"), "second"),
                             f'<button type="button" class="primary" data-print>{t("card.print")}</button>'))
 

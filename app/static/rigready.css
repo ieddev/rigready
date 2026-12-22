@@ -148,6 +148,11 @@ textarea { resize: vertical; }
 .two .field { margin-top: 0; }
 .tick { display: flex; gap: .6rem; align-items: flex-start; margin: .2rem 0 1rem; cursor: pointer; }
 .tick input { width: 20px; height: 20px; margin: .15rem 0 0; flex: none; accent-color: var(--accent); }
+.card + .with { margin-top: 1.2rem; }
+.with td:last-child { overflow-wrap: normal; word-break: normal; white-space: nowrap; }
+.with h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
+.with details { border-top: 1px solid var(--line); margin: 0; padding: .8rem 0; }
+.with .values + details { margin-top: 1.2rem; }
 details { margin: .3rem 0; }
 summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 pre { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: .9rem; overflow: auto; max-height: 340px; font-size: .85rem; }

@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "app"), os.path.join(HERE, "..", "common")]
 os.environ["RIGREADY_FOLDER"] = tempfile.mkdtemp()
 
+import companions  # noqa: E402
 import program_wsjtx as wsjtx  # noqa: E402
 import programs  # noqa: E402
 import rr_backend  # noqa: E402
@@ -175,6 +176,26 @@ class TestBusy(Site):
         self.assertIn("Gevonden", self.page())
 
 
+class TestCrash(Site):
+    def test_own_mistake_is_not_no_transceiver(self):
+        find = self.wizard.backend.find
+        self.wizard.backend.find = mock.Mock(side_effect=PermissionError(13, "Permission denied"))
+        self.choose()
+        self.do("go", step="link")
+        self.do("go", step="find")
+        with mock.patch("traceback.print_exc"):
+            self.do("search")
+            page = self.page()
+        self.assertIn("Er ging iets mis in RigReady zelf", page)
+        self.assertNotIn("Geen set gevonden", page)
+        self.assertIn("PermissionError", self.page("/ask?kind=problem"))
+        self.wizard.backend.find = find
+        self.do("search")
+        page = self.page()
+        self.assertIn("Gevonden", page)
+        self.assertNotIn("Er ging iets mis", page)
+
+
 class TestSafety(Site):
     def test_only_with_token_and_own_host(self):
         self.until_test()
@@ -271,8 +292,9 @@ class TestPrograms(unittest.TestCase):
         system = wsjtx.system
         paths = {1: r"C:\WSJT\wsjtz\bin\wsjtx.exe", 2: r"C:\WSJT\wsjtx\bin\wsjtx.exe"}
         with mock.patch.object(system.sys, "platform", "win32"), mock.patch.object(system, "_win_process_path", paths.get), \
-                mock.patch.object(system, "_win_processes", return_value=[(1, "wsjtx"), (2, "wsjtx"), (3, "ws"), (4, "notepad"), (5, "MSHV_WIN64")]):
-            self.assertEqual(system.running_programs(), ["WSJT-Z", "WSJT-X", "WS", "MSHV"])
+                mock.patch.object(system, "_win_processes", return_value=[(1, "wsjtx"), (2, "wsjtx"), (3, "ws"), (4, "notepad"), (5, "MSHV_WIN64"),
+                                                                          (6, "GridTracker2"), (7, "GridTracker2"), (8, "L4ONG")]):
+            self.assertEqual(system.running_programs(), ["WSJT-Z", "WSJT-X", "WS", "MSHV", "GridTracker2", "Log4OM"])
 
     @unittest.skipUnless(sys.platform == "win32", "reads the registry of Windows")
     def test_looks_in_the_real_registry(self):
@@ -318,6 +340,52 @@ class TestCards(Site):
             self.wizard.reset()
 
 
+class TestWine(Site):
+    def test_points_to_the_linux_version(self):
+        self.assertNotIn("Naar de Linux-versie", self.page())      # also on real Windows, see tests.yml
+        self.app.wine = True
+        self.assertIn("Naar de Linux-versie", self.page())
+        self.assertIn("releases", self.page("/ask"))
+
+    def test_only_wine_has_the_function(self):
+        system = wsjtx.system
+        for ntdll, wine in ((mock.Mock(spec=["wine_get_version"]), True), (mock.Mock(spec=[]), False)):
+            with mock.patch.object(system.sys, "platform", "win32"), mock.patch("ctypes.WinDLL", return_value=ntdll, create=True):
+                self.assertEqual(system.in_wine(), wine)
+
+
+class TestCompanions(Site):
+    def test_gridtracker_may_stay_open(self):
+        self.wizard.backend.programs = lambda: ["GridTracker2"]
+        self.choose()
+        self.do("go", step="link")
+        page = self.page()
+        self.assertIn("GridTracker2 is ook open", page)
+        self.assertNotIn("Nu open", page)
+        self.wizard.backend.programs = lambda: ["Log4OM", "GridTracker2"]
+        self.do("go", step="goal")
+        self.do("go", step="link")
+        self.assertIn("Nu open: Log4OM.", self.page())
+
+    def test_card_unfolds_what_is_open(self):
+        self.until_test()
+        self.do("go", step="card")
+        for running, key in (([], ""), (["GridTracker2"], "gridtracker"), (["Log4OM"], "log4om"), (["GridTracker2", "Log4OM"], "both")):
+            self.wizard.programs = running
+            page = self.page()
+            self.assertEqual(companions.in_use(running), key)
+            self.assertEqual(page.count("<details open>"), 1 if key else 0)
+            if key:
+                self.assertIn(f"<details open><summary>{self.app.t('with.' + key)}", page)
+
+    def test_one_receiver_per_port(self):
+        for key, parts in companions.SETUPS.items():
+            receivers = [dict(rows).get("Port") or dict(rows).get("UDP Inbound, Port") for place, rows in parts
+                         if "Receive" in place or "Connections" in place]
+            self.assertEqual(len(receivers), len(set(receivers)), key)
+            self.assertIn(dict(companions.sender("wsjtx")[1])["UDP Server port number"], receivers)
+
+
 class TestDigirig(Site):
     def test_says_what_it_sees(self):
         name = "usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_9855-if00-port0"
@@ -330,8 +398,9 @@ class TestDigirig(Site):
         self.wait()
         page = self.page()
         self.assertIn("We zien je DigiRig", page)
+        self.assertIn("Bekijk wat we geprobeerd hebben", page)
         self.assertNotIn("geen enkele set", page)
-        self.assertNotIn("Windows", page)
+        self.assertNotIn(self.app.t("find.none_driver"), page)      # the driver is not the problem
 
 
 if __name__ == "__main__":

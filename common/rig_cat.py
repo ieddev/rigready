@@ -267,6 +267,8 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
                 break
             if re.search(r"denied|permission|busy", result["detail"], re.I):
                 busy = system.port_busy(port)             # opened by another program while searching
+                if busy is None and re.search(r"resource busy", result["detail"], re.I):
+                    busy = []                             # Linux: by a program of another user, so we cannot see which
                 if busy is not None:
                     events.append({"code": "port_busy", "port": port, "programs": busy})
                     break

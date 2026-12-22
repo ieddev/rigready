@@ -8,6 +8,9 @@ RigReady opens in its own window. If that is not possible it opens in the browse
 Start menu (*RigReady (in the browser)*). Choose Dutch, English or German at the top right. Light or dark follows your system. To
 look around without a transceiver, choose *RigReady (example without a rig)* in the Start menu, or type `rigready --demo` on Linux.
 
+On Linux you need the `.deb` file. The Windows version sometimes starts there too, through Wine, but then it cannot find your transceiver;
+RigReady says so at the top of the screen.
+
 ## 1 Goal
 
 First choose what you want to do, then with which program. In this version: FT8 or FT4 with WSJT-X, JTDX, MSHV,
@@ -28,6 +31,8 @@ speed and the sound card. If there are more transceivers, you choose one.
 
 - **Port is in use:** close the program that is named and click *Search again*.
 - **No transceiver found:** you see what is on USB. Check that the transceiver is on and that the driver is installed.
+- **See what we tried:** every attempt, with the answer of your transceiver or the computer. Useful to send along.
+- **Something went wrong in RigReady itself:** our mistake, not your transceiver. Click *Send the details* so we can fix it.
 - **DigiRig:** RigReady sees the DigiRig, but cannot set up rigs connected to it yet. An FM-only rig is not suitable for FT8 on the
   usual frequencies.
 - **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.
@@ -61,6 +66,18 @@ MSHV is different: there you fill in two windows from the menu *Options*, and th
 and MSHV come from the source code of those programs and have not been tested with a real transceiver yet; the card says so too.
 
 On Linux the port is called `/dev/ttyUSB0`, for example. That number can change when you plug the cable in again, so the card also gives the fixed name.
+
+### Using GridTracker2 or Log4OM as well
+
+These programs get in each other's way in two places:
+
+- **The port of your transceiver.** Only your FT8 program opens it. GridTracker2 opens the port only if you use its *Rig Control* with
+  *Connect*; Log4OM does if CAT is on there. Leave that off. Sharing through OmniRig, flrig or Hamlib will come to RigReady later.
+- **The messages of your FT8 program** (UDP, port 2237). Normally only one program can receive them. If you use one, that one receives
+  them. If you use both, GridTracker2 receives them and passes logged contacts on to Log4OM through port 2236.
+
+The bottom of the card shows what to enter in each program. If one of the two is open when RigReady looks, that part is already unfolded.
+Only what is unfolded is printed. These settings have not been tested yet.
 
 ## Question or problem
 
