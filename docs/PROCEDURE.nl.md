@@ -62,8 +62,8 @@ Je mag tests overslaan. De kaart zegt dan wat nog niet getest is.
 De kaart gebruikt dezelfde woorden als het programma dat je koos (*File*, *Settings*). De meeste waarden kies je daar uit een lijst. Met *Afdrukken of bewaren
 als PDF* bewaar je de kaart. Sluit RigReady voordat je in je programma op *Test CAT* klikt.
 
-MSHV werkt anders: daar vul je twee schermen uit het menu *Options* in, en de volgorde telt. De poort kies je als laatste. De kaarten voor
-JTDX en MSHV komen uit de broncode van die programma's en zijn nog niet met een echte set getest; dat staat er ook bij.
+MSHV werkt anders: daar vul je twee schermen uit het menu *Options* in, en de volgorde telt. De poort kies je als laatste. De kaart voor
+MSHV komt uit de broncode van dat programma en is nog niet met een echte set getest; dat staat er ook bij.
 
 Op Linux heet de poort bijvoorbeeld `/dev/ttyUSB0`. Dat nummer kan veranderen als je de kabel opnieuw aansluit; de kaart noemt daarom ook de vaste naam.
 

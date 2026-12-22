@@ -42,9 +42,9 @@
      ],
      "verified": true,
      "why": {
-      "nl": "WSJT-X laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
-      "en": "WSJT-X makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
-      "de": "WSJT-X schaltet das Funkgerät über CAT auf Senden. Mit einer anderen Einstellung kann es senden, sobald ein Programm den COM-Port öffnet."
+      "nl": "{program} laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
+      "en": "{program} makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
+      "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit einer anderen Einstellung kann es senden, sobald ein Programm den COM-Port öffnet."
      }
     },
     {
@@ -136,9 +136,9 @@
      ],
      "verified": true,
      "why": {
-      "nl": "WSJT-X laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
-      "en": "WSJT-X makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
-      "de": "WSJT-X schaltet das Funkgerät über CAT auf Senden. Mit einer anderen Einstellung kann es senden, sobald ein Programm den COM-Port öffnet."
+      "nl": "{program} laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
+      "en": "{program} makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
+      "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit einer anderen Einstellung kann es senden, sobald ein Programm den COM-Port öffnet."
      }
     },
     {
@@ -255,9 +255,9 @@
     }
    ],
    "note": {
-    "nl": "Hamlib, dat ook in WSJT-X zit, zet bij deze set zelf menu 032 CAT TOT op 100 ms. Dat is goed zo.",
-    "en": "Hamlib, which is also inside WSJT-X, sets menu 032 CAT TOT of this transceiver to 100 ms by itself. That is fine.",
-    "de": "Hamlib, das auch in WSJT-X steckt, stellt bei diesem Gerät das Menü 032 CAT TOT selbst auf 100 ms. Das ist in Ordnung."
+    "nl": "Hamlib, waarmee RigReady je set bestuurt, zet bij deze set zelf menu 032 CAT TOT op 100 ms. Dat is goed zo.",
+    "en": "Hamlib, which RigReady uses to control your transceiver, sets menu 032 CAT TOT of this transceiver to 100 ms by itself. That is fine.",
+    "de": "Hamlib, womit RigReady dein Funkgerät steuert, stellt bei diesem Gerät das Menü 032 CAT TOT selbst auf 100 ms. Das ist in Ordnung."
    }
   }
  ]

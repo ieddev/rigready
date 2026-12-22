@@ -268,7 +268,7 @@ class App:
             source = "" if c["verified"] else f' <span class="source">{t("menus.manual")}</span>'
             manual |= not c["verified"]
             path = f'<small class="path">{e(c["path"])}</small>' if c["path"] else ""
-            rows += (f'<tr class="{st}"><td>{path}<b>{e(c["name"])}</b>{source}<small>{t.pick(c["why"])}</small></td>'
+            rows += (f'<tr class="{st}"><td>{path}<b>{e(c["name"])}</b>{source}<small>{t.pick(c["why"], self.program)}</small></td>'
                      f'<td data-label="{t("menus.wanted")}">{e(c["wanted"]) or t("menus.any")}</td>'
                      f'<td data-label="{t("menus.now")}">{e(c["value"]) or "–"}</td><td>{mark}</td></tr>')
         table = (f'<table class="menus"><tr><th>{t("menus.menu")}</th><th>{t("menus.wanted")}</th><th>{t("menus.now")}</th>'

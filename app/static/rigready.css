@@ -85,9 +85,11 @@ label.tile:hover, button.tile:hover { border-color: var(--accent); }
 table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line);
   border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
 th, td { text-align: left; vertical-align: top; padding: .7rem 1.05rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th, td:first-child { overflow-wrap: break-word; }
 th { font-size: .88rem; font-weight: 600; color: var(--soft); }
 tr:last-child td { border-bottom: 0; }
-.state { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; color: var(--soft); }
+.state { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; color: var(--soft); overflow-wrap: break-word; }
+.menus .state { white-space: nowrap; }
 .state.good { color: var(--good); }
 .state.warn { color: var(--warn); }
 .menus td:first-child { width: 52%; }
@@ -164,9 +166,12 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
   .three, .tests { grid-template-columns: 1fr; }
   nav span { display: none; }
   nav .now span { display: inline; }
+  .menus td:first-child { width: 40%; }
 }
 @media (max-width: 560px) {
   header, nav ol, main { padding-left: 1rem; padding-right: 1rem; }
+  nav ol { gap: 0; }
+  .step { padding: .15rem 0; }
   .two { grid-template-columns: 1fr; gap: 0; }
   th, td { padding: .6rem .7rem; }
   .menus, .menus tbody { display: block; }

@@ -176,6 +176,24 @@ class TestBusy(Site):
         self.assertIn("Gevonden", self.page())
 
 
+class TestMenus(Site):
+    demo = "ic7300"
+
+    def test_explanation_names_the_chosen_program(self):
+        for program, name in (("jtdx", "JTDX"), ("mshv", "MSHV")):
+            self.choose(program)
+            for step in ("link", "find"):
+                self.do("go", step=step)
+            self.do("search")
+            self.wait()
+            self.do("go", step="menus")
+            page = self.page()
+            self.assertIn(f"{name} laat de set zenden via CAT", page)
+            self.assertNotIn("WSJT-X", page)
+            self.assertNotIn("{program}", page)
+            self.wizard.reset()
+
+
 class TestCrash(Site):
     def test_own_mistake_is_not_no_transceiver(self):
         find = self.wizard.backend.find

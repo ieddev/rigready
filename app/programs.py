@@ -16,7 +16,7 @@ import rig_system as system
 # WS was called WSJT-X Improved until version 3.2.
 PROGRAMS = {
     "wsjtx": {"name": "WSJT-X", "download": "https://wsjt.sourceforge.io/wsjtx.html", "family": wsjtx, "tested": True},
-    "jtdx": {"name": "JTDX", "download": "https://sourceforge.net/projects/jtdx/", "family": wsjtx, "tested": False},
+    "jtdx": {"name": "JTDX", "download": "https://sourceforge.net/projects/jtdx/", "family": wsjtx, "tested": True},
     "mshv": {"name": "MSHV", "download": "https://sourceforge.net/projects/mshv/", "family": mshv, "tested": False},
     "ws": {"name": "WS", "download": "https://wsjt-x-improved.sourceforge.io/", "family": wsjtx, "tested": True},
     "wsjtz": {"name": "WSJT-Z", "download": "https://github.com/sq9fve/wsjt-z/releases", "family": wsjtx, "tested": True},

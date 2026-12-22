@@ -62,8 +62,8 @@ You may skip tests. The card then says what has not been tested yet.
 The card uses the same words as the program you chose (*File*, *Settings*). Most values are chosen from a list there. *Print or save as PDF* keeps the card. Close RigReady before
 you click *Test CAT* in your program.
 
-MSHV is different: there you fill in two windows from the menu *Options*, and the order matters. Choose the port last. The cards for JTDX
-and MSHV come from the source code of those programs and have not been tested with a real transceiver yet; the card says so too.
+MSHV is different: there you fill in two windows from the menu *Options*, and the order matters. Choose the port last. The card for MSHV
+comes from the source code of that program and has not been tested with a real transceiver yet; the card says so too.
 
 On Linux the port is called `/dev/ttyUSB0`, for example. That number can change when you plug the cable in again, so the card also gives the fixed name.
 
