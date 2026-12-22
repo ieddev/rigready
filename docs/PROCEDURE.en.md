@@ -22,6 +22,9 @@ have the program, start it for a moment or simply choose it: the rest works the 
 For **JS8** you choose JS8Call. For **Hell, PSK and RTTY** (and the other digital modes) you choose Fldigi. Your transceiver is then in USB with
 sound from the computer, as for FT8, so RigReady checks the same menus.
 
+For **KOGGE** you choose KOGGE Chat, a program to chat in free text. It only exists for Windows and is still a beta. RigReady checks the same menus for it as
+for FT8. The version number in the name of the file changes, so the link goes to the download page.
+
 For **SSTV** you choose MMSSTV or YONIQ on Windows, and QSSTV on Linux. YONIQ is usually installed over MMSSTV; RigReady
 then only sees YONIQ. If you choose another goal, the transceiver that was found stays, but you start again at the menus and the tests,
 because those differ per goal.
@@ -43,6 +46,8 @@ search.
 
 **JS8Call** can go through HRD too. **Fldigi** cannot, but it can go through **flrig**. Choose that if you already use flrig; otherwise *Only Fldigi* is
 simpler. Keep flrig closed until the last page.
+
+**KOGGE Chat** cannot go through HRD: it controls the transceiver itself and keeps the COM port occupied as long as it runs. Close it before you search.
 
 **MMSSTV** can go through HRD too. **YONIQ** cannot: it controls the transceiver through OmniRig, and OmniRig wants the port for itself. So do
 not use OmniRig and HRD at the same time.
@@ -92,6 +97,20 @@ many people use RigReady. *About* shows which list you have.
    tick the box, the transceiver is in the right mode, the frequency is in an amateur band and there is a sound card. The command to stop is
    given beforehand, so the transceiver also stops if RigReady is closed halfway. If RigReady says it is not sure that the transceiver has
    stopped, look at the transceiver and switch it off if necessary.
+
+### Audio enhancements in Windows
+
+Windows can process the sound itself. That is meant for speech and music, and it can make the signal of your transceiver very soft or remove it. Switch it
+off for the sound card of your transceiver, for the input (receive) and for the output (transmit):
+
+- **Windows 11:** *Settings*, *System*, *Sound*. Under *Input*, click the sound card of your transceiver, often *USB Audio CODEC*, and set *Audio enhancements* to
+  off. Do the same under *Output*.
+- **Windows 10 and 11:** press Windows+R, type `mmsys.cpl` and press Enter. On the tab *Recording*, double-click the sound card of your transceiver. On the tab
+  *Enhancements* or *Advanced*, switch the enhancements off. Do the same on the tab *Playback*. If there is no such choice, this card has no enhancements.
+
+Then test again. RigReady does not change this setting itself.
+
+### Skipping tests
 
 You may skip tests. The card then says what has not been tested yet.
 
@@ -158,6 +177,23 @@ flrig is a free program by the same maker. It holds the port of your transceiver
 the IC-7300 and menu 142 of the FT-991A. RigReady never does that. If you use VOX, check those settings afterwards.
 
 The cards for Fldigi and flrig were tried with a simulated IC-7300 and FT-991A, not yet with a real transceiver.
+
+### KOGGE Chat
+
+Everything is in the settings (*Instellingen*), under *Transceiver* and *Audio*. The names here and on the card are the Dutch ones.
+
+- **Merk and Model** (brand and model) come first; KOGGE Chat then fills in part of the rest itself. If your transceiver is not there, it can go through
+  Hamlib (rigctld). RigReady does not help with that yet.
+- **COM-poort, Baudrate and CI-V-adres** (Icom only) you copy from the card. The card shows the CI-V address from the factory, 94 for the IC-7300 and A2 for the
+  IC-9700. If you changed it on your transceiver, enter that address.
+- **PTT-methode** on CAT makes the transceiver transmit through the USB cable.
+- **Audio-ingang and Audio-uitgang** (input and output) are the sound card of your transceiver, not that of your laptop.
+- **Mode:** set your transceiver to USB-D or DATA-USB on every band, also on 2 m and 70 cm.
+- **Frequencies:** among others 3.581, 7.051, 10.133, 14.083, 28.083, 50.320, 144.180 and 432.070 MHz. You transmit 1000 to 1480 Hz above that.
+- **Power:** start with 5 to 10 watts.
+
+The file with the settings of KOGGE Chat may hold passwords. RigReady does not open that file; you enter everything yourself. The maker of KOGGE Chat tested it
+with the IC-7300 and the IC-9700. The card of RigReady has not been tested with a real transceiver yet.
 
 ### SSTV with MMSSTV
 

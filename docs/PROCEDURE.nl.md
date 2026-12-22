@@ -22,6 +22,9 @@ terwijl je het programma wel hebt, start het dan even of kies het gewoon: de res
 Voor **JS8** kies je JS8Call. Voor **Hell, PSK en RTTY** (en de andere digitale modes) kies je Fldigi. Je set staat daarvoor net als bij FT8 in
 USB met geluid van de computer, dus RigReady kijkt dezelfde menu's na.
 
+Voor **KOGGE** kies je KOGGE Chat, een programma om met vrije tekst te chatten. Het bestaat alleen voor Windows en is nog een bèta. Ook hiervoor kijkt
+RigReady dezelfde menu's na als voor FT8. Het versienummer in de naam van het bestand verandert, daarom gaat de link naar de downloadpagina.
+
 Voor **SSTV** kies je op Windows MMSSTV of YONIQ, en op Linux QSSTV. YONIQ wordt meestal over MMSSTV heen
 geïnstalleerd. RigReady ziet dan alleen YONIQ. Kies je een ander doel, dan blijft de gevonden set staan, maar begin je weer bij de menu's
 en de tests: die zijn per doel anders.
@@ -42,6 +45,8 @@ laatste pagina open je HRD.
 
 **JS8Call** kan ook via HRD. **Fldigi** niet, maar wel via **flrig**. Kies dat als je flrig al gebruikt; anders is *Alleen Fldigi* eenvoudiger.
 Houd flrig dicht tot de laatste pagina.
+
+**KOGGE Chat** kan niet via HRD: het bestuurt de set zelf en houdt de COM-poort bezet zolang het draait. Sluit het voordat je zoekt.
 
 **MMSSTV** kan ook via HRD. **YONIQ** niet: dat bestuurt de set via OmniRig, en OmniRig wil de poort voor zichzelf. Gebruik dus niet OmniRig en
 HRD tegelijk.
@@ -91,6 +96,20 @@ Linux en een willekeurig nummer mee, om te tellen hoeveel mensen RigReady gebrui
    de set in de goede mode staat, de frequentie in een amateurband ligt en er een geluidskaart is. De opdracht om te stoppen wordt
    vooraf al meegegeven, dus de set stopt ook als RigReady halverwege wordt afgesloten. Zie je de melding dat we niet zeker weten of
    de set gestopt is, kijk dan op de set en zet hem zo nodig uit.
+
+### Audioverbeteringen in Windows
+
+Windows kan het geluid zelf bewerken. Dat is bedoeld voor spraak en muziek en kan het signaal van je set heel zacht maken of laten wegvallen. Zet het
+uit voor de geluidskaart van je set, bij de invoer (ontvangen) en bij de uitvoer (zenden):
+
+- **Windows 11:** *Instellingen*, *Systeem*, *Geluid*. Klik bij *Invoer* op de geluidskaart van je set, vaak *USB Audio CODEC*, en zet *Audioverbeteringen* op
+  uit. Doe bij *Uitvoer* hetzelfde.
+- **Windows 10 en 11:** druk op Windows+R, typ `mmsys.cpl` en druk op Enter. Dubbelklik op het tabblad *Opnemen* op de geluidskaart van je set. Zet op het tabblad
+  *Verbeteringen* of *Geavanceerd* de verbeteringen uit. Doe op het tabblad *Afspelen* hetzelfde. Zie je zo'n keuze niet, dan heeft deze kaart geen verbeteringen.
+
+Test daarna opnieuw. RigReady verandert deze instelling niet zelf.
+
+### Tests overslaan
 
 Je mag tests overslaan. De kaart zegt dan wat nog niet getest is.
 
@@ -157,6 +176,23 @@ flrig is een gratis programma van dezelfde maker. Het houdt de poort van je set,
 van de IC-7300 en menu 142 van de FT-991A. RigReady doet dat nooit. Gebruik je VOX, kijk die instellingen daarna dan na.
 
 De kaarten voor Fldigi en flrig zijn geprobeerd met een nagebootste IC-7300 en FT-991A, nog niet met een echte set.
+
+### KOGGE Chat
+
+Alles staat in *Instellingen*, bij *Transceiver* en *Audio*.
+
+- **Merk en Model** kies je als eerste; KOGGE Chat vult dan zelf al een deel in. Staat je set er niet bij, dan kan het via Hamlib (rigctld). Daar helpt
+  RigReady nog niet mee.
+- **COM-poort, Baudrate en CI-V-adres** (alleen Icom) neem je over van de kaart. Op de kaart staat het CI-V-adres van de fabriek, 94 voor de IC-7300 en A2
+  voor de IC-9700. Heb je het op je set veranderd, vul dan dat adres in.
+- **PTT-methode** op CAT laat de set zenden via de USB-kabel.
+- **Audio-ingang en Audio-uitgang** zijn de geluidskaart van je set, niet die van je laptop.
+- **Mode:** zet je set op USB-D of DATA-USB, op alle banden, ook op 2 m en 70 cm.
+- **Frequenties:** onder meer 3,581, 7,051, 10,133, 14,083, 28,083, 50,320, 144,180 en 432,070 MHz. Je zendt 1000 tot 1480 Hz daarboven.
+- **Vermogen:** begin met 5 tot 10 watt.
+
+In het bestand met instellingen van KOGGE Chat kunnen wachtwoorden staan. RigReady opent dat bestand niet; je vult alles zelf in. De maker van KOGGE Chat
+heeft het getest met de IC-7300 en de IC-9700. De kaart van RigReady is nog niet met een echte set getest.
 
 ### SSTV met MMSSTV
 

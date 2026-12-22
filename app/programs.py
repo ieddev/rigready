@@ -1,7 +1,7 @@
 """
 programs.py - the programs RigReady can help with: their names, whether they are on this computer, and what the user enters
 in them. One file per family does the work: program_wsjtx.py, program_mshv.py, program_sstv.py,
-program_qsstv.py, program_ax25chat.py, program_js8call.py and program_fldigi.py.
+program_qsstv.py, program_ax25chat.py, program_js8call.py, program_fldigi.py and program_kogge.py.
 """
 
 import glob
@@ -12,6 +12,7 @@ import sys
 import program_ax25chat as ax25chat
 import program_fldigi as fldigi
 import program_js8call as js8call
+import program_kogge as kogge
 import program_mshv as mshv
 import program_qsstv as qsstv
 import program_sstv as sstv
@@ -32,15 +33,17 @@ PROGRAMS = {
     "wsjtz": {"goal": "FT8", "name": "WSJT-Z", "download": "https://github.com/sq9fve/wsjt-z/releases", "family": wsjtx, "tested": True},
     "js8call": {"goal": "JS8", "name": "JS8Call", "download": "https://js8call.com/downloads.html", "family": js8call, "tested": False},
     "fldigi": {"goal": "Digi", "name": "Fldigi", "download": "https://sourceforge.net/projects/fldigi/files/fldigi/", "family": fldigi, "tested": False},
+    "koggechat": {"goal": "Kogge", "name": "KOGGE Chat", "download": "https://www.koggemode.org/chat.html", "family": kogge, "only": "win32", "tested": False},
     "mmsstv": {"goal": "SSTV", "name": "MMSSTV", "download": "https://hamsoft.ca/pages/mmsstv.php", "family": sstv, "only": "win32", "tested": "cat"},
     "yoniq": {"goal": "SSTV", "name": "YONIQ", "download": "https://hamsoft.ca/pages/mmsstv-yoniq.php", "family": sstv, "only": "win32", "tested": "cat"},
     "qsstv": {"goal": "SSTV", "name": "QSSTV", "download": "https://github.com/ON4QZ/QSSTV", "family": qsstv, "only": "linux", "tested": "nocat"},
     "ax25chat": {"goal": "Packet", "name": "AX25Chat", "download": "https://ied.nl/ax25chat/downloads-ax/", "family": ax25chat, "tested": False},
 }
 # Goal -> how the texts call it
-GOALS = {"FT8": "FT8", "JS8": "JS8", "Digi": "Hell, PSK, RTTY", "SSTV": "SSTV", "Packet": "Packet"}
-NO_HRD = {"yoniq", "qsstv", "ax25chat", "fldigi"}     # YONIQ uses OmniRig, and that wants the port for itself; HRD is not there for Linux;
-                                            # AX25Chat only knows Hamlib; Fldigi knows Hamlib and flrig
+GOALS = {"FT8": "FT8", "JS8": "JS8", "Digi": "Hell, PSK, RTTY", "Kogge": "KOGGE", "SSTV": "SSTV", "Packet": "Packet"}
+NO_HRD = {"yoniq", "qsstv", "ax25chat", "fldigi", "koggechat"}     # YONIQ uses OmniRig, and that wants the port for itself; HRD is not there for Linux;
+                                            # AX25Chat only knows Hamlib; Fldigi knows Hamlib and flrig;
+                                            # KOGGE Chat controls the transceiver itself
 
 # Hamlib's names of the modes with sound from the computer -> what the transceiver calls them
 MODE_NAMES = {"Icom": {"PKTUSB": "USB-D", "PKTLSB": "LSB-D", "PKTFM": "FM-D"},
@@ -52,7 +55,7 @@ FAMILY_NAMES = {"PKTFM": "PKT", "PKTUSB": "DIG (USER-U)", "PKTLSB": "DIG (USER-L
 
 def application(goal):
     """Whose menus and mode this goal needs. The name is that of the file in common/data/ and of the server."""
-    return {"JS8": "ft8", "Digi": "ft8"}.get(goal, goal.lower())
+    return {"JS8": "ft8", "Digi": "ft8", "Kogge": "ft8"}.get(goal, goal.lower())
 
 
 def links(program):
@@ -81,7 +84,7 @@ def mode_name(rig, mode):
 # companion wsmap could not. MSHV is a folder without a fixed place on Linux.
 COMMANDS = {"wsjtx": ("wsjtx",), "jtdx": ("jtdx",), "ws": ("ws", "wsmap"), "qsstv": ("qsstv",),
             "ax25chat": ("ax25chat",), "js8call": ("js8call",), "fldigi": ("fldigi",)}
-SHORTCUTS = r"wsjt|jtdx|mshv|^ws\b|sstv|yoniq|ax25chat|js8call|fldigi|gridtracker|log4om|ddac"          # Windows: names of shortcuts that may point to one of the programs
+SHORTCUTS = r"wsjt|jtdx|mshv|^ws\b|sstv|yoniq|ax25chat|js8call|fldigi|kogge|gridtracker|log4om|ddac"          # Windows: names of shortcuts that may point to one of the programs
 
 
 def command(name):
@@ -102,8 +105,8 @@ def installed(running=()):
     drive, program_files = os.environ.get("SystemDrive", "C:") + os.sep, os.environ.get("ProgramFiles", "?")
     paths = windows_programs()
     for path in list(paths):                             # most list their uninstaller; the program is next to it
-        paths += [p for family in (sstv, js8call, fldigi) for p in family.next_to(path) if os.path.isfile(p)] + glob.glob(os.path.join(glob.escape(os.path.dirname(path)), "MSHV_WIN*.exe"))
-    for family in (wsjtx, mshv, sstv, ax25chat, js8call, fldigi):
+        paths += [p for family in (sstv, js8call, fldigi, kogge) for p in family.next_to(path) if os.path.isfile(p)] + glob.glob(os.path.join(glob.escape(os.path.dirname(path)), "MSHV_WIN*.exe"))
+    for family in (wsjtx, mshv, sstv, ax25chat, js8call, fldigi, kogge):
         for pattern in family.places(drive, program_files):
             paths += glob.glob(os.path.join(*pattern))
     return found | {kind(path) for path in paths} - {""}
@@ -111,7 +114,7 @@ def installed(running=()):
 
 def kind(path):
     """The key of PROGRAMS for an .exe, or ''."""
-    return wsjtx.kind(path) or mshv.kind(path) or sstv.kind(path) or ax25chat.kind(path) or js8call.kind(path) or fldigi.kind(path)
+    return wsjtx.kind(path) or mshv.kind(path) or sstv.kind(path) or ax25chat.kind(path) or js8call.kind(path) or fldigi.kind(path) or kogge.kind(path)
 
 
 def settings(program, rig, link="direct", found=None):

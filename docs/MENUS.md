@@ -1,6 +1,6 @@
 # Menu data
 
-`common/data/ft8.json` says which menus matter for FT8, and also for JS8, Hell, PSK and RTTY, per transceiver. No code is needed for a new menu or transceiver whose menus can be
+`common/data/ft8.json` says which menus matter for FT8, and also for JS8, Hell, PSK, RTTY and KOGGE, per transceiver. No code is needed for a new menu or transceiver whose menus can be
 read via CAT.
 
 | Field | Meaning |
