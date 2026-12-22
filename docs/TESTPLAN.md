@@ -38,3 +38,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 |---|---|---|---|---|---|
 | 22-12-2026 | Icom IC-9700 | Windows | niet genoteerd | 0.1 | T1 tot en met T15 goed (PD3PAM) |
 | 22-12-2026 | Icom IC-7300 | Linux | JTDX | 0.3-test1 | Set gevonden, menu gelezen, alles goed doorlopen (PD3PAM) |
+| 22-12-2026 | Icom IC-7300 | Linux | JTDX met GridTracker2 | 0.3 | T18: GridTracker2 herkend, de tip over Rig Control klopt (PD3PAM) |
