@@ -176,7 +176,8 @@ class App:
         later = t("later")
         ft8 = self.button("goal", f'<b>FT8 / FT4</b><small>{t("goal.ft8")}</small>', "tile" + (" on" if w.goal == "FT8" else ""), goal="FT8")
         sstv = self.button("goal", f'<b>SSTV</b><small>{t("goal.sstv")}</small>', "tile" + (" on" if w.goal == "SSTV" else ""), goal="SSTV")
-        goals = (ft8 + sstv + self.option("Packet", t("goal.packet"), "off", later)
+        packet = self.button("goal", f'<b>Packet</b><small>{t("goal.packet")}</small>', "tile" + (" on" if w.goal == "Packet" else ""), goal="Packet")
+        goals = (ft8 + sstv + packet
                  + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
         body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles five">{goals}</div>'
         if w.goal:
@@ -433,6 +434,14 @@ class App:
         return '<table class="values">' + "".join(
             f'<tr><td>{self.t(f[1:]) if f[0] == "@" else e(f)}</td><td><b>{e(v)}</b>{" " + self.t("sstv.type") if f in typed else ""}</td></tr>' for f, v in fields) + "</table>"
 
+    def handy(self):
+        """Under the card: programs that go well with this one, with one sentence on what they do and when."""
+        t, w, tiles = self.t, self.wizard, ""
+        for key, name, url, found in companions.handy(w.programs, bool(w.backend.demo)):
+            get = f'<span class="tag good">{t("goal.installed")}</span>' if found else self.link(url, t("goal.download_link", program=name))
+            tiles += f'<div class="tile"><b>{name}</b><small>{t("with.about_" + key)}</small>{get}</div>'
+        return f'<section class="noprint"><h2>{t("with.handy")}</h2><p class="sub">{t("with.handy_sub")}</p><div class="tiles three handy">{tiles}</div></section>'
+
     def companions(self):
         """The card: how to run GridTracker2 and Log4OM next to the program. What is open now is unfolded."""
         t, now = self.t, companions.in_use(self.wizard.programs)
@@ -506,9 +515,9 @@ class App:
         parts = ""
         for tab, fields in programs.settings(w.program, w.rig, w.link, w.tests.get("hrd")):
             parts += f'<section><h2>{self.own("card.tab", tab=tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
-        if sys.platform != "win32" and w.rig["card"] and not w.backend.demo and w.program != "qsstv":
+        if sys.platform != "win32" and w.rig["card"] and not w.backend.demo and w.program not in ("qsstv", "ax25chat"):
             parts += self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
-        if w.rig["port"].startswith("/dev/serial/") and not through:
+        if w.rig["port"].startswith("/dev/serial/") and not through and w.program != "ax25chat":
             parts += self.note("info", t("card.linux_port", port=usb.short_port(w.rig["port"]), fixed=w.rig["port"]))
         open_ = [t.plain("test." + n) for n, ok in (
             ("control", self.without_cat() or "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") == "good"),
@@ -520,16 +529,18 @@ class App:
             notes += self.note("info", f'{t("sstv.omnirig", program=self.program)} {self.link(OMNIRIG, t("sstv.omnirig_get"))}')
         if w.goal == "SSTV" and not through and w.program == "mmsstv" and not self.without_cat() and not programs.sstv.radio_command(w.rig):
             notes += self.note("warn", t("sstv.no_commands", program=self.program, name=w.rig["name"]))
+        if w.program == "ax25chat" and not programs.ax25chat.knows(w.rig):
+            notes += self.note("warn", t("packet.unknown_rig", program=self.program, name=w.rig["name"]))
         if type_baud:
             notes += self.note("warn", t("sstv.type_baud", program=self.program, baud=w.rig["baud"]))
         source = (self.note("info", self.own("hrd.untested")) if through else
                   "" if programs.PROGRAMS[w.program]["tested"] in (True, "nocat" if self.without_cat() else "cat") else self.note("info", t("card.from_source", program=self.program)))
         names = {x: self.mode_name(m) for x, m in (("lsb", "PKTLSB"), ("usb", "PKTUSB"), ("fm", "PKTFM"))}
         last = "".join(f"<li>{self.own('card.last' + n, **names)}</li>" for n in "123")
-        return (f'<h1>{t("card.title", program=self.program)}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {w.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'
+        return (f'<h1>{self.own("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {w.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'
                 f'<div class="sheet">{parts}</div><p class="hint">{self.own("card.rest")}</p>{source}'
                 f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
-                + (self.companions() if w.goal == "FT8" else "")
+                + (self.handy() + self.companions() if w.goal == "FT8" else "")
                 + self.foot("test", self.button("restart", t("card.restart"), "second"),
                             f'<button type="button" class="primary" data-print>{t("card.print")}</button>'))
 

@@ -5,7 +5,10 @@
   {
    "key": "ftm200d",
    "name": "Yaesu FTM-200D",
-   "goals": ["SSTV"],
+   "goals": [
+    "SSTV",
+    "Packet"
+   ],
    "tested_by": "PD3PAM, for packet with AX25Chat and SSTV with QSSTV",
    "checks": [
     {
@@ -21,18 +24,18 @@
      "name": "68 DATA SPEED",
      "wanted": "1200",
      "why": {
-      "nl": "Dan behandelt de set het geluid als gewone spraak, en dat heeft een plaatje nodig.",
-      "en": "Then the transceiver treats the sound like ordinary speech, which is what a picture needs.",
-      "de": "Dann behandelt das Funkgerät den Ton wie normale Sprache, und das braucht ein Bild."
+      "nl": "Dat is nodig voor packet op 1200 baud. Voor een plaatje ook: de set behandelt het geluid dan als gewone spraak.",
+      "en": "Needed for packet at 1200 baud. For a picture too: the transceiver then treats the sound like ordinary speech.",
+      "de": "Das braucht Packet mit 1200 Baud. Ein Bild auch: Das Funkgerät behandelt den Ton dann wie normale Sprache."
      }
     },
     {
      "name": "50 DUAL RCV MODE",
      "wanted": "OFF",
      "why": {
-      "nl": "Anders luistert de set om de beurt naar twee banden en vallen er stukken uit het plaatje.",
-      "en": "Otherwise the transceiver listens to two bands in turn and parts of the picture are lost.",
-      "de": "Sonst hört das Funkgerät abwechselnd auf zwei Bänder, und Teile des Bildes fehlen."
+      "nl": "Anders luistert de set om de beurt naar twee banden. Dan mis je berichten en vallen er stukken uit een plaatje.",
+      "en": "Otherwise the transceiver listens to two bands in turn. Then you miss messages and parts of a picture are lost.",
+      "de": "Sonst hört das Funkgerät abwechselnd auf zwei Bänder. Dann verpasst du Nachrichten und Teile eines Bildes fehlen."
      }
     },
     {
@@ -49,6 +52,84 @@
     "nl": "De volumeknop heeft geen invloed op de DATA-aansluiting. Regel het geluid op de computer.",
     "en": "The volume knob does not affect the DATA jack. Adjust the sound on the computer.",
     "de": "Der Lautstärkeregler wirkt nicht auf die DATA-Buchse. Stelle den Ton am Computer ein."
+   }
+  },
+  {
+   "key": "uv5r",
+   "name": "Baofeng UV-5R",
+   "goals": [
+    "Packet"
+   ],
+   "tested_by": "PD3PAM, for packet with AX25Chat",
+   "checks": [
+    {
+     "name": "5 WN",
+     "wanted": "WIDE",
+     "why": {
+      "nl": "Op smal vervormt het signaal zo dat er niets te lezen valt.",
+      "en": "On narrow the signal is distorted so much that nothing can be read.",
+      "de": "Auf schmal wird das Signal so verzerrt, dass nichts lesbar ist."
+     }
+    },
+    {
+     "name": "3 SAVE",
+     "wanted": "OFF",
+     "why": {
+      "nl": "In de spaarstand mist de set het begin van een bericht.",
+      "en": "When saving power, the transceiver misses the start of a message.",
+      "de": "Im Sparbetrieb verpasst das Gerät den Anfang einer Nachricht."
+     }
+    },
+    {
+     "name": "7 TDR",
+     "wanted": "OFF",
+     "why": {
+      "nl": "Anders springt de set heen en weer tussen A en B.",
+      "en": "Otherwise the transceiver keeps switching between A and B.",
+      "de": "Sonst springt das Gerät zwischen A und B hin und her."
+     }
+    },
+    {
+     "name": "4 VOX",
+     "wanted": "OFF",
+     "why": {
+      "nl": "De DigiRig laat de set zenden.",
+      "en": "The DigiRig keys the transceiver.",
+      "de": "Der DigiRig schaltet das Gerät auf Senden."
+     }
+    },
+    {
+     "name": "11 R-CTCS",
+     "wanted": "OFF",
+     "why": {
+      "nl": "Met een toon op ontvangst blijft de set stil bij packet.",
+      "en": "With a tone set for receiving, the transceiver stays silent on packet.",
+      "de": "Mit einem Ton beim Empfang bleibt das Gerät bei Packet stumm."
+     }
+    },
+    {
+     "name": "12 R-DCS",
+     "wanted": "OFF",
+     "why": {
+      "nl": "Hetzelfde, maar dan voor een digitale code.",
+      "en": "The same, for a digital code.",
+      "de": "Dasselbe, für einen digitalen Code."
+     }
+    },
+    {
+     "name": "0 SQL",
+     "wanted": "1",
+     "why": {
+      "nl": "Dan komen ook zwakke stations binnen.",
+      "en": "Then weak stations come in too.",
+      "de": "Dann kommen auch schwache Stationen herein."
+     }
+    }
+   ],
+   "note": {
+    "nl": "Tik de frequentie in op VFO; een geheugenkanaal kan een toon bevatten. Zet de volumeknop laag: een klein stukje open is genoeg. Zendt de set steeds kort aan en uit, zet het uitvoervolume op de computer dan lager (rond 30%) en doe ferriet om de kabel.",
+    "en": "Enter the frequency in VFO mode; a memory channel may contain a tone. Keep the volume low: slightly open is enough. If the transceiver keeps keying on and off, lower the output volume on the computer (around 30%) and put ferrite on the cable.",
+    "de": "Gib die Frequenz im VFO-Betrieb ein; ein Speicherkanal kann einen Ton enthalten. Stelle die Lautstärke niedrig ein: ein kleines Stück offen genügt. Schaltet das Gerät ständig kurz auf Senden und zurück, stelle die Ausgabelautstärke am Computer niedriger (etwa 30%) und setze Ferrit auf das Kabel."
    }
   }
  ]

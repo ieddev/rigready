@@ -154,6 +154,30 @@ def _linux_processes():
     return out
 
 
+def _is_ax25chat(pid):
+    """Linux: AX25Chat runs as python3; only its command line tells."""
+    try:
+        with open(f"/proc/{pid}/cmdline", encoding="utf-8", errors="replace") as f:
+            return bool(re.search(r"/ax25chat_(venster|pc)\.py\0", f.read(4000)))
+    except OSError:
+        return False
+
+
+def _linux_known(pid, name):
+    """The name of a known CAT program, or None. What AX25Chat started (Direwolf, rigctld) is called AX25Chat."""
+    if name.lower().startswith("python") and _is_ax25chat(pid):
+        return "AX25Chat"
+    if name.lower() in ("direwolf", "rigctld"):
+        try:
+            with open(f"/proc/{pid}/status", encoding="utf-8", errors="replace") as f:
+                parent = re.search(r"^PPid:\s*(\d+)", f.read(), re.M)
+            if parent and _is_ax25chat(parent.group(1)):
+                return "AX25Chat"
+        except OSError:
+            pass
+    return CAT_PROGRAMS.get(name.lower())
+
+
 def _linux_users(port):
     """Linux: [(pid, name)] of processes that have this port open (via /proc/<pid>/fd)."""
     target = os.path.realpath(port)
@@ -178,13 +202,15 @@ def running_programs():
     """Names of the known CAT programs that are running now."""
     names = []
     for pid, name in (_win_processes() if sys.platform == "win32" else _linux_processes()):
-        known = CAT_PROGRAMS.get(name.lower())
+        known = CAT_PROGRAMS.get(name.lower()) if sys.platform == "win32" else _linux_known(pid, name)
         if known == "WSJT-X" and sys.platform == "win32":
             known = wsjtx_kind(_win_process_path(pid))
         if known == "MMSSTV" and sys.platform == "win32":
             known = sstv_kind(_win_process_path(pid))
         if known and pid != os.getpid() and pid not in OWN_PIDS and known not in names:
             names.append(known)
+    if "AX25Chat" in names:                                # it starts these itself, and stops them when it is closed
+        names = [n for n in names if n not in ("Direwolf", "rigctld (Hamlib)")]
     return names
 
 
@@ -256,4 +282,4 @@ def port_busy(port):
             return None
         return running_programs()                          # Windows does not tell who: the known ones running now
     users = [(pid, name) for pid, name in _linux_users(port) if pid != os.getpid() and pid not in OWN_PIDS]
-    return list(dict.fromkeys(CAT_PROGRAMS.get(name.lower(), name) for _, name in users)) or None
+    return list(dict.fromkeys(_linux_known(pid, name) or name for pid, name in users)) or None

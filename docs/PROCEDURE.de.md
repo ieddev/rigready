@@ -24,6 +24,9 @@ Für **SSTV** wählst du unter Windows MMSSTV oder YONIQ und unter Linux QSSTV. 
 installiert; RigReady sieht dann nur YONIQ. Wählst du ein anderes Ziel, bleibt das gefundene Funkgerät stehen, aber du beginnst wieder bei
 den Menüs und Tests: Die sind je Ziel anders.
 
+Für **Packet** (Chat, BBS und APRS) wählst du AX25Chat, unter Windows oder Linux. Es ist nur auf Niederländisch. Hast du es noch nicht, führt ein Link zur
+Downloadseite. AX25Chat auf einem Raspberry Pi richtest du auf dem Pi selbst ein, nicht mit RigReady.
+
 ## 2 Verbindung
 
 Der Port deines Funkgeräts kann nur von einem Programm gleichzeitig benutzt werden. Läuft ein Programm, das den Port belegen kann, zum
@@ -32,6 +35,8 @@ Beispiel Ham Radio Deluxe, dann nennt RigReady es. Schließe es zuerst. RigReady
 **Nur dein FT8-Programm** ist die einfachste Wahl. Benutzt du **Ham Radio Deluxe** (HRD, nur unter Windows), dann behält HRD den Port und
 dein FT8-Programm läuft über HRD. Die Schritte 3 bis 5 macht RigReady trotzdem selbst, bei geschlossenem HRD: So kann es deine Menüs lesen
 und sicher testen. Auf der letzten Seite öffnest du HRD.
+
+**AX25Chat** geht nicht über HRD: Es steuert das Funkgerät selbst, mit Hamlib. Ist AX25Chat noch offen, nennt RigReady es. Schließe es, bevor du suchst.
 
 **MMSSTV** geht auch über HRD. **YONIQ** nicht: Es steuert das Funkgerät über OmniRig, und OmniRig will den Port für sich allein. Benutze also
 OmniRig und HRD nicht gleichzeitig.
@@ -46,13 +51,13 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
 - **Kein Funkgerät gefunden:** Du siehst, was an USB hängt. Prüfe, ob das Gerät eingeschaltet und der Treiber installiert ist.
 - **Ansehen, was wir versucht haben:** jeder Versuch, mit der Antwort deines Funkgeräts oder des Computers. Nützlich zum Mitschicken.
 - **In RigReady selbst ist etwas schiefgegangen:** unser Fehler, nicht dein Funkgerät. Klicke auf *Angaben senden*, dann können wir es beheben.
-- **DigiRig:** RigReady sieht den DigiRig, aber nicht, welches Funkgerät daran hängt. Für SSTV wählst du das Gerät selbst, siehe *Ein Funkgerät ohne
+- **DigiRig:** RigReady sieht den DigiRig, aber nicht, welches Funkgerät daran hängt. Für Packet und SSTV wählst du das Gerät selbst, siehe *Ein Funkgerät ohne
   CAT an einem DigiRig*. Ein Gerät, das nur FM kann, eignet sich nicht für FT8 auf den üblichen Frequenzen.
 - **Wahrscheinlich von diesem Gerät:** Windows hat nicht mitgeteilt, zu welchem Gerät die Soundkarte gehört. Es ist die einzige, also stimmt es fast immer.
 
 ## 4 Menüs
 
-RigReady liest die Menüs aus, die für FT8 oder SSTV wichtig sind. Was geändert werden muss, steht oben in Orange, mit dem Grund dazu. Ändere es am
+RigReady liest die Menüs aus, die für FT8, SSTV oder Packet wichtig sind. Was geändert werden muss, steht oben in Orange, mit dem Grund dazu. Ändere es am
 Gerät und klicke auf *Erneut auslesen*. *Aus dem Handbuch* heißt: noch nicht mit einem echten Gerät verglichen.
 
 RigReady ändert selbst keine Menüs. Eine Ausnahme steckt in Hamlib, dem Hilfsprogramm, das auch WSJT-X benutzt: Beim FT-991 und FT-991A
@@ -61,6 +66,7 @@ stellt es das Menü 032 CAT TOT auf 100 ms.
 ## 5 Testen
 
 1. **Steuerung** liest Frequenz und Betriebsart. Für FT8 muss das Gerät auf USB-D (Icom) oder DATA-USB (Yaesu) stehen.
+   Für Packet ist es FM-D oder DATA-FM auf 2 m und 70 cm (PKT am FT-817, 818, 857 oder 897) und USB-D oder DATA-USB auf KW.
    Für SSTV hängt es vom Band ab: LSB-D oder DATA-LSB auf 80 und 40 Meter, USB-D oder DATA-USB auf den höheren KW-Bändern, und ab 28 MHz
    auch FM-D oder DATA-FM (auf 144,500 MHz üblich).
 2. **Empfangen** hört 10 Sekunden zu. Der Pegel entspricht ungefähr der Anzeige in WSJT-X. 15 bis 70 dB sind gut; etwa 30 dB nur mit Rauschen
@@ -127,14 +133,29 @@ Alles steht unter *Options*, *Configuration*, auf den Reitern *Sound* und *CAT*.
 
 Mit einem FTM-200D an einem DigiRig wurde das getestet (QSSTV 9.5.8), mit einem Funkgerät mit CAT noch nicht.
 
+### Packet mit AX25Chat
+
+AX25Chat hat selbst eine Suche, *Zoek mijn set*, und die findet dasselbe Gerät. Auf der Karte steht, was danach eingetragen ist, damit du vergleichen
+kannst. Klappt die Suche nicht, trage es selbst ein unter *Set*, *Handmatig instellen*.
+
+- **Menüs des FT-991 und FT-991A:** 074, 075, 077 und 079 sind für 2 m und 70 cm. RigReady zeigt sie immer, auch wenn dein Gerät gerade auf KW steht. 062,
+  070, 072 und 073 sind für Packet auf KW.
+- **079 FM PKT MODE** gehört auf 1200. Nur für 9600 Baud stellst du es auf 9600.
+- **Handshake** bleibt auf *Standaard van het model* (Standard des Modells), außer die Karte sagt etwas anderes.
+- **TXDELAY** ist die Zeit in Millisekunden zwischen dem Einschalten des Senders und der Nachricht. 300 passt meistens; das UV-5R braucht 350.
+- **Gerät in AX25Chat unbekannt:** Dann zeigt die Karte nur den Ton, mit einem Hinweis.
+
+Menüs und Steuerung wurden mit AX25Chat an echten Geräten getestet. Die Karte von RigReady noch nicht.
+
 ### Ein Funkgerät ohne CAT an einem DigiRig
 
 Manche Funkgeräte geben dem Computer keine Antwort. Der DigiRig lässt sie nur senden und gibt den Ton weiter. RigReady findet dann den DigiRig, aber
-nicht das Funkgerät. Wählst du SSTV, gibst du bei der Suche selbst an, welches Gerät es ist. Das geht auch, wenn daneben ein Gerät mit CAT gefunden
+nicht das Funkgerät. Wählst du Packet oder SSTV, gibst du bei der Suche selbst an, welches Gerät es ist. Das geht auch, wenn daneben ein Gerät mit CAT gefunden
 wurde.
 
 - **Yaesu FTM-200D:** RigReady nennt die Menüs, die zählen. Prüfe sie selbst am Gerät. Das wurde mit einem DigiRig für Packet und SSTV
   getestet.
+- **Baofeng UV-5R:** nur für Packet. Auch hier nennt RigReady die Menüs, die zählen, getestet mit einem DigiRig und AX25Chat.
 - **Anderes FM-Funkgerät:** RigReady kennt die Menüs nicht. Stelle das Gerät auf normales FM, schalte Stromsparen und Suchlauf aus und stelle die
   Lautstärke selbst ein.
 - **Testen:** RigReady kann die Frequenz nicht lesen. Prüfe also selbst, ob dein Gerät auf einer freien Amateurfrequenz steht; das bestätigst du mit dem
@@ -158,6 +179,16 @@ Funkgerät, welche Frequenz und Betriebsart es sieht und ob der Knopf *TX* da is
 - **HRD lässt RigReady nicht zu:** Andere Programme kommen über Port 7809 herein. Prüfe, ob HRD Rig Control offen und verbunden ist.
 
 Diese Angaben wurden noch nicht mit einem echten Funkgerät getestet.
+
+### Nützlich dazu
+
+Bei FT8 und FT4 stehen unter der Karte Programme, die gut dazu passen, mit einem Link zum Herunterladen oder *gefunden*, wenn du sie schon hast. Dieser Teil
+wird nicht gedruckt.
+
+- **GridTracker2** zeigt die Stationen auf einer Karte, **Log4OM** ist ein Logbuch. Wie sie neben deinem FT8-Programm laufen, steht weiter unten.
+- **DDAC Exporter** ist für den Dutch Digital Activity Contest: jeden Monat am Mittwochabend von 19 bis 22 Uhr niederländischer Zeit, der erste Mittwoch auf
+  2 m, der zweite auf 70 cm und der dritte auf 23 cm. Danach macht es aus deinem Log die Datei, die du beim ContestRobot der VERON einreichst. Es ist nur
+  auf Niederländisch. Am Funkgerät musst du dafür nichts einstellen.
 
 ### GridTracker2 oder Log4OM daneben
 

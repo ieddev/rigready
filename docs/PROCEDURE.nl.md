@@ -23,6 +23,9 @@ Voor **SSTV** kies je op Windows MMSSTV of YONIQ, en op Linux QSSTV. YONIQ wordt
 geïnstalleerd. RigReady ziet dan alleen YONIQ. Kies je een ander doel, dan blijft de gevonden set staan, maar begin je weer bij de menu's
 en de tests: die zijn per doel anders.
 
+Voor **Packet** (chatten, BBS en APRS) kies je AX25Chat, op Windows of Linux. Heb je het nog niet, dan staat er een link naar de downloadpagina.
+AX25Chat op een Raspberry Pi stel je op de Pi zelf in; daar is RigReady niet voor.
+
 ## 2 Koppeling
 
 De poort van je set kan maar door één programma tegelijk gebruikt worden. Draait er een programma dat de poort kan bezetten, zoals
@@ -31,6 +34,8 @@ Ham Radio Deluxe, dan noemt RigReady het. Sluit dat eerst. RigReady sluit nooit 
 **Alleen je FT8-programma** is de eenvoudigste keuze. Gebruik je **Ham Radio Deluxe** (HRD, alleen op Windows), dan houdt HRD de poort en
 loopt je FT8-programma via HRD. RigReady doet stap 3 tot en met 5 wel zelf, met HRD dicht: zo kan het je menu's lezen en veilig testen. Op de
 laatste pagina open je HRD.
+
+**AX25Chat** kan niet via HRD: het bestuurt de set zelf, met Hamlib. Staat AX25Chat nog open, dan noemt RigReady het. Sluit het voordat je zoekt.
 
 **MMSSTV** kan ook via HRD. **YONIQ** niet: dat bestuurt de set via OmniRig, en OmniRig wil de poort voor zichzelf. Gebruik dus niet OmniRig en
 HRD tegelijk.
@@ -45,13 +50,13 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Geen set gevonden:** je ziet wat er wel op USB zit. Kijk of de set aan staat en of de driver geïnstalleerd is.
 - **Bekijk wat we geprobeerd hebben:** hier staat elke poging, met het antwoord van je set of van de computer. Handig om mee te sturen.
 - **Er ging iets mis in RigReady zelf:** een fout van ons, niet van je set. Klik op *Stuur de gegevens*; dan kunnen we het oplossen.
-- **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor SSTV kies je de set zelf, zie *Een set zonder CAT aan een
+- **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
   DigiRig*. Een set die alleen FM doet, is niet geschikt voor FT8 op de gebruikelijke frequenties.
 - **Waarschijnlijk van deze set:** Windows vertelde niet bij welke set de geluidskaart hoort. Het is de enige, dus het klopt bijna altijd.
 
 ## 4 Menu's
 
-RigReady leest de menu's uit die voor FT8 of SSTV tellen. Wat anders moet, staat bovenaan in oranje, met de reden erbij. Pas het aan op je
+RigReady leest de menu's uit die voor FT8, SSTV of packet tellen. Wat anders moet, staat bovenaan in oranje, met de reden erbij. Pas het aan op je
 set en klik op *Opnieuw uitlezen*. *Uit de handleiding* betekent: nog niet vergeleken met een echte set.
 
 RigReady verandert zelf geen menu's. Eén uitzondering zit in Hamlib, het hulpprogramma dat ook in WSJT-X zit: bij de FT-991 en
@@ -62,6 +67,7 @@ FT-991A zet dat menu 032 CAT TOT op 100 ms.
 1. **Besturing** leest de frequentie en de mode. Voor FT8 moet de set op USB-D (Icom) of DATA-USB (Yaesu) staan.
    Voor SSTV hangt het van de band af: LSB-D of DATA-LSB op 80 en 40 meter, USB-D of DATA-USB op de hogere HF-banden, en vanaf 28 MHz mag
    ook FM-D of DATA-FM (op 144,500 MHz is dat gebruikelijk).
+   Voor packet is het FM-D of DATA-FM op 2 m en 70 cm (PKT op een FT-817, 818, 857 of 897), en USB-D of DATA-USB op HF.
 2. **Ontvangen** luistert 10 seconden. Het niveau is ongeveer dat van de meter in WSJT-X. Van 15 tot 70 dB is goed; rond 30 dB met
    alleen ruis is het mooist.
 3. **Zenden** laat de set 2 seconden zenden met een zachte toon van 1500 Hz, op de frequentie waar hij staat. Dat kan alleen als je het vinkje zet,
@@ -124,12 +130,27 @@ Alles staat in *Options*, *Configuration*, op de tabbladen *Sound* en *CAT*.
 
 Met een FTM-200D aan een DigiRig is dit getest (QSSTV 9.5.8). Met een set met CAT nog niet.
 
+### Packet met AX25Chat
+
+AX25Chat heeft zelf ook *Zoek mijn set*, en dat vindt dezelfde set. Op de kaart staat wat er daarna ingevuld is, zodat je kunt vergelijken. Lukt het
+zoeken niet, vul het dan zelf in bij *Set*, *Handmatig instellen*.
+
+- **Menu's van de FT-991 en FT-991A:** 074, 075, 077 en 079 zijn voor 2 m en 70 cm. RigReady laat ze altijd zien, ook als je set nu op HF staat. 062, 070,
+  072 en 073 zijn voor packet op HF.
+- **079 FM PKT MODE** hoort op 1200. Alleen voor 9600 baud, zoals op 438,175 MHz, zet je hem op 9600.
+- **Handshake** laat je op *Standaard van het model*, tenzij de kaart iets anders zegt.
+- **TXDELAY** is de tijd in milliseconden tussen het indrukken van de zender en het bericht. 300 is meestal goed; de UV-5R heeft 350 nodig.
+- **Set niet bekend in AX25Chat:** dan staat er alleen het geluid op de kaart, met een melding.
+
+De menu's en de besturing zijn met AX25Chat op echte sets getest. De kaart van RigReady nog niet.
+
 ### Een set zonder CAT aan een DigiRig
 
 Sommige sets geven de computer geen antwoord. De DigiRig laat ze alleen zenden en geeft het geluid door. RigReady vindt dan wel de DigiRig, maar
-niet de set. Kies je SSTV, dan wijs je bij *Zoek mijn set* zelf je set aan. Dat kan ook als er daarnaast een set met CAT gevonden is.
+niet de set. Kies je packet of SSTV, dan wijs je bij *Zoek mijn set* zelf je set aan. Dat kan ook als er daarnaast een set met CAT gevonden is.
 
 - **Yaesu FTM-200D:** RigReady noemt de menu's die tellen. Kijk ze zelf na op de set. Dit is met een DigiRig getest voor packet en SSTV.
+- **Baofeng UV-5R:** alleen voor packet. Ook hier noemt RigReady de menu's die tellen, getest met een DigiRig en AX25Chat.
 - **Andere FM-set:** RigReady kent de menu's niet. Zet de set op gewone FM, zet spaarstand en scannen uit, en stel het volume zelf af.
 - **Testen:** RigReady kan de frequentie niet lezen. Kijk dus zelf of je set op een vrije amateurfrequentie staat; dat bevestig je met het vinkje.
   Luister mee op een andere ontvanger en kijk of de set na 2 seconden weer stopt.
@@ -152,6 +173,15 @@ mode het ziet en of de knop *TX* er is. Het vraagt alleen: RigReady zendt en ver
 - **HRD laat RigReady niet toe:** andere programma's komen binnen via poort 7809. Kijk of HRD Rig Control open is en verbonden met je set.
 
 Deze gegevens zijn nog niet met een echte set getest.
+
+### Handig hierbij
+
+Bij FT8 en FT4 staan onder de kaart programma's die er goed bij passen, met een downloadlink of *gevonden* als je ze al hebt. Dit blok wordt niet afgedrukt.
+
+- **GridTracker2** toont de stations op een kaart, **Log4OM** is een logboek. Hoe je ze naast je FT8-programma laat werken, staat hieronder.
+- **DDAC Exporter** is voor de Dutch Digital Activity Contest: elke maand op woensdagavond van 19.00 tot 22.00 uur, de eerste woensdag op 2 m, de tweede
+  op 70 cm en de derde op 23 cm. Na afloop maakt het van je log het bestand dat je inlevert bij de ContestRobot van de VERON. Aan je set hoef je
+  er niets voor in te stellen.
 
 ### GridTracker2 of Log4OM ernaast
 
