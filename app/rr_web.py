@@ -43,6 +43,7 @@ class App:
     def __init__(self, wizard, version="test"):
         self.wizard, self.version = wizard, version
         self.token = secrets.token_urlsafe(24)
+        self.window = False                                # shown by pywebview, whose bridge needs eval in the page
         self.settings_file = os.path.join(data_folder(), "settings.json")
         try:
             with open(self.settings_file, encoding="utf-8") as f:
@@ -430,11 +431,12 @@ def make_server(app, port=0):
 
         def answer(self, body, kind="text/html; charset=utf-8", status=200, **headers):
             data = body if isinstance(body, bytes) else body.encode("utf-8")
+            scripts = "'self' 'unsafe-eval'" if app.window else "'self'"
             self.send_response(status)
             for k, v in {"Content-Type": kind, "Content-Length": str(len(data)), "Cache-Control": "no-store",
                          "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
-                         "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; "
-                                                    "form-action 'self'", **headers}.items():
+                         "Content-Security-Policy": f"default-src 'self'; script-src {scripts}; style-src 'self' 'unsafe-inline'; "
+                                                    "frame-ancestors 'none'; form-action 'self'", **headers}.items():
                 self.send_header(k.replace("_", "-"), v)
             self.end_headers()
             self.wfile.write(data)

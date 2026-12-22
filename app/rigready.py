@@ -62,7 +62,7 @@ class WindowApi:
         return str(url).startswith("https://") and webbrowser.open(str(url))
 
 
-def in_window(address):
+def in_window(address, app):
     """Show the window until it is closed. False if this computer cannot show one."""
     try:
         import webview
@@ -79,16 +79,21 @@ def in_window(address):
 
         def loaded():
             if test and not shown:
+                try:                                       # the title, and whether links can reach the real browser
+                    line = window.evaluate_js("'ok ' + document.title + ' bridge ' + typeof window.pywebview.api.extern")
+                except Exception as error:
+                    line = f"FAIL {error!r}"
                 with open(test, "w", encoding="utf-8") as f:
-                    f.write(f"ok {window.evaluate_js('document.title')}\n")
+                    f.write(f"{line}\n")
                 threading.Timer(1, window.destroy).start()
             shown.append(1)
         window.events.loaded += loaded
+        app.window = True
         webview.start()
-        return bool(shown)
     except Exception:
         traceback.print_exc()
-        return bool(shown)
+    app.window = False                                     # closed, or the browser takes over
+    return bool(shown)
 
 
 def selftest(path):
@@ -128,7 +133,7 @@ def main():
     try:
         if args.server:
             threading.Event().wait()
-        elif args.browser or not in_window(address):
+        elif args.browser or not in_window(address, app):
             webbrowser.open(address)
             app.last_seen = time.time()
             while wizard.busy() or time.time() - app.last_seen < BROWSER_GONE:

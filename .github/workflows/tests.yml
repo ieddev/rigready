@@ -28,4 +28,4 @@ jobs:
           ! grep -q FAIL "$RUNNER_TEMP/self.txt"
           RIGREADY_WINDOWTEST="$RUNNER_TEMP/window.txt" timeout 90 xvfb-run -a venv/bin/python app/rigready.py --demo
           cat "$RUNNER_TEMP/window.txt"
-          grep -q "^ok .*RigReady" "$RUNNER_TEMP/window.txt"
+          grep -q "^ok .*RigReady bridge function" "$RUNNER_TEMP/window.txt"
