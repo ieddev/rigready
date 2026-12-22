@@ -181,15 +181,15 @@ Die Karten für Fldigi und flrig wurden mit einem simulierten IC-7300 und FT-991
 
 ### KOGGE Chat
 
-Alles steht in den Einstellungen (*Instellingen*), unter *Transceiver* und *Audio*. Die Namen hier und auf der Karte sind die niederländischen.
+Alles steht unter *Einstellungen*, auf den Reitern *Funkgerät* und *Audio*. KOGGE Chat gibt es auf Niederländisch, Englisch und Deutsch; die Karte nennt die Namen in der Sprache von RigReady.
 
-- **Merk und Model** (Marke und Modell) wählst du zuerst; KOGGE Chat trägt dann einen Teil selbst ein. Fehlt dein Funkgerät, geht es über Hamlib (rigctld). Dabei
+- **Marke und Modell** wählst du zuerst; KOGGE Chat trägt dann einen Teil selbst ein. Fehlt dein Funkgerät, geht es über Hamlib (rigctld). Dabei
   hilft RigReady noch nicht.
-- **COM-poort, Baudrate und CI-V-adres** (nur Icom) übernimmst du von der Karte. Dort steht die CI-V-Adresse ab Werk, 94 für den IC-7300 und A2 für den IC-9700.
+- **COM-Port, Baudrate und CI-V-Adresse** (nur Icom) vergleichst du mit der Karte. Die Baudrate muss dieselbe sein wie am Funkgerät. Auf der Karte steht die CI-V-Adresse ab Werk, 94 für den IC-7300 und A2 für den IC-9700.
   Hast du sie am Funkgerät geändert, trage diese Adresse ein.
-- **PTT-methode** auf CAT lässt das Gerät über das USB-Kabel senden.
-- **Audio-ingang und Audio-uitgang** (Eingang und Ausgang) sind die Soundkarte deines Funkgeräts, nicht die deines Laptops.
-- **Betriebsart:** Stelle dein Funkgerät auf USB-D oder DATA-USB, auf allen Bändern, auch auf 2 m und 70 cm.
+- **PTT-Methode** auf CAT-Befehl lässt das Gerät über das USB-Kabel senden.
+- **Audio-Eingang und Audio-Ausgang** sind die Soundkarte deines Funkgeräts, nicht die deines Laptops.
+- **Datenmodus (USB-D / DATA-U)** soll eingeschaltet sein. Dein Funkgerät steht auf USB-D oder DATA-USB, auf allen Bändern, auch auf 2 m und 70 cm.
 - **Frequenzen:** unter anderem 3,581, 7,051, 10,133, 14,083, 28,083, 50,320, 144,180 und 432,070 MHz. Du sendest 1000 bis 1480 Hz darüber.
 - **Leistung:** Beginne mit 5 bis 10 Watt.
 

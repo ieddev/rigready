@@ -503,10 +503,10 @@ class App:
             self.wizard.tests["shared"] = True
 
     def values(self, fields, typed=()):
-        """A field that starts with @ has no name on the screen of the program; then it is a key in lang/.
+        """A field or value that starts with @ is a key in lang/: it has no name on the screen of the program, or one per language.
         typed: fields whose value is not in the list of the program, so the user has to type it."""
         return '<table class="values">' + "".join(
-            f'<tr><td>{self.t(f[1:]) if f[0] == "@" else e(f)}</td><td><b>{e(v)}</b>{" " + self.t("sstv.type") if f in typed else ""}</td></tr>' for f, v in fields) + "</table>"
+            f'<tr><td>{self.t(f[1:]) if f[0] == "@" else e(f)}</td><td><b>{self.t(v[1:]) if v[:1] == "@" else e(v)}</b>{" " + self.t("sstv.type") if f in typed else ""}</td></tr>' for f, v in fields) + "</table>"
 
     def handy(self):
         """Under the card: programs that go well with this one, with one sentence on what they do and when."""
@@ -588,7 +588,7 @@ class App:
         type_baud = w.goal == "SSTV" and not through and programs.sstv.type_baud(w.program, w.rig)
         parts = ""
         for tab, fields in programs.settings(w.program, w.rig, w.link, w.tests.get("hrd")):
-            parts += f'<section><h2>{self.own("card.tab", tab=tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
+            parts += f'<section><h2>{self.own("card.tab", tab=t.plain(tab[1:]) if tab[0] == "@" else tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo and w.program not in ("qsstv", "ax25chat"):
             parts += self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
         if w.rig["port"].startswith("/dev/serial/") and not through and w.program != "ax25chat":

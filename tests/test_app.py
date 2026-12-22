@@ -731,12 +731,23 @@ class TestKogge(Site):
 
     def test_fields(self):
         (_, radio), (_, sound) = programs.settings("koggechat", self.RIG)
-        self.assertEqual(radio, [("Merk", "Icom"), ("Model", "IC-7300"), ("COM-poort", "COM5"), ("Baudrate", "115200"), ("CI-V-adres", "94"), ("PTT-methode", "CAT")])
-        self.assertEqual([f for f, _ in sound], ["Audio-ingang", "Audio-uitgang"])
+        self.assertEqual([v for _, v in radio], ["Icom", "IC-7300", "COM5", "115200", "94", "@kogge.ptt_cat"])
+        self.assertEqual(len(sound), 2)
         yaesu = programs.settings("koggechat", dict(self.RIG, model=1035, name="Yaesu FT-991A", card=""))
         self.assertEqual(len(yaesu), 1)
-        self.assertEqual(dict(yaesu[0][1])["Model"], "FT-991A")
-        self.assertNotIn("CI-V-adres", dict(yaesu[0][1]))
+        self.assertEqual(dict(yaesu[0][1])["@kogge.model"], "FT-991A")
+        self.assertNotIn("@kogge.address", dict(yaesu[0][1]))
+
+    def test_names_in_the_language_of_the_user(self):
+        self.until_test("koggechat")
+        self.do("go", step="card")
+        for lang, texts in (("nl", ("Instellingen &gt; Transceiver", "CAT-commando")), ("en", ("Settings &gt; Radio", "CAT command")),
+                            ("de", ("Einstellungen &gt; Funkgerät", "CAT-Befehl"))):
+            self.do("lang", lang=lang)
+            page = self.page()
+            for text in texts:
+                self.assertIn(text, page)
+            self.assertNotIn("@kogge", page)
 
     def test_data_mode_on_every_band(self):
         self.assertEqual(programs.application("Kogge"), "ft8")

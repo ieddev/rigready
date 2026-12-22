@@ -180,15 +180,15 @@ The cards for Fldigi and flrig were tried with a simulated IC-7300 and FT-991A, 
 
 ### KOGGE Chat
 
-Everything is in the settings (*Instellingen*), under *Transceiver* and *Audio*. The names here and on the card are the Dutch ones.
+Everything is in *Settings*, on the tabs *Radio* and *Audio*. KOGGE Chat exists in Dutch, English and German; the card uses the names in the language of RigReady.
 
-- **Merk and Model** (brand and model) come first; KOGGE Chat then fills in part of the rest itself. If your transceiver is not there, it can go through
+- **Make and Model** come first; KOGGE Chat then fills in part of the rest itself. If your transceiver is not there, it can go through
   Hamlib (rigctld). RigReady does not help with that yet.
-- **COM-poort, Baudrate and CI-V-adres** (Icom only) you copy from the card. The card shows the CI-V address from the factory, 94 for the IC-7300 and A2 for the
+- **COM port, Baud rate and CI-V address** (Icom only) you compare with the card. The baud rate must be the same as in your transceiver. The card shows the CI-V address from the factory, 94 for the IC-7300 and A2 for the
   IC-9700. If you changed it on your transceiver, enter that address.
-- **PTT-methode** on CAT makes the transceiver transmit through the USB cable.
-- **Audio-ingang and Audio-uitgang** (input and output) are the sound card of your transceiver, not that of your laptop.
-- **Mode:** set your transceiver to USB-D or DATA-USB on every band, also on 2 m and 70 cm.
+- **PTT method** on CAT command makes the transceiver transmit through the USB cable.
+- **Audio input and Audio output** are the sound card of your transceiver, not that of your laptop.
+- **Data mode (USB-D / DATA-U)** should be on. Your transceiver is in USB-D or DATA-USB on every band, also on 2 m and 70 cm.
 - **Frequencies:** among others 3.581, 7.051, 10.133, 14.083, 28.083, 50.320, 144.180 and 432.070 MHz. You transmit 1000 to 1480 Hz above that.
 - **Power:** start with 5 to 10 watts.
 

@@ -1,7 +1,8 @@
 """
 program_kogge.py - KOGGE Chat by PD3RAH (beta, only for Windows): where is it, and what does the user enter in it?
 
-The names of the fields come from its maker. Its config.json may hold passwords of the user, so RigReady never opens that file.
+It has a Dutch, an English and a German screen, so everything here that starts with @ is a key in lang/. The names of the fields
+come from its maker. Its config.json may hold passwords of the user, so RigReady never opens that file.
 """
 
 import os
@@ -26,11 +27,11 @@ def kind(path):
 
 
 def settings(program, rig):
-    """[(part, [(field, value)])]. Brand and model come first, because choosing them fills in the rest."""
-    brand, model = rig["name"].split(" ", 1)
-    fields = [("Merk", brand), ("Model", model), ("COM-poort", rig["port"]), ("Baudrate", str(rig["baud"]))]
+    """[(tab, [(field, value)])]. Make and model come first, because choosing them fills in the rest."""
+    make, model = rig["name"].split(" ", 1)
+    fields = [("@kogge.make", make), ("@kogge.model", model), ("@kogge.port", rig["port"]), ("@kogge.baud", str(rig["baud"]))]
     if rig["model"] in cat.ICOM_ADDRESS:
-        fields.append(("CI-V-adres", f"{cat.ICOM_ADDRESS[rig['model']]:02X}"))
+        fields.append(("@kogge.address", f"{cat.ICOM_ADDRESS[rig['model']]:02X}"))
     names = usb.sound_names(rig["card"])
-    return [("Instellingen > Transceiver", fields + [("PTT-methode", "CAT")])] + (
-        [("Instellingen > Audio", [("Audio-ingang", names["in"]), ("Audio-uitgang", names["out"])])] if rig["card"] else [])
+    return [("@kogge.radio", fields + [("@kogge.ptt", "@kogge.ptt_cat")])] + (
+        [("@kogge.audio", [("@kogge.audio_in", names["in"]), ("@kogge.audio_out", names["out"])])] if rig["card"] else [])

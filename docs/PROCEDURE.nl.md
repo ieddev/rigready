@@ -183,11 +183,11 @@ Alles staat in *Instellingen*, bij *Transceiver* en *Audio*.
 
 - **Merk en Model** kies je als eerste; KOGGE Chat vult dan zelf al een deel in. Staat je set er niet bij, dan kan het via Hamlib (rigctld). Daar helpt
   RigReady nog niet mee.
-- **COM-poort, Baudrate en CI-V-adres** (alleen Icom) neem je over van de kaart. Op de kaart staat het CI-V-adres van de fabriek, 94 voor de IC-7300 en A2
+- **COM-poort, Baudrate en CI-V-adres** (alleen Icom) vergelijk je met de kaart. De baudrate moet gelijk zijn aan die van je set. Op de kaart staat het CI-V-adres van de fabriek, 94 voor de IC-7300 en A2
   voor de IC-9700. Heb je het op je set veranderd, vul dan dat adres in.
-- **PTT-methode** op CAT laat de set zenden via de USB-kabel.
+- **PTT-methode** op CAT-commando laat de set zenden via de USB-kabel.
 - **Audio-ingang en Audio-uitgang** zijn de geluidskaart van je set, niet die van je laptop.
-- **Mode:** zet je set op USB-D of DATA-USB, op alle banden, ook op 2 m en 70 cm.
+- **Data-mode (USB-D / DATA-U)** hoort aan te staan. Je set staat op USB-D of DATA-USB, op alle banden, ook op 2 m en 70 cm.
 - **Frequenties:** onder meer 3,581, 7,051, 10,133, 14,083, 28,083, 50,320, 144,180 en 432,070 MHz. Je zendt 1000 tot 1480 Hz daarboven.
 - **Vermogen:** begin met 5 tot 10 watt.
 

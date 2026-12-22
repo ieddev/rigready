@@ -72,7 +72,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T63 | Vóór en na het openen van flrig de VOX-menu's bekijken (IC-7300: VOX DELAY, FT-991A: menu 142) | Noteer welke waarde flrig ervan maakt |
 | T64 | In stap 1 *KOGGE* kiezen, op Windows met en zonder KOGGE Chat, en op Linux | Windows: *gevonden*, of een link naar de downloadpagina (geen bestand). Linux: *alleen op Windows* |
 | T65 | KOGGE Chat open laten met de set ingesteld, naar stap 2 gaan en toch zoeken | RigReady noemt KOGGE Chat; na het sluiten vindt het de set |
-| T66 | IC-7300 of IC-9700: de kaart overnemen in KOGGE Chat en met een dummyload zenden | Alle namen van velden en de keuze CAT bij PTT-methode kloppen. KOGGE Chat toont de frequentie; de set zendt in USB-D en stopt weer |
+| T66 | IC-7300 of IC-9700: de kaart overnemen in KOGGE Chat en met een dummyload zenden | Alle namen van velden kloppen, ook als KOGGE Chat en RigReady op Engels of Duits staan. PTT-methode staat op CAT-commando. KOGGE Chat toont de frequentie; de set zendt in USB-D en stopt weer |
 | T67 | Op Windows 11 Audioverbeteringen aanzetten bij de microfoon van de set, *Test ontvangen*, daarna uitzetten volgens de handleiding | De plek en de namen in Windows kloppen; het niveau is daarna goed |
 
 ## Met een echte set getest
