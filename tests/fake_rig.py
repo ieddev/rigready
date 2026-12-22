@@ -11,7 +11,7 @@ import pty
 import sys
 import tty
 
-state = {"freq": 14074000, "ptt": 0, "mode": 1, "data": 1}
+state = {"freq": 14074000, "ptt": 0, "mode": 1, "data": 1, "id": "0670"}
 ICOM = {
     "ic7300": (0x94, {"0067": "03", "0078": "00", "0065": "0128", "0060": "0128", "0074": "01"}),
     "ic9700": (0xA2, {"0116": "03", "0120": "04", "0113": "0128", "0106": "0100", "0129": "00"}),
@@ -27,7 +27,7 @@ def yaesu(cmd):
     if cmd == "FA":
         return f"FA{state['freq']:09d};"
     if cmd == "ID":
-        return "ID0670;"
+        return f"ID{state['id']};"
     if cmd == "MD0":
         return "MD0C;"                                   # DATA-USB
     if cmd == "TX":
@@ -39,7 +39,10 @@ def yaesu(cmd):
     if cmd[:2] == "EX" and cmd[2:] in YAESU_MENU:
         log("menu " + cmd)
         return cmd + YAESU_MENU[cmd[2:]] + ";"
-    if cmd[:5] == "EX032" and len(cmd) == 6:             # Hamlib itself changes CAT TOT when it opens an FT-991
+    if state["id"] == "0462" and cmd[:5] == "EX039":      # the same menu on an FTDX3000
+        log("CAT TOT " + cmd[5:])
+        return ""
+    if state["id"] == "0670" and cmd[:5] == "EX032" and len(cmd) == 6:             # Hamlib itself changes CAT TOT when it opens an FT-991
         YAESU_MENU["032"] = cmd[5]
         log("CAT TOT " + cmd[5])
         return ""
@@ -86,7 +89,8 @@ def main():
     tty.setraw(slave)
     print(os.ttyname(slave), flush=True)
     buf = b""
-    if kind == "ft991a":
+    if kind in ("ft991a", "ftdx3000"):
+        state["id"] = {"ft991a": "0670", "ftdx3000": "0462"}[kind]
         while True:
             buf += os.read(master, 256)
             while b";" in buf:
