@@ -48,6 +48,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T39 | QSSTV open laten na het zenden en in RigReady *Test zenden* | RigReady zegt dat de poort of de geluidskaart bezet is, en zendt niet |
 | T40 | QSSTV met een set met CAT, zoals de IC-7300, volgens de kaart | QSSTV toont de frequentie; de set zendt in USB-D met vermogen en stopt weer |
 | T41 | Een set met CAT en een DigiRig tegelijk aansluiten, SSTV kiezen en zoeken | Je kunt kiezen tussen de gevonden set en de set aan de DigiRig |
+| T42 | YONIQ in een eigen map installeren (zoals `C:\Ham\YONIQ`) en in RigReady *SSTV* kiezen | YONIQ staat op *gevonden* |
 
 ## Met een echte set getest
 

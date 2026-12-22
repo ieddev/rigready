@@ -217,6 +217,30 @@ def installed_programs():
     return out
 
 
+def shortcut_targets(name):
+    """Windows: the .exe files that shortcuts on the desktop and in the Start menu point to, for shortcuts with this in
+    their name (a regular expression). That finds a program in any folder."""
+    places = [os.path.join(os.environ[v], "Microsoft", "Windows", "Start Menu", "Programs") for v in ("APPDATA", "ProgramData") if os.environ.get(v)]
+    homes = [os.environ[v] for v in ("USERPROFILE", "PUBLIC", "OneDrive") if os.environ.get(v)]
+    places += [p for home in homes for p in glob.glob(os.path.join(glob.escape(home), "[DB][eu]*"))         # Desktop, Bureaublad
+               if os.path.basename(p) in ("Desktop", "Bureaublad")]
+    out = []
+    for place in places:
+        for folder, _, files in os.walk(place):
+            for file in files:
+                if not (file.lower().endswith(".lnk") and re.search(name, file, re.I)):
+                    continue
+                try:
+                    with open(os.path.join(folder, file), "rb") as f:
+                        data = f.read(65536)
+                except OSError:
+                    continue
+                # The path is in there as plain text (Windows' own code page), or as UTF-16 if it has other characters
+                for text in (data.decode("cp1252", "replace"), data.decode("utf-16-le", "replace"), data[1:].decode("utf-16-le", "replace")):
+                    out += [p for p in re.findall(r"[A-Za-z]:\\[^\x00-\x1f\"<>|*?:]+?\.exe", text, re.I) if p not in out]
+    return out
+
+
 def port_busy(port):
     """Is this serial port in use by another program? None = free (or impossible to tell), otherwise a list with the
     names of programs that may have it open (empty = in use, but unknown by whom)."""

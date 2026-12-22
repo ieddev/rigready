@@ -16,7 +16,8 @@ RigReady says so at the top of the screen.
 First choose what you want to do, then with which program. In this version: FT8 or FT4 with WSJT-X, JTDX, MSHV,
 WS (formerly WSJT-X Improved) or WSJT-Z. You see which of them are on this computer. The choices marked *later* do not work yet. You can always choose another program:
 click *Goal* at the top. WSJT-X and WSJT-Z keep their settings in the same place, so what you enter in one also counts in the other.
-MSHV has no fixed folder. If it says *not found* although you have it, start MSHV for a moment or simply choose it.
+On Windows, RigReady looks in the usual places and at the shortcuts on your desktop and in the Start menu. If it says *not found* although you
+have the program, start it for a moment or simply choose it: the rest works the same. MSHV has no fixed folder.
 
 For **SSTV** you choose MMSSTV or YONIQ on Windows, and QSSTV on Linux. YONIQ is usually installed over MMSSTV; RigReady
 then only sees YONIQ. If you choose another goal, the transceiver that was found stays, but you start again at the menus and the tests,

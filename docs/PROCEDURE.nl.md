@@ -16,7 +16,8 @@ bovenaan het scherm.
 Kies eerst wat je wilt doen en daarna met welk programma. In deze versie: FT8 of FT4 met WSJT-X, JTDX, MSHV,
 WS (heette eerst WSJT-X Improved) of WSJT-Z. Je ziet welke op deze computer staan. De keuzes met *later* erbij werken nog niet. Een ander programma kiezen kan altijd: klik
 bovenaan op *Doel*. WSJT-X en WSJT-Z bewaren hun instellingen op dezelfde plek; wat je in de een invult, geldt dus ook in de ander.
-MSHV heeft geen vaste map. Staat er *niet gevonden* terwijl je het wel hebt, start MSHV dan even of kies het gewoon.
+Op Windows zoekt RigReady op de gebruikelijke plekken en via de snelkoppelingen op je bureaublad en in het Startmenu. Staat er *niet gevonden*
+terwijl je het programma wel hebt, start het dan even of kies het gewoon: de rest werkt hetzelfde. MSHV heeft geen vaste map.
 
 Voor **SSTV** kies je op Windows MMSSTV of YONIQ, en op Linux QSSTV. YONIQ wordt meestal over MMSSTV heen
 geïnstalleerd. RigReady ziet dan alleen YONIQ. Kies je een ander doel, dan blijft de gevonden set staan, maar begin je weer bij de menu's

@@ -54,6 +54,7 @@ def mode_name(rig, mode):
 # Linux: the commands that must all be there. WSJT-Z is also called wsjtx there; 'ws' alone could be anything, its
 # companion wsmap could not. MSHV is a folder without a fixed place on Linux.
 COMMANDS = {"wsjtx": ("wsjtx",), "jtdx": ("jtdx",), "ws": ("ws", "wsmap"), "qsstv": ("qsstv",)}
+SHORTCUTS = r"wsjt|jtdx|mshv|^ws\b|sstv|yoniq"          # Windows: names of shortcuts that may point to one of the programs
 
 
 def installed(running=()):
@@ -62,9 +63,9 @@ def installed(running=()):
     if sys.platform != "win32":
         return found | {key for key, commands in COMMANDS.items() if all(map(shutil.which, commands))}
     drive, program_files = os.environ.get("SystemDrive", "C:") + os.sep, os.environ.get("ProgramFiles", "?")
-    paths = [p for p in system.installed_programs() if os.path.isfile(p)]
-    for path in list(paths):                             # MSHV lists its uninstaller; the program is next to it
-        paths += glob.glob(os.path.join(glob.escape(os.path.dirname(path)), "MSHV_WIN*.exe"))
+    paths = [p for p in system.installed_programs() + system.shortcut_targets(SHORTCUTS) if os.path.isfile(p)]
+    for path in list(paths):                             # MSHV, MMSSTV and YONIQ list their uninstaller; the program is next to it
+        paths += [p for p in sstv.next_to(path) if os.path.isfile(p)] + glob.glob(os.path.join(glob.escape(os.path.dirname(path)), "MSHV_WIN*.exe"))
     for family in (wsjtx, mshv, sstv):
         for pattern in family.places(drive, program_files):
             paths += glob.glob(os.path.join(*pattern))

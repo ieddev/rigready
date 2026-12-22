@@ -17,7 +17,8 @@ Wähle zuerst, was du machen willst, und dann mit welchem Programm. In dieser Ve
 Improved) oder WSJT-Z. Du siehst, welche davon auf diesem Computer sind. Was mit *später* markiert ist, funktioniert noch nicht. Ein
 anderes Programm kannst du jederzeit wählen: Klicke oben auf *Ziel*. WSJT-X und WSJT-Z speichern ihre Einstellungen am selben Ort;
 was du in einem einträgst, gilt also auch im anderen.
-MSHV hat keinen festen Ordner. Steht dort *nicht gefunden*, obwohl du es hast, starte MSHV kurz oder wähle es einfach.
+Unter Windows sucht RigReady an den üblichen Stellen und über die Verknüpfungen auf dem Desktop und im Startmenü. Steht dort *nicht gefunden*,
+obwohl du das Programm hast, starte es kurz oder wähle es einfach: Der Rest funktioniert genauso. MSHV hat keinen festen Ordner.
 
 Für **SSTV** wählst du unter Windows MMSSTV oder YONIQ und unter Linux QSSTV. YONIQ wird meist über MMSSTV
 installiert; RigReady sieht dann nur YONIQ. Wählst du ein anderes Ziel, bleibt das gefundene Funkgerät stehen, aber du beginnst wieder bei
