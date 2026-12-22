@@ -8,6 +8,7 @@ Field names and choices are written exactly as the program shows them and are th
 import os
 
 import rig_cat as cat
+import rig_hrd as hrd
 import rig_system as system
 import rig_usb as usb
 
@@ -42,6 +43,15 @@ def settings(program, rig):
     if rig.get("handshake") == "none":                   # it only answered with RTS on
         radio.append(("Force Control Lines, RTS", "High"))
     radio += [("PTT Method", "CAT"), ("Mode", "Data/Pkt"), ("Split Operation", "Fake It")]
+    return [("Radio", radio)] + audio(rig)
+
+
+def settings_hrd(rig, data):
+    """Through Ham Radio Deluxe. data: the program can choose the data mode itself."""
+    return [("Radio", [("Rig", "Ham Radio Deluxe"), ("Network Server", f"{hrd.HOST}:{hrd.PORT}"), ("PTT Method", "CAT"),
+                       ("Mode", "Data/Pkt" if data else "None"), ("Split Operation", "Fake It")])] + audio(rig)
+
+
+def audio(rig):
     names = usb.sound_names(rig["card"])
-    audio = [("Input", names["in"]), ("Output", names["out"])] if rig["card"] else []
-    return [("Radio", radio)] + ([("Audio", audio)] if audio else [])
+    return [("Audio", [("Input", names["in"]), ("Output", names["out"])])] if rig["card"] else []

@@ -21,6 +21,7 @@ class Wizard:
         self.programs = []
         self.closing = False
         self.goal = self.program = ""                      # nothing chosen beforehand
+        self.link = "direct"                               # or "hrd": the program goes through Ham Radio Deluxe
         self.reset()
 
     def reset(self):
@@ -114,6 +115,12 @@ class Wizard:
             self.tests["receive"] = self.backend.listen(
                 self.rig, lambda part, db: self.tell("test.level", part, db=round(db)))
         return self.start("receive", work)
+
+    def test_hrd(self):
+        def work():
+            self.programs = self.backend.programs()
+            self.tests["hrd"] = self.backend.hrd(self.rig)
+        return self.start("hrd", work)
 
     def test_send(self, confirmed):
         """Only after the tick, only in the right mode and only in an amateur band."""

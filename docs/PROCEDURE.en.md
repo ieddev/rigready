@@ -23,6 +23,10 @@ MSHV has no fixed folder. If it says *not found* although you have it, start MSH
 The port of your transceiver can be used by only one program at a time. If a program is running that may occupy the port, such as Ham
 Radio Deluxe, RigReady names it. Close it first. RigReady never closes a program itself.
 
+**Only your FT8 program** is the simplest choice. If you use **Ham Radio Deluxe** (HRD, Windows only), HRD keeps the port and your FT8
+program goes through HRD. RigReady still does steps 3 to 5 itself, with HRD closed: that way it can read your menus and test safely.
+On the last page you open HRD.
+
 ## 3 Find my rig
 
 Switch the transceiver on and connect an antenna or dummy load: some transceivers transmit very briefly when a program opens the port.
@@ -66,6 +70,19 @@ MSHV is different: there you fill in two windows from the menu *Options*, and th
 comes from the source code of that program and has not been tested with a real transceiver yet; the card says so too.
 
 On Linux the port is called `/dev/ttyUSB0`, for example. That number can change when you plug the cable in again, so the card also gives the fixed name.
+
+### Through Ham Radio Deluxe
+
+The top of the card tells how to connect HRD to your transceiver. Then click *Check HRD*. RigReady asks HRD which transceiver, frequency and
+mode it sees, and whether the *TX* button is there. It only asks: RigReady never transmits or changes anything through HRD.
+
+- **Mode on None:** your FT8 program looks for the data mode in HRD, but does not know every name. With an unknown name it chooses plain USB,
+  and then your transceiver may transmit the microphone. That is why it says *None* until RigReady has seen that the program knows the name.
+  Set your transceiver to DATA-USB or USB-D yourself.
+- **Transmitting** you test in your FT8 program, with *Test PTT*. Use a dummy load and check that the transceiver stops again.
+- **HRD does not let RigReady in:** other programs come in through port 7809. Check that HRD Rig Control is open and connected.
+
+These details have not been tested with a real transceiver yet.
 
 ### Using GridTracker2 or Log4OM as well
 

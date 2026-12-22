@@ -18,6 +18,7 @@ import uuid
 
 import companions
 import programs
+import rig_hrd
 import rig_system as system
 import rig_usb as usb
 import rr_report as report
@@ -188,16 +189,28 @@ class App:
     def page_link(self):
         t, w = self.t, self.wizard
         later = t("later")
-        tiles = (self.option(t("link.direct", program=self.program), t("link.direct_sub", program=self.program), "on", t("link.advice"), "good")
-                 + self.option("Ham Radio Deluxe", t("link.hrd_sub", program=self.program), "off", later)
+
+        def choice(link, title, sub, tag=""):
+            return self.button("link", f"<b>{title}</b><small>{sub}</small>{tag}", "tile" + (" on" if w.link == link else ""), link=link)
+
+        name, sub = "Ham Radio Deluxe", t("link.hrd_sub", program=self.program)
+        tiles = (choice("direct", t("link.direct", program=self.program), t("link.direct_sub", program=self.program),
+                        f'<span class="tag good">{t("link.advice")}</span>')
+                 + (choice("hrd", name, sub) if self.hrd_possible() else self.option(name, sub, "off", t("link.hrd_windows")))
                  + self.option(t("link.other"), t("link.other_sub"), "off", later))
         close = [p for p in w.programs if p != companions.GRIDTRACKER]
         note = self.note("warn", t("link.running", programs=t.names(close))) if close else ""
         if companions.GRIDTRACKER in w.programs:             # may stay open, it usually leaves the port alone
             note += self.note("info", t("link.gridtracker"))
         note = note or self.note("good", t("link.free"))
+        if w.link == "hrd":
+            note = self.note("info", t("link.hrd_how")) + note
         return (f'<h1>{t("link.title")}</h1><p class="sub">{t("link.sub")}</p><div class="tiles three">{tiles}</div>{note}'
                 + self.foot("goal", self.next("find")))
+
+    def hrd_possible(self):
+        """Ham Radio Deluxe only exists for Windows."""
+        return sys.platform == "win32" or bool(self.wizard.backend.demo)
 
     def working(self, title):
         """The screen while a job runs; rigready.js fills in the progress and reloads when it is done."""
@@ -370,8 +383,11 @@ class App:
 
     def card_text(self, name, **values):
         """A text of the card; a program whose windows differ has its own, such as card.sub.mshv."""
-        own = f"card.{name}.{self.wizard.program}"
-        return self.t(own if self.t.has(own) else "card." + name, program=self.program, **values)
+        w = self.wizard
+        own = [f"card.{name}.{w.program}", f"card.{name}"]
+        if w.link == "hrd":
+            own = [f"card.{name}.hrd_{w.program}", f"card.{name}.hrd"] + own
+        return self.t(next(filter(self.t.has, own)), program=self.program, **values)
 
     @staticmethod
     def values(fields):
@@ -385,18 +401,50 @@ class App:
             f'<details{" open" if key == now else ""}><summary>{t("with." + key)}</summary><p>{t("with." + key + "_sub")}</p>'
             + "".join(f'<h3>{e(place)}</h3>{self.values(rows)}' for place, rows in parts) + "</details>"
             for key, parts in companions.SETUPS.items())
-        return (f'<section class="card with"><h2>{t("with.title")}</h2><p>{t("with.port", program=self.program)}</p>'
+        return (f'<section class="card with"><h2>{t("with.title")}</h2><p>{t("with.port_hrd" if self.wizard.link == "hrd" else "with.port", program=self.program)}</p>'
                 f'<p>{t("with.messages", program=self.program)}</p><h3>{self.program}: {e(where)}</h3>{self.values(fields)}'
                 f'{setups}<p class="hint">{t("with.source")}</p></section>')
 
+    def hrd_card(self):
+        """The card, when the program goes through Ham Radio Deluxe: connect HRD, and look whether it sees the transceiver."""
+        t, w, out = self.t, self.wizard, ""
+        brand, model = w.rig["name"].split(" ", 1)
+        fields = [("Company", brand), ("Radio", model), ("COM Port", usb.short_port(w.rig["port"])), ("Speed", str(w.rig["baud"]))]
+        if brand == "Yaesu":
+            fields.append(("Flow Control / Interface Power: RTS", "✓"))
+        found, wanted = w.tests.get("hrd"), self.mode_name(programs.MODE)
+        if not found:
+            out = self.note("warn", t("hrd.not_checked", program=self.program, wanted=wanted))
+        elif "error" in found:
+            code = "closed" if found["error"] == "no_server" and "Ham Radio Deluxe" not in w.programs else found["error"]
+            out = self.note("bad", t("hrd." + code, port=rig_hrd.PORT), "alert") + self.note(
+                "warn", t("hrd.not_checked", program=self.program, wanted=wanted))
+        else:
+            sees = t("hrd.sees", radio=found["radio"], mhz=t.mhz(found["hz"]), mode=found["mode"] or "?")
+            if not rig_hrd.same_radio(found, w.rig["name"]):
+                out += self.note("bad", t("hrd.other_radio", name=w.rig["name"]), "alert")
+            if not found["data"]:
+                out += self.note("warn", t("hrd.not_data", wanted=wanted))
+            if not found["ptt"]:
+                out += self.note("bad", t("hrd.no_tx", program=self.program), "alert")
+            out = (self.note("warn", sees) if out else self.note("good", sees)) + out
+            out += self.note("info", t("hrd.mode_known" if programs.hrd_data(w.program, found) else "hrd.mode_unknown",
+                                       program=self.program, wanted=wanted))
+        return (f'<section class="card hrd"><h2>{t("hrd.title")}</h2><p>{t("hrd.connect")}</p>{self.values(fields)}'
+                f'<p>{t("hrd.then", mhz=t.mhz(w.rig["hz"]))}</p>{out}'
+                f'<div class="noprint">{self.button("hrd", t("hrd.check"), "second")}</div></section>')
+
     def page_card(self):
         t, w = self.t, self.wizard
+        if w.job["name"] == "hrd":
+            return self.working(t("hrd.busy"))
+        through = w.link == "hrd"
         parts = ""
-        for tab, fields in programs.settings(w.program, w.rig):
+        for tab, fields in programs.settings(w.program, w.rig, w.link, w.tests.get("hrd")):
             parts += f'<section><h2>{self.card_text("tab", tab=tab)}</h2>{self.values(fields)}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo:
             parts += self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
-        if w.rig["port"].startswith("/dev/serial/"):
+        if w.rig["port"].startswith("/dev/serial/") and not through:
             parts += self.note("info", t("card.linux_port", port=usb.short_port(w.rig["port"]), fixed=w.rig["port"]))
         open_ = [t.plain("test." + n) for n, ok in (
             ("control", "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") == "good"),
@@ -404,9 +452,10 @@ class App:
         notes = self.note("warn", t("card.open_test", what=", ".join(open_).lower() if t.lang != "de" else ", ".join(open_))) if open_ else ""
         if w.menus and any(c["status"] == "change" for c in w.menus["checked"]):
             notes += self.note("warn", t("card.open_menus"))
-        source = "" if programs.PROGRAMS[w.program]["tested"] else self.note("info", t("card.from_source", program=self.program))
+        source = (self.note("info", t("hrd.untested")) if through else
+                  "" if programs.PROGRAMS[w.program]["tested"] else self.note("info", t("card.from_source", program=self.program)))
         last = "".join(f"<li>{self.card_text('last' + n)}</li>" for n in "123")
-        return (f'<h1>{t("card.title", program=self.program)}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, FT8. {self.card_text("sub")}</p>{notes}'
+        return (f'<h1>{t("card.title", program=self.program)}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, FT8. {self.card_text("sub")}</p>{notes}{self.hrd_card() if through else ""}'
                 f'<div class="sheet">{parts}</div><p class="hint">{t("card.rest")}</p>{source}'
                 f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
                 + self.companions()
@@ -461,6 +510,8 @@ class App:
             w.goal = "FT8"
         elif action == "program" and form.get("program") in programs.PROGRAMS and w.goal and not w.busy():
             w.program = form["program"]
+        elif action == "link" and not w.busy() and (form.get("link") == "direct" or form.get("link") == "hrd" and self.hrd_possible()):
+            w.link = form["link"]
         elif action == "lang" and form.get("lang") in rr_text.LANGUAGES:
             self.t = rr_text.Text(form["lang"])
             self.save(lang=form["lang"])
@@ -487,6 +538,8 @@ class App:
             w.read_menus()
         elif w.rig and action == "control":
             w.test_control()
+        elif w.rig and action == "hrd":
+            w.test_hrd()
         elif w.rig and action == "receive":
             w.test_receive()
         elif w.rig and action == "send":

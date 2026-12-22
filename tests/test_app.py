@@ -45,7 +45,7 @@ class TestTexts(unittest.TestCase):
         for file in ("rr_web.py", "rr_report.py", "rr_wizard.py"):
             with open(os.path.join(HERE, "..", "app", file), encoding="utf-8") as f:
                 code = f.read()
-            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|ask|about|nav|update|crash)\.[a-z_0-9]+)"(?! \+)', code):
+            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash)\.[a-z_0-9]+)"(?! \+)', code):
                 self.assertIn(key, texts, file)
 
     def test_values_are_escaped(self):
@@ -433,6 +433,67 @@ class TestPrograms(unittest.TestCase):
                 mock.patch.object(programs.system, "installed_programs", return_value=[os.path.join(folder, "uninstall.exe")]):
             self.assertIn("mshv", programs.installed())
         self.assertIn("mshv", programs.installed(["MSHV"]))
+
+
+class TestHrd(Site):
+    def card(self, found=None, program="wsjtx"):
+        self.until_test()
+        self.do("program", program=program)
+        self.do("link", link="hrd")
+        self.do("go", step="card")
+        if found is not None:
+            with mock.patch.object(self.wizard.backend, "hrd", return_value=found):
+                self.do("hrd")
+                self.wait()
+        return self.page()
+
+    def test_choice_and_way_back(self):
+        self.choose()
+        self.do("go", step="link")
+        self.assertNotIn("nog even dicht", self.page())
+        self.do("link", link="hrd")
+        self.assertIn("nog even dicht", self.page())
+        self.do("link", link="nonsense")
+        self.assertEqual(self.wizard.link, "hrd")
+        self.do("link", link="direct")
+        self.assertNotIn("nog even dicht", self.page())
+
+    def test_only_on_windows(self):
+        self.wizard.backend.demo = ""
+        self.choose()
+        for platform, link in (("linux", "direct"), ("win32", "hrd")):
+            with mock.patch.object(rr_web.sys, "platform", platform):
+                self.do("link", link="hrd")
+            self.assertEqual(self.wizard.link, link)
+
+    def test_not_confirmed_until_checked(self):
+        page = self.card()
+        for text in ("Nog niet bevestigd: de mode", "<td>Mode</td><td><b>None</b>", "127.0.0.1:7809", "<b>Ham Radio Deluxe</b>",
+                     "alleen HRD mag de poort", "nog niet met een echte set getest"):
+            self.assertIn(text, page)
+        self.assertNotIn("Baud Rate", page)
+        self.assertIn("<td>RIG Mode</td><td><b>None</b>", self.card(program="mshv"))
+
+    def test_checked(self):
+        found = self.wizard.backend.hrd({"hz": 14074000, "name": "Yaesu FT-991A", "kind": "yaesu"})
+        page = self.card(found)
+        self.assertIn("HRD ziet FT-991A: 14,074 MHz, DATA-USB", page)
+        self.assertIn("<td>Mode</td><td><b>None</b>", page, "WSJT-X does not know the name DATA-USB")
+        self.assertIn("'modes': ['LSB', 'USB'", self.app.attachment())
+        known = dict(found, modes=["USB", "DATA-U"])
+        self.assertIn("<td>Mode</td><td><b>Data/Pkt</b>", self.card(known))
+        self.assertIn("<td>RIG Mode</td><td><b>DIGU</b>", self.card(known, "mshv"))
+        page = self.card(dict(found, mode="USB", data=False, ptt=False, radio="IC-7300"))
+        for text in ("Zet je set voor FT8 op DATA-USB", "geen knop TX", "een andere set dan de Yaesu FT-991A"):
+            self.assertIn(text, page)
+
+    def test_errors(self):
+        for error, text in (("no_server", "Ham Radio Deluxe is niet open"), ("no_rig", "geen verbinding met een set"), ("no_answer", "geen antwoord dat we begrijpen")):
+            page = self.card({"error": error, "detail": ""})
+            self.assertIn(text, page)
+            self.assertIn("Nog niet bevestigd", page)
+        with mock.patch.object(self.wizard.backend, "programs", return_value=["Ham Radio Deluxe"]):
+            self.assertIn("op poort 7809", self.card({"error": "no_server", "detail": ""}))
 
 
 class TestCards(Site):
