@@ -21,8 +21,8 @@ class Backend:
     def find(self, attempts, progress):
         return cat.find(attempts=attempts, progress=progress)
 
-    def menus(self, rig):
-        return menus.check(rig)
+    def menus(self, rig, application):
+        return menus.check(rig, application)
 
     def status(self, rig):
         return cat.status(rig)
@@ -78,9 +78,9 @@ class Demo(Backend):
         return {"rigs": [{"model": model, "name": name, "port": "COM5", "baud": baud, "handshake": "", "hz": hz,
                           "card": "USB Audio CODEC", "guessed": False, "kind": kind}], "groups": [group], "events": []}
 
-    def menus(self, rig):
+    def menus(self, rig, application):
         time.sleep(self.pause)
-        p, values = menus.profile(rig["model"]), self.values[rig["model"]]
+        p, values = menus.profile(rig["model"], application, rig["hz"]), self.values[rig["model"]]
         checked = [{"name": c["name"], "command": c["command"], "path": c.get("path", ""),
                     "value": menus.value_text(c, values[c["command"]]), "raw": values[c["command"]],
                     "wanted": menus.wanted_text(c), "status": menus.judge(c, values[c["command"]]),

@@ -19,6 +19,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "app"), os.path.join(HERE, "..", "commo
 os.environ["RIGREADY_FOLDER"] = tempfile.mkdtemp()
 
 import companions  # noqa: E402
+import program_sstv as sstv  # noqa: E402
 import program_wsjtx as wsjtx  # noqa: E402
 import programs  # noqa: E402
 import rr_backend  # noqa: E402
@@ -45,7 +46,7 @@ class TestTexts(unittest.TestCase):
         for file in ("rr_web.py", "rr_report.py", "rr_wizard.py"):
             with open(os.path.join(HERE, "..", "app", file), encoding="utf-8") as f:
                 code = f.read()
-            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash)\.[a-z_0-9]+)"(?! \+)', code):
+            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash|sstv)\.[a-z_0-9]+)"(?! \+)', code):
                 self.assertIn(key, texts, file)
 
     def test_values_are_escaped(self):
@@ -92,11 +93,11 @@ class Site(unittest.TestCase):
         self.assertFalse(self.wizard.busy())
 
     def choose(self, program="wsjtx"):
-        self.do("goal", goal="FT8")
+        self.do("goal", goal=programs.PROGRAMS[program]["goal"])
         self.do("program", program=program)
 
-    def until_test(self):
-        self.choose()
+    def until_test(self, program="wsjtx"):
+        self.choose(program)
         self.do("go", step="link")
         self.do("go", step="find")
         self.do("search")
@@ -499,15 +500,123 @@ class TestHrd(Site):
 class TestCards(Site):
     def test_every_program_has_a_card(self):
         for key, p in programs.PROGRAMS.items():
-            self.until_test()
-            self.do("program", program=key)
+            self.until_test(key)
             self.do("go", step="card")
             page = self.page()
             self.assertIn(p["name"], page)
             self.assertEqual("Interface Control" in page, key == "mshv")
-            self.assertEqual("Test CAT" in page, key != "mshv")
+            self.assertEqual("Test CAT" in page, key != "mshv" and p["goal"] == "FT8")
+            self.assertEqual("GridTracker2" in page, p["goal"] == "FT8")
+            self.assertEqual("FT8" in page, p["goal"] == "FT8")
             self.assertEqual("uit de broncode" in page, not p["tested"])
             self.wizard.reset()
+
+
+class TestSstv(Site):
+    def rig(self, model, **more):
+        return {"model": model, "name": wsjtx.cat.MODEL_NAME[model], "port": "COM5", "baud": 115200, "handshake": "", "card": "", **more}
+
+    def test_goal_shows_its_own_programs(self):
+        self.do("goal", goal="SSTV")
+        page = self.page()
+        self.assertIn("YONIQ", page)
+        self.assertNotIn("WSJT-X", page)
+        self.do("program", program="wsjtx")
+        self.assertEqual(self.wizard.program, "", "not a program for SSTV")
+
+    def test_only_on_windows(self):
+        self.wizard.backend.demo = ""
+        for platform, goal in (("linux", ""), ("win32", "SSTV")):
+            with mock.patch.object(rr_web.sys, "platform", platform):
+                self.do("goal", goal="SSTV")
+            self.assertEqual(self.wizard.goal, goal)
+
+    def test_other_goal_starts_the_checks_again(self):
+        self.until_test()
+        self.do("link", link="hrd")
+        self.do("goal", goal="SSTV")
+        self.assertEqual((self.wizard.program, self.wizard.link, self.wizard.menus), ("", "direct", None))
+        self.assertTrue(self.wizard.rig, "the transceiver is still the same")
+        self.do("go", step="test")
+        self.assertEqual(self.wizard.step, "goal")
+
+    def test_modes(self):
+        for hz, wanted in ((3730000, ["PKTLSB"]), (7165000, ["PKTLSB"]), (14230000, ["PKTUSB"]), (28680000, ["PKTUSB", "PKTFM"]),
+                           (144500000, ["PKTFM", "PKTUSB"])):
+            self.assertEqual(list(programs.modes("SSTV", hz)), wanted)
+            self.assertEqual(programs.modes("FT8", hz), ("PKTUSB",))
+
+    def test_sends_only_in_the_mode_of_the_band(self):
+        self.until_test("mmsstv")
+        for hz, mode, sent in ((7165000, "PKTUSB", 0), (7165000, "PKTLSB", 1), (7165000, "LSB", 0), (144500000, "PKTFM", 1), (144500000, "FM", 0)):
+            with mock.patch.object(self.wizard.backend, "status", return_value={"hz": hz, "mode": mode}), \
+                    mock.patch.object(self.wizard.backend, "send", return_value={"ok": True, "off": True}) as send:
+                self.do("send", confirmed="1")
+                page = self.page()
+                self.assertEqual(send.call_count, sent, (hz, mode))
+                if hz == 7165000 and not sent:
+                    self.assertIn("Zet hem op DATA-LSB", page)
+
+    def test_radio_command(self):
+        for model, address in ((3073, "94"), (3081, "A2")):
+            rows = sstv.radio_command(self.rig(model))
+            self.assertEqual(rows[:3], [(sstv.LIST, sstv.ICOM), ("xx=", address), ("VFO polling", "ICOM CI-V")])
+            self.assertEqual(dict(rows)["DTR/RTS: PTT"], "✓", "otherwise RTS is on all the time, and USB SEND may listen to it")
+        yaesu = dict(sstv.radio_command(self.rig(1035)))
+        self.assertEqual((yaesu["VFO polling"], yaesu["DTR/RTS: PTT"], yaesu["Stop"]), ("NONE", "☐", "2bits"))
+        self.assertEqual(sstv.radio_command(self.rig(2035)), [])
+
+    def test_every_transceiver_has_a_card(self):
+        for model in wsjtx.cat.MODEL_NAME:
+            for program in ("mmsstv", "yoniq"):
+                self.assertTrue(programs.settings(program, self.rig(model)))
+
+    def test_omnirig(self):
+        rows = dict(programs.settings("yoniq", self.rig(3081))[0][1])
+        self.assertEqual((rows["Rig type"], rows["Port"], rows["RTS"]), ("IC-9700", "COM 5", "Low"))
+        self.assertEqual(dict(programs.settings("yoniq", self.rig(1035))[0][1])["Rig type"], "FT-991")
+
+    def test_names_of_sound_cards_are_cut_off(self):
+        with mock.patch.object(sstv.usb, "sound_names", return_value={"in": "Microfoon (2- USB Audio CODEC )", "out": "Luidsprekers (2- USB Audio CODEC )"}):
+            rows = dict(programs.settings("mmsstv", self.rig(3073, card="x"))[-1][1])
+        self.assertEqual(rows["Out"], "Luidsprekers (2- USB Audio CODE")
+
+    def test_yoniq_not_through_hrd(self):
+        self.choose("yoniq")
+        self.do("go", step="link")
+        self.do("link", link="hrd")
+        self.assertEqual(self.wizard.link, "direct")
+        self.assertIn("niet met YONIQ", self.page())
+        self.do("program", program="wsjtx")
+        self.do("goal", goal="SSTV")
+
+    def test_mmsstv_through_hrd(self):
+        self.until_test("mmsstv")
+        self.do("link", link="hrd")
+        self.do("go", step="card")
+        page = self.page()
+        for text in ("HRDPTT nodig, versie 0.60", "<b>HRDPTT</b>", "Zet je set zelf op DATA-USB", "MMTTY"):
+            self.assertIn(text, page)
+        self.assertNotIn("Nog niet bevestigd", page)
+        self.do("hrd")
+        self.assertIn("HRD ziet FT-991A", self.page())
+        with mock.patch.object(self.wizard.backend, "hrd", return_value={"error": "no_rig", "detail": ""}):
+            self.do("hrd")
+            self.assertIn("geen verbinding met een set", self.page())
+
+    def test_yoniq_is_installed_over_mmsstv(self):
+        folder = tempfile.mkdtemp()
+        path = os.path.join(folder, "MMSSTV.exe")
+        self.assertEqual(programs.kind(path), "mmsstv")
+        with open(os.path.join(folder, "Config.cfg"), "w") as f:
+            f.write("logconect=0\nomnirig=1\n")
+        self.assertEqual(programs.kind(path), "yoniq")
+        open(os.path.join(folder, "YONIQ.exe"), "w").close()
+        self.assertEqual((programs.kind(path), programs.kind(os.path.join(folder, "YONIQ.exe"))), ("mmsstv", "yoniq"))
+        system = wsjtx.system
+        with mock.patch.object(system.sys, "platform", "win32"), mock.patch.object(system, "_win_process_path", return_value=path), \
+                mock.patch.object(system, "_win_processes", return_value=[(1, "MMSSTV"), (2, "OmniRig")]):
+            self.assertEqual(system.running_programs(), ["MMSSTV", "OmniRig"])
 
 
 class TestWine(Site):

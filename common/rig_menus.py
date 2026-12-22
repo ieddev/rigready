@@ -21,14 +21,20 @@ DATA = os.path.join(system.CODE, "data")
 LANGUAGES = ("nl", "en", "de")
 
 
-def profile(model, application="ft8"):
-    """The profile {name, checks: [...], note} for this Hamlib model and application, or None."""
+def profile(model, application="ft8", hz=0):
+    """The profile {name, checks: [...], note} for this Hamlib model and application, or None. An application can build on
+    another one (based_on): then its checks are added to those. hz: leave out checks that only matter on higher bands."""
     try:
         with open(os.path.join(DATA, application + ".json"), encoding="utf-8") as f:
-            sets = json.load(f)["transceivers"]
+            data = json.load(f)
+        own = next((s for s in data["transceivers"] if s["hamlib_model"] == model), None)
     except (OSError, ValueError, KeyError):
         return None
-    return next((s for s in sets if s["hamlib_model"] == model), None)
+    base = profile(model, data["based_on"], hz) if data.get("based_on") else None
+    if not own:
+        return base
+    checks = (base or {}).get("checks", []) + [c for c in own["checks"] if hz >= c.get("from_hz", 0)]
+    return {**(base or {}), **own, "checks": checks}
 
 
 # ---------------------------------------------------------------------------
@@ -160,7 +166,7 @@ def check(rig, application="ft8"):
     known False: there is no profile for this transceiver yet. error: '', 'port_busy' or 'no_answer'.
     checked: per menu {name, command, path, value, raw, wanted, status, verified, why: {nl, en, de}}.
     note: something to know about this transceiver, {nl, en, de} or None."""
-    p = profile(rig["model"], application)
+    p = profile(rig["model"], application, rig.get("hz") or 0)
     out = {"known": bool(p), "checked": [], "error": "", "programs": [], "detail": "",
            "note": (p or {}).get("note")}
     if not p:

@@ -12,9 +12,12 @@ read via CAT.
 | `values` | Name per value: `{"0": "MIC", "1": "REAR"}`. Without `values` it is a level (Icom 0-255, shown as a percentage) |
 | `good` | Values that are right; the first one is what we advise |
 | `range` | For levels: lowest and highest good value (Icom in percent) |
+| `from_hz` | Optional: only check this if the transceiver is on this frequency or higher, for menus that only matter for FM |
 | `verified` | `true` only if the value read via CAT was compared with the screen of a real transceiver. A manual can be wrong: for menus 072 and 077 of the FT-991A it was |
 | `why` | Why it matters, in `nl`, `en` and `de` |
 | `note` | Per transceiver, optional: something the user should know, in three languages |
+
+`common/data/sstv.json` holds what SSTV needs on top of that. `based_on` names the file whose checks count too.
 
 Without `good` and `range` the value is only shown. Commands only read. Never add a command with a value behind it: that would write to the menu.
 Firmware versions are not used yet; none of these menus is known to depend on them.

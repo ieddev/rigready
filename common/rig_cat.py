@@ -84,7 +84,8 @@ YAESU_SEARCH = 1040
 SPEEDS[YAESU_SEARCH] = [4800, 38400, 9600, 19200]
 # Models that only exist in a new Hamlib, with an older one that speaks (nearly) the same CAT protocol.
 SUBSTITUTE = {1051: 1035, 1049: 1035}
-ICOM_ADDRESS = {3081: 0xA2, 3073: 0x94, 3085: 0xA4, 3070: 0x88, 3068: 0x7C, 3044: 0x60, 3071: 0x8C}   # default CI-V
+ICOM_ADDRESS = {3081: 0xA2, 3073: 0x94, 3085: 0xA4, 3070: 0x88, 3068: 0x7C, 3044: 0x60, 3071: 0x8C,
+                3078: 0x98, 3063: 0x7A, 3067: 0x80, 3061: 0x76}                                    # default CI-V
 
 # Amateur bands (Hz), the widest limits of the three ITU regions. Outside these RigReady never keys a transceiver.
 BANDS = [(1800000, 2000000), (3500000, 4000000), (5250000, 5450000), (7000000, 7300000), (10100000, 10150000),

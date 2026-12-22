@@ -204,9 +204,9 @@
      ],
      "verified": false,
      "why": {
-      "nl": "Voor digitale modes zoals FT8.",
-      "en": "For digital modes such as FT8.",
-      "de": "Für digitale Betriebsarten wie FT8."
+      "nl": "Voor digitale modes zoals FT8 en SSTV.",
+      "en": "For digital modes such as FT8 and SSTV.",
+      "de": "Für digitale Betriebsarten wie FT8 und SSTV."
      }
     },
     {

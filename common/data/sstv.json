@@ -1,0 +1,60 @@
+{
+ "format": 1,
+ "application": "SSTV",
+ "about": "What SSTV needs on top of FT8: the menus for FM. based_on: the checks of that file count too. from_hz: only if the transceiver is on this frequency or higher. Values as in AX25Chat, which uses the same menus for packet in DATA-FM. See docs/MENUS.md.",
+ "based_on": "ft8",
+ "transceivers": [
+  {
+   "hamlib_model": 1035,
+   "checks": [
+    {
+     "command": "EX074",
+     "name": "074 FM MIC SELECT",
+     "from_hz": 28000000,
+     "values": {
+      "0": "MIC",
+      "1": "REAR"
+     },
+     "good": [
+      1
+     ],
+     "verified": false,
+     "why": {
+      "nl": "Alleen voor SSTV in FM. Bij zenden via CAT komt het geluid anders van de microfoon.",
+      "en": "Only for SSTV in FM. When keyed via CAT, the sound would otherwise come from the microphone.",
+      "de": "Nur für SSTV in FM. Beim Senden über CAT kommt der Ton sonst vom Mikrofon."
+     }
+    },
+    {
+     "command": "EX077",
+     "name": "077 FM PKT PORT SELECT",
+     "from_hz": 28000000,
+     "values": {
+      "0": "DATA",
+      "1": "USB"
+     },
+     "good": [
+      1
+     ],
+     "verified": true,
+     "why": {
+      "nl": "Alleen voor SSTV in FM. Dan gaat het geluid via de USB-kabel.",
+      "en": "Only for SSTV in FM. Then the sound goes through the USB cable.",
+      "de": "Nur für SSTV in FM. Dann geht der Ton über das USB-Kabel."
+     }
+    },
+    {
+     "command": "EX075",
+     "name": "075 FM OUT LEVEL",
+     "from_hz": 28000000,
+     "verified": true,
+     "why": {
+      "nl": "Hoe hard de ontvangst in FM naar de computer gaat; 55 tot 70 is een goed begin.",
+      "en": "How loud the received sound goes to the computer in FM; 55 to 70 is a good start.",
+      "de": "Wie laut der Empfang in FM zum Computer geht; 55 bis 70 ist ein guter Anfang."
+     }
+    }
+   ]
+  }
+ ]
+}

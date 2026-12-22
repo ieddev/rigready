@@ -32,6 +32,16 @@ class Wizard:
     def forget_rig(self):
         self.result, self.rig, self.menus, self.tests, self.attempts = None, None, None, {}, []
 
+    def choose_goal(self, goal):
+        if goal != self.goal:                              # other menus and another mode count
+            self.goal, self.program, self.link = goal, "", "direct"
+            self.step, self.menus, self.tests, self.furthest = "goal", None, {}, min(self.furthest, STEPS.index("find"))
+
+    def choose_program(self, program):
+        self.program = program
+        if program in programs.NO_HRD:
+            self.link = "direct"
+
     # ------------------------------------------------------------------ steps
 
     def may(self, step):
@@ -99,7 +109,7 @@ class Wizard:
 
     def read_menus(self):
         def work():
-            self.menus = self.backend.menus(self.rig)
+            self.menus = self.backend.menus(self.rig, self.goal.lower())
         return self.start("menus", work)
 
     def test_control(self):
@@ -138,8 +148,8 @@ class Wizard:
         if "error" in status:
             return status
         self.tests["control"] = status
-        if status["mode"] != programs.MODE:
-            return {"error": "not_mode", "mode": status["mode"]}
+        if status["mode"] not in programs.modes(self.goal, status["hz"]):
+            return {"error": "not_mode", "mode": status["mode"], "hz": status["hz"]}
         if not cat.in_band(status["hz"]):
             return {"error": "not_band", "hz": status["hz"]}
         result = self.backend.send(self.rig)

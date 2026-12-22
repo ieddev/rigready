@@ -28,6 +28,8 @@ from rr_wizard import STEPS
 
 STATIC = os.path.join(rr_text.BASE, "app", "static")
 GITHUB = "https://github.com/ieddev/rigready"
+HRDPTT = "https://github.com/ja7ude/HRDPTT_vs2026"      # 0.60: the first that works with HRD 6.10
+OMNIRIG = "https://dxatlas.com/omnirig/"
 FILES = {"rigready.css": "text/css", "rigready.js": "text/javascript", "rigready.svg": "image/svg+xml"}
 e = html.escape
 
@@ -170,16 +172,19 @@ class App:
     def page_goal(self):
         t, w = self.t, self.wizard
         later = t("later")
-        ft8 = self.button("goal", f'<b>FT8 / FT4</b><small>{t("goal.ft8")}</small>', "tile" + (" on" if w.goal else ""), goal="FT8")
-        goals = (ft8 + self.option("Packet", t("goal.packet"), "off", later)
+        ft8 = self.button("goal", f'<b>FT8 / FT4</b><small>{t("goal.ft8")}</small>', "tile" + (" on" if w.goal == "FT8" else ""), goal="FT8")
+        sub = t("goal.sstv")
+        sstv = (self.button("goal", f"<b>SSTV</b><small>{sub}</small>", "tile" + (" on" if w.goal == "SSTV" else ""), goal="SSTV")
+                if self.on_windows() else self.option("SSTV", sub, "off", t("link.hrd_windows")))
+        goals = (ft8 + sstv + self.option("Packet", t("goal.packet"), "off", later)
                  + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
-        body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
+        body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles five">{goals}</div>'
         if w.goal:
             here = set(programs.PROGRAMS) if w.backend.demo else programs.installed(w.backend.programs())
             tiles = "".join(self.button(
                 "program", f'<b>{p["name"]}</b><small>{t("goal." + key)}</small>'
                 f'<span class="tag{" good" if key in here else ""}">{t("goal.installed" if key in here else "goal.not_installed")}</span>',
-                "tile" + (" on" if key == w.program else ""), program=key) for key, p in programs.PROGRAMS.items())
+                "tile" + (" on" if key == w.program else ""), program=key) for key, p in programs.of_goal(w.goal).items())
             body += (f'<h2>{t("goal.program")}</h2><p class="sub">{t("goal.program_sub")}</p><div class="tiles three">{tiles}</div>')
             if w.program and w.program not in here:
                 body += self.note("info", f'{t("goal.download", program=self.program)} <a href="{programs.PROGRAMS[w.program]["download"]}" '
@@ -194,9 +199,10 @@ class App:
             return self.button("link", f"<b>{title}</b><small>{sub}</small>{tag}", "tile" + (" on" if w.link == link else ""), link=link)
 
         name, sub = "Ham Radio Deluxe", t("link.hrd_sub", program=self.program)
-        tiles = (choice("direct", t("link.direct", program=self.program), t("link.direct_sub", program=self.program),
+        tiles = (choice("direct", t("link.direct", program=self.program), self.own("link.direct_sub"),
                         f'<span class="tag good">{t("link.advice")}</span>')
-                 + (choice("hrd", name, sub) if self.hrd_possible() else self.option(name, sub, "off", t("link.hrd_windows")))
+                 + (choice("hrd", name, sub) if self.hrd_possible() else
+                    self.option(name, sub, "off", t("link.hrd_not" if self.on_windows() else "link.hrd_windows", program=self.program)))
                  + self.option(t("link.other"), t("link.other_sub"), "off", later))
         close = [p for p in w.programs if p != companions.GRIDTRACKER]
         note = self.note("warn", t("link.running", programs=t.names(close))) if close else ""
@@ -208,9 +214,20 @@ class App:
         return (f'<h1>{t("link.title")}</h1><p class="sub">{t("link.sub")}</p><div class="tiles three">{tiles}</div>{note}'
                 + self.foot("goal", self.next("find")))
 
-    def hrd_possible(self):
-        """Ham Radio Deluxe only exists for Windows."""
+    def on_windows(self):
+        """Ham Radio Deluxe and the SSTV programs only exist for Windows."""
         return sys.platform == "win32" or bool(self.wizard.backend.demo)
+
+    def hrd_possible(self):
+        return self.on_windows() and self.wizard.program not in programs.NO_HRD
+
+    def own(self, key, **values):
+        """A text; the program or the goal can have its own version, such as card.sub.mshv or card.sub.sstv."""
+        w = self.wizard
+        keys = [f"{key}.{w.program}", f"{key}.{w.goal.lower()}", key]
+        if w.link == "hrd":
+            keys = [f"{key}.hrd_{w.program}", f"{key}.hrd_{w.goal.lower()}", f"{key}.hrd"] + keys
+        return self.t(next(filter(self.t.has, keys)), program=self.program, goal=w.goal, **values)
 
     def working(self, title):
         """The screen while a job runs; rigready.js fills in the progress and reloads when it is done."""
@@ -249,7 +266,7 @@ class App:
                     f'<th>{t("find.sound")}</th></tr>{rows}</table>') if rows else ""
             blocked = any(x["code"] in ("port_busy", "no_hamlib", "no_permission") for x in w.result["events"])
             digirig = any(g["kind"] == "digirig" for g in w.result["groups"])
-            text = t("find.none_silent" if silent else "find.none_digirig" if digirig else "find.none_usb")
+            text = self.own("find.none_silent" if silent else "find.none_digirig" if digirig else "find.none_usb")
             if sys.platform == "win32" and not silent and not digirig:
                 text += " " + t("find.none_driver")
             why = "" if blocked else f'<p class="sub">{text}</p>'
@@ -278,7 +295,7 @@ class App:
 
     def has_profile(self):
         import rig_menus
-        return bool(rig_menus.profile(self.wizard.rig["model"]))
+        return bool(rig_menus.profile(self.wizard.rig["model"], self.wizard.goal.lower()))
 
     def link_ask(self, text, kind):
         return f'<a class="quiet" href="/ask?kind={kind}">{text}</a>'
@@ -288,12 +305,12 @@ class App:
         if w.job["name"] == "menus" or not w.menus:
             return self.working(t("menus.busy"))
         m = w.menus
-        head = f'<h1>{t("menus.title", name=w.rig["name"].split(" ", 1)[1])}</h1><p class="sub">{t("menus.sub", goal="FT8")}</p>'
+        head = f'<h1>{t("menus.title", name=w.rig["name"].split(" ", 1)[1])}</h1><p class="sub">{t("menus.sub", goal=w.goal)}</p>'
         again = self.button("menus", t("menus.again"), "second")
         if m["error"] == "port_busy":
             return head + self.busy_note(w.rig["port"], m["programs"]) + self.foot("find", again, self.next("test"))
         if not m["known"]:
-            return head + self.note("info", t("menus.none")) + self.foot("find", self.next("test"))
+            return head + self.note("info", t("menus.none", goal=w.goal)) + self.foot("find", self.next("test"))
         states = [c["status"] for c in m["checked"]]
         change = states.count("change")
         note = (self.note("bad", t("menus.no_answer"), "alert") if m["error"] else
@@ -317,9 +334,11 @@ class App:
         return head + note + table + tell + self.foot("find", again, self.next("test"))
 
     def mode_name(self, mode):
-        """How this transceiver itself calls the mode, for the modes that matter here."""
-        brand = self.wizard.rig["name"].split()[0]
-        return programs.MODE_NAMES.get(brand, "DATA-USB") if mode == programs.MODE else mode
+        return programs.mode_name(self.wizard.rig, mode)
+
+    def wanted(self, hz):
+        """The mode or modes that are right on this frequency, in the words of the transceiver."""
+        return self.t.names([self.mode_name(m) for m in programs.modes(self.wizard.goal, hz)])
 
     def page_test(self):
         t, w = self.t, self.wizard
@@ -346,9 +365,9 @@ class App:
             elif "error" in c:
                 say("control", "warn", t("test.no_answer"))
             else:
-                right = c["mode"] == programs.MODE
+                right = c["mode"] in programs.modes(w.goal, c["hz"])
                 say("control", "good" if right else "warn", t("test.mode_ok" if right else "test.mode_wrong", mhz=t.mhz(c["hz"]),
-                    mode=self.mode_name(c["mode"]), wanted=self.mode_name(programs.MODE)))
+                    mode=self.mode_name(c["mode"]), wanted=self.wanted(c["hz"]), goal=w.goal))
         r = tests.get("receive")
         if r:
             name = r["result"]
@@ -370,7 +389,7 @@ class App:
                 say("send", "warn", f'{t("busy.title", port=usb.short_port(w.rig["port"]))}. {t("busy.do")}')
             else:
                 say("send", "bad" if error == "stuck" else "warn", t(
-                    "test." + error, mode=s.get("mode", ""), wanted=self.mode_name(programs.MODE), mhz=t.mhz(s.get("hz") or 0)))
+                    "test." + error, mode=self.mode_name(s.get("mode", "")), wanted=self.wanted(s.get("hz") or 0), mhz=t.mhz(s.get("hz") or 0)))
         warn = "".join(f"<li>{t('test.warn' + n)}</li>" for n in "123")
         send = self.form("send", f'<div class="before"><b>{t("test.warn")}</b><ul>{warn}</ul></div><label class="tick"><input type="checkbox" '
                          f'name="confirmed" value="1" required{off}><span>{t("test.confirm")}</span></label>'
@@ -381,17 +400,10 @@ class App:
         return (f'<h1>{t("test.title")}</h1><p class="sub">{t("test.sub")}</p><div class="tests">{cards}</div>'
                 + self.foot("menus", "" if job else self.next("card")))
 
-    def card_text(self, name, **values):
-        """A text of the card; a program whose windows differ has its own, such as card.sub.mshv."""
-        w = self.wizard
-        own = [f"card.{name}.{w.program}", f"card.{name}"]
-        if w.link == "hrd":
-            own = [f"card.{name}.hrd_{w.program}", f"card.{name}.hrd"] + own
-        return self.t(next(filter(self.t.has, own)), program=self.program, **values)
-
-    @staticmethod
-    def values(fields):
-        return '<table class="values">' + "".join(f'<tr><td>{e(f)}</td><td><b>{e(v)}</b></td></tr>' for f, v in fields) + "</table>"
+    def values(self, fields):
+        """A field that starts with @ has no name on the screen of the program; then it is a key in lang/."""
+        return '<table class="values">' + "".join(
+            f'<tr><td>{self.t(f[1:]) if f[0] == "@" else e(f)}</td><td><b>{e(v)}</b></td></tr>' for f, v in fields) + "</table>"
 
     def companions(self):
         """The card: how to run GridTracker2 and Log4OM next to the program. What is open now is unfolded."""
@@ -405,6 +417,28 @@ class App:
                 f'<p>{t("with.messages", program=self.program)}</p><h3>{self.program}: {e(where)}</h3>{self.values(fields)}'
                 f'{setups}<p class="hint">{t("with.source")}</p></section>')
 
+    def hrd_error(self, found):
+        closed = found["error"] == "no_server" and "Ham Radio Deluxe" not in self.wizard.programs
+        return self.note("bad", self.t("hrd." + ("closed" if closed else found["error"]), port=rig_hrd.PORT), "alert")
+
+    def hrd_sstv(self, found, wanted):
+        """What to say about HRD if MMSSTV goes through it: the plug-in it needs, and which mode the user must choose."""
+        t, w, out = self.t, self.wizard, ""
+        if found and "error" in found:
+            out = self.hrd_error(found)
+        elif found:
+            if not rig_hrd.same_radio(found, w.rig["name"]):
+                out += self.note("bad", t("hrd.other_radio", name=w.rig["name"]), "alert")
+            if not found["ptt"]:
+                out += self.note("bad", t("hrd.no_tx", program=self.program), "alert")
+            out = self.note("warn" if out else "good", t("hrd.sees", radio=found["radio"], mhz=t.mhz(found["hz"]), mode=found["mode"] or "?")) + out
+        return (self.note("warn", f'{t("sstv.hrdptt", program=self.program)} {self.link(HRDPTT, t("sstv.hrdptt_get"))}') + out
+                + self.note("info", t("sstv.hrd_mode", program=self.program, wanted=wanted)))
+
+    @staticmethod
+    def link(url, text):
+        return f'<a href="{url}" data-extern target="_blank" rel="noopener">{text}</a>'
+
     def hrd_card(self):
         """The card, when the program goes through Ham Radio Deluxe: connect HRD, and look whether it sees the transceiver."""
         t, w, out = self.t, self.wizard, ""
@@ -412,19 +446,20 @@ class App:
         fields = [("Company", brand), ("Radio", model), ("COM Port", usb.short_port(w.rig["port"])), ("Speed", str(w.rig["baud"]))]
         if brand == "Yaesu":
             fields.append(("Flow Control / Interface Power: RTS", "✓"))
-        found, wanted = w.tests.get("hrd"), self.mode_name(programs.MODE)
-        if not found:
+        found, wanted = w.tests.get("hrd"), self.wanted(w.rig["hz"])
+        if w.goal == "SSTV":                               # MMSSTV leaves the mode alone
+            out = self.hrd_sstv(found, wanted)
+        elif not found:
             out = self.note("warn", t("hrd.not_checked", program=self.program, wanted=wanted))
         elif "error" in found:
-            code = "closed" if found["error"] == "no_server" and "Ham Radio Deluxe" not in w.programs else found["error"]
-            out = self.note("bad", t("hrd." + code, port=rig_hrd.PORT), "alert") + self.note(
+            out = self.hrd_error(found) + self.note(
                 "warn", t("hrd.not_checked", program=self.program, wanted=wanted))
         else:
             sees = t("hrd.sees", radio=found["radio"], mhz=t.mhz(found["hz"]), mode=found["mode"] or "?")
             if not rig_hrd.same_radio(found, w.rig["name"]):
                 out += self.note("bad", t("hrd.other_radio", name=w.rig["name"]), "alert")
             if not found["data"]:
-                out += self.note("warn", t("hrd.not_data", wanted=wanted))
+                out += self.note("warn", t("hrd.not_data", wanted=wanted, goal=w.goal))
             if not found["ptt"]:
                 out += self.note("bad", t("hrd.no_tx", program=self.program), "alert")
             out = (self.note("warn", sees) if out else self.note("good", sees)) + out
@@ -441,7 +476,7 @@ class App:
         through = w.link == "hrd"
         parts = ""
         for tab, fields in programs.settings(w.program, w.rig, w.link, w.tests.get("hrd")):
-            parts += f'<section><h2>{self.card_text("tab", tab=tab)}</h2>{self.values(fields)}</section>'
+            parts += f'<section><h2>{self.own("card.tab", tab=tab)}</h2>{self.values(fields)}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo:
             parts += self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
         if w.rig["port"].startswith("/dev/serial/") and not through:
@@ -451,14 +486,19 @@ class App:
             ("send", w.tests.get("answer") == "yes")) if not ok]
         notes = self.note("warn", t("card.open_test", what=", ".join(open_).lower() if t.lang != "de" else ", ".join(open_))) if open_ else ""
         if w.menus and any(c["status"] == "change" for c in w.menus["checked"]):
-            notes += self.note("warn", t("card.open_menus"))
-        source = (self.note("info", t("hrd.untested")) if through else
+            notes += self.note("warn", t("card.open_menus", goal=w.goal))
+        if w.goal == "SSTV" and not through and w.program == "yoniq":
+            notes += self.note("info", f'{t("sstv.omnirig", program=self.program)} {self.link(OMNIRIG, t("sstv.omnirig_get"))}')
+        if w.goal == "SSTV" and not through and w.program == "mmsstv" and not programs.sstv.radio_command(w.rig):
+            notes += self.note("warn", t("sstv.no_commands", program=self.program, name=w.rig["name"]))
+        source = (self.note("info", self.own("hrd.untested")) if through else
                   "" if programs.PROGRAMS[w.program]["tested"] else self.note("info", t("card.from_source", program=self.program)))
-        last = "".join(f"<li>{self.card_text('last' + n)}</li>" for n in "123")
-        return (f'<h1>{t("card.title", program=self.program)}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, FT8. {self.card_text("sub")}</p>{notes}{self.hrd_card() if through else ""}'
-                f'<div class="sheet">{parts}</div><p class="hint">{t("card.rest")}</p>{source}'
+        names = {x: self.mode_name(m) for x, m in (("lsb", "PKTLSB"), ("usb", "PKTUSB"), ("fm", "PKTFM"))}
+        last = "".join(f"<li>{self.own('card.last' + n, **names)}</li>" for n in "123")
+        return (f'<h1>{t("card.title", program=self.program)}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {w.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'
+                f'<div class="sheet">{parts}</div><p class="hint">{self.own("card.rest")}</p>{source}'
                 f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
-                + self.companions()
+                + (self.companions() if w.goal == "FT8" else "")
                 + self.foot("test", self.button("restart", t("card.restart"), "second"),
                             f'<button type="button" class="primary" data-print>{t("card.print")}</button>'))
 
@@ -506,10 +546,11 @@ class App:
         w, action = self.wizard, form.get("action", "")
         if action == "go" and form.get("step") in STEPS:
             w.go(form["step"])
-        elif action == "goal" and form.get("goal") == "FT8" and not w.busy():
-            w.goal = "FT8"
-        elif action == "program" and form.get("program") in programs.PROGRAMS and w.goal and not w.busy():
-            w.program = form["program"]
+        elif action == "goal" and form.get("goal") in programs.GOALS and not w.busy() and (
+                self.on_windows() or form["goal"] not in programs.WINDOWS_ONLY):
+            w.choose_goal(form["goal"])
+        elif action == "program" and form.get("program") in programs.of_goal(w.goal) and not w.busy():
+            w.choose_program(form["program"])
         elif action == "link" and not w.busy() and (form.get("link") == "direct" or form.get("link") == "hrd" and self.hrd_possible()):
             w.link = form["link"]
         elif action == "lang" and form.get("lang") in rr_text.LANGUAGES:

@@ -147,6 +147,14 @@ class TestMenus(unittest.TestCase):
                 self.assertIsInstance(c.get("verified"), bool)
         self.assertIsNone(menus.profile(1))
 
+    def test_sstv_adds_the_menus_for_fm(self):
+        ft8 = [c["command"] for c in menus.profile(1035)["checks"]]
+        self.assertEqual([c["command"] for c in menus.profile(1035, "sstv", 14230000)["checks"]], ft8)
+        self.assertEqual([c["command"] for c in menus.profile(1035, "sstv", 144500000)["checks"]], ft8 + ["EX074", "EX077", "EX075"])
+        self.assertTrue(all(c["why"].get(x) for c in menus.profile(1035, "sstv", 144500000)["checks"] for x in menus.LANGUAGES))
+        self.assertEqual(menus.profile(3073, "sstv", 14230000), menus.profile(3073))
+        self.assertIsNone(menus.profile(1, "sstv"))
+
     def test_icom_with_and_without_echo(self):
         c = menus.profile(3081)["checks"]
         mod, level = c[0], c[2]

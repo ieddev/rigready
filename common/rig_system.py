@@ -64,6 +64,7 @@ CAT_PROGRAMS = {
     "mixw": "MixW", "mixw4": "MixW", "logger32": "Logger32", "swisslog": "Swisslog", "mshv": "MSHV",
     "mshv_win64": "MSHV", "mshv_win32": "MSHV",
     "ft8call": "FT8Call", "sdrconsole": "SDR Console", "hdsdr": "HDSDR", "direwolf": "Direwolf",
+    "mmsstv": "MMSSTV", "yoniq": "YONIQ",
     "gridtracker2": "GridTracker2",                       # only opens the port if its Rig Control is on
     "ucxlog": "UcxLog", "dxlog": "DXLog", "wintelex": "Wintelex", "chirp": "CHIRP", "rt systems": "RT Systems",
 }
@@ -71,6 +72,21 @@ CAT_PROGRAMS = {
 def wsjtx_kind(path):
     """WSJT-X, or its fork WSJT-Z? Both are called wsjtx.exe; only the folder differs (C:\\WSJT\\wsjtz)."""
     return "WSJT-Z" if re.search(r"wsjt[-_ ]?z", path, re.I) else "WSJT-X"
+
+
+def sstv_kind(path):
+    """MMSSTV, or YONIQ that was made from it? YONIQ is usually installed over MMSSTV: same folder, same MMSSTV.exe. It then
+    has a Config.cfg next to it with a line omnirig=."""
+    folder, name = os.path.split(path)
+    if re.search("yoniq", path, re.I):
+        return "YONIQ"
+    if name and not os.path.exists(os.path.join(folder, "YONIQ.exe")):
+        try:
+            with open(os.path.join(folder, "Config.cfg"), encoding="latin-1") as f:
+                return "YONIQ" if re.search(r"^omnirig=", f.read(10000), re.M | re.I) else "MMSSTV"
+        except OSError:
+            pass
+    return "MMSSTV"
 
 
 OWN_PIDS = set()          # helper programs started by the caller itself; those do not count as "another program"
@@ -165,6 +181,8 @@ def running_programs():
         known = CAT_PROGRAMS.get(name.lower())
         if known == "WSJT-X" and sys.platform == "win32":
             known = wsjtx_kind(_win_process_path(pid))
+        if known == "MMSSTV" and sys.platform == "win32":
+            known = sstv_kind(_win_process_path(pid))
         if known and pid != os.getpid() and pid not in OWN_PIDS and known not in names:
             names.append(known)
     return names
