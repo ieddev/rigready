@@ -1,0 +1,65 @@
+# RigReady manual
+
+You need: your transceiver, a USB cable to the computer and an antenna or dummy load.
+
+## Starting
+
+RigReady opens in its own window. If that is not possible it opens in the browser; on Windows you can also choose that yourself in the
+Start menu (*RigReady (in the browser)*). Choose Dutch, English or German at the top right. Light or dark follows your system. To
+look around without a transceiver, choose *RigReady (example without a rig)* in the Start menu, or type `rigready --demo` on Linux.
+
+## 1 Goal
+
+In this version: FT8 or FT4 with WSJT-X. The choices marked *later* do not work yet. You see whether WSJT-X is on this computer.
+
+## 2 Connection
+
+The port of your transceiver can be used by only one program at a time. If a program is running that may occupy the port, such as Ham
+Radio Deluxe, RigReady names it. Close it first. RigReady never closes a program itself.
+
+## 3 Find my rig
+
+Switch the transceiver on and connect an antenna or dummy load: some transceivers transmit very briefly when a program opens the port.
+RigReady tries the known rigs and speeds on every USB port and stops after a minute and a half. Then you see the transceiver, the port, the
+speed and the sound card. If there are more transceivers, you choose one.
+
+- **Port is in use:** close the program that is named and click *Search again*.
+- **No transceiver found:** you see what is on USB. Check that the transceiver is on and that the driver is installed.
+- **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.
+
+## 4 Menus
+
+RigReady reads the menus that matter for FT8. What must change is at the top in orange, with the reason. Change it on your transceiver and
+click *Read again*. *From the manual* means: not yet compared with a real transceiver.
+
+RigReady does not change menus itself. There is one exception inside Hamlib, the helper program that is also in WSJT-X: with the FT-991
+and FT-991A it sets menu 032 CAT TOT to 100 ms.
+
+## 5 Test
+
+1. **Control** reads the frequency and the mode. For FT8 the transceiver must be on USB-D (Icom) or DATA-USB (Yaesu).
+2. **Receive** listens for 10 seconds. The level is about that of the meter in WSJT-X. From 15 to 70 dB is fine; around 30 dB with only noise
+   is best.
+3. **Transmit** makes the transceiver transmit a soft 1500 Hz tone for 2 seconds, on the frequency it is on. This is only possible if you
+   tick the box, the transceiver is in the right mode, the frequency is in an amateur band and there is a sound card. The command to stop is
+   given beforehand, so the transceiver also stops if RigReady is closed halfway. If RigReady says it is not sure that the transceiver has
+   stopped, look at the transceiver and switch it off if necessary.
+
+You may skip tests. The card then says what has not been tested yet.
+
+## 6 Done
+
+The card uses the same words as WSJT-X (*File*, *Settings*). *Copy* copies a value. *Print or save as PDF* keeps the card. Close RigReady before
+you click *Test CAT* in WSJT-X.
+
+## Question or problem
+
+Your message is mailed to the makers through ied.nl. Enter your e-mail address if you want an answer. *See what is sent along* shows
+exactly what is included: USB ports, transceiver found, menu settings and test results. Untick the box if you do not want that. If sending
+fails you can save the message as a file.
+
+## Good to know
+
+- RigReady works only on your own computer. Other computers in your network cannot reach it.
+- Settings (language, e-mail address) are in `%APPDATA%\RigReady` (Windows) or `~/.local/share/rigready` (Linux).
+- On Linux you must be a member of the group `dialout`; the install script takes care of that.

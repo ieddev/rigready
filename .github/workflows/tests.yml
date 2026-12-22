@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hamlib, PortAudio and the window (as install/linux/install.sh does)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libhamlib-utils libportaudio2 python3-venv python3-webview gir1.2-webkit2-4.1 xvfb
+          python3 -m venv --system-site-packages venv
+          venv/bin/pip install -q sounddevice
+      - run: venv/bin/python -m unittest discover -s tests -v
+      - name: Everything there, and a real window
+        run: |
+          export RIGREADY_FOLDER="$RUNNER_TEMP/rigready"
+          RIGREADY_SELFTEST="$RUNNER_TEMP/self.txt" venv/bin/python app/rigready.py || true
+          cat "$RUNNER_TEMP/self.txt"
+          ! grep -q FAIL "$RUNNER_TEMP/self.txt"
+          RIGREADY_WINDOWTEST="$RUNNER_TEMP/window.txt" timeout 90 xvfb-run -a venv/bin/python app/rigready.py --demo
+          cat "$RUNNER_TEMP/window.txt"
+          grep -q "^ok .*RigReady" "$RUNNER_TEMP/window.txt"

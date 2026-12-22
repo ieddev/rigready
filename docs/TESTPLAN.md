@@ -1,0 +1,22 @@
+# Testplan RigReady
+
+Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat niet klopt met *Vraag of probleem* in het programma.
+
+| Nr | Wat je doet | Wat er hoort te gebeuren |
+|---|---|---|
+| T1 | Installeren en starten | Eigen venster, in de taal van je computer |
+| T2 | NL, EN en DE aanklikken; opnieuw starten | Alle teksten wisselen; de keuze blijft bewaard |
+| T3 | WSJT-X openen (met je set ingesteld) en naar stap 2 gaan | RigReady noemt WSJT-X |
+| T4 | WSJT-X open laten en zoeken | Melding dat de poort bezet is, met WSJT-X als naam |
+| T5 | WSJT-X sluiten en opnieuw zoeken | Juiste set, COM-poort, snelheid en geluidskaart. De set zendt niet |
+| T6 | Stap 4 bij een goed ingestelde set | Alles groen, waarden gelijk aan het scherm van de set. FT-991A: kijk vooral bij *uit de handleiding* |
+| T7 | Eén menu expres verkeerd zetten en opnieuw uitlezen | Dat menu staat bovenaan in oranje; na herstellen weer groen |
+| T8 | Test besturing en ontvangen | Frequentie klopt; niveau ongeveer gelijk aan de meter in WSJT-X |
+| T9 | Test zenden in USB-D of DATA-USB | Na het vinkje zendt de set ongeveer 2 seconden met vermogen en stopt vanzelf |
+| T10 | Set op FM zetten en Test zenden | De set zendt niet; RigReady vraagt om de goede mode |
+| T11 | Test zenden en RigReady meteen sluiten | De set stopt toch na ongeveer 2 seconden |
+| T12 | De kaart overnemen in WSJT-X, RigReady sluiten, *Test CAT* | De knop wordt groen; de namen bij Audio staan letterlijk zo in de lijst |
+| T13 | Kaart bewaren als PDF | Alleen de kaart, zonder knoppen |
+| T14 | IC-7300 en IC-9700 tegelijk aansluiten | Beide gevonden, elk met de eigen geluidskaart |
+| T15 | Een vraag versturen | Mail komt aan. Eerst *RigReady* toevoegen bij Setprofielen, Instellingen, programma's |
+| T16 | T1 tot en met T13 op Linux | Zelfde uitkomst; de poort heet daar `/dev/serial/by-id/...` |

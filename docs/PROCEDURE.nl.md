@@ -1,0 +1,65 @@
+# Handleiding RigReady
+
+Je hebt nodig: je set, een USB-kabel naar de computer en een antenne of dummyload.
+
+## Starten
+
+RigReady opent in een eigen venster. Lukt dat niet, dan opent het in de browser; op Windows kun je daar ook zelf voor kiezen via
+het Startmenu (*RigReady (in de browser)*). Rechtsboven kies je Nederlands, Engels of Duits. Licht of donker volgt je systeem.
+Wil je eerst kijken zonder set, kies dan *RigReady (voorbeeld zonder set)* in het Startmenu, of typ op Linux `rigready --demo`.
+
+## 1 Doel
+
+In deze versie: FT8 of FT4 met WSJT-X. De keuzes met *later* erbij werken nog niet. Je ziet of WSJT-X op deze computer staat.
+
+## 2 Koppeling
+
+De poort van je set kan maar door één programma tegelijk gebruikt worden. Draait er een programma dat de poort kan bezetten, zoals
+Ham Radio Deluxe, dan noemt RigReady het. Sluit dat eerst. RigReady sluit nooit zelf een programma.
+
+## 3 Zoek mijn set
+
+Zet de set aan en sluit een antenne of dummyload aan: sommige sets zenden heel even als een programma de poort opent. RigReady
+probeert de bekende sets en snelheden op elke USB-poort en stopt na anderhalve minuut. Daarna zie je de set, de poort, de
+snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
+
+- **Poort is bezet:** sluit het genoemde programma en klik op *Opnieuw zoeken*.
+- **Geen set gevonden:** je ziet wat er wel op USB zit. Kijk of de set aan staat en of de driver geïnstalleerd is.
+- **Waarschijnlijk van deze set:** Windows vertelde niet bij welke set de geluidskaart hoort. Het is de enige, dus het klopt bijna altijd.
+
+## 4 Menu's
+
+RigReady leest de menu's uit die voor FT8 tellen. Wat anders moet, staat bovenaan in oranje, met de reden erbij. Pas het aan op je
+set en klik op *Opnieuw uitlezen*. *Uit de handleiding* betekent: nog niet vergeleken met een echte set.
+
+RigReady verandert zelf geen menu's. Eén uitzondering zit in Hamlib, het hulpprogramma dat ook in WSJT-X zit: bij de FT-991 en
+FT-991A zet dat menu 032 CAT TOT op 100 ms.
+
+## 5 Testen
+
+1. **Besturing** leest de frequentie en de mode. Voor FT8 moet de set op USB-D (Icom) of DATA-USB (Yaesu) staan.
+2. **Ontvangen** luistert 10 seconden. Het niveau is ongeveer dat van de meter in WSJT-X. Van 15 tot 70 dB is goed; rond 30 dB met
+   alleen ruis is het mooist.
+3. **Zenden** laat de set 2 seconden zenden met een zachte toon van 1500 Hz, op de frequentie waar hij staat. Dat kan alleen als je het vinkje zet,
+   de set in de goede mode staat, de frequentie in een amateurband ligt en er een geluidskaart is. De opdracht om te stoppen wordt
+   vooraf al meegegeven, dus de set stopt ook als RigReady halverwege wordt afgesloten. Zie je de melding dat we niet zeker weten of
+   de set gestopt is, kijk dan op de set en zet hem zo nodig uit.
+
+Je mag tests overslaan. De kaart zegt dan wat nog niet getest is.
+
+## 6 Klaar
+
+De kaart gebruikt dezelfde woorden als WSJT-X (*File*, *Settings*). Met *Kopiëren* neem je een waarde over. Met *Afdrukken of bewaren
+als PDF* bewaar je de kaart. Sluit RigReady voordat je in WSJT-X op *Test CAT* klikt.
+
+## Vraag of probleem
+
+Je bericht gaat via ied.nl per mail naar de makers. Vul je e-mailadres in als je antwoord wilt. *Bekijk wat we meesturen* laat
+precies zien wat er meegaat: USB-poorten, gevonden set, menustanden en testuitslagen. Haal het vinkje weg als je dat niet wilt. Lukt
+versturen niet, dan kun je het bericht als bestand bewaren.
+
+## Goed om te weten
+
+- RigReady werkt alleen op je eigen computer. Andere computers in je netwerk kunnen er niet bij.
+- Instellingen (taal, e-mailadres) staan in `%APPDATA%\RigReady` (Windows) of `~/.local/share/rigready` (Linux).
+- Op Linux moet je lid zijn van de groep `dialout`; het installatiescript regelt dat.
