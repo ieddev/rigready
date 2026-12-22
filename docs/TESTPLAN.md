@@ -91,4 +91,5 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | Icom IC-9700 | Windows | YONIQ 1.13.3 | niet genoteerd | T33: plaatje ontvangen en gezonden (PD3PAM) |
 | 22-12-2026 | Yaesu FTM-200D aan DigiRig | Linux | QSSTV 9.5.8 | 0.7-test1 | Robot 36 van de IC-9700 ontvangen; eerst iets scheef, met Auto Slant aan recht (PD3PAM) |
 | 22-12-2026 | Icom IC-7300 | Windows | Fldigi | 0.10 | T59 en T60: werkt, Hell 105 gezonden; ontvangen nog te testen, geen signalen op de band. Met of zonder flrig niet genoteerd (PD3PAM) |
-| 22-12-2026 | niet genoteerd | niet genoteerd | JS8Call | 0.10 | Werkt; nog geen JS8-station ontvangen (PD3PAM) |
+| 22-12-2026 | Icom IC-7300 | niet genoteerd | JS8Call | 0.10 | Werkt; nog geen JS8-station ontvangen (PD3PAM) |
+| 22-12-2026 | niet genoteerd | Windows | KOGGE Chat | zonder RigReady | Ontvangen werkt; zenden nog niet geprobeerd (PD3PAM) |
