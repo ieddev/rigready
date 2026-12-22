@@ -157,6 +157,15 @@ def usb_id(port):
 # What is it, and what belongs together
 # ---------------------------------------------------------------------------
 
+def chip(port):
+    """'10c4:ea70 Silicon Labs CP2105 Dual USB to UART Bridge Controller': usb_id() for sharing, so without the serial number.
+    Only words that say what it is may stay: ordinary words and the names of chips and transceivers."""
+    vid_pid, _, text = usb_id(port).partition(" ")
+    words = re.split(r"[\s_#&\\]+", re.sub(r"-if\d\d.*$|-port\d+$|\busb-", " ", text))
+    fine = r"[A-Za-z]{1,6}|[A-Z][a-z./-]+|(CP|CH|FT|PL|IC-?|ID-?)\d{2,4}[A-Z]{0,2}|Inc\."
+    return " ".join([vid_pid, *dict.fromkeys(x for x in words if re.fullmatch(fine, x))])[:180].strip()
+
+
 def not_a_radio(port):
     """Description if the port belongs to a chip that is never a transceiver (NOT_A_RADIO), otherwise ''."""
     return NOT_A_RADIO.get(usb_id(port)[:4].lower(), "")

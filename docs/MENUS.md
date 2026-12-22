@@ -25,5 +25,12 @@ the transceiver may be on another band while the menus are read.
 `common/data/nocat.json` lists transceivers without CAT that hang on a DigiRig. The computer cannot read them, so each check has only `name`, `wanted`
 and `why`, and the user looks at the transceiver. `goals` says for which goals it can be chosen. Only add one that was tried with a real transceiver.
 
+A check without `command` is for a menu that cannot be read via CAT, as on the FT-897: give `wanted` instead, and the user looks at it.
+
+The same data comes from ied.nl (`common/rig_profiles.py`), where it is edited in wp-admin. What the server has for a transceiver and an application replaces the entry here;
+`based_on` stays as it is here. These files are used without internet, and for what the server does not have.
+
 Without `good` and `range` the value is only shown. Commands only read. Never add a command with a value behind it: that would write to the menu.
-Firmware versions are not used yet; none of these menus is known to depend on them.
+RigReady
+itself throws away a command from the server that is not a plain question for that model (`reads_only`), for example because it has one digit too many.
+`firmware` (from ied.nl only) is shown next to the menu: from which firmware the transceiver has it.

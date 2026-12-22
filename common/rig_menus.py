@@ -5,7 +5,7 @@ Reading only: nothing in the transceiver is changed. Works for transceivers that
 (Yaesu with EX commands, Icom with CI-V 1A 05).
 
 What is checked is data, not code: data/ft8.json, one entry per transceiver and per application (see docs/MENUS.md).
-Later the set profiles on ied.nl can supply the same data. The commands go to the transceiver through Hamlib
+The same data comes from ied.nl (rig_profiles.py) and then replaces the entry here. The commands go to the transceiver through Hamlib
 (rigctl W, send_cmd_rx). No texts for the user here: the explanations are in the data, per language.
 """
 
@@ -15,6 +15,7 @@ import re
 import subprocess
 
 import rig_cat as cat
+import rig_profiles
 import rig_system as system
 
 DATA = os.path.join(system.CODE, "data")
@@ -27,7 +28,7 @@ def profile(model, application="ft8", hz=0):
     try:
         with open(os.path.join(DATA, application + ".json"), encoding="utf-8") as f:
             data = json.load(f)
-        own = next((s for s in data["transceivers"] if s["hamlib_model"] == model), None)
+        own = rig_profiles.entry(application, model) or next((s for s in data["transceivers"] if s["hamlib_model"] == model), None)
     except (OSError, ValueError, KeyError):
         return None
     base = profile(model, data["based_on"], hz) if data.get("based_on") else None
@@ -38,20 +39,26 @@ def profile(model, application="ft8", hz=0):
 
 
 def without_cat(goal):
-    """The transceivers without CAT that we know and that suit this goal: [{key, name, checks, note}]."""
+    """The transceivers without CAT that we know and that suit this goal: [{name, checks, note}]."""
+    known = rig_profiles.without_cat(goal.lower())
+    names = {t["name"] for t in known}
     try:
         with open(os.path.join(DATA, "nocat.json"), encoding="utf-8") as f:
-            return [t for t in json.load(f)["transceivers"] if goal in t["goals"]]
+            return known + [t for t in json.load(f)["transceivers"] if goal in t["goals"] and t["name"] not in names]
     except (OSError, ValueError, KeyError):
-        return []
+        return known
+
+
+def to_do_by_hand(c):
+    """The result for a menu that the computer cannot read: the user looks at it."""
+    return {"name": c["name"], "command": "-", "path": c.get("path", ""), "value": "", "raw": None, "wanted": c["wanted"],
+            "status": "unknown", "verified": bool(c.get("verified", True)), "firmware": c.get("firmware", ""), "why": c["why"]}
 
 
 def to_look_at(rig, goal):
     """Like check(), for a transceiver without CAT: the user has to look at every menu. by_hand tells that."""
     p = next((t for t in without_cat(goal) if t["name"] == rig["name"]), None)
-    checked = [{"name": c["name"], "command": "-", "path": "", "value": "", "raw": None, "wanted": c["wanted"],
-                "status": "unknown", "verified": True, "why": c["why"]} for c in (p or {}).get("checks", [])]
-    return {"known": bool(p), "checked": checked, "error": "", "programs": [], "detail": "", "note": (p or {}).get("note"),
+    return {"known": bool(p), "checked": [to_do_by_hand(c) for c in (p or {}).get("checks", [])], "error": "", "programs": [], "detail": "", "note": (p or {}).get("note"),
             "by_hand": True}
 
 
@@ -182,22 +189,36 @@ def judge(check, value):
 def check(rig, application="ft8"):
     """Reads and judges the menus of a rig. Returns {known, checked: [...], error, programs, detail}.
     known False: there is no profile for this transceiver yet. error: '', 'port_busy' or 'no_answer'.
-    checked: per menu {name, command, path, value, raw, wanted, status, verified, why: {nl, en, de}}.
+    checked: per menu {name, command, path, value, raw, wanted, status, verified, firmware, why: {nl, en, de}}. A menu without
+    a command cannot be read; if that goes for all of them, by_hand is True and nothing is asked.
     note: something to know about this transceiver, {nl, en, de} or None."""
     p = profile(rig["model"], application, rig.get("hz") or 0)
     out = {"known": bool(p), "checked": [], "error": "", "programs": [], "detail": "",
            "note": (p or {}).get("note")}
     if not p:
         return out
+    readable = [c for c in p["checks"] if c.get("command")]
+    if not readable:
+        return dict(out, checked=[to_do_by_hand(c) for c in p["checks"]], by_hand=True)
     busy = system.port_busy(rig["port"])
     if busy is not None:
         return dict(out, error="port_busy", programs=busy)
-    values, out["detail"] = read_values(rig, p["checks"])
-    for c in p["checks"]:
-        v = values.get(c["command"])
-        out["checked"].append({"name": c["name"], "command": c["command"], "path": c.get("path", ""),
-                               "value": value_text(c, v), "raw": v, "wanted": wanted_text(c), "status": judge(c, v),
-                               "verified": bool(c.get("verified")), "why": c["why"]})
+    values, out["detail"] = read_values(rig, readable)
+    out["checked"] = judged(p["checks"], values)
     if not values:
         out["error"] = "no_answer"
+    return out
+
+
+def judged(checks, values):
+    """The list checked of check(), from the values {command: value} that were read."""
+    out = []
+    for c in checks:
+        if not c.get("command"):
+            out.append(to_do_by_hand(c))
+            continue
+        v = values.get(c["command"])
+        out.append({"name": c["name"], "command": c["command"], "path": c.get("path", ""), "value": value_text(c, v), "raw": v,
+                    "wanted": wanted_text(c), "status": judge(c, v), "verified": bool(c.get("verified")),
+                    "firmware": c.get("firmware", ""), "why": c["why"]})
     return out

@@ -1,7 +1,8 @@
 """
-rr_report.py - send a question or problem to the makers, through the existing route on ied.nl (POST /probleem of the
-plugin setprofielen, which mails it on and keeps nothing). Only after the user clicks Send, and the user can see
-beforehand what is sent along. Standard Python only.
+rr_report.py - what goes to ied.nl (plugin setprofielen), only after a click and after showing what is sent:
+- a question or problem to the makers (POST /probleem, which mails it on and keeps nothing);
+- a transceiver that worked, for others (POST /melding): without call sign, serial numbers or anything else about the user.
+Standard Python only.
 """
 
 import json
@@ -14,9 +15,12 @@ import urllib.error
 import urllib.request
 
 import rig_cat as cat
+import rig_profiles as profiles
 import rig_system as system
+import rig_usb as usb
 
 URL = os.environ.get("RIGREADY_REPORT_URL") or "https://ied.nl/wp-json/setprofielen/v1/probleem"
+RESULT_URL = os.environ.get("RIGREADY_RESULT_URL") or "https://ied.nl/wp-json/setprofielen/v1/melding"
 AGENT = "RigReady-report (+https://github.com/ieddev/rigready)"
 KINDS = {"problem": "Probleem", "question": "Vraag", "rig": "Set ontbreekt of menu heet anders"}   # read by the maker
 MAX_TEXT = 4000
@@ -37,6 +41,7 @@ def attachment(version, lang, wizard):
     lines = [f"RigReady {version} - {time.strftime('%Y-%m-%d %H:%M')}",
              f"System: {platform.system()} {platform.release()} ({platform.machine()}){' in Wine' if system.in_wine() else ''}, language {lang}",
              f"Hamlib: {cat.hamlib_version() or 'missing'}",
+             "Transceiver data: {version} {updated}".format(**profiles.about()) if profiles.about()["version"] else "Transceiver data: built-in",
              f"Goal: {wizard.goal or '-'}, program {wizard.program or '-'}, link {wizard.link}, step {wizard.step}" + (f", DEMO {wizard.backend.demo}" if wizard.backend.demo else ""),
              f"Running CAT programs: {', '.join(wizard.programs) or '-'}"]
     if wizard.result:
@@ -54,6 +59,8 @@ def attachment(version, lang, wizard):
         r = wizard.rig
         lines += ["", "== Rig ==", f"{r['name']} (Hamlib {r['model']}) {r['port']} {r['baud']} baud, handshake "
                   f"{r['handshake'] or 'default'}, card {r['card'] or '-'}, {r['hz']} Hz{', no CAT, PTT by RTS' if cat.no_cat(r) else ''}"]
+        if r.get("unsure"):
+            lines.append("Not told yet which of " + ", ".join(cat.FAMILY.values()))
     if wizard.menus:
         lines += ["", f"== Menus == {wizard.menus['error']} {wizard.menus['detail']}".rstrip()]
         for c in wizard.menus["checked"]:
@@ -74,7 +81,40 @@ def send(installation, version, lang, kind, text, call="", mail="", extra="", ti
             "platform": "windows" if sys.platform == "win32" else "linux", "roepnaam": call.strip().upper(),
             "contact": mail, "omschrijving": f"[{KINDS.get(kind, KINDS['problem'])}, taal {lang}]\n{text.strip()}",
             "bijlage": extra}
-    request = urllib.request.Request(URL, data=json.dumps(body).encode(), method="POST", headers={
+    return _post(URL, body, timeout)
+
+
+def result(installation, version, wizard, program, firmware=""):
+    """What we share about a transceiver that worked: the body for POST /melding (docs/API.md of setprofielen). The names of
+    the fields are Dutch, because they are those of the server."""
+    r, nocat = wizard.rig, cat.no_cat(wizard.rig)
+    settings = {"cat_model": r["model"], "ptt_methode": "RTS" if nocat else "CAT", "modem": "", "geluid": r["card"],
+                "cat_mode": "FM" if nocat else (wizard.tests.get("control") or {}).get("mode", "")}
+    settings.update({"aansluiting": "digirig"} if nocat else
+                    {"cat_baud": r["baud"], "cat_handshake": "geen" if r.get("handshake") == "none" else ""})
+    body = {"installatie": installation, "programma": "RigReady", "versie": version,
+            "platform": "windows" if sys.platform == "win32" else "linux", "hamlib": cat.hamlib_version(),
+            "toepassing": wizard.goal.lower(), "doel": program, "usb": usb.chip(r["port"]), "profiel": settings, "uitkomst": "werkt"}
+    if nocat:
+        body["set_naam"] = r["name"]
+    number = re.match(r"ID(\d{4})$", r.get("detail") or "")
+    if number:
+        body["yaesu_id"] = number.group(1)
+    values = {c["command"]: c["raw"] for c in (wizard.menus or {}).get("checked", []) if c["raw"] is not None}
+    if values:
+        body["menus"] = values
+    if firmware.strip():
+        body["firmware"] = firmware.strip()[:40]
+    return body
+
+
+def share(body, timeout=20):
+    """Returns (sent, detail for the log, reason of the server or '')."""
+    return _post(RESULT_URL, body, timeout)
+
+
+def _post(url, body, timeout):
+    request = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers={
         "User-Agent": AGENT, "Accept": "application/json", "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as r:

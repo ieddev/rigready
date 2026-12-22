@@ -48,7 +48,7 @@ class TestTexts(unittest.TestCase):
         for file in ("rr_web.py", "rr_report.py", "rr_wizard.py"):
             with open(os.path.join(HERE, "..", "app", file), encoding="utf-8") as f:
                 code = f.read()
-            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash|sstv|packet|with)\.[a-z_0-9]+)"(?! \+)', code):
+            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash|sstv|packet|with|share)\.[a-z_0-9]+)"(?! \+)', code):
                 self.assertIn(key, texts, file)
 
     def test_values_are_escaped(self):
@@ -355,6 +355,124 @@ class TestSafety(Site):
             with mock.patch.object(self.wizard.backend, "send", return_value={"ok": ok, "off": False, "detail": ""}):
                 self.do("send", confirmed="1")
                 self.assertIn("Zendt hij nog, zet hem dan uit", self.page())
+
+
+class TestSharing(Site):
+    """Only after a real transmission that the user saw, only after a click, and nothing about the user."""
+
+    def tested(self, answer="yes", program="wsjtx"):
+        self.until_test(program)
+        self.do("control")
+        self.wait()
+        self.do("send", confirmed="1")
+        self.wait()
+        self.assertNotIn("Mogen we dit delen?", self.page())
+        self.do("answer", answer=answer)
+        return self.page()
+
+    def test_not_if_it_did_not_work(self):
+        for answer in ("no", "nopower"):
+            self.assertNotIn("Mogen we dit delen?", self.tested(answer))
+        with mock.patch.object(report, "share") as share:
+            self.do("share")
+        share.assert_not_called()
+
+    def test_packet_is_reported_by_ax25chat(self):
+        self.assertNotIn("Mogen we dit delen?", self.tested(program="ax25chat"))
+
+    def test_example_sends_nothing(self):
+        self.tested()
+        with mock.patch.object(report.urllib.request, "urlopen") as urlopen:
+            self.do("share")
+        urlopen.assert_not_called()
+        self.assertIn("Bedankt voor het delen", self.page())
+
+    def test_what_is_sent(self):
+        page = self.tested()
+        self.assertIn("Mogen we dit delen?", page)
+        self.wizard.backend.demo = ""
+        self.wizard.rig.update(detail="ID0670")
+        sent = []
+
+        def urlopen(request, timeout):
+            sent.append((request.full_url, json.loads(request.data)))
+            answer = mock.MagicMock()
+            answer.__enter__.return_value.read.return_value = b'{"ok": true}'
+            return answer
+        with mock.patch.object(report.urllib.request, "urlopen", side_effect=OSError("offline")):
+            self.do("share")
+        self.assertIn("Delen lukte niet", self.page())
+        with mock.patch.object(report.urllib.request, "urlopen", urlopen):
+            self.do("share", firmware=" 2.10 ")
+            self.do("share")
+        self.assertEqual(len(sent), 1, "once is enough")
+        url, body = sent[0]
+        self.assertTrue(url.endswith("/melding"))
+        self.assertEqual(body["profiel"], {"cat_model": 1035, "cat_baud": 38400, "cat_handshake": "", "ptt_methode": "CAT",
+                                           "cat_mode": "PKTUSB", "modem": "", "geluid": "USB Audio CODEC"})
+        self.assertEqual((body["toepassing"], body["doel"], body["uitkomst"], body["yaesu_id"], body["firmware"]),
+                         ("ft8", "WSJT-X", "werkt", "0670", "2.10"))
+        self.assertEqual(body["menus"]["EX070"], 0)
+        self.assertEqual(set(body), {"installatie", "programma", "versie", "platform", "hamlib", "toepassing", "doel", "usb",
+                                     "profiel", "uitkomst", "yaesu_id", "menus", "firmware"})
+        self.assertIn("Bedankt voor het delen", self.page())
+        self.assertIn("Bedankt voor het delen", (self.do("go", step="card"), self.page())[1])
+
+    def test_without_cat(self):
+        self.wizard.backend.demo = "digirig"
+        self.choose("qsstv")
+        for step in ("link", "find"):
+            self.do("go", step=step)
+        self.do("search")
+        self.wait()
+        for name, may in (("Andere FM-set", False), ("Yaesu FTM-200D", True)):
+            self.do("nocat", name=name)
+            self.wizard.tests["answer"] = "yes"
+            self.assertEqual(self.app.may_share(), may)
+        body = self.app.to_share()
+        self.assertEqual((body["set_naam"], body["toepassing"]), ("Yaesu FTM-200D", "sstv"))
+        self.assertEqual((body["profiel"]["cat_model"], body["profiel"]["aansluiting"], body["profiel"]["ptt_methode"]), (0, "digirig", "RTS"))
+
+
+class TestFamily(Site):
+    demo = "ft897"
+
+    def test_user_tells_which_one(self):
+        self.choose()
+        for step in ("link", "find"):
+            self.do("go", step=step)
+        self.do("search")
+        page = self.page()
+        self.assertIn("Welke set is het?", page)
+        self.assertNotIn("Gevonden: Yaesu FT-818", page, "we do not know that")
+        self.do("go", step="menus")
+        self.assertEqual(self.wizard.step, "find", "first tell which one")
+        for wrong in ("1035", "x", ""):
+            self.do("model", model=wrong)
+            self.assertTrue(self.wizard.rig["unsure"])
+        self.do("model", model="1043")
+        self.assertIn("Gekozen: Yaesu FT-897D", self.page())
+        self.do("go", step="menus")
+        page = self.page()
+        for text in ("038 DIG MODE", "USER-U", "Loop deze instellingen zelf na", "uit de handleiding", "geeft zijn menu niet door"):
+            self.assertIn(text, page)
+        self.do("go", step="test")
+        self.do("control")
+        self.assertIn("14,074 MHz, DIG (USER-U)", self.page())
+        self.do("send", confirmed="1")
+        self.wait()
+        self.do("answer", answer="yes")
+        self.assertEqual(self.app.to_share()["profiel"]["cat_model"], 1043)
+        self.assertNotIn("menus", self.app.to_share())
+        self.do("go", step="card")
+        self.assertIn("Yaesu FT-897D", self.page())
+
+    def test_sstv_below_10_mhz(self):
+        self.choose("qsstv")
+        self.wizard.rig = {"model": 1043, "name": "Yaesu FT-897D"}
+        self.assertEqual(self.app.wanted(7165000), "DIG (USER-L)")
+        self.assertEqual(self.app.wanted(144500000), "PKT of DIG (USER-U)")
+        self.assertEqual(self.app.mode_name("RTTY"), "DIG (RTTY)", "menu 038 is still as it came from the factory")
 
 
 class TestMessage(Site):
@@ -686,17 +804,17 @@ class TestWithoutCat(Site):
         page = self.search("wsjtx")
         self.assertIn("Geen set gevonden", page)
         self.assertNotIn("FTM-200D", page)
-        self.do("nocat", number="0")
+        self.do("nocat", name="Yaesu FTM-200D")
         self.assertIsNone(self.wizard.rig)
 
     def test_whole_round(self):
         self.assertIn("Welke set hangt aan je DigiRig?", self.search())
         self.do("go", step="menus")
         self.assertEqual(self.wizard.step, "find", "first choose")
-        for wrong in ("9", "-1", "x", ""):
-            self.do("nocat", number=wrong)
+        for wrong in ("Baofeng UV-5R", "x", ""):
+            self.do("nocat", name=wrong)
             self.assertIsNone(self.wizard.rig)
-        self.do("nocat", number="0")
+        self.do("nocat", name="Yaesu FTM-200D")
         page = self.page()
         self.assertIn("Gekozen: Yaesu FTM-200D", page)
         self.assertIn("RTS op", page)
@@ -729,7 +847,7 @@ class TestWithoutCat(Site):
 
     def test_other_transceiver_and_other_goal(self):
         self.search()
-        self.do("nocat", number="1")
+        self.do("nocat", name="Andere FM-set")
         self.assertIn("Gekozen: Andere FM-set", self.page())
         for step in ("menus", "test", "card"):
             self.do("go", step=step)
@@ -757,7 +875,7 @@ class TestWithoutCat(Site):
         self.assertIn("DigiRig?", self.page())
         with mock.patch.dict(self.wizard.result["rigs"][0], port="/dev/ttyUSB0"):
             self.assertNotIn("DigiRig?", self.page(), "that one answers, so it has CAT")
-        self.do("nocat", number="0")
+        self.do("nocat", name="Yaesu FTM-200D")
         self.assertIn("Gekozen: Yaesu FTM-200D", self.page())
         self.do("choose", number="0")
         self.assertIn("Gevonden: Icom IC-7300", self.page())
@@ -808,7 +926,7 @@ class TestPacket(Site):
         page = self.page()
         for name in ("Yaesu FTM-200D", "Baofeng UV-5R", "Andere FM-set"):
             self.assertIn(name, page)
-        self.do("nocat", number="1")
+        self.do("nocat", name="Baofeng UV-5R")
         for step, text in (("menus", "5 WN"), ("test", "squelch open"), ("card", "Welke set hangt eraan?")):
             self.do("go", step=step)
             self.wait()

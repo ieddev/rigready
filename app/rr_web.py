@@ -10,8 +10,10 @@ import html
 import http.server
 import json
 import os
+import re
 import secrets
 import sys
+import threading
 import time
 import urllib.parse
 import uuid
@@ -21,6 +23,7 @@ import programs
 import rig_cat as cat
 import rig_hrd
 import rig_menus
+import rig_profiles
 import rig_system as system
 import rig_usb as usb
 import rr_report as report
@@ -62,12 +65,28 @@ class App:
                 self.settings = dict(json.load(f))
         except (OSError, ValueError, TypeError):
             self.settings = {}
-        self.settings.setdefault("installation", str(uuid.uuid4()))
+        if not self.settings.get("installation"):          # a random number, so the makers can count without knowing anyone
+            self.save(installation=str(uuid.uuid4()))
         self.t = rr_text.Text(self.settings.get("lang") or rr_text.system_language())
         self.message = {"kind": "problem", "text": "", "call": "", "mail": self.settings.get("mail", ""), "include": True}
         self.reason = ""                                   # why the server refused the message
         self.sent = None                                   # None, True or the key of an error text
+        self.share_error = None                            # None = sharing did not fail; otherwise what the server said
         self.last_seen = time.time()
+
+    def fetch_profiles(self):
+        """Get what ied.nl knows about transceivers, in the background: now and then once a day."""
+        path = os.path.join(data_folder(), "profiles.json")
+        rig_profiles.load(path)
+        headers = {"User-Agent": report.AGENT, "X-Setprofielen-Programma": f"RigReady/{self.version}",
+                   "X-Setprofielen-Platform": "windows" if sys.platform == "win32" else "linux",
+                   "X-Setprofielen-Installatie": self.settings["installation"]}
+
+        def work():
+            while True:
+                print(f"transceiver data: {rig_profiles.fetch(path, headers)}, version {rig_profiles.about()['version']}", flush=True)
+                time.sleep(rr_update.DAY)
+        threading.Thread(target=work, daemon=True).start()
 
     def save(self, **values):
         self.settings.update(values)
@@ -247,8 +266,8 @@ class App:
             return ""
         now = w.rig["name"] if self.without_cat() else ""
         names = [(k["name"], t("find.digirig_known")) for k in known] + [(t.plain("find.digirig_other"), t("find.digirig_other_sub"))]
-        tiles = "".join(self.button("nocat", f"<b>{e(name)}</b><small>{sub}</small>", "tile" + (" on" if name == now else ""), number=i)
-                        for i, (name, sub) in enumerate(names))
+        tiles = "".join(self.button("nocat", f"<b>{e(name)}</b><small>{sub}</small>", "tile" + (" on" if name == now else ""), name=name)
+                        for name, sub in names)
         return f'<h2>{t("find.digirig")}</h2><p class="sub">{t("find.digirig_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def working(self, title):
@@ -305,7 +324,7 @@ class App:
         ok = f'<span class="state good">{CHECK}'
         sound = (f'{ok}{t("find.sound_ok")}</span>' if r["card"] and not r["guessed"] else
                  f'<span class="state warn">{t("find.sound_guess" if r["card"] else "find.sound_none")}</span>')
-        choice += self.on_digirig()
+        choice += self.which_model() + self.on_digirig()
         port, later = usb.short_port(r["port"]), f'<td><span class="state">{t("find.test_later")}</span></td></tr>'
         control = (f'<tr><td>{t("find.control")}</td><td>{t("find.no_cat")}</td><td></td></tr>'
                    f'<tr><td>{t("find.ptt")}</td><td>{t("find.via_rts", port=port)}</td>{later}' if self.without_cat() else
@@ -313,11 +332,23 @@ class App:
                    f'<td>{ok}{t("find.answers")}</span></td></tr><tr><td>{t("find.ptt")}</td><td>{t("find.via_cat")}</td>{later}')
         table = (f'<table><tr><th>{t("find.part")}</th><th>{t("find.what")}</th><th></th></tr>{control}'
                  f'<tr><td>{t("find.sound")}</td><td>{e(usb.card_label(r["card"])) or "–"}</td><td>{sound}</td></tr></table>')
-        unknown = "" if self.has_profile() else self.note("info", t("find.no_profile"))
-        return (f'<h1>{t("find.chosen" if self.without_cat() else "find.found", name=r["name"])}</h1><p class="sub">{self.own("find.found_sub", mhz=t.mhz(r["hz"]))}</p>'
+        unknown = "" if r.get("unsure") or self.has_profile() else self.note("info", t("find.no_profile"))
+        title = (t("find.family_found") if r.get("unsure") else
+                 t("find.chosen" if self.without_cat() or r["model"] in cat.FAMILY else "find.found", name=r["name"]))
+        return (f'<h1>{title}</h1><p class="sub">{self.own("find.found_sub", mhz=t.mhz(r["hz"]))}</p>'
                 f'{choice}{table}{unknown}{self.events()}'
                 + self.foot("link", self.link_ask(t("find.not_mine"), "rig"), self.button("search", t("find.again"), "second"),
+                            f'<button class="primary" disabled>{t("find.right")}</button>' if r.get("unsure") else
                             self.next("menus", t("find.right"))))
+
+    def which_model(self):
+        """Tiles for the transceivers that answer the same way, or '' if the search is certain."""
+        t, r = self.t, self.wizard.rig
+        if r["model"] not in cat.FAMILY:
+            return ""
+        tiles = "".join(self.button("model", f"<b>{e(name)}</b>", "tile" + (" on" if m == r["model"] and not r.get("unsure") else ""), model=m)
+                        for m, name in cat.FAMILY.items())
+        return f'<h2>{t("find.family")}</h2><p class="sub">{t("find.family_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def has_profile(self):
         return self.without_cat() or bool(rig_menus.profile(self.wizard.rig["model"], self.wizard.goal.lower()))
@@ -330,7 +361,7 @@ class App:
         if w.job["name"] == "menus" or not w.menus:
             return self.working(t("menus.busy"))
         m = w.menus
-        head = f'<h1>{t("menus.title", name=w.rig["name"].split(" ", 1)[1])}</h1><p class="sub">{self.own("menus.sub")}</p>'
+        head = f'<h1>{t("menus.title", name=w.rig["name"].split(" ", 1)[1])}</h1><p class="sub">{t("menus.sub.nocat", goal=w.goal) if m.get("by_hand") else self.own("menus.sub")}</p>'
         again = "" if m.get("by_hand") else self.button("menus", t("menus.again"), "second")
         if m["error"] == "port_busy":
             return head + self.busy_note(w.rig["port"], m["programs"]) + self.foot("find", again, self.next("test"))
@@ -349,6 +380,8 @@ class App:
             mark = f'<span class="state {cls}">{CHECK if st == "good" else ""}{t("menus." + st)}</span>'
             source = "" if c["verified"] else f' <span class="source">{t("menus.manual")}</span>'
             manual |= not c["verified"]
+            if c.get("firmware"):
+                source += f' <span class="source">{t("menus.firmware", version=c["firmware"])}</span>'
             path = f'<small class="path">{e(c["path"])}</small>' if c["path"] else ""
             rows += (f'<tr class="{st}"><td>{path}<b>{e(c["name"])}</b>{source}<small>{t.pick(c["why"], self.program)}</small></td>'
                      f'<td data-label="{t("menus.wanted")}">{e(c["wanted"]) or t("menus.any")}</td>'
@@ -425,8 +458,41 @@ class App:
                        state.get("control", "")) if n else ""
         cards = (control + card(n + 1, "receive", self.form("receive", f'<button class="second"{off}>{t("test.do_receive")}</button>'), state.get("receive", ""))
                  + card(n + 2, "send", question or send, state.get("send", "")))
-        return (f'<h1>{t("test.title")}</h1><p class="sub">{self.own("test.sub")}</p><div class="tests">{cards}</div>'
+        return (f'<h1>{t("test.title")}</h1><p class="sub">{self.own("test.sub")}</p><div class="tests">{cards}</div>{"" if job else self.share_card()}'
                 + self.foot("menus", "" if job else self.next("card")))
+
+    def may_share(self):
+        """Only what really worked: the user saw the transceiver transmit. Packet not: AX25Chat reports that itself, after
+        real packets. An unknown transceiver without CAT says nothing to others."""
+        w = self.wizard
+        return bool(w.tests.get("answer") == "yes" and w.goal in ("FT8", "SSTV")
+                    and (not self.without_cat() or any(k["name"] == w.rig["name"] for k in rig_menus.without_cat(w.goal))))
+
+    def to_share(self, firmware=""):
+        return report.result(self.settings["installation"], self.version, self.wizard, self.program, firmware)
+
+    def share_card(self):
+        t = self.t
+        if not self.may_share():
+            return ""
+        if self.wizard.tests.get("shared"):
+            return f'<div class="noprint">{self.note("good", t("share.done"), "status")}</div>'
+        error = "" if self.share_error is None else self.note("bad", t("share.failed") + (f"<br>{e(self.share_error)}" if self.share_error else ""), "alert")
+        form = (f'<label class="field"><span>{t("share.firmware")}</span><input name="firmware" maxlength="40" autocomplete="off"></label>'
+                f'<details><summary>{t("ask.look")}</summary><pre>{e(json.dumps(self.to_share(), ensure_ascii=False, indent=2))}</pre></details>'
+                f'<button class="second">{t("share.do")}</button>')
+        return (f'<section class="card share noprint"><h2>{t("share.title")}</h2><p>{t("share.text", name=self.wizard.rig["name"])}</p>'
+                f'{error}{self.form("share", form)}</section>')
+
+    def do_share(self, firmware):
+        if self.wizard.backend.demo:                       # the example only shows how it goes
+            self.wizard.tests["shared"] = True
+            return
+        ok, detail, reason = report.share(self.to_share(firmware))
+        print(f"result shared: {ok} {detail}", flush=True)
+        self.share_error = None if ok else reason
+        if ok:
+            self.wizard.tests["shared"] = True
 
     def values(self, fields, typed=()):
         """A field that starts with @ has no name on the screen of the program; then it is a key in lang/.
@@ -540,7 +606,7 @@ class App:
         return (f'<h1>{self.own("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {w.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'
                 f'<div class="sheet">{parts}</div><p class="hint">{self.own("card.rest")}</p>{source}'
                 f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
-                + (self.handy() + self.companions() if w.goal == "FT8" else "")
+                + self.share_card() + (self.handy() + self.companions() if w.goal == "FT8" else "")
                 + self.foot("test", self.button("restart", t("card.restart"), "second"),
                             f'<button type="button" class="primary" data-print>{t("card.print")}</button>'))
 
@@ -571,13 +637,20 @@ class App:
                 f'<button class="primary">{t("ask.send")}</button></div></div>')
         return self.page(f'{title}<p class="sub">{t("ask.sub")}</p>{error}{self.form("message", body)}')
 
+    def day(self, iso):
+        """2026-12-22T15:45:13Z -> 22-12-2026, 22.12.2026 or as it is."""
+        m = re.match(r"(\d{4})-(\d\d)-(\d\d)", iso)
+        sign = {"nl": "-", "de": "."}.get(self.t.lang)
+        return sign.join(reversed(m.groups())) if m and sign else iso[:10]
+
     def about_page(self):
         t, check = self.t, ""
         if self.update.ending and not self.update.new:
             check = f'<p>{t(self.checked)}</p>' if self.checked else self.button("check", t("update.check"), "second")
-        self.checked = ""
+        self.checked, data = "", rig_profiles.about()
         return self.page(f'<h1>{t("about.title")}</h1><section class="card about"><img src="/rigready.svg" alt=""><div>'
                          f'<p><b>{t("about.version", version=self.version)}</b></p>{check}<p>{t("about.text")}</p><p>{t("about.makers")}</p>'
+                         f'<p>{t("about.data", date=self.day(data["updated"]), n=data["version"]) if data["version"] else t("about.data_own")}</p>'
                          f'<p>{t("about.license")}</p><p><a href="{GITHUB}" data-extern target="_blank" rel="noopener">{t("about.code")}</a></p>'
                          f'</div></section><div class="foot"><a class="quiet" href="/">{t("back")}</a></div>')
 
@@ -601,10 +674,14 @@ class App:
             w.search()
         elif action == "choose" and form.get("number", "").isdigit():
             w.choose(int(form["number"]))
-        elif action == "nocat" and w.result and form.get("number", "").isdigit():
+        elif action == "nocat" and w.result:
             names = [k["name"] for k in rig_menus.without_cat(w.goal)]
-            if names and int(form["number"]) <= len(names):
-                w.choose_without_cat((names + [self.t.plain("find.digirig_other")])[int(form["number"])])
+            if names and form.get("name") in names + [self.t.plain("find.digirig_other")]:
+                w.choose_without_cat(form["name"])
+        elif action == "model" and form.get("model", "").isdigit():
+            w.choose_model(int(form["model"]))
+        elif action == "share" and self.may_share() and not w.tests.get("shared") and not w.busy():
+            self.do_share(form.get("firmware", ""))
         elif action == "later" and self.update.new:
             self.update.later = self.update.new["version"]
         elif action == "update" and self.update.new:

@@ -14,6 +14,7 @@ import program_mshv as mshv
 import program_qsstv as qsstv
 import program_sstv as sstv
 import program_wsjtx as wsjtx
+import rig_cat as cat
 import rig_hrd as hrd
 import rig_system as system
 
@@ -40,7 +41,8 @@ NO_HRD = {"yoniq", "qsstv", "ax25chat"}     # YONIQ uses OmniRig, and that wants
 MODE_NAMES = {"Icom": {"PKTUSB": "USB-D", "PKTLSB": "LSB-D", "PKTFM": "FM-D"},
               "Yaesu": {"PKTUSB": "DATA-USB", "PKTLSB": "DATA-LSB", "PKTFM": "DATA-FM"},
               "Kenwood": {"PKTUSB": "USB DATA", "PKTLSB": "LSB DATA", "PKTFM": "FM DATA"}}
-PKT = {1041, 1020, 1022, 1023, 1043}        # FT-817, 818, 857 and 897 call DATA-FM simply PKT
+# The FT-817, 818, 857 and 897 have one mode DIG; their menu DIG MODE says what it does, and Hamlib reads that menu too
+FAMILY_NAMES = {"PKTFM": "PKT", "PKTUSB": "DIG (USER-U)", "PKTLSB": "DIG (USER-L)", "RTTY": "DIG (RTTY)", "RTTYR": "DIG (RTTY)"}
 
 
 def modes(goal, hz):
@@ -56,8 +58,8 @@ def modes(goal, hz):
 
 def mode_name(rig, mode):
     """How this transceiver itself calls the mode, for the modes that matter here."""
-    if mode == "PKTFM" and rig["model"] in PKT:
-        return "PKT"
+    if rig["model"] in cat.FAMILY and mode in FAMILY_NAMES:
+        return FAMILY_NAMES[mode]
     return MODE_NAMES.get(rig["name"].split()[0], MODE_NAMES["Yaesu"]).get(mode, mode)
 
 # Linux: the commands that must all be there. WSJT-Z is also called wsjtx there; 'ws' alone could be anything, its

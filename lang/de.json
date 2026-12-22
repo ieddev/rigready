@@ -329,5 +329,17 @@
  "about.text": "RigReady sucht dein Funkgerät, prüft seine Einstellungen und bringt deine Funkprogramme zum Laufen.",
  "about.makers": "Erstellt von Gert de Haan (PD3PAM) und Claude.AI.",
  "about.license": "Freie Software unter der EUPL-1.2. Funkgeräte werden über Hamlib (LGPL) gesteuert.",
- "about.code": "Quellcode auf GitHub"
+ "about.code": "Quellcode auf GitHub",
+ "find.family_found": "Ein Yaesu antwortet",
+ "find.family": "Welches Funkgerät ist es?",
+ "find.family_sub": "Diese Funkgeräte geben dem Computer genau dieselbe Antwort. Wähle selbst, welches du hast; dann stimmen die Menüs und die Karte.",
+ "menus.firmware": "ab Firmware {version}",
+ "share.title": "Dürfen wir das teilen?",
+ "share.text": "Dein {name} funktioniert mit diesen Einstellungen. Wenn du das teilst, findet RigReady so ein Funkgerät bei anderen schneller und wir wissen, dass die Menüs stimmen. Dein Rufzeichen wird nicht gesendet.",
+ "share.firmware": "Firmware deines Funkgeräts (freiwillig)",
+ "share.do": "Teilen",
+ "share.done": "Danke fürs Teilen. So hilft dein Test auch anderen.",
+ "share.failed": "Teilen hat nicht geklappt. Versuche es später noch einmal.",
+ "about.data": "Gerätedaten von ied.nl, aktualisiert am {date} (Nummer {n})",
+ "about.data_own": "Gerätedaten: die eingebaute Liste. RigReady holt neuere, sobald es Internet gibt."
 }

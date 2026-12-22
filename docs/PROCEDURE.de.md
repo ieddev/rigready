@@ -51,6 +51,8 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
 - **Kein Funkgerät gefunden:** Du siehst, was an USB hängt. Prüfe, ob das Gerät eingeschaltet und der Treiber installiert ist.
 - **Ansehen, was wir versucht haben:** jeder Versuch, mit der Antwort deines Funkgeräts oder des Computers. Nützlich zum Mitschicken.
 - **In RigReady selbst ist etwas schiefgegangen:** unser Fehler, nicht dein Funkgerät. Klicke auf *Angaben senden*, dann können wir es beheben.
+- **Welches Funkgerät ist es?** FT-817, 818, 857 und 897 geben dem Computer dieselbe Antwort. Wähle selbst, welches du hast. Sie haben kein eigenes USB;
+  du brauchst dafür ein Interface mit CAT und Ton, zum Beispiel ein SCU-17.
 - **DigiRig:** RigReady sieht den DigiRig, aber nicht, welches Funkgerät daran hängt. Für Packet und SSTV wählst du das Gerät selbst, siehe *Ein Funkgerät ohne
   CAT an einem DigiRig*. Ein Gerät, das nur FM kann, eignet sich nicht für FT8 auf den üblichen Frequenzen.
 - **Wahrscheinlich von diesem Gerät:** Windows hat nicht mitgeteilt, zu welchem Gerät die Soundkarte gehört. Es ist die einzige, also stimmt es fast immer.
@@ -62,6 +64,15 @@ Gerät und klicke auf *Erneut auslesen*. *Aus dem Handbuch* heißt: noch nicht m
 
 RigReady ändert selbst keine Menüs. Eine Ausnahme steckt in Hamlib, dem Hilfsprogramm, das auch WSJT-X benutzt: Beim FT-991 und FT-991A
 stellt es das Menü 032 CAT TOT auf 100 ms.
+
+Manche Menüs kann der Computer nicht auslesen, zum Beispiel beim FT-817, 818, 857 und 897. Dann steht dort *selbst prüfen*. Prüfe sie am Gerät, bevor du testest.
+Beim Test der Steuerung siehst du aber, ob DIG MODE (Menü 038 des FT-897) stimmt: Dort muss *DIG (USER-U)* stehen, nicht *DIG (RTTY)*.
+
+### Daten von ied.nl
+
+Welche Menüs wichtig sind und mit welcher Geschwindigkeit ein Gerät bei anderen funktionierte, holt RigReady beim Start und danach jeden Tag von ied.nl. So kann ein Gerät oder
+Menü ohne neue Version dazukommen. Ohne Internet benutzt es die zuletzt geholte oder die eingebaute Liste. Dabei werden nur die Version, Windows oder Linux und eine zufällige
+Nummer gesendet, um zu zählen, wie viele RigReady benutzen. Unter *Über* siehst du, welche Liste du hast.
 
 ## 5 Testen
 
@@ -77,6 +88,13 @@ stellt es das Menü 032 CAT TOT auf 100 ms.
    es nicht sicher ist, ob das Gerät aufgehört hat, sieh am Gerät nach und schalte es notfalls aus.
 
 Du darfst Tests überspringen. Die Karte sagt dann, was noch nicht getestet ist.
+
+### Teilen, was funktioniert hat
+
+Hast du gesehen, dass das Gerät mit Leistung sendet, fragt RigReady bei FT8 und SSTV, ob du das teilen möchtest. Nichts wird gesendet, bevor du auf *Teilen* klickst, und du darfst
+es überspringen. *Ansehen, was mitgeschickt wird* zeigt alles: Gerät, Geschwindigkeit, Betriebsart, Soundkarte, USB-Chip ohne Seriennummer, ausgelesene Menüeinstellungen, dein
+Programm, Versionen und die zufällige Nummer. Trägst du die Firmware deines Geräts ein, geht sie auch mit. Dein Rufzeichen nicht. Bei Packet fragt AX25Chat das selbst, nach einer
+echten Verbindung.
 
 ## 6 Fertig
 

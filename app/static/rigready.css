@@ -169,6 +169,9 @@ textarea { resize: vertical; }
 details { margin: .3rem 0; }
 summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 pre { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: .9rem; overflow: auto; max-height: 340px; font-size: .85rem; }
+.tests + .share, .last + .share, .card + .share { margin-top: 1.2rem; }
+.share .field input { max-width: 16rem; }
+.share button { margin-top: .8rem; }
 .about { display: flex; gap: 1.3rem; align-items: flex-start; }
 .about img { width: 72px; }
 

@@ -154,13 +154,14 @@ def main():
     p = argparse.ArgumentParser(prog="rigready")
     p.add_argument("--browser", action="store_true")
     p.add_argument("--server", action="store_true")
-    p.add_argument("--demo", nargs="?", const="ft991a", choices=["ft991a", "ic7300", "ic9700", "digirig", "busy", "none"])
+    p.add_argument("--demo", nargs="?", const="ft991a", choices=["ft991a", "ic7300", "ic9700", "ft897", "digirig", "busy", "none"])
     p.add_argument("--port", type=int, default=0)
     args = p.parse_args()
     wizard = Wizard(rr_backend.Demo(args.demo) if args.demo else rr_backend.Backend())
     app = rr_web.App(wizard, version())
     if not args.demo:
         app.update.start()
+        app.fetch_profiles()
     server = rr_web.make_server(app, args.port)
     address = f"http://127.0.0.1:{server.server_port}/"
     print(f"{time.strftime('%Y-%m-%d %H:%M:%S')} RigReady {app.version} {address}", flush=True)

@@ -51,6 +51,8 @@ speed and the sound card. If there are more transceivers, you choose one.
 - **No transceiver found:** you see what is on USB. Check that the transceiver is on and that the driver is installed.
 - **See what we tried:** every attempt, with the answer of your transceiver or the computer. Useful to send along.
 - **Something went wrong in RigReady itself:** our mistake, not your transceiver. Click *Send the details* so we can fix it.
+- **Which transceiver is it?** The FT-817, 818, 857 and 897 give the computer the same answer. Choose the one you have. They have no USB of their own;
+  you need an interface with CAT and sound for them, such as an SCU-17.
 - **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For packet and SSTV you choose the transceiver yourself, see *A transceiver without
   CAT on a DigiRig*. A transceiver that only does FM is not suitable for FT8 on the usual frequencies.
 - **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.
@@ -62,6 +64,15 @@ click *Read again*. *From the manual* means: not yet compared with a real transc
 
 RigReady does not change menus itself. There is one exception inside Hamlib, the helper program that is also in WSJT-X: with the FT-991
 and FT-991A it sets menu 032 CAT TOT to 100 ms.
+
+Some menus cannot be read by the computer, for example on the FT-817, 818, 857 and 897. Then it says *check yourself*. Check them on the transceiver before you test.
+*Test control* does show whether DIG MODE (menu 038 of the FT-897) is right: it should say *DIG (USER-U)*, not *DIG (RTTY)*.
+
+### Data from ied.nl
+
+Which menus matter, and at which speed a transceiver worked for others, RigReady gets from ied.nl when it starts and then every day. So a transceiver or menu can be added
+without a new version. Without internet it uses the last list it got, or the built-in one. Only the version, Windows or Linux, and a random number are sent along, to count how
+many people use RigReady. *About* shows which list you have.
 
 ## 5 Test
 
@@ -77,6 +88,12 @@ and FT-991A it sets menu 032 CAT TOT to 100 ms.
    stopped, look at the transceiver and switch it off if necessary.
 
 You may skip tests. The card then says what has not been tested yet.
+
+### Sharing what worked
+
+If you saw the transceiver transmit with power, RigReady asks for FT8 and SSTV whether you want to share that. Nothing is sent before you click *Share*, and you may skip it.
+*See what is sent along* shows everything: transceiver, speed, mode, sound card, USB chip without serial number, menu settings that were read, your program, versions and the random
+number. If you enter the firmware of your transceiver, that is sent too. Your call sign is not. For packet, AX25Chat asks this itself, after a real connection.
 
 ## 6 Done
 

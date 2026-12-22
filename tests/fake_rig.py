@@ -1,13 +1,14 @@
 """
 A simulated transceiver on a pty, for tests with the real rigctl of Hamlib.
 
-    python3 tests/fake_rig.py ft991a | ic7300 | ic9700
+    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft897 | ic7300 | ic9700
 
 Prints the name of the pty on the first line. Every change of PTT and every menu that is read goes to stderr.
 """
 
 import os
 import pty
+import select
 import sys
 import tty
 
@@ -17,6 +18,7 @@ ICOM = {
     "ic9700": (0xA2, {"0116": "03", "0120": "04", "0113": "0128", "0106": "0100", "0129": "00"}),
 }
 YAESU_MENU = {"032": "0", "062": "1", "070": "0", "072": "1", "073": "050"}
+FTX1_MENU = {"010411": "050", "010413": "3", "010414": "050", "010415": "1"}
 
 
 def log(text):
@@ -50,6 +52,24 @@ def yaesu(cmd):
         raise SystemExit("write to menu: " + cmd)        # RigReady must never do that
     return {"AI": "AI0;", "VS": "VS0;", "FT": "FT0;", "NA0": "NA00;", "SH0": "SH016;", "PS": "PS1;"}.get(
         cmd, "" if cmd in ("AI0",) else "?;")
+
+
+def ft897(cmd):
+    """Five bytes, the last one is the command. The FT-817, 818 and 857 answer the same."""
+    if cmd[4] == 0x03:
+        return bytes.fromhex(f"{state['freq'] // 10:08d}") + b"\x0a"              # DIG
+    if cmd[4] == 0xE7:
+        return b"\x00"
+    if cmd[4] == 0xF7:
+        return b"\x00" if state["ptt"] else b"\x80"
+    if cmd[4] in (0x08, 0x88):
+        state["ptt"] = int(cmd[4] == 0x08)
+        log(f"PTT {state['ptt']}")
+        return b"\x00"
+    if cmd[4] == 0xBB:
+        return {0x64: b"\x00\x80", 0x78: b"\xa0\x00"}.get(cmd[1], b"\x00\x00")      # memory: DIG MODE is USER-U (817 and 897)
+    log("command " + cmd.hex())
+    return b"\x00"
 
 
 def bcd(f):
@@ -89,13 +109,24 @@ def main():
     tty.setraw(slave)
     print(os.ttyname(slave), flush=True)
     buf = b""
-    if kind in ("ft991a", "ftdx3000"):
-        state["id"] = {"ft991a": "0670", "ftdx3000": "0462"}[kind]
+    if kind in ("ft991a", "ftdx3000", "ftx1"):
+        state["id"] = {"ft991a": "0670", "ftdx3000": "0462", "ftx1": "0840"}[kind]
+        if kind == "ftx1":
+            YAESU_MENU.clear()
+            YAESU_MENU.update(FTX1_MENU)
         while True:
             buf += os.read(master, 256)
             while b";" in buf:
                 cmd, buf = buf.split(b";", 1)
                 os.write(master, yaesu(cmd.decode(errors="replace")).encode())
+    if kind == "ft897":
+        while True:
+            if buf and not select.select([master], [], [], 0.2)[0]:
+                buf = b""                                 # a real one also forgets half a command
+            buf += os.read(master, 256)
+            while len(buf) >= 5:
+                cmd, buf = buf[:5], buf[5:]
+                os.write(master, ft897(cmd))
     ADDRESS, menu = ICOM[kind]
     while True:
         buf += os.read(master, 256)
