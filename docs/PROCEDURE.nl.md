@@ -62,8 +62,8 @@ Je mag tests overslaan. De kaart zegt dan wat nog niet getest is.
 De kaart gebruikt dezelfde woorden als het programma dat je koos (*File*, *Settings*). De meeste waarden kies je daar uit een lijst. Met *Afdrukken of bewaren
 als PDF* bewaar je de kaart. Sluit RigReady voordat je in je programma op *Test CAT* klikt.
 
-MSHV werkt anders: daar vul je twee schermen uit het menu *Options* in, en de volgorde telt. De poort kies je als laatste. De kaarten voor
-JTDX en MSHV komen uit de broncode van die programma's en zijn nog niet met een echte set getest; dat staat er ook bij.
+MSHV werkt anders: daar vul je twee schermen uit het menu *Options* in, en de volgorde telt. De poort kies je als laatste. De kaart voor
+MSHV komt uit de broncode van dat programma en is nog niet met een echte set getest; dat staat er ook bij.
 
 Op Linux heet de poort bijvoorbeeld `/dev/ttyUSB0`. Dat nummer kan veranderen als je de kabel opnieuw aansluit; de kaart noemt daarom ook de vaste naam.
 
@@ -78,6 +78,15 @@ Deze programma's zitten elkaar op twee plekken in de weg:
 
 Onderaan de kaart staat per programma wat je invult. Is een van de twee open als RigReady ernaar kijkt, dan staat dat deel al open. Alleen
 wat openstaat, wordt afgedrukt. Deze gegevens zijn nog niet getest.
+
+## Bijwerken
+
+RigReady kijkt kort na het starten en daarna elke dag op GitHub of er een nieuwe versie is. Daarbij gaat niets over jou of je set mee.
+Is er een nieuwe, dan krijg je een venster met *Bijwerken* en *Later*. Na *Later* blijft er een balk bovenaan staan. Zelf kijken kan bij
+*Over*. Zonder internet gebeurt er niets.
+
+- **Windows:** RigReady haalt de installer op, sluit en start die.
+- **Linux:** RigReady haalt het `.deb` op en Linux vraagt om je wachtwoord. Lukt dat niet, dan zie je de opdracht om het zelf te doen.
 
 ## Vraag of probleem
 

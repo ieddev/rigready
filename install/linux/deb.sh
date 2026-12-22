@@ -54,6 +54,7 @@ Section: hamradio
 Priority: optional
 Homepage: https://github.com/ieddev/rigready
 Depends: python3 (>= 3.9), python3-cffi-backend, libhamlib-utils, libportaudio2, python3-webview, gir1.2-webkit2-4.1 | gir1.2-webkit2-4.0
+Recommends: pkexec | policykit-1
 Description: gets your transceiver working with FT8 software
  Finds the transceiver on USB, reads its menu, tests receiving and
  transmitting, and shows what to enter in WSJT-X, JTDX, MSHV, WS or WSJT-Z.

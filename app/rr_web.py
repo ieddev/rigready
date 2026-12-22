@@ -22,6 +22,7 @@ import rig_system as system
 import rig_usb as usb
 import rr_report as report
 import rr_text
+import rr_update
 from rr_wizard import STEPS
 
 STATIC = os.path.join(rr_text.BASE, "app", "static")
@@ -48,6 +49,8 @@ class App:
         self.token = secrets.token_urlsafe(24)
         self.window = False                                # shown by pywebview, whose bridge needs eval in the page
         self.wine = system.in_wine()
+        self.update = rr_update.Update(version)
+        self.checked = ""                                  # answer to Check for updates: a text key
         self.settings_file = os.path.join(data_folder(), "settings.json")
         try:
             with open(self.settings_file, encoding="utf-8") as f:
@@ -97,6 +100,27 @@ class App:
         return (f'<div class="tile {state}"{" aria-current=true" if state == "on" else ""}><b>{title}</b><small>{sub}</small>'
                 + (f'<span class="tag {tag_cls}">{tag}</span>' if tag else "") + "</div>")
 
+    def update_note(self, popup=False):
+        """'' or the bar with the new version; popup: also ask it in a dialog (once, until the user clicks Later)."""
+        t, new = self.t, self.update.new
+        if not new or self.wizard.busy():
+            return ""
+        yes = self.button("update", t("update.do"))
+        news = f'<a href="{GITHUB}/releases/tag/v{e(new["version"])}" data-extern target="_blank" rel="noopener">{t("update.news")}</a>'
+        bar = f'<div class="update" data-update>{t("update.new", version=new["version"])} {news} {yes}</div>'
+        if not popup or self.update.later == new["version"]:
+            return bar
+        how = t("update.how_deb" if self.update.ending == ".deb" else "update.how_exe")
+        return bar + (f'<dialog aria-labelledby="update"><h2 id="update">{t("update.new", version=new["version"])}</h2><p>{how}</p><p>{news}</p>'
+                      f'<div class="right">{self.button("later", t("update.later"), "second")}{yes}</div></dialog>')
+
+    def update_error(self):
+        t, error = self.t, self.update.error
+        if not error:
+            return ""
+        detail = f'<br><code>{e(error.detail)}</code>' if error.detail else ""
+        return self.note("info" if error.code == "cancelled" else "bad", t("update." + error.code) + detail, "alert")
+
     def page(self, body, title="", step=""):
         t, w = self.t, self.wizard
         busy = w.busy()
@@ -124,7 +148,7 @@ class App:
 <body{' data-busy="1"' if busy else ""}>
 <header><a class="brand" href="/"><img src="/rigready.svg" alt="">RigReady</a><div class="tools">
 <a href="/ask">{t("nav.ask")}</a><a href="/about">{t("nav.about")}</a><div class="langs">{langs}</div></div></header>
-{demo}<nav aria-label="RigReady"><ol>{"".join(items)}</ol></nav><main>{body}</main>
+{demo}{self.update_note(popup=step not in ("", "test"))}<nav aria-label="RigReady"><ol>{"".join(items)}</ol></nav><main>{body}</main>
 <script src="/rigready.js"></script></body></html>"""
 
     # -------------------------------------------------------------- the steps
@@ -133,7 +157,9 @@ class App:
         step, crash = self.wizard.step, ""
         if self.wizard.tests.get("crash") and not self.wizard.busy():
             crash = self.note("bad", f'{self.t("crash")} {self.link_ask(self.t("crash.send"), "problem")}', "alert")
-        return self.page(crash + getattr(self, "page_" + step)(), self.t("step." + step) + " · RigReady", step)
+        if self.wizard.job["name"] == "update":
+            return self.page(self.working(self.t("update.busy")))
+        return self.page(self.update_error() + crash + getattr(self, "page_" + step)(), self.t("step." + step) + " · RigReady", step)
 
     @property
     def program(self):
@@ -268,7 +294,7 @@ class App:
             source = "" if c["verified"] else f' <span class="source">{t("menus.manual")}</span>'
             manual |= not c["verified"]
             path = f'<small class="path">{e(c["path"])}</small>' if c["path"] else ""
-            rows += (f'<tr class="{st}"><td>{path}<b>{e(c["name"])}</b>{source}<small>{t.pick(c["why"])}</small></td>'
+            rows += (f'<tr class="{st}"><td>{path}<b>{e(c["name"])}</b>{source}<small>{t.pick(c["why"], self.program)}</small></td>'
                      f'<td data-label="{t("menus.wanted")}">{e(c["wanted"]) or t("menus.any")}</td>'
                      f'<td data-label="{t("menus.now")}">{e(c["value"]) or "–"}</td><td>{mark}</td></tr>')
         table = (f'<table class="menus"><tr><th>{t("menus.menu")}</th><th>{t("menus.wanted")}</th><th>{t("menus.now")}</th>'
@@ -415,9 +441,12 @@ class App:
         return self.page(f'{title}<p class="sub">{t("ask.sub")}</p>{error}{self.form("message", body)}')
 
     def about_page(self):
-        t = self.t
+        t, check = self.t, ""
+        if self.update.ending and not self.update.new:
+            check = f'<p>{t(self.checked)}</p>' if self.checked else self.button("check", t("update.check"), "second")
+        self.checked = ""
         return self.page(f'<h1>{t("about.title")}</h1><section class="card about"><img src="/rigready.svg" alt=""><div>'
-                         f'<p><b>{t("about.version", version=self.version)}</b></p><p>{t("about.text")}</p><p>{t("about.makers")}</p>'
+                         f'<p><b>{t("about.version", version=self.version)}</b></p>{check}<p>{t("about.text")}</p><p>{t("about.makers")}</p>'
                          f'<p>{t("about.license")}</p><p><a href="{GITHUB}" data-extern target="_blank" rel="noopener">{t("about.code")}</a></p>'
                          f'</div></section><div class="foot"><a class="quiet" href="/">{t("back")}</a></div>')
 
@@ -439,6 +468,19 @@ class App:
             w.search()
         elif action == "choose" and form.get("number", "").isdigit():
             w.choose(int(form["number"]))
+        elif action == "later" and self.update.new:
+            self.update.later = self.update.new["version"]
+        elif action == "update" and self.update.new:
+            w.start("update", lambda: self.update.install(
+                lambda part: w.tell("update.download" if part < 1 else "update.install", part if part < 1 else 0),
+                lambda: w.tell("update.restart")))
+        elif action == "check" and self.update.ending:
+            try:
+                self.checked = "" if self.update.check() else "update.none"
+            except Exception as error:                     # no internet, or an answer we do not understand
+                print(f"update check: {error}", flush=True)
+                self.checked = "update.no_check"
+            return "/about"
         elif action == "restart" and not w.busy():
             w.reset()
         elif w.rig and action == "menus":
@@ -512,7 +554,7 @@ def make_server(app, port=0):
             if name == "job.json":
                 return self.answer(json.dumps(app.job()), "application/json")
             if name == "ping.json":
-                return self.answer('{"program": "RigReady"}', "application/json")
+                return self.answer(json.dumps({"program": "RigReady", "update": app.update_note(app.wizard.step != "test")}), "application/json")
             if name == "ask":
                 if "result" not in query:
                     app.sent = None

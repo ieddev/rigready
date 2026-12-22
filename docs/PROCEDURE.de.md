@@ -63,8 +63,8 @@ Du darfst Tests überspringen. Die Karte sagt dann, was noch nicht getestet ist.
 Die Karte benutzt dieselben Wörter wie das gewählte Programm (*File*, *Settings*). Die meisten Werte wählst du dort aus einer Liste. Mit *Drucken oder als PDF
 speichern* bewahrst du die Karte auf. Schließe RigReady, bevor du in deinem Programm auf *Test CAT* klickst.
 
-MSHV ist anders: Dort füllst du zwei Fenster aus dem Menü *Options* aus, und die Reihenfolge zählt. Den Port wählst du zuletzt. Die Karten
-für JTDX und MSHV stammen aus dem Quellcode dieser Programme und wurden noch nicht mit einem echten Gerät getestet; das steht auch dabei.
+MSHV ist anders: Dort füllst du zwei Fenster aus dem Menü *Options* aus, und die Reihenfolge zählt. Den Port wählst du zuletzt. Die Karte
+für MSHV stammt aus dem Quellcode dieses Programms und wurde noch nicht mit einem echten Gerät getestet; das steht auch dabei.
 
 Unter Linux heißt der Port zum Beispiel `/dev/ttyUSB0`. Diese Nummer kann sich ändern, wenn du das Kabel neu einsteckst; die Karte nennt deshalb auch den festen Namen.
 
@@ -79,6 +79,15 @@ Diese Programme kommen sich an zwei Stellen in die Quere:
 
 Unten auf der Karte steht, was du in jedem Programm einträgst. Ist eines der beiden offen, wenn RigReady nachsieht, ist dieser Teil schon
 aufgeklappt. Nur was aufgeklappt ist, wird gedruckt. Diese Angaben sind noch nicht getestet.
+
+## Aktualisieren
+
+Kurz nach dem Start und danach jeden Tag sieht RigReady auf GitHub nach einer neuen Version. Über dich oder dein Funkgerät wird dabei nichts
+gesendet. Gibt es eine, erscheint ein Fenster mit *Aktualisieren* und *Später*. Nach *Später* bleibt oben eine Leiste stehen. Selbst nachsehen
+kannst du unter *Über*. Ohne Internet passiert nichts.
+
+- **Windows:** RigReady lädt das Installationsprogramm herunter, schließt sich und startet es.
+- **Linux:** RigReady lädt die `.deb` herunter und Linux fragt nach deinem Passwort. Klappt das nicht, siehst du den Befehl, um es selbst zu tun.
 
 ## Frage oder Problem
 

@@ -62,8 +62,8 @@ You may skip tests. The card then says what has not been tested yet.
 The card uses the same words as the program you chose (*File*, *Settings*). Most values are chosen from a list there. *Print or save as PDF* keeps the card. Close RigReady before
 you click *Test CAT* in your program.
 
-MSHV is different: there you fill in two windows from the menu *Options*, and the order matters. Choose the port last. The cards for JTDX
-and MSHV come from the source code of those programs and have not been tested with a real transceiver yet; the card says so too.
+MSHV is different: there you fill in two windows from the menu *Options*, and the order matters. Choose the port last. The card for MSHV
+comes from the source code of that program and has not been tested with a real transceiver yet; the card says so too.
 
 On Linux the port is called `/dev/ttyUSB0`, for example. That number can change when you plug the cable in again, so the card also gives the fixed name.
 
@@ -78,6 +78,15 @@ These programs get in each other's way in two places:
 
 The bottom of the card shows what to enter in each program. If one of the two is open when RigReady looks, that part is already unfolded.
 Only what is unfolded is printed. These settings have not been tested yet.
+
+## Updating
+
+Shortly after starting and then every day, RigReady looks on GitHub for a new version. Nothing about you or your transceiver is sent.
+If there is one, a window offers *Update* and *Later*. After *Later* a bar stays at the top. You can also check yourself under *About*.
+Without internet nothing happens.
+
+- **Windows:** RigReady downloads the installer, closes and starts it.
+- **Linux:** RigReady downloads the `.deb` and Linux asks for your password. If that fails, you see the command to do it yourself.
 
 ## Question or problem
 

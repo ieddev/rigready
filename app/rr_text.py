@@ -56,9 +56,10 @@ class Text:
     def __call__(self, key, **values):
         return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(self.plain(key, **values)))
 
-    def pick(self, per_language):
-        """The right one of {nl, en, de} (explanations in common/data), escaped."""
-        return html.escape(next((per_language[x] for x in (self.lang, *FALLBACK) if per_language.get(x)), ""))
+    def pick(self, per_language, program=""):
+        """The right one of {nl, en, de} (explanations in common/data), escaped. {program} in it: the chosen program."""
+        text = next((per_language[x] for x in (self.lang, *FALLBACK) if per_language.get(x)), "")
+        return html.escape(text.replace("{program}", program))
 
     def names(self, names):
         """'WSJT-X', 'WSJT-X of JTDX' or 'A, B of C'."""

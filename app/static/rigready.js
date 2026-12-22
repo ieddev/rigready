@@ -16,7 +16,23 @@
     }).catch(function () { setTimeout(poll, 1500); });
   }
   if (body.dataset.busy) setTimeout(poll, 300);
-  else setInterval(function () { fetch("/ping.json", { cache: "no-store" }).catch(function () {}); }, 20000);
+  else { setTimeout(ping, 6000); setInterval(ping, 20000); }
+
+  // A sign of life for the server; its answer tells if a new version was found while this page was open
+  function ping() {
+    fetch("/ping.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (answer) {
+      if (!answer.update || document.querySelector("[data-update]")) return;
+      document.querySelector("nav").insertAdjacentHTML("beforebegin", answer.update);
+      ask();
+    }).catch(function () {});
+  }
+  function ask() {
+    var dialog = document.querySelector("dialog");
+    if (!dialog || location.pathname !== "/") return;                      // not while someone is typing a message
+    dialog.showModal();
+    dialog.querySelector(".primary").focus();
+  }
+  ask();
 
   // Two clicks on a button must not start something twice
   document.addEventListener("submit", function (ev) {

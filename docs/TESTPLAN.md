@@ -29,3 +29,13 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T20 | Log4OM ernaast volgens de kaart, zonder GridTracker2 | Een gelogde verbinding staat één keer in Log4OM |
 | T21 | GridTracker2 en Log4OM allebei volgens de kaart | De verbinding staat één keer in Log4OM. Namen van menu's en velden kloppen |
 | T22 | De Windows-installer op Linux openen (Wine) | Bovenaan staat dat dit de Windows-versie is, met een link naar de Linux-versie |
+| T23 | Een oudere versie starten terwijl er een nieuwe op GitHub staat; *Later*, daarna *Bijwerken* in de balk | Popup binnen een halve minuut; na *Later* alleen de balk; na *Bijwerken* start de nieuwe versie. Op Linux vraagt het systeem om je wachtwoord |
+| T24 | Op Linux het wachtwoordvenster annuleren | RigReady meldt dat er niets veranderd is en werkt gewoon door |
+
+## Met een echte set getest
+
+| Datum | Set | Computer | Programma | Versie | Uitslag |
+|---|---|---|---|---|---|
+| 22-12-2026 | Icom IC-9700 | Windows | niet genoteerd | 0.1 | T1 tot en met T15 goed (PD3PAM) |
+| 22-12-2026 | Icom IC-7300 | Linux | JTDX | 0.3-test1 | Set gevonden, menu gelezen, alles goed doorlopen (PD3PAM) |
+| 22-12-2026 | Icom IC-7300 | Linux | JTDX met GridTracker2 | 0.3 | T18: GridTracker2 herkend, de tip over Rig Control klopt (PD3PAM) |
