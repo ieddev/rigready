@@ -1,0 +1,37 @@
+"""
+program_kogge.py - KOGGE Chat by PD3RAH (beta, only for Windows): where is it, and what does the user enter in it?
+
+It has a Dutch, an English and a German screen, so everything here that starts with @ is a key in lang/. The names of the fields
+come from its maker. Its config.json may hold passwords of the user, so RigReady never opens that file.
+"""
+
+import os
+
+import rig_cat as cat
+import rig_usb as usb
+
+EXE = "KOGGEChat.exe"
+
+
+def places(drive, program_files):
+    return ((program_files + "*", "KOGGE Chat", EXE),)
+
+
+def next_to(path):
+    """Where it would be if this file, an uninstaller, is in its folder."""
+    return [os.path.join(os.path.dirname(path), EXE)]
+
+
+def kind(path):
+    return "koggechat" if path.replace("\\", "/").rsplit("/", 1)[-1].lower() == EXE.lower() else ""
+
+
+def settings(program, rig):
+    """[(tab, [(field, value)])]. Make and model come first, because choosing them fills in the rest."""
+    make, model = rig["name"].split(" ", 1)
+    fields = [("@kogge.make", make), ("@kogge.model", model), ("@kogge.port", rig["port"]), ("@kogge.baud", str(rig["baud"]))]
+    if rig["model"] in cat.ICOM_ADDRESS:
+        fields.append(("@kogge.address", f"{cat.ICOM_ADDRESS[rig['model']]:02X}"))
+    names = usb.sound_names(rig["card"])
+    return [("@kogge.radio", fields + [("@kogge.ptt", "@kogge.ptt_cat")])] + (
+        [("@kogge.audio", [("@kogge.audio_in", names["in"]), ("@kogge.audio_out", names["out"])])] if rig["card"] else [])

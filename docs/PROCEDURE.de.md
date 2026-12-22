@@ -23,6 +23,9 @@ obwohl du das Programm hast, starte es kurz oder wähle es einfach: Der Rest fun
 Für **JS8** wählst du JS8Call. Für **Hell, PSK und RTTY** (und die anderen digitalen Betriebsarten) wählst du Fldigi. Dein Funkgerät steht dafür wie
 bei FT8 in USB mit Ton vom Computer, also prüft RigReady dieselben Menüs.
 
+Für **KOGGE** wählst du KOGGE Chat, ein Programm zum Chatten mit freiem Text. Es gibt es nur für Windows, und es ist noch eine Beta. Auch dafür prüft RigReady
+dieselben Menüs wie für FT8. Die Versionsnummer im Namen der Datei ändert sich, deshalb führt der Link zur Downloadseite.
+
 Für **SSTV** wählst du unter Windows MMSSTV oder YONIQ und unter Linux QSSTV. YONIQ wird meist über MMSSTV
 installiert; RigReady sieht dann nur YONIQ. Wählst du ein anderes Ziel, bleibt das gefundene Funkgerät stehen, aber du beginnst wieder bei
 den Menüs und Tests: Die sind je Ziel anders.
@@ -43,6 +46,8 @@ und sicher testen. Auf der letzten Seite öffnest du HRD.
 
 **JS8Call** geht auch über HRD. **Fldigi** nicht, aber über **flrig**. Wähle das, wenn du flrig schon benutzt; sonst ist *Nur Fldigi* einfacher.
 Lass flrig bis zur letzten Seite geschlossen.
+
+**KOGGE Chat** geht nicht über HRD: Es steuert das Funkgerät selbst und hält den COM-Port belegt, solange es läuft. Schließe es, bevor du suchst.
 
 **MMSSTV** geht auch über HRD. **YONIQ** nicht: Es steuert das Funkgerät über OmniRig, und OmniRig will den Port für sich allein. Benutze also
 OmniRig und HRD nicht gleichzeitig.
@@ -92,6 +97,20 @@ Nummer gesendet, um zu zählen, wie viele RigReady benutzen. Unter *Über* siehs
    Häkchen setzt, das Gerät in der richtigen Betriebsart ist, die Frequenz in einem Amateurband liegt und eine Soundkarte da ist. Der Befehl
    zum Aufhören wird schon vorher mitgegeben, also hört das Gerät auch auf, wenn RigReady mittendrin beendet wird. Meldet RigReady, dass
    es nicht sicher ist, ob das Gerät aufgehört hat, sieh am Gerät nach und schalte es notfalls aus.
+
+### Audioverbesserungen in Windows
+
+Windows kann den Ton selbst bearbeiten. Das ist für Sprache und Musik gedacht und kann das Signal deines Funkgeräts sehr leise machen oder ganz entfernen.
+Schalte es für die Soundkarte deines Funkgeräts aus, bei der Eingabe (Empfang) und bei der Ausgabe (Senden):
+
+- **Windows 11:** *Einstellungen*, *System*, *Sound*. Klicke unter *Eingabe* auf die Soundkarte deines Funkgeräts, oft *USB Audio CODEC*, und stelle
+  *Audioverbesserungen* auf *Aus*. Mache unter *Ausgabe* dasselbe.
+- **Windows 10 und 11:** Drücke Windows+R, gib `mmsys.cpl` ein und drücke Enter. Doppelklicke auf dem Reiter *Aufnahme* auf die Soundkarte deines Funkgeräts. Schalte auf dem
+  Reiter *Verbesserungen* oder *Erweitert* die Verbesserungen aus. Mache auf dem Reiter *Wiedergabe* dasselbe. Gibt es diese Wahl nicht, hat diese Karte keine Verbesserungen.
+
+Teste danach noch einmal. RigReady ändert diese Einstellung nicht selbst.
+
+### Tests überspringen
 
 Du darfst Tests überspringen. Die Karte sagt dann, was noch nicht getestet ist.
 
@@ -159,6 +178,23 @@ flrig ist ein kostenloses Programm vom selben Autor. Es hält den Port deines Fu
 VOX-Verzögerung des IC-7300 und Menü 142 des FT-991A. RigReady macht das nie. Benutzt du VOX, prüfe diese Einstellungen danach.
 
 Die Karten für Fldigi und flrig wurden mit einem simulierten IC-7300 und FT-991A ausprobiert, noch nicht mit einem echten Funkgerät.
+
+### KOGGE Chat
+
+Alles steht unter *Einstellungen*, auf den Reitern *Funkgerät* und *Audio*. KOGGE Chat gibt es auf Niederländisch, Englisch und Deutsch; die Karte nennt die Namen in der Sprache von RigReady.
+
+- **Marke und Modell** wählst du zuerst; KOGGE Chat trägt dann einen Teil selbst ein. Fehlt dein Funkgerät, geht es über Hamlib (rigctld). Dabei
+  hilft RigReady noch nicht.
+- **COM-Port, Baudrate und CI-V-Adresse** (nur Icom) vergleichst du mit der Karte. Die Baudrate muss dieselbe sein wie am Funkgerät. Auf der Karte steht die CI-V-Adresse ab Werk, 94 für den IC-7300 und A2 für den IC-9700.
+  Hast du sie am Funkgerät geändert, trage diese Adresse ein.
+- **PTT-Methode** auf CAT-Befehl lässt das Gerät über das USB-Kabel senden.
+- **Audio-Eingang und Audio-Ausgang** sind die Soundkarte deines Funkgeräts, nicht die deines Laptops.
+- **Datenmodus (USB-D / DATA-U)** soll eingeschaltet sein. Dein Funkgerät steht auf USB-D oder DATA-USB, auf allen Bändern, auch auf 2 m und 70 cm.
+- **Frequenzen:** unter anderem 3,581, 7,051, 10,133, 14,083, 28,083, 50,320, 144,180 und 432,070 MHz. Du sendest 1000 bis 1480 Hz darüber.
+- **Leistung:** Beginne mit 5 bis 10 Watt.
+
+In der Datei mit den Einstellungen von KOGGE Chat können Passwörter stehen. RigReady öffnet diese Datei nicht; du trägst alles selbst ein. Der Entwickler von
+KOGGE Chat hat es mit dem IC-7300 und dem IC-9700 getestet. Die Karte von RigReady wurde noch nicht mit einem echten Funkgerät getestet.
 
 ### SSTV mit MMSSTV
 

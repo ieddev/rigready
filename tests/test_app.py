@@ -521,7 +521,8 @@ class TestPrograms(unittest.TestCase):
                           (r"C:\JTDX64\2.2.159\bin\jtdx.exe", "jtdx"), (r"D:\MSHV\MSHV_WIN64.exe", "mshv"),
                           (r"D:\MSHV\uninstall.exe", ""), (r"C:\Program Files\JS8Call\JS8Call.exe", "js8call"),
                           (r"C:\Program Files\js8call\bin\js8call.exe", "js8call"), (r"C:\x\js8call-3.0.3-setup.exe", ""),
-                          (r"C:\Program Files (x86)\fldigi-4.2.13\fldigi.exe", "fldigi"), (r"C:\Program Files (x86)\fldigi-4.2.13\flarq.exe", "")):
+                          (r"C:\Program Files (x86)\fldigi-4.2.13\fldigi.exe", "fldigi"), (r"C:\Program Files (x86)\fldigi-4.2.13\flarq.exe", ""),
+                          (r"C:\Program Files\KOGGE Chat\KOGGEChat.exe", "koggechat"), (r"C:\x\KOGGE-Chat-Setup-3.5.0.exe", "")):
             self.assertEqual(programs.kind(path), key, path)
 
     def test_running_ones_get_their_own_name(self):
@@ -529,8 +530,8 @@ class TestPrograms(unittest.TestCase):
         paths = {1: r"C:\WSJT\wsjtz\bin\wsjtx.exe", 2: r"C:\WSJT\wsjtx\bin\wsjtx.exe"}
         with mock.patch.object(system.sys, "platform", "win32"), mock.patch.object(system, "_win_process_path", paths.get), \
                 mock.patch.object(system, "_win_processes", return_value=[(1, "wsjtx"), (2, "wsjtx"), (3, "ws"), (4, "notepad"), (5, "MSHV_WIN64"),
-                                                                          (6, "GridTracker2"), (7, "GridTracker2"), (8, "L4ONG")]):
-            self.assertEqual(system.running_programs(), ["WSJT-Z", "WSJT-X", "WS", "MSHV", "GridTracker2", "Log4OM"])
+                                                                          (6, "GridTracker2"), (7, "GridTracker2"), (8, "L4ONG"), (9, "KOGGEChat")]):
+            self.assertEqual(system.running_programs(), ["WSJT-Z", "WSJT-X", "WS", "MSHV", "GridTracker2", "Log4OM", "KOGGE Chat"])
 
     @unittest.skipUnless(sys.platform == "win32", "reads the registry of Windows")
     def test_looks_in_the_real_registry(self):
@@ -635,7 +636,7 @@ class TestCards(Site):
             for name in ("GridTracker2", "DDAC Exporter"):
                 self.assertEqual(name in page, p["goal"] == "FT8")
             self.assertEqual("FT8" in page, p["goal"] == "FT8")
-            self.assertEqual("uit de broncode" in page, p["tested"] not in (True, "cat"))
+            self.assertEqual("uit de broncode" in page, p["tested"] not in (True, "cat") and key != "koggechat")
             self.wizard.reset()
 
 
@@ -723,6 +724,62 @@ class TestJs8AndFldigi(Site):
             with mock.patch.object(programs.sys, "platform", "win32"), \
                     mock.patch.object(programs.system, "installed_programs", return_value=[os.path.join(folder, "uninstall.exe")]):
                 self.assertIn(key, programs.installed())
+
+
+class TestKogge(Site):
+    RIG = {"model": 3073, "name": "Icom IC-7300", "port": "COM5", "baud": 115200, "handshake": "", "card": "USB Audio CODEC"}
+
+    def test_fields(self):
+        (_, radio), (_, sound) = programs.settings("koggechat", self.RIG)
+        self.assertEqual([v for _, v in radio], ["Icom", "IC-7300", "COM5", "115200", "94", "@kogge.ptt_cat"])
+        self.assertEqual(len(sound), 2)
+        yaesu = programs.settings("koggechat", dict(self.RIG, model=1035, name="Yaesu FT-991A", card=""))
+        self.assertEqual(len(yaesu), 1)
+        self.assertEqual(dict(yaesu[0][1])["@kogge.model"], "FT-991A")
+        self.assertNotIn("@kogge.address", dict(yaesu[0][1]))
+
+    def test_names_in_the_language_of_the_user(self):
+        self.until_test("koggechat")
+        self.do("go", step="card")
+        for lang, texts in (("nl", ("Instellingen &gt; Transceiver", "CAT-commando")), ("en", ("Settings &gt; Radio", "CAT command")),
+                            ("de", ("Einstellungen &gt; Funkgerät", "CAT-Befehl"))):
+            self.do("lang", lang=lang)
+            page = self.page()
+            for text in texts:
+                self.assertIn(text, page)
+            self.assertNotIn("@kogge", page)
+
+    def test_data_mode_on_every_band(self):
+        self.assertEqual(programs.application("Kogge"), "ft8")
+        for hz in (3581000, 7051000, 14083000, 144180000, 432070000):
+            self.assertEqual(programs.modes("Kogge", hz), ("PKTUSB",))
+
+    def test_card_says_beta(self):
+        self.do("goal", goal="Kogge")
+        self.assertIn("Bèta", self.page())
+        self.assertEqual(programs.PROGRAMS["koggechat"]["download"], "https://www.koggemode.org/chat.html", "the page, not an installer")
+        self.until_test("koggechat")
+        self.do("link", link="hrd")
+        self.assertEqual(self.wizard.link, "direct")
+        self.do("go", step="card")
+        self.assertIn("is nog een bèta", self.page())
+
+    def test_only_on_windows(self):
+        self.wizard.backend.demo = ""
+        with mock.patch.object(programs.sys, "platform", "linux"):
+            self.assertIn("alleen op Windows", self.page())
+            self.do("goal", goal="Kogge")
+            self.assertNotEqual(self.wizard.goal, "Kogge")
+        with mock.patch.object(programs.sys, "platform", "win32"):
+            self.do("goal", goal="Kogge")
+        self.assertEqual(self.wizard.goal, "Kogge")
+
+    def test_its_settings_are_never_opened(self):
+        app = os.path.join(os.path.dirname(__file__), "..", "app")
+        for name in os.listdir(app):
+            if name.endswith(".py"):
+                with open(os.path.join(app, name), encoding="utf-8") as f:
+                    self.assertNotRegex(f.read(), r"(?i)koggechat[\\/]+config")
 
 
 class TestSstv(Site):

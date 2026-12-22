@@ -199,7 +199,8 @@ class App:
         t, w = self.t, self.wizard
         later = t("later")
         chosen = "".join(self.button("goal", f'<b>{"FT8 / FT4" if goal == "FT8" else name}</b><small>{t("goal." + goal.lower())}</small>',
-                                     "tile" + (" on" if w.goal == goal else ""), goal=goal) for goal, name in programs.GOALS.items())
+                                     "tile" + (" on" if w.goal == goal else ""), goal=goal) if programs.of_goal(goal, bool(w.backend.demo)) else
+                         self.option(name, t("goal." + goal.lower()), "off", t("link.hrd_windows")) for goal, name in programs.GOALS.items())
         goals = (chosen + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
         body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
         if w.goal:
@@ -446,7 +447,8 @@ class App:
             error = s["error"]
             if not error:
                 answer = tests.get("answer")
-                say("send", {"yes": "good", None: ""}.get(answer, "warn"), self.own("test.answer_" + answer) if answer else t("test.sent"))
+                name = answer + ("_linux" if answer == "nopower" and sys.platform != "win32" and not w.backend.demo else "") if answer else ""
+                say("send", {"yes": "good", None: ""}.get(answer, "warn"), self.own("test.answer_" + name) if answer else t("test.sent"))
                 if not answer:
                     question = f'<div class="ask"><b>{t("test.question")}</b><div>' + "".join(
                         self.button("answer", self.own("test." + a), "second", answer=a) for a in ("yes", "nopower", "no")) + "</div></div>"
@@ -501,10 +503,10 @@ class App:
             self.wizard.tests["shared"] = True
 
     def values(self, fields, typed=()):
-        """A field that starts with @ has no name on the screen of the program; then it is a key in lang/.
+        """A field or value that starts with @ is a key in lang/: it has no name on the screen of the program, or one per language.
         typed: fields whose value is not in the list of the program, so the user has to type it."""
         return '<table class="values">' + "".join(
-            f'<tr><td>{self.t(f[1:]) if f[0] == "@" else e(f)}</td><td><b>{e(v)}</b>{" " + self.t("sstv.type") if f in typed else ""}</td></tr>' for f, v in fields) + "</table>"
+            f'<tr><td>{self.t(f[1:]) if f[0] == "@" else e(f)}</td><td><b>{self.t(v[1:]) if v[:1] == "@" else e(v)}</b>{" " + self.t("sstv.type") if f in typed else ""}</td></tr>' for f, v in fields) + "</table>"
 
     def handy(self):
         """Under the card: programs that go well with this one, with one sentence on what they do and when."""
@@ -586,7 +588,7 @@ class App:
         type_baud = w.goal == "SSTV" and not through and programs.sstv.type_baud(w.program, w.rig)
         parts = ""
         for tab, fields in programs.settings(w.program, w.rig, w.link, w.tests.get("hrd")):
-            parts += f'<section><h2>{self.own("card.tab", tab=tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
+            parts += f'<section><h2>{self.own("card.tab", tab=t.plain(tab[1:]) if tab[0] == "@" else tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo and w.program not in ("qsstv", "ax25chat"):
             parts += self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
         if w.rig["port"].startswith("/dev/serial/") and not through and w.program != "ax25chat":
@@ -609,7 +611,7 @@ class App:
         if type_baud:
             notes += self.note("warn", t("sstv.type_baud", program=self.program, baud=w.rig["baud"]))
         source = (self.note("info", self.own("hrd.untested")) if through else
-                  "" if programs.PROGRAMS[w.program]["tested"] in (True, "nocat" if self.without_cat() else "cat") else self.note("info", t("card.from_source", program=self.program)))
+                  "" if programs.PROGRAMS[w.program]["tested"] in (True, "nocat" if self.without_cat() else "cat") else self.note("info", self.own("card.from_source")))
         names = {x: self.mode_name(m) for x, m in (("lsb", "PKTLSB"), ("usb", "PKTUSB"), ("fm", "PKTFM"))}
         last = "".join(f"<li>{self.own('card.last' + n, **names)}</li>" for n in "123")
         return (f'<h1>{self.own("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {self.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'
@@ -670,7 +672,7 @@ class App:
         w, action = self.wizard, form.get("action", "")
         if action == "go" and form.get("step") in STEPS:
             w.go(form["step"])
-        elif action == "goal" and form.get("goal") in programs.GOALS and not w.busy():
+        elif action == "goal" and form.get("goal") in programs.GOALS and programs.of_goal(form["goal"], bool(w.backend.demo)) and not w.busy():
             w.choose_goal(form["goal"])
         elif action == "program" and form.get("program") in self.choices() and not w.busy():
             w.choose_program(form["program"])
