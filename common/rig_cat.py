@@ -139,11 +139,19 @@ def _conf(model, handshake="", timeout=500):
     return base + ("dtr_state=OFF" if model in HANDSHAKE_HW else "rts_state=OFF,dtr_state=OFF")
 
 
+def no_cat(rig):
+    """A transceiver that we cannot ask anything: only keyed, by RTS on the port of its cable (DigiRig)."""
+    return rig.get("ptt") == "RTS"
+
+
 def rigctl_cmd(rig, *commands, timeout=500):
-    """The rigctl command line for a rig {model, port, baud, handshake} plus rigctl commands."""
+    """The rigctl command line for a rig {model, port, baud, handshake} plus rigctl commands. Without CAT, Hamlib's own dummy
+    transceiver does nothing with the commands, except that T switches RTS and t reads it back."""
     port = rig["port"]
     if re.fullmatch(r"COM\d{2,}", port):                  # Windows: COM10 and up need the \\.\ prefix
         port = "\\\\.\\" + port
+    if no_cat(rig):
+        return [RIGCTL, "-m", "1", "-p", port, "-P", "RTS", *commands]
     return [RIGCTL, "-m", str(hamlib_model(rig["model"])), "-r", port, "-s", str(rig["baud"]),
             "-C", _conf(rig["model"], rig.get("handshake", ""), timeout), *commands]
 
@@ -291,6 +299,18 @@ def find(preferred=None, attempts=None, progress=None):
         g = next(g for g in groups if f["port"] in [p for p, _ in g["ports"]])
         rigs.append(dict(f, card=g["card"], guessed=g["guessed"], kind=g["kind"]))
     return {"rigs": rigs, "groups": groups, "events": events}
+
+
+def without_cat(result, name):
+    """The rig for a transceiver without CAT that the user chose, on the first DigiRig where the search found
+    nothing that answers; None without one."""
+    answered = [r["port"] for r in result["rigs"]]
+    for g in result["groups"]:
+        port = next((p for p, k in g["ports"] if k == "digirig" and p not in answered), "")
+        if port:
+            return {"model": 0, "name": name, "port": port, "baud": 0, "handshake": "", "hz": 0, "ptt": "RTS",
+                    "card": g["card"], "guessed": g["guessed"], "kind": "digirig"}
+    return None
 
 
 # ---------------------------------------------------------------------------

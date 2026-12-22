@@ -201,3 +201,4 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
   .brand { color: #000; }
   main { padding: 1rem 0; }
 }
+.tiles + table { margin-top: 18px; }

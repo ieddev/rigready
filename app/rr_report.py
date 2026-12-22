@@ -53,7 +53,7 @@ def attachment(version, lang, wizard):
     if wizard.rig:
         r = wizard.rig
         lines += ["", "== Rig ==", f"{r['name']} (Hamlib {r['model']}) {r['port']} {r['baud']} baud, handshake "
-                  f"{r['handshake'] or 'default'}, card {r['card'] or '-'}, {r['hz']} Hz"]
+                  f"{r['handshake'] or 'default'}, card {r['card'] or '-'}, {r['hz']} Hz{', no CAT, PTT by RTS' if cat.no_cat(r) else ''}"]
     if wizard.menus:
         lines += ["", f"== Menus == {wizard.menus['error']} {wizard.menus['detail']}".rstrip()]
         for c in wizard.menus["checked"]:

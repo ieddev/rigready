@@ -19,5 +19,8 @@ read via CAT.
 
 `common/data/sstv.json` holds what SSTV needs on top of that. `based_on` names the file whose checks count too.
 
+`common/data/nocat.json` lists transceivers without CAT that hang on a DigiRig. The computer cannot read them, so each check has only `name`, `wanted`
+and `why`, and the user looks at the transceiver. `goals` says for which goals it can be chosen. Only add one that was tried with a real transceiver.
+
 Without `good` and `range` the value is only shown. Commands only read. Never add a command with a value behind it: that would write to the menu.
 Firmware versions are not used yet; none of these menus is known to depend on them.

@@ -18,7 +18,7 @@ WS (heette eerst WSJT-X Improved) of WSJT-Z. Je ziet welke op deze computer staa
 bovenaan op *Doel*. WSJT-X en WSJT-Z bewaren hun instellingen op dezelfde plek; wat je in de een invult, geldt dus ook in de ander.
 MSHV heeft geen vaste map. Staat er *niet gevonden* terwijl je het wel hebt, start MSHV dan even of kies het gewoon.
 
-Voor **SSTV** kies je MMSSTV of YONIQ. Die bestaan alleen voor Windows; op Linux staat SSTV daarom uit. YONIQ wordt meestal over MMSSTV heen
+Voor **SSTV** kies je op Windows MMSSTV of YONIQ, en op Linux QSSTV. YONIQ wordt meestal over MMSSTV heen
 geïnstalleerd. RigReady ziet dan alleen YONIQ. Kies je een ander doel, dan blijft de gevonden set staan, maar begin je weer bij de menu's
 en de tests: die zijn per doel anders.
 
@@ -44,8 +44,8 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Geen set gevonden:** je ziet wat er wel op USB zit. Kijk of de set aan staat en of de driver geïnstalleerd is.
 - **Bekijk wat we geprobeerd hebben:** hier staat elke poging, met het antwoord van je set of van de computer. Handig om mee te sturen.
 - **Er ging iets mis in RigReady zelf:** een fout van ons, niet van je set. Klik op *Stuur de gegevens*; dan kunnen we het oplossen.
-- **DigiRig:** RigReady ziet de DigiRig, maar kan sets die eraan hangen nog niet instellen. Een set die alleen FM doet, is niet geschikt
-  voor FT8 op de gebruikelijke frequenties.
+- **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor SSTV kies je de set zelf, zie *Een set zonder CAT aan een
+  DigiRig*. Een set die alleen FM doet, is niet geschikt voor FT8 op de gebruikelijke frequenties.
 - **Waarschijnlijk van deze set:** Windows vertelde niet bij welke set de geluidskaart hoort. Het is de enige, dus het klopt bijna altijd.
 
 ## 4 Menu's
@@ -106,6 +106,31 @@ Installeer OmniRig en vul dat eerst in, op het tabblad *RIG 1*. Zet daarna in YO
 geheugens M1 tot en met M9 vragen om gewone LSB, USB of FM. Zet je set daarna terug op de datamode, anders kan hij de microfoon uitzenden.
 
 Deze gegevens komen uit de broncode van MMSSTV, YONIQ en OmniRig en zijn nog niet met een echte set getest.
+
+### SSTV met QSSTV (Linux)
+
+Alles staat in *Options*, *Configuration*, op de tabbladen *Sound* en *CAT*.
+
+- **Audio Interface** staat vanzelf op PulseAudio. Dan neemt QSSTV altijd de standaardgeluidskaart van de computer. Kies daarom ALSA, en in beide
+  lijsten de regel die begint met `hw:CARD=` en de naam van de kaart. Andere programma's kunnen die kaart dan niet tegelijk gebruiken.
+- **Enable PTT serial Interface** laat de set zenden via RTS. Dat is voor een DigiRig zonder CAT. **Enable Hamlib Cat Interface** is voor een set met
+  CAT, zoals de IC-7300. Zet er maar één aan: staan ze allebei aan op dezelfde poort, dan zet QSSTV de eerste uit.
+- **PTT Control via** blijft op CAT (Voice port), ook in de datamode. QSSTV stuurt dan de gewone zendopdracht, dezelfde als RigReady bij *Test zenden*.
+- **TX on Delay** is de tijd in seconden tussen het indrukken van de zender en het geluid. Met 0.3 valt het begin van het plaatje niet weg.
+- **De frequentielijst** in QSSTV zet ook de mode om, naar gewone LSB, USB of FM. Zet je set daarna terug op de datamode.
+
+Deze gegevens komen uit de broncode en uit QSSTV 9.5.8 zelf, en zijn nog niet met een echte set getest.
+
+### Een set zonder CAT aan een DigiRig
+
+Sommige sets geven de computer geen antwoord. De DigiRig laat ze alleen zenden en geeft het geluid door. RigReady vindt dan wel de DigiRig, maar
+niet de set. Kies je SSTV, dan wijs je bij *Zoek mijn set* zelf je set aan. Dat kan ook als er daarnaast een set met CAT gevonden is.
+
+- **Yaesu FTM-200D:** RigReady noemt de menu's die tellen. Kijk ze zelf na op de set. Dit is met een DigiRig getest voor packet, nog niet voor SSTV.
+- **Andere FM-set:** RigReady kent de menu's niet. Zet de set op gewone FM, zet spaarstand en scannen uit, en stel het volume zelf af.
+- **Testen:** RigReady kan de frequentie niet lezen. Kijk dus zelf of je set op een vrije amateurfrequentie staat; dat bevestig je met het vinkje.
+  Luister mee op een andere ontvanger en kijk of de set na 2 seconden weer stopt.
+- **MMSSTV en YONIQ (Windows):** kies op het tabblad *TX* bij *Port* de poort van de DigiRig. *Radio command* en *Omni-Rig* gebruik je niet.
 
 ### MMSSTV via Ham Radio Deluxe
 

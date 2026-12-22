@@ -19,7 +19,7 @@ anderes Programm kannst du jederzeit wählen: Klicke oben auf *Ziel*. WSJT-X und
 was du in einem einträgst, gilt also auch im anderen.
 MSHV hat keinen festen Ordner. Steht dort *nicht gefunden*, obwohl du es hast, starte MSHV kurz oder wähle es einfach.
 
-Für **SSTV** wählst du MMSSTV oder YONIQ. Die gibt es nur für Windows, deshalb ist SSTV unter Linux aus. YONIQ wird meist über MMSSTV
+Für **SSTV** wählst du unter Windows MMSSTV oder YONIQ und unter Linux QSSTV. YONIQ wird meist über MMSSTV
 installiert; RigReady sieht dann nur YONIQ. Wählst du ein anderes Ziel, bleibt das gefundene Funkgerät stehen, aber du beginnst wieder bei
 den Menüs und Tests: Die sind je Ziel anders.
 
@@ -45,8 +45,8 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
 - **Kein Funkgerät gefunden:** Du siehst, was an USB hängt. Prüfe, ob das Gerät eingeschaltet und der Treiber installiert ist.
 - **Ansehen, was wir versucht haben:** jeder Versuch, mit der Antwort deines Funkgeräts oder des Computers. Nützlich zum Mitschicken.
 - **In RigReady selbst ist etwas schiefgegangen:** unser Fehler, nicht dein Funkgerät. Klicke auf *Angaben senden*, dann können wir es beheben.
-- **DigiRig:** RigReady sieht das DigiRig, kann Geräte daran aber noch nicht einrichten. Ein Gerät, das nur FM kann, ist für FT8 auf den
-  üblichen Frequenzen nicht geeignet.
+- **DigiRig:** RigReady sieht den DigiRig, aber nicht, welches Funkgerät daran hängt. Für SSTV wählst du das Gerät selbst, siehe *Ein Funkgerät ohne
+  CAT an einem DigiRig*. Ein Gerät, das nur FM kann, eignet sich nicht für FT8 auf den üblichen Frequenzen.
 - **Wahrscheinlich von diesem Gerät:** Windows hat nicht mitgeteilt, zu welchem Gerät die Soundkarte gehört. Es ist die einzige, also stimmt es fast immer.
 
 ## 4 Menüs
@@ -107,6 +107,36 @@ Installiere OmniRig und fülle es zuerst aus, auf dem Reiter *RIG 1*. Setze dana
 M1 bis M9 verlangen normales LSB, USB oder FM. Stelle dein Gerät danach zurück auf die Datenbetriebsart, sonst sendet es vielleicht das Mikrofon.
 
 Diese Angaben stammen aus dem Quellcode von MMSSTV, YONIQ und OmniRig und wurden noch nicht mit einem echten Funkgerät getestet.
+
+### SSTV mit QSSTV (Linux)
+
+Alles steht unter *Options*, *Configuration*, auf den Reitern *Sound* und *CAT*.
+
+- **Audio Interface** steht von selbst auf PulseAudio. Dann nimmt QSSTV immer die Standard-Soundkarte des Computers. Wähle deshalb ALSA und in beiden
+  Listen die Zeile, die mit `hw:CARD=` und dem Namen der Karte beginnt. Andere Programme können diese Karte dann nicht gleichzeitig benutzen.
+- **Enable PTT serial Interface** lässt das Funkgerät über RTS senden. Das ist für einen DigiRig ohne CAT. **Enable Hamlib Cat Interface** ist für ein
+  Funkgerät mit CAT, wie den IC-7300. Schalte nur eines ein: Sind beide am selben Port an, schaltet QSSTV das erste aus.
+- **PTT Control via** bleibt auf CAT (Voice port), auch in der Daten-Betriebsart. QSSTV schickt dann den normalen Sendebefehl, denselben wie RigReady
+  beim Sendetest.
+- **TX on Delay** ist die Zeit in Sekunden zwischen dem Einschalten des Senders und dem Ton. Mit 0.3 geht der Anfang des Bildes nicht verloren.
+- **Die Frequenzliste** in QSSTV ändert auch die Betriebsart, auf normales LSB, USB oder FM. Stelle dein Gerät danach zurück auf die
+  Daten-Betriebsart.
+
+Diese Angaben stammen aus dem Quellcode und aus QSSTV 9.5.8 selbst und wurden noch nicht mit einem echten Funkgerät getestet.
+
+### Ein Funkgerät ohne CAT an einem DigiRig
+
+Manche Funkgeräte geben dem Computer keine Antwort. Der DigiRig lässt sie nur senden und gibt den Ton weiter. RigReady findet dann den DigiRig, aber
+nicht das Funkgerät. Wählst du SSTV, gibst du bei der Suche selbst an, welches Gerät es ist. Das geht auch, wenn daneben ein Gerät mit CAT gefunden
+wurde.
+
+- **Yaesu FTM-200D:** RigReady nennt die Menüs, die zählen. Prüfe sie selbst am Gerät. Das wurde mit einem DigiRig für Packet getestet, noch nicht für
+  SSTV.
+- **Anderes FM-Funkgerät:** RigReady kennt die Menüs nicht. Stelle das Gerät auf normales FM, schalte Stromsparen und Suchlauf aus und stelle die
+  Lautstärke selbst ein.
+- **Testen:** RigReady kann die Frequenz nicht lesen. Prüfe also selbst, ob dein Gerät auf einer freien Amateurfrequenz steht; das bestätigst du mit dem
+  Häkchen. Höre auf einem anderen Empfänger mit und sieh nach, ob das Gerät nach 2 Sekunden wieder aufhört.
+- **MMSSTV und YONIQ (Windows):** Wähle auf dem Reiter *TX* bei *Port* den Port des DigiRig. *Radio command* und *Omni-Rig* benutzt du nicht.
 
 ### MMSSTV über Ham Radio Deluxe
 

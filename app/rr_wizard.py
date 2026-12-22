@@ -35,6 +35,8 @@ class Wizard:
     def choose_goal(self, goal):
         if goal != self.goal:                              # other menus and another mode count
             self.goal, self.program, self.link = goal, "", "direct"
+            if self.rig and cat.no_cat(self.rig):          # chosen from the list of that goal
+                self.rig = None
             self.step, self.menus, self.tests, self.furthest = "goal", None, {}, min(self.furthest, STEPS.index("find"))
 
     def choose_program(self, program):
@@ -107,9 +109,16 @@ class Wizard:
             self.rig, self.menus, self.tests = self.result["rigs"][number], None, {}
             self.furthest = STEPS.index("find")
 
+    def choose_without_cat(self, name):
+        """The user tells which transceiver hangs on the DigiRig."""
+        rig = cat.without_cat(self.result, name) if self.result and not self.busy() else None
+        if rig:
+            self.rig, self.menus, self.tests, self.link = rig, None, {}, "direct"      # nothing for HRD to control
+            self.furthest = STEPS.index("find")
+
     def read_menus(self):
         def work():
-            self.menus = self.backend.menus(self.rig, self.goal.lower())
+            self.menus = self.backend.menus(self.rig, self.goal)
         return self.start("menus", work)
 
     def test_control(self):
@@ -144,6 +153,8 @@ class Wizard:
             return {"error": "need_confirm"}
         if not self.rig["card"]:
             return {"error": "no_card"}
+        if cat.no_cat(self.rig):                           # we cannot see the frequency; the user ticked that it is right
+            return self._sent()
         status = self.backend.status(self.rig)
         if "error" in status:
             return status
@@ -152,6 +163,9 @@ class Wizard:
             return {"error": "not_mode", "mode": status["mode"], "hz": status["hz"]}
         if not cat.in_band(status["hz"]):
             return {"error": "not_band", "hz": status["hz"]}
+        return self._sent()
+
+    def _sent(self):
         result = self.backend.send(self.rig)
         if result.get("error"):
             return result
