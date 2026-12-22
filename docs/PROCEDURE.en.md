@@ -105,7 +105,7 @@ You set the mode on the transceiver yourself. MMSSTV does not change it.
 Install OmniRig and fill that in first, on the tab *RIG 1*. Then tick *Omni-Rig* on the tab *TX* in YONIQ. The memories M1 to M9 ask for plain LSB,
 USB or FM. Set your transceiver back to the data mode afterwards, or it may transmit the microphone.
 
-These settings come from the source code of MMSSTV, YONIQ and OmniRig and have not been tested with a real transceiver yet.
+These settings come from the source code of YONIQ and OmniRig and have not been tested with a real transceiver yet. MMSSTV has been, with Icom.
 
 ### SSTV with QSSTV (Linux)
 
@@ -120,7 +120,7 @@ Everything is in *Options*, *Configuration*, on the tabs *Sound* and *CAT*.
 - **TX on Delay** is the time in seconds between keying the transmitter and the sound. With 0.3 the start of the picture is not lost.
 - **The list of frequencies** in QSSTV changes the mode too, to ordinary LSB, USB or FM. Set your transceiver back to the data mode afterwards.
 
-These settings come from the source code and from QSSTV 9.5.8 itself, and have not been tested with a real transceiver yet.
+This was tested with an FTM-200D on a DigiRig (QSSTV 9.5.8), but not yet with a transceiver with CAT.
 
 ### A transceiver without CAT on a DigiRig
 
@@ -128,8 +128,8 @@ Some transceivers do not answer the computer. The DigiRig only makes them transm
 the transceiver. If you choose SSTV, you tell RigReady which transceiver it is, in the step where it searches. You can also do that if a transceiver
 with CAT was found as well.
 
-- **Yaesu FTM-200D:** RigReady lists the menus that matter. Check them on the transceiver yourself. This was tested with a DigiRig for packet, not yet
-  for SSTV.
+- **Yaesu FTM-200D:** RigReady lists the menus that matter. Check them on the transceiver yourself. This was tested with a DigiRig for packet and
+  SSTV.
 - **Other FM transceiver:** RigReady does not know its menus. Set it to ordinary FM, turn off power saving and scanning, and adjust the volume yourself.
 - **Testing:** RigReady cannot read the frequency. So check yourself that your transceiver is on a free amateur frequency; you confirm that with the
   tick. Listen on another receiver and check that the transceiver stops after 2 seconds.

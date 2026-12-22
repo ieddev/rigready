@@ -106,7 +106,7 @@ Die Betriebsart stellst du selbst am Funkgerät ein. MMSSTV ändert sie nicht.
 Installiere OmniRig und fülle es zuerst aus, auf dem Reiter *RIG 1*. Setze danach in YONIQ auf dem Reiter *TX* das Häkchen bei *Omni-Rig*. Die Speicher
 M1 bis M9 verlangen normales LSB, USB oder FM. Stelle dein Gerät danach zurück auf die Datenbetriebsart, sonst sendet es vielleicht das Mikrofon.
 
-Diese Angaben stammen aus dem Quellcode von MMSSTV, YONIQ und OmniRig und wurden noch nicht mit einem echten Funkgerät getestet.
+Diese Angaben stammen aus dem Quellcode von YONIQ und OmniRig und wurden noch nicht mit einem echten Funkgerät getestet. MMSSTV wurde getestet, mit Icom.
 
 ### SSTV mit QSSTV (Linux)
 
@@ -122,7 +122,7 @@ Alles steht unter *Options*, *Configuration*, auf den Reitern *Sound* und *CAT*.
 - **Die Frequenzliste** in QSSTV ändert auch die Betriebsart, auf normales LSB, USB oder FM. Stelle dein Gerät danach zurück auf die
   Daten-Betriebsart.
 
-Diese Angaben stammen aus dem Quellcode und aus QSSTV 9.5.8 selbst und wurden noch nicht mit einem echten Funkgerät getestet.
+Mit einem FTM-200D an einem DigiRig wurde das getestet (QSSTV 9.5.8), mit einem Funkgerät mit CAT noch nicht.
 
 ### Ein Funkgerät ohne CAT an einem DigiRig
 
@@ -130,8 +130,8 @@ Manche Funkgeräte geben dem Computer keine Antwort. Der DigiRig lässt sie nur 
 nicht das Funkgerät. Wählst du SSTV, gibst du bei der Suche selbst an, welches Gerät es ist. Das geht auch, wenn daneben ein Gerät mit CAT gefunden
 wurde.
 
-- **Yaesu FTM-200D:** RigReady nennt die Menüs, die zählen. Prüfe sie selbst am Gerät. Das wurde mit einem DigiRig für Packet getestet, noch nicht für
-  SSTV.
+- **Yaesu FTM-200D:** RigReady nennt die Menüs, die zählen. Prüfe sie selbst am Gerät. Das wurde mit einem DigiRig für Packet und SSTV
+  getestet.
 - **Anderes FM-Funkgerät:** RigReady kennt die Menüs nicht. Stelle das Gerät auf normales FM, schalte Stromsparen und Suchlauf aus und stelle die
   Lautstärke selbst ein.
 - **Testen:** RigReady kann die Frequenz nicht lesen. Prüfe also selbst, ob dein Gerät auf einer freien Amateurfrequenz steht; das bestätigst du mit dem

@@ -6,7 +6,7 @@
    "key": "ftm200d",
    "name": "Yaesu FTM-200D",
    "goals": ["SSTV"],
-   "tested_by": "PD3PAM, for packet with AX25Chat",
+   "tested_by": "PD3PAM, for packet with AX25Chat and SSTV with QSSTV",
    "checks": [
     {
      "name": "67 DATA BAND, DATA",

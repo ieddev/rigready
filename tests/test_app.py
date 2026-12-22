@@ -508,7 +508,7 @@ class TestCards(Site):
             self.assertEqual("Test CAT" in page, key != "mshv" and p["goal"] == "FT8")
             self.assertEqual("GridTracker2" in page, p["goal"] == "FT8")
             self.assertEqual("FT8" in page, p["goal"] == "FT8")
-            self.assertEqual("uit de broncode" in page, not p["tested"])
+            self.assertEqual("uit de broncode" in page, p["tested"] not in (True, "cat"))
             self.wizard.reset()
 
 
@@ -693,6 +693,7 @@ class TestWithoutCat(Site):
         for text in ("PTT Serial Port", "Enable Hamlib Cat Interface", "hw:CARD=", "144,500"):
             self.assertIn(text, page)
         self.assertNotIn("Baudrate", page)
+        self.assertNotIn("uit de broncode", page, "tried with the FTM-200D")
 
     def test_other_transceiver_and_other_goal(self):
         self.search()

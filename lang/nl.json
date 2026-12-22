@@ -153,7 +153,7 @@
  "menus.manual": "uit de handleiding",
  "menus.manual_note": "„Uit de handleiding” betekent dat we de waarde nog niet op een echte set hebben vergeleken. Klopt er iets niet?",
  "menus.tested": "Nagekeken op een echte set. Klopt er iets niet?",
- "menus.tested.nocat": "Deze set is met een DigiRig getest voor packet, nog niet voor SSTV. Klopt er iets niet?",
+ "menus.tested.nocat": "Deze set is met een DigiRig getest voor packet en SSTV. Klopt er iets niet?",
  "menus.tell": "Meld het ons",
  "menus.again": "Opnieuw uitlezen",
  "menus.none": "Voor deze set hebben we nog geen lijst met menu's voor {goal}. Kijk in de handleiding bij de instellingen voor DATA of USB-geluid.",

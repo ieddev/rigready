@@ -153,7 +153,7 @@
  "menus.manual": "from the manual",
  "menus.manual_note": "\"From the manual\" means that we have not compared the value with a real transceiver yet. Is something wrong?",
  "menus.tested": "Checked on a real transceiver. Is something wrong?",
- "menus.tested.nocat": "This transceiver was tested with a DigiRig for packet, not yet for SSTV. Is something wrong?",
+ "menus.tested.nocat": "This transceiver was tested with a DigiRig for packet and SSTV. Is something wrong?",
  "menus.tell": "Tell us",
  "menus.again": "Read again",
  "menus.none": "We do not have a list of {goal} menus for this transceiver yet. Look in the manual at the settings for DATA or USB sound.",

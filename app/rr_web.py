@@ -523,7 +523,7 @@ class App:
         if type_baud:
             notes += self.note("warn", t("sstv.type_baud", program=self.program, baud=w.rig["baud"]))
         source = (self.note("info", self.own("hrd.untested")) if through else
-                  "" if programs.PROGRAMS[w.program]["tested"] else self.note("info", t("card.from_source", program=self.program)))
+                  "" if programs.PROGRAMS[w.program]["tested"] in (True, "nocat" if self.without_cat() else "cat") else self.note("info", t("card.from_source", program=self.program)))
         names = {x: self.mode_name(m) for x, m in (("lsb", "PKTLSB"), ("usb", "PKTUSB"), ("fm", "PKTFM"))}
         last = "".join(f"<li>{self.own('card.last' + n, **names)}</li>" for n in "123")
         return (f'<h1>{t("card.title", program=self.program)}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {w.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'

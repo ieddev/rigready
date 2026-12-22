@@ -16,7 +16,8 @@ import program_wsjtx as wsjtx
 import rig_hrd as hrd
 import rig_system as system
 
-# Key -> goal, name, where to get it, the file that knows it, and whether its card was tried with a real transceiver.
+# Key -> goal, name, where to get it, the file that knows it, and whether its card was tried with a real transceiver:
+# True, False, or only with ("cat") or without ("nocat") control of the transceiver.
 # only: the one system it exists for.
 # WS was called WSJT-X Improved until version 3.2.
 PROGRAMS = {
@@ -25,9 +26,9 @@ PROGRAMS = {
     "mshv": {"goal": "FT8", "name": "MSHV", "download": "https://sourceforge.net/projects/mshv/", "family": mshv, "tested": False},
     "ws": {"goal": "FT8", "name": "WS", "download": "https://wsjt-x-improved.sourceforge.io/", "family": wsjtx, "tested": True},
     "wsjtz": {"goal": "FT8", "name": "WSJT-Z", "download": "https://github.com/sq9fve/wsjt-z/releases", "family": wsjtx, "tested": True},
-    "mmsstv": {"goal": "SSTV", "name": "MMSSTV", "download": "https://hamsoft.ca/pages/mmsstv.php", "family": sstv, "only": "win32", "tested": False},
+    "mmsstv": {"goal": "SSTV", "name": "MMSSTV", "download": "https://hamsoft.ca/pages/mmsstv.php", "family": sstv, "only": "win32", "tested": "cat"},
     "yoniq": {"goal": "SSTV", "name": "YONIQ", "download": "https://hamsoft.ca/pages/mmsstv-yoniq.php", "family": sstv, "only": "win32", "tested": False},
-    "qsstv": {"goal": "SSTV", "name": "QSSTV", "download": "https://github.com/ON4QZ/QSSTV", "family": qsstv, "only": "linux", "tested": False},
+    "qsstv": {"goal": "SSTV", "name": "QSSTV", "download": "https://github.com/ON4QZ/QSSTV", "family": qsstv, "only": "linux", "tested": "nocat"},
 }
 GOALS = ("FT8", "SSTV")
 NO_HRD = {"yoniq", "qsstv"}         # YONIQ uses OmniRig, and that wants the port for itself; HRD is not there for Linux

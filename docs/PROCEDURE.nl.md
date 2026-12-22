@@ -105,7 +105,7 @@ De mode zet je zelf op de set. MMSSTV verandert die niet.
 Installeer OmniRig en vul dat eerst in, op het tabblad *RIG 1*. Zet daarna in YONIQ op het tabblad *TX* het vinkje bij *Omni-Rig*. De
 geheugens M1 tot en met M9 vragen om gewone LSB, USB of FM. Zet je set daarna terug op de datamode, anders kan hij de microfoon uitzenden.
 
-Deze gegevens komen uit de broncode van MMSSTV, YONIQ en OmniRig en zijn nog niet met een echte set getest.
+Deze gegevens komen uit de broncode van YONIQ en OmniRig en zijn nog niet met een echte set getest. MMSSTV is wel getest, met Icom.
 
 ### SSTV met QSSTV (Linux)
 
@@ -119,14 +119,14 @@ Alles staat in *Options*, *Configuration*, op de tabbladen *Sound* en *CAT*.
 - **TX on Delay** is de tijd in seconden tussen het indrukken van de zender en het geluid. Met 0.3 valt het begin van het plaatje niet weg.
 - **De frequentielijst** in QSSTV zet ook de mode om, naar gewone LSB, USB of FM. Zet je set daarna terug op de datamode.
 
-Deze gegevens komen uit de broncode en uit QSSTV 9.5.8 zelf, en zijn nog niet met een echte set getest.
+Met een FTM-200D aan een DigiRig is dit getest (QSSTV 9.5.8). Met een set met CAT nog niet.
 
 ### Een set zonder CAT aan een DigiRig
 
 Sommige sets geven de computer geen antwoord. De DigiRig laat ze alleen zenden en geeft het geluid door. RigReady vindt dan wel de DigiRig, maar
 niet de set. Kies je SSTV, dan wijs je bij *Zoek mijn set* zelf je set aan. Dat kan ook als er daarnaast een set met CAT gevonden is.
 
-- **Yaesu FTM-200D:** RigReady noemt de menu's die tellen. Kijk ze zelf na op de set. Dit is met een DigiRig getest voor packet, nog niet voor SSTV.
+- **Yaesu FTM-200D:** RigReady noemt de menu's die tellen. Kijk ze zelf na op de set. Dit is met een DigiRig getest voor packet en SSTV.
 - **Andere FM-set:** RigReady kent de menu's niet. Zet de set op gewone FM, zet spaarstand en scannen uit, en stel het volume zelf af.
 - **Testen:** RigReady kan de frequentie niet lezen. Kijk dus zelf of je set op een vrije amateurfrequentie staat; dat bevestig je met het vinkje.
   Luister mee op een andere ontvanger en kijk of de set na 2 seconden weer stopt.

@@ -153,7 +153,7 @@
  "menus.manual": "aus dem Handbuch",
  "menus.manual_note": "„Aus dem Handbuch“ heißt, dass wir den Wert noch nicht mit einem echten Gerät verglichen haben. Stimmt etwas nicht?",
  "menus.tested": "An einem echten Gerät geprüft. Stimmt etwas nicht?",
- "menus.tested.nocat": "Dieses Gerät wurde mit einem DigiRig für Packet getestet, noch nicht für SSTV. Stimmt etwas nicht?",
+ "menus.tested.nocat": "Dieses Gerät wurde mit einem DigiRig für Packet und SSTV getestet. Stimmt etwas nicht?",
  "menus.tell": "Sag es uns",
  "menus.again": "Erneut auslesen",
  "menus.none": "Für dieses Gerät haben wir noch keine Liste der Menüs für {goal}. Sieh im Handbuch bei den Einstellungen für DATA oder USB-Ton nach.",
