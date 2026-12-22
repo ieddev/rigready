@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "app"), os.path.join(HERE, "..", "common")]
 os.environ["RIGREADY_FOLDER"] = tempfile.mkdtemp()
 
+import companions  # noqa: E402
 import program_wsjtx as wsjtx  # noqa: E402
 import programs  # noqa: E402
 import rr_backend  # noqa: E402
@@ -271,8 +272,9 @@ class TestPrograms(unittest.TestCase):
         system = wsjtx.system
         paths = {1: r"C:\WSJT\wsjtz\bin\wsjtx.exe", 2: r"C:\WSJT\wsjtx\bin\wsjtx.exe"}
         with mock.patch.object(system.sys, "platform", "win32"), mock.patch.object(system, "_win_process_path", paths.get), \
-                mock.patch.object(system, "_win_processes", return_value=[(1, "wsjtx"), (2, "wsjtx"), (3, "ws"), (4, "notepad"), (5, "MSHV_WIN64")]):
-            self.assertEqual(system.running_programs(), ["WSJT-Z", "WSJT-X", "WS", "MSHV"])
+                mock.patch.object(system, "_win_processes", return_value=[(1, "wsjtx"), (2, "wsjtx"), (3, "ws"), (4, "notepad"), (5, "MSHV_WIN64"),
+                                                                          (6, "GridTracker2"), (7, "GridTracker2"), (8, "L4ONG")]):
+            self.assertEqual(system.running_programs(), ["WSJT-Z", "WSJT-X", "WS", "MSHV", "GridTracker2", "Log4OM"])
 
     @unittest.skipUnless(sys.platform == "win32", "reads the registry of Windows")
     def test_looks_in_the_real_registry(self):
@@ -316,6 +318,38 @@ class TestCards(Site):
             self.assertEqual("Test CAT" in page, key != "mshv")
             self.assertEqual("uit de broncode" in page, not p["tested"])
             self.wizard.reset()
+
+
+class TestCompanions(Site):
+    def test_gridtracker_may_stay_open(self):
+        self.wizard.backend.programs = lambda: ["GridTracker2"]
+        self.choose()
+        self.do("go", step="link")
+        page = self.page()
+        self.assertIn("GridTracker2 is ook open", page)
+        self.assertNotIn("Nu open", page)
+        self.wizard.backend.programs = lambda: ["Log4OM", "GridTracker2"]
+        self.do("go", step="goal")
+        self.do("go", step="link")
+        self.assertIn("Nu open: Log4OM.", self.page())
+
+    def test_card_unfolds_what_is_open(self):
+        self.until_test()
+        self.do("go", step="card")
+        for running, key in (([], ""), (["GridTracker2"], "gridtracker"), (["Log4OM"], "log4om"), (["GridTracker2", "Log4OM"], "both")):
+            self.wizard.programs = running
+            page = self.page()
+            self.assertEqual(companions.in_use(running), key)
+            self.assertEqual(page.count("<details open>"), 1 if key else 0)
+            if key:
+                self.assertIn(f"<details open><summary>{self.app.t('with.' + key)}", page)
+
+    def test_one_receiver_per_port(self):
+        for key, parts in companions.SETUPS.items():
+            receivers = [dict(rows).get("Port") or dict(rows).get("UDP Inbound, Port") for place, rows in parts
+                         if "Receive" in place or "Connections" in place]
+            self.assertEqual(len(receivers), len(set(receivers)), key)
+            self.assertIn(dict(companions.sender("wsjtx")[1])["UDP Server port number"], receivers)
 
 
 class TestDigirig(Site):

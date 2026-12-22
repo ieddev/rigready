@@ -56,6 +56,7 @@ CAT_PROGRAMS = {
     "mixw": "MixW", "mixw4": "MixW", "logger32": "Logger32", "swisslog": "Swisslog", "mshv": "MSHV",
     "mshv_win64": "MSHV", "mshv_win32": "MSHV",
     "ft8call": "FT8Call", "sdrconsole": "SDR Console", "hdsdr": "HDSDR", "direwolf": "Direwolf",
+    "gridtracker2": "GridTracker2",                       # only opens the port if its Rig Control is on
     "ucxlog": "UcxLog", "dxlog": "DXLog", "wintelex": "Wintelex", "chirp": "CHIRP", "rt systems": "RT Systems",
 }
 

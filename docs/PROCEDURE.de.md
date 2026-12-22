@@ -63,6 +63,18 @@ für JTDX und MSHV stammen aus dem Quellcode dieser Programme und wurden noch ni
 
 Unter Linux heißt der Port zum Beispiel `/dev/ttyUSB0`. Diese Nummer kann sich ändern, wenn du das Kabel neu einsteckst; die Karte nennt deshalb auch den festen Namen.
 
+### GridTracker2 oder Log4OM daneben
+
+Diese Programme kommen sich an zwei Stellen in die Quere:
+
+- **Der Port deines Funkgeräts.** Nur dein FT8-Programm öffnet ihn. GridTracker2 öffnet den Port nur, wenn du dort *Rig Control* mit
+  *Connect* benutzt; Log4OM, wenn CAT dort eingeschaltet ist. Lass das aus. Teilen über OmniRig, flrig oder Hamlib kommt später in RigReady.
+- **Die Meldungen deines FT8-Programms** (UDP, Port 2237). Normalerweise kann nur ein Programm sie empfangen. Benutzt du eines, empfängt
+  dieses sie. Benutzt du beide, empfängt GridTracker2 sie und gibt geloggte Verbindungen über Port 2236 an Log4OM weiter.
+
+Unten auf der Karte steht, was du in jedem Programm einträgst. Ist eines der beiden offen, wenn RigReady nachsieht, ist dieser Teil schon
+aufgeklappt. Nur was aufgeklappt ist, wird gedruckt. Diese Angaben sind noch nicht getestet.
+
 ## Frage oder Problem
 
 Deine Nachricht geht über ied.nl per E-Mail an die Entwickler. Trage deine E-Mail-Adresse ein, wenn du eine Antwort möchtest. *Ansehen, was

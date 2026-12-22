@@ -24,3 +24,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T15 | Een vraag versturen | Mail komt aan. Eerst *RigReady* toevoegen bij Setprofielen, Instellingen, programma's |
 | T16 | Op Linux het `.deb` dubbelklikken en installeren, daarna T1 tot en met T13 | RigReady staat in het menu. Zelfde uitkomst, zonder opnieuw in te loggen; de poort heet daar `/dev/ttyUSB0` of zo |
 | T17 | Op Linux alleen een DigiRig aansluiten en zoeken | Melding dat we de DigiRig zien, maar niet welke set eraan hangt |
+| T18 | GridTracker2 openen (Rig Control uit) en naar stap 2 gaan | RigReady noemt GridTracker2, zegt dat het open mag blijven, en vindt de set |
+| T19 | GridTracker2 naast WSJT-X, JTDX of MSHV volgens de kaart | GridTracker2 toont *RECEIVE* en de stations; het FT8-programma houdt de set |
+| T20 | Log4OM ernaast volgens de kaart, zonder GridTracker2 | Een gelogde verbinding staat één keer in Log4OM |
+| T21 | GridTracker2 en Log4OM allebei volgens de kaart | De verbinding staat één keer in Log4OM. Namen van menu's en velden kloppen |

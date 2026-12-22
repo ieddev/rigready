@@ -62,6 +62,18 @@ JTDX en MSHV komen uit de broncode van die programma's en zijn nog niet met een 
 
 Op Linux heet de poort bijvoorbeeld `/dev/ttyUSB0`. Dat nummer kan veranderen als je de kabel opnieuw aansluit; de kaart noemt daarom ook de vaste naam.
 
+### GridTracker2 of Log4OM ernaast
+
+Deze programma's zitten elkaar op twee plekken in de weg:
+
+- **De poort van je set.** Alleen je FT8-programma opent die. GridTracker2 opent de poort alleen als je daar *Rig Control* met *Connect*
+  gebruikt; Log4OM als CAT daar aanstaat. Laat dat uit. Delen via OmniRig, flrig of Hamlib komt later in RigReady.
+- **De berichten van je FT8-programma** (UDP, poort 2237). Normaal kan maar één programma die ontvangen. Gebruik je er één, dan ontvangt
+  dat ze. Gebruik je ze allebei, dan ontvangt GridTracker2 ze en stuurt het gelogde verbindingen via poort 2236 door naar Log4OM.
+
+Onderaan de kaart staat per programma wat je invult. Is een van de twee open als RigReady ernaar kijkt, dan staat dat deel al open. Alleen
+wat openstaat, wordt afgedrukt. Deze gegevens zijn nog niet getest.
+
 ## Vraag of probleem
 
 Je bericht gaat via ied.nl per mail naar de makers. Vul je e-mailadres in als je antwoord wilt. *Bekijk wat we meesturen* laat

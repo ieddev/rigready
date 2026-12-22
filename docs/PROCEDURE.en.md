@@ -62,6 +62,18 @@ and MSHV come from the source code of those programs and have not been tested wi
 
 On Linux the port is called `/dev/ttyUSB0`, for example. That number can change when you plug the cable in again, so the card also gives the fixed name.
 
+### Using GridTracker2 or Log4OM as well
+
+These programs get in each other's way in two places:
+
+- **The port of your transceiver.** Only your FT8 program opens it. GridTracker2 opens the port only if you use its *Rig Control* with
+  *Connect*; Log4OM does if CAT is on there. Leave that off. Sharing through OmniRig, flrig or Hamlib will come to RigReady later.
+- **The messages of your FT8 program** (UDP, port 2237). Normally only one program can receive them. If you use one, that one receives
+  them. If you use both, GridTracker2 receives them and passes logged contacts on to Log4OM through port 2236.
+
+The bottom of the card shows what to enter in each program. If one of the two is open when RigReady looks, that part is already unfolded.
+Only what is unfolded is printed. These settings have not been tested yet.
+
 ## Question or problem
 
 Your message is mailed to the makers through ied.nl. Enter your e-mail address if you want an answer. *See what is sent along* shows
