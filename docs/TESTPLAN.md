@@ -53,3 +53,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | geen | Windows | geen | 0.4 naar 0.5 | T23: bijwerken vanuit RigReady werkt (PD3PAM) |
 | 22-12-2026 | Icom IC-9700 | Windows 11 | MMSSTV 1.13A | 0.6 | T32: zenden werkt op 115200; ontvangen nog te testen (PD3PAM) |
 | 22-12-2026 | Icom IC-7300 | Windows | MMSSTV 1.13A | 0.6 | T32: zenden werkt met de set op 19200; 115200 staat niet in de lijst van MMSSTV (PD3PAM) |
+| 22-12-2026 | Icom IC-7300 | Windows | MMSSTV 1.13A | 0.6 | T35: 115200 zelf getypt, zenden werkt (PD3PAM) |
