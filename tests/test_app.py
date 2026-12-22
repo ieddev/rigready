@@ -508,7 +508,7 @@ class TestCards(Site):
             self.assertEqual("Test CAT" in page, key != "mshv" and p["goal"] == "FT8")
             self.assertEqual("GridTracker2" in page, p["goal"] == "FT8")
             self.assertEqual("FT8" in page, p["goal"] == "FT8")
-            self.assertEqual("uit de broncode" in page, not p["tested"])
+            self.assertEqual("uit de broncode" in page, p["tested"] not in (True, "cat"))
             self.wizard.reset()
 
 
@@ -524,12 +524,15 @@ class TestSstv(Site):
         self.do("program", program="wsjtx")
         self.assertEqual(self.wizard.program, "", "not a program for SSTV")
 
-    def test_only_on_windows(self):
+    def test_programs_for_this_system(self):
         self.wizard.backend.demo = ""
-        for platform, goal in (("linux", ""), ("win32", "SSTV")):
-            with mock.patch.object(rr_web.sys, "platform", platform):
+        for platform, names in (("linux", ["qsstv"]), ("win32", ["mmsstv", "yoniq"])):
+            with mock.patch.object(programs.sys, "platform", platform):
+                self.assertEqual(list(programs.of_goal("SSTV")), names)
+                self.assertEqual(len(programs.of_goal("FT8")), 5)
                 self.do("goal", goal="SSTV")
-            self.assertEqual(self.wizard.goal, goal)
+                self.do("program", program="yoniq")
+            self.assertEqual(self.wizard.program, "yoniq" if platform == "win32" else "")
 
     def test_other_goal_starts_the_checks_again(self):
         self.until_test()
@@ -577,7 +580,7 @@ class TestSstv(Site):
 
     def test_every_transceiver_has_a_card(self):
         for model in wsjtx.cat.MODEL_NAME:
-            for program in ("mmsstv", "yoniq"):
+            for program in ("mmsstv", "yoniq", "qsstv"):
                 self.assertTrue(programs.settings(program, self.rig(model)))
 
     def test_omnirig(self):
@@ -626,6 +629,106 @@ class TestSstv(Site):
         with mock.patch.object(system.sys, "platform", "win32"), mock.patch.object(system, "_win_process_path", return_value=path), \
                 mock.patch.object(system, "_win_processes", return_value=[(1, "MMSSTV"), (2, "OmniRig")]):
             self.assertEqual(system.running_programs(), ["MMSSTV", "OmniRig"])
+
+
+    def test_qsstv_with_cat(self):
+        sound, control = (dict(fields) for _, fields in programs.settings("qsstv", self.rig(3073, card="CODEC")))
+        self.assertEqual(sound["Input Audio Device"], "hw:CARD=CODEC,DEV=0")
+        self.assertEqual((control["Radio Model"], control["Handshake"], control["StopBits"], control["PTT Control via"]),
+                         ("3073 Icom,IC-7300", "None", "1", "CAT (Voice port)"))
+        for handshake, wanted in (("", "Hardware"), ("none", "None")):
+            self.assertEqual(dict(programs.settings("qsstv", self.rig(1035, handshake=handshake))[0][1])["Handshake"], wanted)
+
+
+class TestWithoutCat(Site):
+    demo = "digirig"
+
+    def search(self, program="qsstv"):
+        self.choose(program)
+        self.do("go", step="link")
+        self.do("go", step="find")
+        self.do("search")
+        return self.page()
+
+    def test_not_for_ft8(self):
+        page = self.search("wsjtx")
+        self.assertIn("Geen set gevonden", page)
+        self.assertNotIn("FTM-200D", page)
+        self.do("nocat", number="0")
+        self.assertIsNone(self.wizard.rig)
+
+    def test_whole_round(self):
+        self.assertIn("Welke set hangt aan je DigiRig?", self.search())
+        self.do("go", step="menus")
+        self.assertEqual(self.wizard.step, "find", "first choose")
+        for wrong in ("9", "-1", "x", ""):
+            self.do("nocat", number=wrong)
+            self.assertIsNone(self.wizard.rig)
+        self.do("nocat", number="0")
+        page = self.page()
+        self.assertIn("Gekozen: Yaesu FTM-200D", page)
+        self.assertIn("RTS op", page)
+        self.do("go", step="menus")
+        page = self.page()
+        self.assertIn("Loop deze instellingen zelf na", page)
+        self.assertIn("67 DATA BAND", page)
+        self.assertNotIn("Opnieuw uitlezen", page)
+        self.do("go", step="test")
+        page = self.page()
+        self.assertIn("Twee korte tests", page)
+        self.assertNotIn("Test besturing", page)
+        with mock.patch.object(self.wizard.backend, "send", return_value={"ok": True, "off": True}) as send:
+            self.do("send")
+            self.wait()
+            self.assertFalse(send.called, "not without the tick")
+            self.do("send", confirmed="1")
+            self.wait()
+            self.assertTrue(send.called)
+        self.assertIn("Ja, maar zonder toon", self.page())
+        self.do("answer", answer="yes")
+        self.do("level")
+        self.wait()
+        self.do("go", step="card")
+        page = self.page()
+        for text in ("PTT Serial Port", "Enable Hamlib Cat Interface", "hw:CARD=", "144,500"):
+            self.assertIn(text, page)
+        self.assertNotIn("Baudrate", page)
+        self.assertNotIn("uit de broncode", page, "tried with the FTM-200D")
+
+    def test_other_transceiver_and_other_goal(self):
+        self.search()
+        self.do("nocat", number="1")
+        self.assertIn("Gekozen: Andere FM-set", self.page())
+        for step in ("menus", "test", "card"):
+            self.do("go", step=step)
+            self.page()
+            self.assertEqual(self.wizard.step, step)
+        self.do("goal", goal="FT8")
+        self.assertIsNone(self.wizard.rig)
+
+    def test_cards_for_windows(self):
+        rig = {"model": 0, "name": "x", "port": "COM6", "baud": 0, "handshake": "", "card": "", "ptt": "RTS"}
+        self.assertEqual(programs.settings("mmsstv", rig)[0][1], [("Port", "COM6")])
+        self.assertEqual(dict(programs.settings("yoniq", rig)[0][1]), {"Port": "COM6", "Omni-Rig": "☐"})
+
+    def test_busy_port_is_not_keyed(self):
+        rig = {"model": 0, "name": "x", "port": "/dev/ttyUSB0", "baud": 0, "handshake": "", "card": "Device", "ptt": "RTS"}
+        with mock.patch.object(rr_backend.system, "port_busy", return_value=["QSSTV"]), mock.patch.object(rr_backend.cat, "key") as key:
+            self.assertEqual(rr_backend.Backend().send(rig), {"error": "port_busy", "programs": ["QSSTV"]})
+        self.assertFalse(key.called)
+
+    def test_next_to_a_transceiver_with_cat(self):
+        self.wizard.backend.demo = "ic7300"
+        page = self.search()
+        self.assertNotIn("DigiRig?", page)
+        self.wizard.result["groups"].append({"card": "Device", "kind": "digirig", "name": "", "guessed": False, "ports": [("/dev/ttyUSB0", "digirig")]})
+        self.assertIn("DigiRig?", self.page())
+        with mock.patch.dict(self.wizard.result["rigs"][0], port="/dev/ttyUSB0"):
+            self.assertNotIn("DigiRig?", self.page(), "that one answers, so it has CAT")
+        self.do("nocat", number="0")
+        self.assertIn("Gekozen: Yaesu FTM-200D", self.page())
+        self.do("choose", number="0")
+        self.assertIn("Gevonden: Icom IC-7300", self.page())
 
 
 class TestWine(Site):

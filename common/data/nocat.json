@@ -1,0 +1,55 @@
+{
+ "format": 1,
+ "about": "Transceivers without CAT, on a cable with a sound card that keys them with RTS (DigiRig). The computer cannot see or read them, so the user chooses one and looks at the menus. See docs/MENUS.md.",
+ "transceivers": [
+  {
+   "key": "ftm200d",
+   "name": "Yaesu FTM-200D",
+   "goals": ["SSTV"],
+   "tested_by": "PD3PAM, for packet with AX25Chat and SSTV with QSSTV",
+   "checks": [
+    {
+     "name": "67 DATA BAND, DATA",
+     "wanted": "A-BAND FIX",
+     "why": {
+      "nl": "De band waarop de DATA-aansluiting luistert en zendt. Kies B-BAND FIX als je band B gebruikt. De regel APRS erboven laat je zoals hij is.",
+      "en": "The band on which the DATA jack listens and transmits. Choose B-BAND FIX if you use band B. Leave the line APRS above it as it is.",
+      "de": "Das Band, auf dem die DATA-Buchse hört und sendet. Wähle B-BAND FIX, wenn du Band B benutzt. Die Zeile APRS darüber bleibt, wie sie ist."
+     }
+    },
+    {
+     "name": "68 DATA SPEED",
+     "wanted": "1200",
+     "why": {
+      "nl": "Dan behandelt de set het geluid als gewone spraak, en dat heeft een plaatje nodig.",
+      "en": "Then the transceiver treats the sound like ordinary speech, which is what a picture needs.",
+      "de": "Dann behandelt das Funkgerät den Ton wie normale Sprache, und das braucht ein Bild."
+     }
+    },
+    {
+     "name": "50 DUAL RCV MODE",
+     "wanted": "OFF",
+     "why": {
+      "nl": "Anders luistert de set om de beurt naar twee banden en vallen er stukken uit het plaatje.",
+      "en": "Otherwise the transceiver listens to two bands in turn and parts of the picture are lost.",
+      "de": "Sonst hört das Funkgerät abwechselnd auf zwei Bänder, und Teile des Bildes fehlen."
+     }
+    },
+    {
+     "name": "Mode",
+     "wanted": "FM",
+     "why": {
+      "nl": "Gewone FM, niet AMS of DN. Anders kan de set digitaal gaan zenden.",
+      "en": "Ordinary FM, not AMS or DN. Otherwise the transceiver may transmit digitally.",
+      "de": "Normales FM, nicht AMS oder DN. Sonst sendet das Funkgerät vielleicht digital."
+     }
+    }
+   ],
+   "note": {
+    "nl": "De volumeknop heeft geen invloed op de DATA-aansluiting. Regel het geluid op de computer.",
+    "en": "The volume knob does not affect the DATA jack. Adjust the sound on the computer.",
+    "de": "Der Lautstärkeregler wirkt nicht auf die DATA-Buchse. Stelle den Ton am Computer ein."
+   }
+  }
+ ]
+}

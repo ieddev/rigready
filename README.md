@@ -9,7 +9,7 @@ then shows exactly what to enter in your program. It never changes the menus or 
 
 ![The menus of an FT-991A: one of them must be changed](docs/images/menus.png)
 
-**This is a first test version:** FT8 with WSJT-X, JTDX, MSHV, WS or WSJT-Z and SSTV with MMSSTV or YONIQ (Windows, new, not tested with a real rig yet), with the Icom IC-7300 and IC-9700 and the Yaesu FT-991 and FT-991A.
+**This is a first test version:** FT8 with WSJT-X, JTDX, MSHV, WS or WSJT-Z and SSTV with MMSSTV or YONIQ (Windows) or QSSTV (Linux), new and partly untested, with the Icom IC-7300 and IC-9700 and the Yaesu FT-991 and FT-991A.
 Other rigs may be found too, but RigReady cannot check their menus yet. Your program can also run through Ham Radio Deluxe (new, not tested with a real rig yet).
 Packet, CW and phone come later.
 
@@ -24,7 +24,7 @@ The [manual](docs/PROCEDURE.en.md) explains every screen.
 
 ## Without a transceiver
 
-`python3 app/rigready.py --demo` shows all screens with a simulated FT-991A (also: `ic7300`, `ic9700`, `busy`, `none`).
+`python3 app/rigready.py --demo` shows all screens with a simulated FT-991A (also: `ic7300`, `ic9700`, `digirig`, `busy`, `none`).
 
 ## Contents
 

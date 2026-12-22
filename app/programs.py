@@ -1,6 +1,7 @@
 """
 programs.py - the programs RigReady can help with: their names, whether they are on this computer, and what the user enters
-in them. One file per family does the work: program_wsjtx.py, program_mshv.py and program_sstv.py (AX25Chat comes later).
+in them. One file per family does the work: program_wsjtx.py, program_mshv.py, program_sstv.py and
+program_qsstv.py (AX25Chat comes later).
 """
 
 import glob
@@ -9,12 +10,15 @@ import shutil
 import sys
 
 import program_mshv as mshv
+import program_qsstv as qsstv
 import program_sstv as sstv
 import program_wsjtx as wsjtx
 import rig_hrd as hrd
 import rig_system as system
 
-# Key -> goal, name, where to get it, the file that knows it, and whether its card was tried with a real transceiver.
+# Key -> goal, name, where to get it, the file that knows it, and whether its card was tried with a real transceiver:
+# True, False, or only with ("cat") or without ("nocat") control of the transceiver.
+# only: the one system it exists for.
 # WS was called WSJT-X Improved until version 3.2.
 PROGRAMS = {
     "wsjtx": {"goal": "FT8", "name": "WSJT-X", "download": "https://wsjt.sourceforge.io/wsjtx.html", "family": wsjtx, "tested": True},
@@ -22,12 +26,12 @@ PROGRAMS = {
     "mshv": {"goal": "FT8", "name": "MSHV", "download": "https://sourceforge.net/projects/mshv/", "family": mshv, "tested": False},
     "ws": {"goal": "FT8", "name": "WS", "download": "https://wsjt-x-improved.sourceforge.io/", "family": wsjtx, "tested": True},
     "wsjtz": {"goal": "FT8", "name": "WSJT-Z", "download": "https://github.com/sq9fve/wsjt-z/releases", "family": wsjtx, "tested": True},
-    "mmsstv": {"goal": "SSTV", "name": "MMSSTV", "download": "https://hamsoft.ca/pages/mmsstv.php", "family": sstv, "tested": False},
-    "yoniq": {"goal": "SSTV", "name": "YONIQ", "download": "https://hamsoft.ca/pages/mmsstv-yoniq.php", "family": sstv, "tested": False},
+    "mmsstv": {"goal": "SSTV", "name": "MMSSTV", "download": "https://hamsoft.ca/pages/mmsstv.php", "family": sstv, "only": "win32", "tested": "cat"},
+    "yoniq": {"goal": "SSTV", "name": "YONIQ", "download": "https://hamsoft.ca/pages/mmsstv-yoniq.php", "family": sstv, "only": "win32", "tested": False},
+    "qsstv": {"goal": "SSTV", "name": "QSSTV", "download": "https://github.com/ON4QZ/QSSTV", "family": qsstv, "only": "linux", "tested": "nocat"},
 }
 GOALS = ("FT8", "SSTV")
-WINDOWS_ONLY = {"SSTV"}             # goals whose programs only exist for Windows
-NO_HRD = {"yoniq"}                  # uses OmniRig, and that wants the port for itself
+NO_HRD = {"yoniq", "qsstv"}         # YONIQ uses OmniRig, and that wants the port for itself; HRD is not there for Linux
 
 # Hamlib's names of the modes with sound from the computer -> what the transceiver calls them
 MODE_NAMES = {"Icom": {"PKTUSB": "USB-D", "PKTLSB": "LSB-D", "PKTFM": "FM-D"},
@@ -49,7 +53,7 @@ def mode_name(rig, mode):
 
 # Linux: the commands that must all be there. WSJT-Z is also called wsjtx there; 'ws' alone could be anything, its
 # companion wsmap could not. MSHV is a folder without a fixed place on Linux.
-COMMANDS = {"wsjtx": ("wsjtx",), "jtdx": ("jtdx",), "ws": ("ws", "wsmap")}
+COMMANDS = {"wsjtx": ("wsjtx",), "jtdx": ("jtdx",), "ws": ("ws", "wsmap"), "qsstv": ("qsstv",)}
 
 
 def installed(running=()):
@@ -78,8 +82,9 @@ def settings(program, rig, link="direct", found=None):
     return family.settings(program, rig) if link == "direct" else family.settings_hrd(rig, hrd_data(program, found))
 
 
-def of_goal(goal):
-    return {key: p for key, p in PROGRAMS.items() if p["goal"] == goal}
+def of_goal(goal, everything=False):
+    """The programs for this goal that exist for this system. everything: also the others (for the example)."""
+    return {key: p for key, p in PROGRAMS.items() if p["goal"] == goal and (everything or p.get("only", sys.platform) == sys.platform)}
 
 
 def hrd_data(program, found):

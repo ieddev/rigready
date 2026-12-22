@@ -23,7 +23,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T14 | IC-7300 en IC-9700 tegelijk aansluiten | Beide gevonden, elk met de eigen geluidskaart |
 | T15 | Een vraag versturen | Mail komt aan. Eerst *RigReady* toevoegen bij Setprofielen, Instellingen, programma's |
 | T16 | Op Linux het `.deb` dubbelklikken en installeren, daarna T1 tot en met T13 | RigReady staat in het menu. Zelfde uitkomst, zonder opnieuw in te loggen; de poort heet daar `/dev/ttyUSB0` of zo |
-| T17 | Op Linux alleen een DigiRig aansluiten en zoeken | Melding dat we de DigiRig zien, maar niet welke set eraan hangt |
+| T17 | Op Linux alleen een DigiRig aansluiten en zoeken, met doel FT8 | Melding dat we de DigiRig zien, maar niet welke set eraan hangt |
 | T18 | GridTracker2 openen (Rig Control uit) en naar stap 2 gaan | RigReady noemt GridTracker2, zegt dat het open mag blijven, en vindt de set |
 | T19 | GridTracker2 naast WSJT-X, JTDX of MSHV volgens de kaart | GridTracker2 toont *RECEIVE* en de stations; het FT8-programma houdt de set |
 | T20 | Log4OM ernaast volgens de kaart, zonder GridTracker2 | Een gelogde verbinding staat één keer in Log4OM |
@@ -34,7 +34,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T25 | Op Windows in stap 2 *Ham Radio Deluxe* kiezen, met HRD dicht alle stappen doen, daarna HRD openen, verbinden en *Controleer HRD* | Set, frequentie en mode zijn gelijk aan het scherm van de set. De set zendt niet en verandert niet. Stuur daarna een bericht met de gegevens mee: daarin staan de namen van de modes in HRD |
 | T26 | *Controleer HRD* met HRD dicht, en met HRD open zonder verbinding met de set | Twee verschillende meldingen, die kloppen |
 | T27 | De kaart via HRD overnemen in WSJT-X, JTDX of MSHV; *Test CAT* en met een dummyload *Test PTT* | Frequentie klopt; de set blijft in DATA-USB of USB-D, zendt en stopt weer |
-| T28 | In stap 1 *SSTV* kiezen, op Windows en op Linux | Op Windows MMSSTV en YONIQ, met *gevonden* bij wat er staat. Op Linux staat SSTV uit |
+| T28 | In stap 1 *SSTV* kiezen, op Windows en op Linux | Op Windows MMSSTV en YONIQ, met *gevonden* bij wat er staat. Op Linux alleen QSSTV |
 | T29 | MMSSTV of YONIQ open laten en zoeken | RigReady noemt het programma (of OmniRig) dat de poort bezet houdt |
 | T30 | Voor SSTV *Test zenden* op 40 m in USB-D, daarna in LSB-D | In USB-D zendt de set niet en vraagt RigReady om LSB-D; in LSB-D wel |
 | T31 | FT-991A op 144,500 MHz, SSTV, stap 4 | Menu 074, 075 en 077 staan erbij, met dezelfde waarde als op de set |
@@ -42,6 +42,12 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T35 | IC-7300 op 115200, in MMSSTV bij *Baud* 115200 typen en op OK klikken | De set zendt; na opnieuw openen staat 115200 er nog |
 | T33 | Hetzelfde met YONIQ via OmniRig | Als T32; YONIQ toont de frequentie. Kijk ook wat de mode doet als je M1 tot en met M9 gebruikt |
 | T34 | MMSSTV via HRD met HRDPTT 0.60 | HRD blijft werken bij het zenden, de set zendt en stopt weer |
+| T36 | Op Linux met de FTM-200D aan de DigiRig: SSTV, QSSTV, zoeken en *Yaesu FTM-200D* kiezen | Poort en geluidskaart van de DigiRig kloppen. Stap 4 toont de menu's; de namen en standen zijn gelijk aan die op de set |
+| T37 | Daarna *Test ontvangen* en *Test zenden*, en meeluisteren op een andere set | De set zendt 2 seconden met een toon en stopt vanzelf. Ook als je RigReady tijdens het zenden sluit |
+| T38 | De kaart overnemen in QSSTV en een plaatje van de FTM-200D naar een andere set zenden | De set zendt en stopt na het plaatje; het plaatje komt goed over. Alle namen van velden kloppen |
+| T39 | QSSTV open laten na het zenden en in RigReady *Test zenden* | RigReady zegt dat de poort of de geluidskaart bezet is, en zendt niet |
+| T40 | QSSTV met een set met CAT, zoals de IC-7300, volgens de kaart | QSSTV toont de frequentie; de set zendt in USB-D met vermogen en stopt weer |
+| T41 | Een set met CAT en een DigiRig tegelijk aansluiten, SSTV kiezen en zoeken | Je kunt kiezen tussen de gevonden set en de set aan de DigiRig |
 
 ## Met een echte set getest
 
@@ -53,3 +59,6 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | geen | Windows | geen | 0.4 naar 0.5 | T23: bijwerken vanuit RigReady werkt (PD3PAM) |
 | 22-12-2026 | Icom IC-9700 | Windows 11 | MMSSTV 1.13A | 0.6 | T32: zenden werkt op 115200; ontvangen nog te testen (PD3PAM) |
 | 22-12-2026 | Icom IC-7300 | Windows | MMSSTV 1.13A | 0.6 | T32: zenden werkt met de set op 19200; 115200 staat niet in de lijst van MMSSTV (PD3PAM) |
+| 22-12-2026 | Icom IC-7300 | Windows | MMSSTV 1.13A | 0.6 | T35: 115200 zelf getypt, zenden werkt (PD3PAM) |
+| 22-12-2026 | Yaesu FTM-200D aan DigiRig | Linux | QSSTV 9.5.8 | 0.7-test1 | T38: Martin 1 op 144,500 MHz komt scherp over (PD3PAM) |
+| 22-12-2026 | Icom IC-9700 | Windows | MMSSTV 1.13A | 0.6.1 | T32: plaatje van de FTM-200D op 144,500 MHz scherp ontvangen (PD3PAM) |

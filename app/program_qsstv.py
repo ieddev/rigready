@@ -1,0 +1,31 @@
+"""
+program_qsstv.py - QSSTV by ON4QZ, the SSTV program for Linux: what does the user enter in it? It controls the transceiver with
+Hamlib, or only keys it with RTS. Names of tabs and fields were compared with QSSTV 9.5.8 as Ubuntu 24.04 has it.
+"""
+
+import os
+
+import program_sstv as sstv
+import rig_cat as cat
+
+
+def settings(program, rig):
+    """[(tab, [(field, value)])] for Options > Configuration."""
+    port = os.path.realpath(rig["port"]) if "/" in rig["port"] else rig["port"]
+    if cat.no_cat(rig):
+        control = [("Enable PTT serial Interface", "✓"), ("PTT Serial Port", port), ("+RTS", "✓"), ("+DTR, -RTS, -DTR", "☐"),
+                   ("Enable Hamlib Cat Interface", "☐"), ("TX on Delay", "0.3")]
+    else:
+        # It switches the handshake off itself unless told otherwise, and always asks for the plain command to transmit with
+        # CAT (Voice port): the one that our own test uses too.
+        hardware = rig["model"] in cat.HANDSHAKE_HW and rig.get("handshake") != "none"
+        control = [("Enable PTT serial Interface", "☐"), ("Enable Hamlib Cat Interface", "✓"),
+                   ("Radio Model", f"{cat.hamlib_model(rig['model'])} {cat.MODEL_NAME[rig['model']].replace(' ', ',', 1)}"),
+                   ("Serial Port/Host", port), ("Baudrate", str(rig["baud"])), ("Parity", "None"), ("Databits", "8"),
+                   ("StopBits", sstv.stop_bits(rig["model"])), ("Handshake", "Hardware" if hardware else "None"),
+                   ("PTT Control via", "CAT (Voice port)")]
+    # The list also has the names of ALSA; the one with hw: is the sound card itself. PulseAudio would always take the
+    # standard sound card of the computer: QSSTV cannot choose another one there.
+    device = f"hw:CARD={rig['card']},DEV=0"
+    sound = [("Sound", [("Audio Interface", "ALSA"), ("Input Audio Device", device), ("Output Audio Device", device)])]
+    return (sound if rig["card"] else []) + [("CAT", control)]

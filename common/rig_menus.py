@@ -37,6 +37,24 @@ def profile(model, application="ft8", hz=0):
     return {**(base or {}), **own, "checks": checks}
 
 
+def without_cat(goal):
+    """The transceivers without CAT that we know and that suit this goal: [{key, name, checks, note}]."""
+    try:
+        with open(os.path.join(DATA, "nocat.json"), encoding="utf-8") as f:
+            return [t for t in json.load(f)["transceivers"] if goal in t["goals"]]
+    except (OSError, ValueError, KeyError):
+        return []
+
+
+def to_look_at(rig, goal):
+    """Like check(), for a transceiver without CAT: the user has to look at every menu. by_hand tells that."""
+    p = next((t for t in without_cat(goal) if t["name"] == rig["name"]), None)
+    checked = [{"name": c["name"], "command": "-", "path": "", "value": "", "raw": None, "wanted": c["wanted"],
+                "status": "unknown", "verified": True, "why": c["why"]} for c in (p or {}).get("checks", [])]
+    return {"known": bool(p), "checked": checked, "error": "", "programs": [], "detail": "", "note": (p or {}).get("note"),
+            "by_hand": True}
+
+
 # ---------------------------------------------------------------------------
 # Commands to the transceiver (Hamlib W) and their answers
 # ---------------------------------------------------------------------------

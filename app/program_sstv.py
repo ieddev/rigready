@@ -34,6 +34,10 @@ def kind(path):
 
 def settings(program, rig):
     """[(window, [(field, value)])]. The order counts: choosing the brand fills in the commands and changes xx."""
+    if cat.no_cat(rig):                                    # PTT > Port keys with RTS and DTR; nothing else to control
+        port = [("Port", rig["port"])] + ([("Omni-Rig", "☐")] if program == "yoniq" else [])
+        return [(SETUP + "TX > PTT", port)] + ([] if program == "yoniq" else [
+            (SETUP + "TX > PTT > Radio command", [("Port", "NONE")])]) + sound(rig)
     if program == "yoniq":
         return [("Omni-Rig Settings > RIG 1", omnirig(rig)),
                 (SETUP + "TX > PTT", [("Port", "NONE"), ("Omni-Rig", "✓")])] + sound(rig)
@@ -65,7 +69,7 @@ def radio_command(rig):
 
 def type_baud(program, rig):
     """Must the user type the speed, because MMSSTV does not have it in its list? (OmniRig has all of them.)"""
-    return program == "mmsstv" and rig["baud"] > LAST_BAUD and bool(radio_command(rig))
+    return program == "mmsstv" and not cat.no_cat(rig) and rig["baud"] > LAST_BAUD and bool(radio_command(rig))
 
 
 def stop_bits(model):

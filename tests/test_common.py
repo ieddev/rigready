@@ -125,6 +125,10 @@ class TestKey(unittest.TestCase):
         self.assertEqual((result["ok"], result["off"]), (True, True))
         self.assertEqual(calls[0][-10:], ["T", "1", "pause", "2", "t", "T", "0", "pause", "1", "t"])
 
+    def test_without_cat_only_rts(self):
+        rig = {"model": 0, "port": "/dev/ttyUSB0", "baud": 0, "handshake": "", "ptt": "RTS"}
+        self.assertEqual(cat.rigctl_cmd(rig, "T", "1")[1:], ["-m", "1", "-p", "/dev/ttyUSB0", "-P", "RTS", "T", "1"])
+
     def test_exit_code_0_with_failed_commands(self):
         result, _ = self.key(Result(""), Result("0\n"))
         self.assertEqual((result["ok"], result["off"]), (False, True))

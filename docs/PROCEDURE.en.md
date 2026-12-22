@@ -18,7 +18,7 @@ WS (formerly WSJT-X Improved) or WSJT-Z. You see which of them are on this compu
 click *Goal* at the top. WSJT-X and WSJT-Z keep their settings in the same place, so what you enter in one also counts in the other.
 MSHV has no fixed folder. If it says *not found* although you have it, start MSHV for a moment or simply choose it.
 
-For **SSTV** you choose MMSSTV or YONIQ. They only exist for Windows, so SSTV is off on Linux. YONIQ is usually installed over MMSSTV; RigReady
+For **SSTV** you choose MMSSTV or YONIQ on Windows, and QSSTV on Linux. YONIQ is usually installed over MMSSTV; RigReady
 then only sees YONIQ. If you choose another goal, the transceiver that was found stays, but you start again at the menus and the tests,
 because those differ per goal.
 
@@ -44,8 +44,8 @@ speed and the sound card. If there are more transceivers, you choose one.
 - **No transceiver found:** you see what is on USB. Check that the transceiver is on and that the driver is installed.
 - **See what we tried:** every attempt, with the answer of your transceiver or the computer. Useful to send along.
 - **Something went wrong in RigReady itself:** our mistake, not your transceiver. Click *Send the details* so we can fix it.
-- **DigiRig:** RigReady sees the DigiRig, but cannot set up rigs connected to it yet. An FM-only rig is not suitable for FT8 on the
-  usual frequencies.
+- **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For SSTV you choose the transceiver yourself, see *A transceiver without
+  CAT on a DigiRig*. A transceiver that only does FM is not suitable for FT8 on the usual frequencies.
 - **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.
 
 ## 4 Menus
@@ -90,8 +90,10 @@ the bottom: MMSSTV then fills in the commands and changes *xx*. Only then enter 
 - **Baud:** the list always ends at 19200, on every version of Windows. Type a higher speed, such as 115200, in the box yourself. MMSSTV remembers it
   and shows it from then on.
   Rather do not lower the speed of the transceiver: WSJT-X, JTDX, AX25Chat and other programs on that computer still use the old speed and will no
-  longer find the transceiver. If you want to use 19200 anyway, set *MENU > SET > Connectors > CI-V > CI-V USB Baud Rate* of the IC-7300 or IC-9700 to
-  Auto. According to Icom the transceiver then follows the speed of the program. Check your other programs afterwards.
+  longer find the transceiver. If you want to use 19200 anyway, set *MENU > SET > Connectors > CI-V > CI-V USB Baud Rate* of the IC-7300 to Auto. According
+  to Icom the transceiver then follows the speed of the program. Check your other programs afterwards.
+- **Which Baud Rate on the transceiver?** For the USB cable *CI-V USB Baud Rate* counts. *CI-V Baud Rate* is for the [REMOTE] jack and *CI-V DATA Baud
+  Rate* (IC-9700) for the [DATA] jack. That the last one does not go above 19200 does not matter for USB.
 - **DTR/RTS: PTT** is on for Icom. Otherwise MMSSTV keeps RTS on all the time, and the transceiver may start transmitting if its menu USB SEND is set
   to RTS. For Yaesu it is off, because the transceiver may need RTS to answer.
 - **VFO polling** is NONE for the FT-991A. MMSSTV misreads the frequency of this transceiver and would show 1.423 MHz instead of 14.230, for example.
@@ -103,7 +105,35 @@ You set the mode on the transceiver yourself. MMSSTV does not change it.
 Install OmniRig and fill that in first, on the tab *RIG 1*. Then tick *Omni-Rig* on the tab *TX* in YONIQ. The memories M1 to M9 ask for plain LSB,
 USB or FM. Set your transceiver back to the data mode afterwards, or it may transmit the microphone.
 
-These settings come from the source code of MMSSTV, YONIQ and OmniRig and have not been tested with a real transceiver yet.
+These settings come from the source code of YONIQ and OmniRig and have not been tested with a real transceiver yet. MMSSTV has been, with Icom.
+
+### SSTV with QSSTV (Linux)
+
+Everything is in *Options*, *Configuration*, on the tabs *Sound* and *CAT*.
+
+- **Audio Interface** is on PulseAudio by default. Then QSSTV always takes the standard sound card of the computer. So choose ALSA, and in both lists
+  the line that starts with `hw:CARD=` and the name of the card. Other programs cannot use that card at the same time.
+- **Enable PTT serial Interface** makes the transceiver transmit through RTS. That is for a DigiRig without CAT. **Enable Hamlib Cat Interface** is
+  for a transceiver with CAT, such as the IC-7300. Turn on only one: if both are on with the same port, QSSTV turns the first one off.
+- **PTT Control via** stays on CAT (Voice port), in the data mode too. QSSTV then sends the plain command to transmit, the same one as RigReady uses in
+  *Test transmitting*.
+- **TX on Delay** is the time in seconds between keying the transmitter and the sound. With 0.3 the start of the picture is not lost.
+- **The list of frequencies** in QSSTV changes the mode too, to ordinary LSB, USB or FM. Set your transceiver back to the data mode afterwards.
+
+This was tested with an FTM-200D on a DigiRig (QSSTV 9.5.8), but not yet with a transceiver with CAT.
+
+### A transceiver without CAT on a DigiRig
+
+Some transceivers do not answer the computer. The DigiRig only makes them transmit and passes on the sound. RigReady then finds the DigiRig, but not
+the transceiver. If you choose SSTV, you tell RigReady which transceiver it is, in the step where it searches. You can also do that if a transceiver
+with CAT was found as well.
+
+- **Yaesu FTM-200D:** RigReady lists the menus that matter. Check them on the transceiver yourself. This was tested with a DigiRig for packet and
+  SSTV.
+- **Other FM transceiver:** RigReady does not know its menus. Set it to ordinary FM, turn off power saving and scanning, and adjust the volume yourself.
+- **Testing:** RigReady cannot read the frequency. So check yourself that your transceiver is on a free amateur frequency; you confirm that with the
+  tick. Listen on another receiver and check that the transceiver stops after 2 seconds.
+- **MMSSTV and YONIQ (Windows):** on the tab *TX*, choose the port of the DigiRig at *Port*. You do not use *Radio command* and *Omni-Rig*.
 
 ### MMSSTV through Ham Radio Deluxe
 
