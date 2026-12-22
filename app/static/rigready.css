@@ -158,7 +158,9 @@ textarea { resize: vertical; }
 .tick { display: flex; gap: .6rem; align-items: flex-start; margin: .2rem 0 1rem; cursor: pointer; }
 .tick input { width: 20px; height: 20px; margin: .15rem 0 0; flex: none; accent-color: var(--accent); }
 .card + .with { margin-top: 1.2rem; }
-.with td:last-child { overflow-wrap: normal; word-break: normal; white-space: nowrap; }
+.with td:last-child, .hrd td:last-child { overflow-wrap: normal; word-break: normal; white-space: nowrap; }
+.hrd { margin: 1rem 0 1.2rem; }
+.hrd .values { margin-bottom: .9rem; }
 .with h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
 .with details { border-top: 1px solid var(--line); margin: 0; padding: .8rem 0; }
 .with .values + details { margin-top: 1.2rem; }
@@ -194,7 +196,7 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
 }
 @media print {
   :root { color-scheme: light; --text: #000; --soft: #444; --surface: #fff; --page: #fff; --line: #bbb; --shadow: none; }
-  header .tools, nav, .foot, .demo, .update, dialog { display: none; }
+  header .tools, nav, .foot, .noprint, .demo, .update, dialog { display: none; }
   header { background: none; padding: 0; }
   .brand { color: #000; }
   main { padding: 1rem 0; }

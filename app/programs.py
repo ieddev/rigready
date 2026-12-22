@@ -1,6 +1,6 @@
 """
 programs.py - the programs RigReady can help with: their names, whether they are on this computer, and what the user enters
-in them. One file per family does the work: program_wsjtx.py and program_mshv.py (Ham Radio Deluxe, AX25Chat come later).
+in them. One file per family does the work: program_wsjtx.py and program_mshv.py (AX25Chat comes later).
 """
 
 import glob
@@ -10,6 +10,7 @@ import sys
 
 import program_mshv as mshv
 import program_wsjtx as wsjtx
+import rig_hrd as hrd
 import rig_system as system
 
 # Key -> name, where to get it, the file that knows it, and whether its card was tried with a real transceiver.
@@ -49,5 +50,12 @@ def kind(path):
     return wsjtx.kind(path) or mshv.kind(path)
 
 
-def settings(program, rig):
-    return PROGRAMS[program]["family"].settings(program, rig)
+def settings(program, rig, link="direct", found=None):
+    """What to enter. link "hrd": the program goes through Ham Radio Deluxe; found is then what HRD told, if we asked."""
+    family = PROGRAMS[program]["family"]
+    return family.settings(program, rig) if link == "direct" else family.settings_hrd(rig, hrd_data(program, found))
+
+
+def hrd_data(program, found):
+    """May the program choose the data mode itself through HRD? Only if we saw that it knows HRD's name for it."""
+    return bool(found) and "error" not in found and hrd.can_set_data(found, program == "mshv")

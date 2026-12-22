@@ -7,6 +7,7 @@ import time
 
 import rig_audio as audio
 import rig_cat as cat
+import rig_hrd as hrd
 import rig_menus as menus
 import rig_system as system
 
@@ -35,6 +36,11 @@ class Backend:
             if tone.error:
                 return {"error": tone.error, "detail": tone.detail}
             return cat.key(rig, 2)
+
+    def hrd(self, rig):
+        """What Ham Radio Deluxe sees. Only asks; we never transmit through HRD, because we cannot give it the command to stop
+        beforehand."""
+        return hrd.status()
 
 
 class Demo(Backend):
@@ -97,3 +103,10 @@ class Demo(Backend):
     def send(self, rig):
         time.sleep(self.pause * 3)
         return {"ok": True, "off": True, "detail": ""}
+
+    def hrd(self, rig):
+        time.sleep(self.pause)
+        found = {"version": "demo", "hz": rig["hz"], "data": True, "ptt": True, "radio": rig["name"].split(" ", 1)[1]}
+        if rig["kind"] == "icom":
+            return dict(found, mode="USB + Data", modes=["LSB", "USB", "AM", "CW", "FM"], data_list=["Off", "D1-FIL1"], buttons=["TX"])
+        return dict(found, mode="DATA-USB", modes=["LSB", "USB", "CW-U", "FM", "AM", "DATA-LSB", "DATA-USB"], data_list=[], buttons=["TX"])

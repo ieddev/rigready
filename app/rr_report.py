@@ -37,7 +37,7 @@ def attachment(version, lang, wizard):
     lines = [f"RigReady {version} - {time.strftime('%Y-%m-%d %H:%M')}",
              f"System: {platform.system()} {platform.release()} ({platform.machine()}){' in Wine' if system.in_wine() else ''}, language {lang}",
              f"Hamlib: {cat.hamlib_version() or 'missing'}",
-             f"Goal: {wizard.goal or '-'}, program {wizard.program or '-'}, step {wizard.step}" + (f", DEMO {wizard.backend.demo}" if wizard.backend.demo else ""),
+             f"Goal: {wizard.goal or '-'}, program {wizard.program or '-'}, link {wizard.link}, step {wizard.step}" + (f", DEMO {wizard.backend.demo}" if wizard.backend.demo else ""),
              f"Running CAT programs: {', '.join(wizard.programs) or '-'}"]
     if wizard.result:
         lines += ["", "== USB =="]

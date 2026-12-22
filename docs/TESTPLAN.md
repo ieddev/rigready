@@ -31,6 +31,9 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T22 | De Windows-installer op Linux openen (Wine) | Bovenaan staat dat dit de Windows-versie is, met een link naar de Linux-versie |
 | T23 | Een oudere versie starten terwijl er een nieuwe op GitHub staat; *Later*, daarna *Bijwerken* in de balk | Popup binnen een halve minuut; na *Later* alleen de balk; na *Bijwerken* start de nieuwe versie. Op Linux vraagt het systeem om je wachtwoord |
 | T24 | Op Linux het wachtwoordvenster annuleren | RigReady meldt dat er niets veranderd is en werkt gewoon door |
+| T25 | Op Windows in stap 2 *Ham Radio Deluxe* kiezen, met HRD dicht alle stappen doen, daarna HRD openen, verbinden en *Controleer HRD* | Set, frequentie en mode zijn gelijk aan het scherm van de set. De set zendt niet en verandert niet. Stuur daarna een bericht met de gegevens mee: daarin staan de namen van de modes in HRD |
+| T26 | *Controleer HRD* met HRD dicht, en met HRD open zonder verbinding met de set | Twee verschillende meldingen, die kloppen |
+| T27 | De kaart via HRD overnemen in WSJT-X, JTDX of MSHV; *Test CAT* en met een dummyload *Test PTT* | Frequentie klopt; de set blijft in DATA-USB of USB-D, zendt en stopt weer |
 
 ## Met een echte set getest
 

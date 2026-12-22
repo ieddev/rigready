@@ -6,6 +6,7 @@ code instead of Hamlib. Names of windows, fields and choices come from its sourc
 import os
 
 import rig_cat as cat
+import rig_hrd as hrd
 import rig_usb as usb
 
 
@@ -29,6 +30,16 @@ def settings(program, rig):
     if yaesu:                                            # MSHV opens the port with RTS off; menu CAT RTS may wait for it
         control.append(("Enable Read RTS ON", "✓"))
     control.append(("Port", os.path.realpath(rig["port"]) if "/" in rig["port"] else rig["port"]))
+    return [("Options > Interface Control (Ctrl+I)", control)] + sound(rig)
+
+
+def settings_hrd(rig, data):
+    """Through Ham Radio Deluxe. data: MSHV can choose the data mode itself."""
+    return [("Options > Interface Control (Ctrl+I)",
+             [("RIG", "Ham Radio Deluxe"), ("RIG Mode", "DIGU" if data else "None"), ("PTT Method", "PTT Via CAT COMMAND"),
+              ("Network: Server", hrd.HOST), ("Network: Port", str(hrd.PORT))])] + sound(rig)
+
+
+def sound(rig):
     names = usb.sound_names(rig["card"])
-    sound = [("Output Devices", names["out"]), ("Input Devices", names["in"])] if rig["card"] else []
-    return [("Options > Interface Control (Ctrl+I)", control)] + ([("Options > Sound Settings (Ctrl+S)", sound)] if sound else [])
+    return [("Options > Sound Settings (Ctrl+S)", [("Output Devices", names["out"]), ("Input Devices", names["in"])])] if rig["card"] else []

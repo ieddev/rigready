@@ -24,6 +24,10 @@ MSHV hat keinen festen Ordner. Steht dort *nicht gefunden*, obwohl du es hast, s
 Der Port deines Funkgeräts kann nur von einem Programm gleichzeitig benutzt werden. Läuft ein Programm, das den Port belegen kann, zum
 Beispiel Ham Radio Deluxe, dann nennt RigReady es. Schließe es zuerst. RigReady schließt nie selbst ein Programm.
 
+**Nur dein FT8-Programm** ist die einfachste Wahl. Benutzt du **Ham Radio Deluxe** (HRD, nur unter Windows), dann behält HRD den Port und
+dein FT8-Programm läuft über HRD. Die Schritte 3 bis 5 macht RigReady trotzdem selbst, bei geschlossenem HRD: So kann es deine Menüs lesen
+und sicher testen. Auf der letzten Seite öffnest du HRD.
+
 ## 3 Gerät suchen
 
 Schalte das Funkgerät ein und schließe eine Antenne oder Dummyload an: Manche Geräte senden ganz kurz, wenn ein Programm den Port öffnet.
@@ -67,6 +71,19 @@ MSHV ist anders: Dort füllst du zwei Fenster aus dem Menü *Options* aus, und d
 für MSHV stammt aus dem Quellcode dieses Programms und wurde noch nicht mit einem echten Gerät getestet; das steht auch dabei.
 
 Unter Linux heißt der Port zum Beispiel `/dev/ttyUSB0`. Diese Nummer kann sich ändern, wenn du das Kabel neu einsteckst; die Karte nennt deshalb auch den festen Namen.
+
+### Über Ham Radio Deluxe
+
+Oben auf der Karte steht, wie du HRD mit deinem Funkgerät verbindest. Klicke danach auf *HRD prüfen*. RigReady fragt HRD dann, welches
+Funkgerät, welche Frequenz und Betriebsart es sieht und ob der Knopf *TX* da ist. Es fragt nur: RigReady sendet und ändert nichts über HRD.
+
+- **Mode auf None:** Dein FT8-Programm sucht in HRD nach der Datenbetriebsart, kennt aber nicht jeden Namen. Bei einem unbekannten Namen wählt
+  es normales USB, und dann sendet dein Funkgerät vielleicht das Mikrofon. Darum steht dort *None*, bis RigReady gesehen hat, dass das
+  Programm den Namen kennt. Stelle dein Funkgerät dann selbst auf DATA-USB oder USB-D.
+- **Senden** testest du in deinem FT8-Programm mit *Test PTT*. Benutze eine Dummyload und achte darauf, dass das Gerät wieder aufhört.
+- **HRD lässt RigReady nicht zu:** Andere Programme kommen über Port 7809 herein. Prüfe, ob HRD Rig Control offen und verbunden ist.
+
+Diese Angaben wurden noch nicht mit einem echten Funkgerät getestet.
 
 ### GridTracker2 oder Log4OM daneben
 

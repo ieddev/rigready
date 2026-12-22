@@ -23,6 +23,10 @@ MSHV heeft geen vaste map. Staat er *niet gevonden* terwijl je het wel hebt, sta
 De poort van je set kan maar door één programma tegelijk gebruikt worden. Draait er een programma dat de poort kan bezetten, zoals
 Ham Radio Deluxe, dan noemt RigReady het. Sluit dat eerst. RigReady sluit nooit zelf een programma.
 
+**Alleen je FT8-programma** is de eenvoudigste keuze. Gebruik je **Ham Radio Deluxe** (HRD, alleen op Windows), dan houdt HRD de poort en
+loopt je FT8-programma via HRD. RigReady doet stap 3 tot en met 5 wel zelf, met HRD dicht: zo kan het je menu's lezen en veilig testen. Op de
+laatste pagina open je HRD.
+
 ## 3 Zoek mijn set
 
 Zet de set aan en sluit een antenne of dummyload aan: sommige sets zenden heel even als een programma de poort opent. RigReady
@@ -66,6 +70,19 @@ MSHV werkt anders: daar vul je twee schermen uit het menu *Options* in, en de vo
 MSHV komt uit de broncode van dat programma en is nog niet met een echte set getest; dat staat er ook bij.
 
 Op Linux heet de poort bijvoorbeeld `/dev/ttyUSB0`. Dat nummer kan veranderen als je de kabel opnieuw aansluit; de kaart noemt daarom ook de vaste naam.
+
+### Via Ham Radio Deluxe
+
+Bovenaan de kaart staat hoe je HRD met je set verbindt. Klik daarna op *Controleer HRD*. RigReady vraagt HRD dan welke set, frequentie en
+mode het ziet en of de knop *TX* er is. Het vraagt alleen: RigReady zendt en verandert niets via HRD.
+
+- **Mode op None:** je FT8-programma zoekt in HRD naar de datamode, maar kent niet elke naam. Bij een onbekende naam kiest het gewone USB, en
+  dan kan je set de microfoon uitzenden. Daarom staat er *None* tot RigReady gezien heeft dat het programma de naam kent. Zet je set
+  dan zelf op DATA-USB of USB-D.
+- **Zenden** test je in je FT8-programma, met *Test PTT*. Gebruik een dummyload en kijk of de set ook weer stopt.
+- **HRD laat RigReady niet toe:** andere programma's komen binnen via poort 7809. Kijk of HRD Rig Control open is en verbonden met je set.
+
+Deze gegevens zijn nog niet met een echte set getest.
 
 ### GridTracker2 of Log4OM ernaast
 
