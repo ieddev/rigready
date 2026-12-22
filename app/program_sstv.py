@@ -17,6 +17,7 @@ ICOM = "Icom  xx=addr 01-7F"
 YAESU_NEW, YAESU_OLD = "YAESU FT-9000, 2000, 950, 450", "YAESU FT-736, 817, 847, 857, 897"
 # MMSSTV reads the frequency as 8 digits. The newer ones send 9, so MMSSTV would show 1.423 for 14.230 MHz: no polling there.
 POLLING = {1037: "FT-2000", 1034: "FT-2000", 1032: "FT-2000", 1029: "FT-2000", 1028: "FT-950", 1027: "FT-450"}
+LAST_BAUD = 19200                   # the list Baud of MMSSTV ends here, on every Windows; it accepts a higher speed that is typed
 KENWOOD = {2014, 2007}              # the Kenwoods with the commands of MMSSTV; the FM ones are different
 OMNIRIG = {1035: "FT-991"}          # the name in OmniRig, where it is not simply the model
 
@@ -60,6 +61,11 @@ def radio_command(rig):
                    ("Stop", stop_bits(model) + ("bit" if stop_bits(model) == "1" else "bits")), ("Parity", "None"),
                    ("flow control: XON/XOFF", "☐"), ("flow control: CTS", "☐"),
                    ("DTR/RTS: PTT", "✓" if icom else "☐")]
+
+
+def type_baud(program, rig):
+    """Must the user type the speed, because MMSSTV does not have it in its list? (OmniRig has all of them.)"""
+    return program == "mmsstv" and rig["baud"] > LAST_BAUD and bool(radio_command(rig))
 
 
 def stop_bits(model):

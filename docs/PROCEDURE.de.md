@@ -88,7 +88,11 @@ in der Liste unten: MMSSTV trägt dann die Befehle ein und ändert *xx*. Fülle 
 
 - **xx** (Icom) ist die CI-V-Adresse. Auf der Karte steht die Werkseinstellung, 94 beim IC-7300 und A2 beim IC-9700. *Scan addr.* sucht nicht so weit;
   lass es aus.
-- **Baud:** Die Liste endet bei 19200. Eine höhere Geschwindigkeit tippst du einfach in das Feld.
+- **Baud:** Die Liste endet immer bei 19200, unter jeder Windows-Version. Eine höhere Geschwindigkeit wie 115200 tippst du selbst in das Feld. MMSSTV
+  merkt sie sich und zeigt sie danach an.
+  Verringere besser nicht die Geschwindigkeit am Funkgerät: WSJT-X, JTDX, AX25Chat und andere Programme auf dem PC benutzen noch die alte und finden
+  das Funkgerät dann nicht mehr. Willst du trotzdem 19200 benutzen, stelle beim IC-7300 und IC-9700 *MENU > SET > Connectors > CI-V > CI-V USB Baud Rate*
+  auf Auto. Laut Icom folgt das Gerät damit der Geschwindigkeit des Programms. Prüfe danach auch deine anderen Programme.
 - **DTR/RTS: PTT** ist bei Icom an. Sonst hält MMSSTV RTS ständig an, und das Gerät kann senden, wenn das Menü USB SEND auf RTS steht. Bei Yaesu ist
   es aus, weil das Gerät RTS eventuell zum Antworten braucht.
 - **VFO polling** steht beim FT-991A auf NONE. MMSSTV liest die Frequenz dieses Geräts falsch und würde zum Beispiel 1,423 MHz statt 14,230 zeigen.

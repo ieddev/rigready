@@ -566,6 +566,15 @@ class TestSstv(Site):
         self.assertEqual((yaesu["VFO polling"], yaesu["DTR/RTS: PTT"], yaesu["Stop"]), ("NONE", "☐", "2bits"))
         self.assertEqual(sstv.radio_command(self.rig(2035)), [])
 
+    def test_speed_that_is_not_in_the_list_of_mmsstv(self):
+        for program, baud, typed in (("mmsstv", 115200, True), ("mmsstv", 38400, True), ("mmsstv", 19200, False), ("yoniq", 115200, False)):
+            self.until_test(program)
+            self.wizard.rig = self.rig(3073, baud=baud)
+            self.do("go", step="card")
+            page = self.page()
+            self.assertEqual("(zelf typen)" in page, typed, (program, baud))
+            self.assertEqual(f"{baud} staat niet in de lijst" in page, typed, (program, baud))
+
     def test_every_transceiver_has_a_card(self):
         for model in wsjtx.cat.MODEL_NAME:
             for program in ("mmsstv", "yoniq"):

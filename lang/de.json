@@ -238,6 +238,8 @@
  "hrd.untested": "Die Einstellungen über HRD stammen aus dem Quellcode der FT8-Programme und der Anleitung von HRD. Sie wurden noch nicht mit einem echten Funkgerät getestet. Stimmt etwas nicht, melde es uns.",
  "hrd.untested.sstv": "Der Autor von HRDPTT hat es mit HRD 6.10 und MMTTY getestet, einem Schwesterprogramm von {program}. Mit {program} selbst haben wir es noch nicht getestet. Stimmt etwas nicht, melde es uns.",
  "sstv.list": "Auswahlliste unten (ohne Namen)",
+ "sstv.type": "(selbst tippen)",
+ "sstv.type_baud": "**{baud} steht nicht in der Liste bei Baud. Tippe es selbst ein.** Die Liste von {program} endet bei 19200, höhere Geschwindigkeiten funktionieren aber. Klicke in das Feld Baud, lösche den Inhalt und tippe {baud}. Am Funkgerät musst du nichts ändern.",
  "sstv.no_commands": "{program} hat keine fertigen Befehle für das {name}. Deshalb steht unten nur der Ton. Senden geht dann mit VOX.",
  "sstv.omnirig": "{program} braucht OmniRig, um dein Funkgerät zu steuern. Das installierst du getrennt.",
  "sstv.omnirig_get": "OmniRig herunterladen",

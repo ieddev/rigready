@@ -39,6 +39,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T30 | Voor SSTV *Test zenden* op 40 m in USB-D, daarna in LSB-D | In USB-D zendt de set niet en vraagt RigReady om LSB-D; in LSB-D wel |
 | T31 | FT-991A op 144,500 MHz, SSTV, stap 4 | Menu 074, 075 en 077 staan erbij, met dezelfde waarde als op de set |
 | T32 | De kaart overnemen in MMSSTV en met een dummyload een plaatje zenden | Set zendt met vermogen en stopt na het plaatje. Icom: MMSSTV toont de frequentie. Alle namen van velden kloppen |
+| T35 | IC-7300 op 115200, in MMSSTV bij *Baud* 115200 typen en op OK klikken | De set zendt; na opnieuw openen staat 115200 er nog |
 | T33 | Hetzelfde met YONIQ via OmniRig | Als T32; YONIQ toont de frequentie. Kijk ook wat de mode doet als je M1 tot en met M9 gebruikt |
 | T34 | MMSSTV via HRD met HRDPTT 0.60 | HRD blijft werken bij het zenden, de set zendt en stopt weer |
 
@@ -50,3 +51,5 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | Icom IC-7300 | Linux | JTDX | 0.3-test1 | Set gevonden, menu gelezen, alles goed doorlopen (PD3PAM) |
 | 22-12-2026 | Icom IC-7300 | Linux | JTDX met GridTracker2 | 0.3 | T18: GridTracker2 herkend, de tip over Rig Control klopt (PD3PAM) |
 | 22-12-2026 | geen | Windows | geen | 0.4 naar 0.5 | T23: bijwerken vanuit RigReady werkt (PD3PAM) |
+| 22-12-2026 | Icom IC-9700 | Windows 11 | MMSSTV 1.13A | 0.6 | T32: zenden werkt op 115200; ontvangen nog te testen (PD3PAM) |
+| 22-12-2026 | Icom IC-7300 | Windows | MMSSTV 1.13A | 0.6 | T32: zenden werkt met de set op 19200; 115200 staat niet in de lijst van MMSSTV (PD3PAM) |
