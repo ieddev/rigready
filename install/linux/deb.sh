@@ -57,8 +57,8 @@ Depends: python3 (>= 3.9), python3-cffi-backend, libhamlib-utils, libportaudio2,
 Recommends: pkexec | policykit-1
 Description: gets your transceiver working with FT8 software
  Finds the transceiver on USB, reads its menu, tests receiving and
- transmitting, and shows what to enter in WSJT-X, JTDX, MSHV, WS, WSJT-Z
- or QSSTV.
+ transmitting, and shows what to enter in WSJT-X, JTDX, MSHV, WS, WSJT-Z,
+ JS8Call, Fldigi, flrig, QSSTV or AX25Chat.
 CONTROL
 
 cat > "$ROOT/DEBIAN/postinst" <<'POSTINST'

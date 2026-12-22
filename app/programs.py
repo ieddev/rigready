@@ -1,7 +1,7 @@
 """
 programs.py - the programs RigReady can help with: their names, whether they are on this computer, and what the user enters
 in them. One file per family does the work: program_wsjtx.py, program_mshv.py, program_sstv.py,
-program_qsstv.py and program_ax25chat.py.
+program_qsstv.py, program_ax25chat.py, program_js8call.py and program_fldigi.py.
 """
 
 import glob
@@ -10,6 +10,8 @@ import shutil
 import sys
 
 import program_ax25chat as ax25chat
+import program_fldigi as fldigi
+import program_js8call as js8call
 import program_mshv as mshv
 import program_qsstv as qsstv
 import program_sstv as sstv
@@ -28,14 +30,17 @@ PROGRAMS = {
     "mshv": {"goal": "FT8", "name": "MSHV", "download": "https://sourceforge.net/projects/mshv/", "family": mshv, "tested": False},
     "ws": {"goal": "FT8", "name": "WS", "download": "https://wsjt-x-improved.sourceforge.io/", "family": wsjtx, "tested": True},
     "wsjtz": {"goal": "FT8", "name": "WSJT-Z", "download": "https://github.com/sq9fve/wsjt-z/releases", "family": wsjtx, "tested": True},
+    "js8call": {"goal": "JS8", "name": "JS8Call", "download": "https://js8call.com/downloads.html", "family": js8call, "tested": False},
+    "fldigi": {"goal": "Digi", "name": "Fldigi", "download": "https://sourceforge.net/projects/fldigi/files/fldigi/", "family": fldigi, "tested": False},
     "mmsstv": {"goal": "SSTV", "name": "MMSSTV", "download": "https://hamsoft.ca/pages/mmsstv.php", "family": sstv, "only": "win32", "tested": "cat"},
     "yoniq": {"goal": "SSTV", "name": "YONIQ", "download": "https://hamsoft.ca/pages/mmsstv-yoniq.php", "family": sstv, "only": "win32", "tested": "cat"},
     "qsstv": {"goal": "SSTV", "name": "QSSTV", "download": "https://github.com/ON4QZ/QSSTV", "family": qsstv, "only": "linux", "tested": "nocat"},
     "ax25chat": {"goal": "Packet", "name": "AX25Chat", "download": "https://ied.nl/ax25chat/downloads-ax/", "family": ax25chat, "tested": False},
 }
-GOALS = ("FT8", "SSTV", "Packet")
-NO_HRD = {"yoniq", "qsstv", "ax25chat"}     # YONIQ uses OmniRig, and that wants the port for itself; HRD is not there for Linux;
-                                            # AX25Chat only knows Hamlib
+# Goal -> how the texts call it
+GOALS = {"FT8": "FT8", "JS8": "JS8", "Digi": "Hell, PSK, RTTY", "SSTV": "SSTV", "Packet": "Packet"}
+NO_HRD = {"yoniq", "qsstv", "ax25chat", "fldigi"}     # YONIQ uses OmniRig, and that wants the port for itself; HRD is not there for Linux;
+                                            # AX25Chat only knows Hamlib; Fldigi knows Hamlib and flrig
 
 # Hamlib's names of the modes with sound from the computer -> what the transceiver calls them
 MODE_NAMES = {"Icom": {"PKTUSB": "USB-D", "PKTLSB": "LSB-D", "PKTFM": "FM-D"},
@@ -43,6 +48,16 @@ MODE_NAMES = {"Icom": {"PKTUSB": "USB-D", "PKTLSB": "LSB-D", "PKTFM": "FM-D"},
               "Kenwood": {"PKTUSB": "USB DATA", "PKTLSB": "LSB DATA", "PKTFM": "FM DATA"}}
 # The FT-817, 818, 857 and 897 have one mode DIG; their menu DIG MODE says what it does, and Hamlib reads that menu too
 FAMILY_NAMES = {"PKTFM": "PKT", "PKTUSB": "DIG (USER-U)", "PKTLSB": "DIG (USER-L)", "RTTY": "DIG (RTTY)", "RTTYR": "DIG (RTTY)"}
+
+
+def application(goal):
+    """Whose menus and mode this goal needs. The name is that of the file in common/data/ and of the server."""
+    return {"JS8": "ft8", "Digi": "ft8"}.get(goal, goal.lower())
+
+
+def links(program):
+    """The ways this program can reach the transceiver: itself, through Ham Radio Deluxe, through flrig."""
+    return ("direct",) + (() if program in NO_HRD else ("hrd",)) + (("flrig",) if program == "fldigi" else ())
 
 
 def modes(goal, hz):
@@ -65,8 +80,8 @@ def mode_name(rig, mode):
 # Linux: the commands that must all be there. WSJT-Z is also called wsjtx there; 'ws' alone could be anything, its
 # companion wsmap could not. MSHV is a folder without a fixed place on Linux.
 COMMANDS = {"wsjtx": ("wsjtx",), "jtdx": ("jtdx",), "ws": ("ws", "wsmap"), "qsstv": ("qsstv",),
-            "ax25chat": ("ax25chat",)}
-SHORTCUTS = r"wsjt|jtdx|mshv|^ws\b|sstv|yoniq|ax25chat|gridtracker|log4om|ddac"          # Windows: names of shortcuts that may point to one of the programs
+            "ax25chat": ("ax25chat",), "js8call": ("js8call",), "fldigi": ("fldigi",)}
+SHORTCUTS = r"wsjt|jtdx|mshv|^ws\b|sstv|yoniq|ax25chat|js8call|fldigi|gridtracker|log4om|ddac"          # Windows: names of shortcuts that may point to one of the programs
 
 
 def command(name):
@@ -86,9 +101,9 @@ def installed(running=()):
         return found | {key for key, commands in COMMANDS.items() if all(map(command, commands))}
     drive, program_files = os.environ.get("SystemDrive", "C:") + os.sep, os.environ.get("ProgramFiles", "?")
     paths = windows_programs()
-    for path in list(paths):                             # MSHV, MMSSTV and YONIQ list their uninstaller; the program is next to it
-        paths += [p for p in sstv.next_to(path) if os.path.isfile(p)] + glob.glob(os.path.join(glob.escape(os.path.dirname(path)), "MSHV_WIN*.exe"))
-    for family in (wsjtx, mshv, sstv, ax25chat):
+    for path in list(paths):                             # most list their uninstaller; the program is next to it
+        paths += [p for family in (sstv, js8call, fldigi) for p in family.next_to(path) if os.path.isfile(p)] + glob.glob(os.path.join(glob.escape(os.path.dirname(path)), "MSHV_WIN*.exe"))
+    for family in (wsjtx, mshv, sstv, ax25chat, js8call, fldigi):
         for pattern in family.places(drive, program_files):
             paths += glob.glob(os.path.join(*pattern))
     return found | {kind(path) for path in paths} - {""}
@@ -96,12 +111,15 @@ def installed(running=()):
 
 def kind(path):
     """The key of PROGRAMS for an .exe, or ''."""
-    return wsjtx.kind(path) or mshv.kind(path) or sstv.kind(path) or ax25chat.kind(path)
+    return wsjtx.kind(path) or mshv.kind(path) or sstv.kind(path) or ax25chat.kind(path) or js8call.kind(path) or fldigi.kind(path)
 
 
 def settings(program, rig, link="direct", found=None):
-    """What to enter. link "hrd": the program goes through Ham Radio Deluxe; found is then what HRD told, if we asked."""
+    """What to enter. link "hrd": the program goes through Ham Radio Deluxe; found is then what HRD told, if we asked.
+    link "flrig": it goes through flrig, and the user sets up both."""
     family = PROGRAMS[program]["family"]
+    if link == "flrig":
+        return family.settings_flrig(rig)
     return family.settings(program, rig) if link == "direct" else family.settings_hrd(rig, hrd_data(program, found))
 
 

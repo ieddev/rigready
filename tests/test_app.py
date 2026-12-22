@@ -48,7 +48,7 @@ class TestTexts(unittest.TestCase):
         for file in ("rr_web.py", "rr_report.py", "rr_wizard.py"):
             with open(os.path.join(HERE, "..", "app", file), encoding="utf-8") as f:
                 code = f.read()
-            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash|sstv|packet|with|share)\.[a-z_0-9]+)"(?! \+)', code):
+            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash|sstv|packet|flrig|with|share)\.[a-z_0-9]+)"(?! \+)', code):
                 self.assertIn(key, texts, file)
 
     def test_values_are_escaped(self):
@@ -515,7 +515,9 @@ class TestPrograms(unittest.TestCase):
         for path, key in ((r"C:\WSJT\wsjtx\bin\wsjtx.exe", "wsjtx"), (r"C:\WSJT\wsjtz\bin\wsjtx.exe", "wsjtz"),
                           (r"C:\WS\3.2.1\bin\ws.exe", "ws"), (r"C:\WS\3.2.1\bin\wsmap.exe", ""), (r"C:\x\news.exe", ""),
                           (r"C:\JTDX64\2.2.159\bin\jtdx.exe", "jtdx"), (r"D:\MSHV\MSHV_WIN64.exe", "mshv"),
-                          (r"D:\MSHV\uninstall.exe", "")):
+                          (r"D:\MSHV\uninstall.exe", ""), (r"C:\Program Files\JS8Call\JS8Call.exe", "js8call"),
+                          (r"C:\Program Files\js8call\bin\js8call.exe", "js8call"), (r"C:\x\js8call-3.0.3-setup.exe", ""),
+                          (r"C:\Program Files (x86)\fldigi-4.2.13\fldigi.exe", "fldigi"), (r"C:\Program Files (x86)\fldigi-4.2.13\flarq.exe", "")):
             self.assertEqual(programs.kind(path), key, path)
 
     def test_running_ones_get_their_own_name(self):
@@ -625,12 +627,98 @@ class TestCards(Site):
             page = self.page()
             self.assertIn(p["name"], page)
             self.assertEqual("Interface Control" in page, key == "mshv")
-            self.assertEqual("Test CAT" in page, key != "mshv" and p["goal"] == "FT8")
+            self.assertEqual("Test CAT" in page, key != "mshv" and p["goal"] in ("FT8", "JS8"))
             for name in ("GridTracker2", "DDAC Exporter"):
                 self.assertEqual(name in page, p["goal"] == "FT8")
             self.assertEqual("FT8" in page, p["goal"] == "FT8")
             self.assertEqual("uit de broncode" in page, p["tested"] not in (True, "cat"))
             self.wizard.reset()
+
+
+class TestJs8AndFldigi(Site):
+    def rig(self, model, name="", **more):
+        return {"model": model, "name": name or wsjtx.cat.MODEL_NAME[model], "port": "COM5", "baud": 38400, "handshake": "",
+                "card": "USB Audio CODEC", **more}
+
+    def test_same_menus_and_mode_as_ft8(self):
+        for goal in ("JS8", "Digi"):
+            self.assertEqual(programs.application(goal), "ft8")
+            for hz in (3578000, 7080000, 14078000, 144178000):
+                self.assertEqual(programs.modes(goal, hz), ("PKTUSB",))
+        self.until_test("fldigi")
+        self.assertTrue(self.wizard.menus["checked"])
+        self.assertNotIn("Digi<", self.page())
+
+    def test_shared_as_ft8_with_its_own_name(self):
+        for key, name in (("js8call", "JS8Call"), ("fldigi", "Fldigi")):
+            self.until_test(key)
+            self.wizard.tests["answer"] = "yes"
+            self.assertTrue(self.app.may_share())
+            shared = self.app.to_share()
+            self.assertEqual((shared["toepassing"], shared["doel"]), ("ft8", name))
+            self.wizard.reset()
+
+    def test_js8call_has_its_own_tabs(self):
+        tabs = dict(programs.settings("js8call", self.rig(1035)))
+        self.assertEqual(list(tabs), ["Radio", "Radio > CAT Control", "Radio > Rig Options", "Audio > Modulation Soundcard"])
+        self.assertEqual(tabs["Radio"], [("Rig", "Yaesu FT-991")])
+        self.assertEqual(dict(tabs["Radio > CAT Control"])["Port"], "COM5")
+        self.assertEqual([f for f, _ in tabs["Radio > Rig Options"]], ["PTT Method", "Mode", "Split Operation"])
+        hrd = dict(programs.settings("js8call", self.rig(1035), "hrd"))
+        self.assertEqual((hrd["Radio > CAT Control"], hrd["Radio > Rig Options"][1]), ([("Network Server", "127.0.0.1:7809")], ("Mode", "None")))
+
+    def test_fldigi_with_hamlib(self):
+        page, sound = programs.settings("fldigi", self.rig(1035))
+        self.assertEqual((page[1][0], page[1][-1]), (("Rig", "Yaesu FT-991"), ("Use Hamlib", "✓")))
+        fields = dict(page[1])
+        self.assertEqual((fields["Stopbits"], fields["RTS/CTS flow control"], fields["RTS +12"]), ("2", "✓", "☐"))
+        self.assertEqual(sound[0], "Soundcard > Devices")
+        fields = dict(programs.settings("fldigi", self.rig(1035, handshake="none"))[0][1])
+        self.assertEqual((fields["RTS/CTS flow control"], fields["RTS +12"]), ("☐", "✓"))
+        fields = dict(programs.settings("fldigi", self.rig(3073))[0][1])
+        self.assertEqual((fields["Stopbits"], fields["RTS/CTS flow control"], fields["RTS +12"], fields["DTR +12"]), ("1", "☐", "☐", "☐"))
+
+    def test_flrig(self):
+        fields = dict(programs.settings("fldigi", self.rig(3081), "flrig")[0][1])
+        self.assertEqual((fields["Rig"], fields["RTS +12 v"], fields["DTR +12 v"], fields["CI-V adr"]), ("IC-9700", "☐", "☐", "A2"),
+                         "flrig itself turns both on, and then the IC-9700 may transmit all the time")
+        fields = dict(programs.settings("fldigi", self.rig(1035, "Yaesu FT-991A"), "flrig")[0][1])
+        self.assertEqual((fields["Rig"], fields["RTS/CTS"]), ("FT-991A", "✓"))
+        self.assertNotIn("CI-V adr", fields)
+
+    def test_flrig_only_with_fldigi(self):
+        self.choose("fldigi")
+        self.do("go", step="link")
+        self.assertNotIn("flrig nog even dicht", self.page())
+        self.do("link", link="hrd")
+        self.assertEqual(self.wizard.link, "direct")
+        self.do("link", link="flrig")
+        self.assertEqual(self.wizard.link, "flrig")
+        self.assertIn("flrig nog even dicht", self.page())
+        self.do("goal", goal="FT8")
+        self.do("program", program="wsjtx")
+        self.do("link", link="flrig")
+        self.assertEqual(self.wizard.link, "direct")
+
+    def test_card_through_flrig(self):
+        self.until_test("fldigi")
+        self.do("link", link="flrig")
+        self.do("go", step="card")
+        page = self.page()
+        for text in ("PTT-Generic", "Enable flrig xcvr control", "s voor VOX (zenden op je stem)", "Laat flrig open", "veld naast Update"):
+            self.assertIn(text, page)
+        self.assertNotIn("Ham Radio Deluxe</h2>", page)
+        self.wizard.rig = self.rig(2035)
+        self.assertIn("flrig kent de Kenwood TM-V71 niet", self.page())
+
+    def test_found_next_to_the_uninstaller(self):
+        for key, file in (("js8call", "JS8Call.exe"), ("fldigi", "fldigi.exe")):
+            folder = tempfile.mkdtemp()
+            for name in ("uninstall.exe", file):
+                open(os.path.join(folder, name), "w").close()
+            with mock.patch.object(programs.sys, "platform", "win32"), \
+                    mock.patch.object(programs.system, "installed_programs", return_value=[os.path.join(folder, "uninstall.exe")]):
+                self.assertIn(key, programs.installed())
 
 
 class TestSstv(Site):

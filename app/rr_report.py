@@ -14,6 +14,7 @@ import time
 import urllib.error
 import urllib.request
 
+import programs
 import rig_cat as cat
 import rig_profiles as profiles
 import rig_system as system
@@ -94,7 +95,7 @@ def result(installation, version, wizard, program, firmware=""):
                     {"cat_baud": r["baud"], "cat_handshake": "geen" if r.get("handshake") == "none" else ""})
     body = {"installatie": installation, "programma": "RigReady", "versie": version,
             "platform": "windows" if sys.platform == "win32" else "linux", "hamlib": cat.hamlib_version(),
-            "toepassing": wizard.goal.lower(), "doel": program, "usb": usb.chip(r["port"]), "profiel": settings, "uitkomst": "werkt"}
+            "toepassing": programs.application(wizard.goal), "doel": program, "usb": usb.chip(r["port"]), "profiel": settings, "uitkomst": "werkt"}
     if nocat:
         body["set_naam"] = r["name"]
     number = re.match(r"ID(\d{4})$", r.get("detail") or "")

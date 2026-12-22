@@ -20,6 +20,9 @@ was du in einem einträgst, gilt also auch im anderen.
 Unter Windows sucht RigReady an den üblichen Stellen und über die Verknüpfungen auf dem Desktop und im Startmenü. Steht dort *nicht gefunden*,
 obwohl du das Programm hast, starte es kurz oder wähle es einfach: Der Rest funktioniert genauso. MSHV hat keinen festen Ordner.
 
+Für **JS8** wählst du JS8Call. Für **Hell, PSK und RTTY** (und die anderen digitalen Betriebsarten) wählst du Fldigi. Dein Funkgerät steht dafür wie
+bei FT8 in USB mit Ton vom Computer, also prüft RigReady dieselben Menüs.
+
 Für **SSTV** wählst du unter Windows MMSSTV oder YONIQ und unter Linux QSSTV. YONIQ wird meist über MMSSTV
 installiert; RigReady sieht dann nur YONIQ. Wählst du ein anderes Ziel, bleibt das gefundene Funkgerät stehen, aber du beginnst wieder bei
 den Menüs und Tests: Die sind je Ziel anders.
@@ -37,6 +40,9 @@ dein FT8-Programm läuft über HRD. Die Schritte 3 bis 5 macht RigReady trotzdem
 und sicher testen. Auf der letzten Seite öffnest du HRD.
 
 **AX25Chat** geht nicht über HRD: Es steuert das Funkgerät selbst, mit Hamlib. Ist AX25Chat noch offen, nennt RigReady es. Schließe es, bevor du suchst.
+
+**JS8Call** geht auch über HRD. **Fldigi** nicht, aber über **flrig**. Wähle das, wenn du flrig schon benutzt; sonst ist *Nur Fldigi* einfacher.
+Lass flrig bis zur letzten Seite geschlossen.
 
 **MMSSTV** geht auch über HRD. **YONIQ** nicht: Es steuert das Funkgerät über OmniRig, und OmniRig will den Port für sich allein. Benutze also
 OmniRig und HRD nicht gleichzeitig.
@@ -105,6 +111,54 @@ MSHV ist anders: Dort füllst du zwei Fenster aus dem Menü *Options* aus, und d
 für MSHV stammt aus dem Quellcode dieses Programms und wurde noch nicht mit einem echten Gerät getestet; das steht auch dabei.
 
 Unter Linux heißt der Port zum Beispiel `/dev/ttyUSB0`. Diese Nummer kann sich ändern, wenn du das Kabel neu einsteckst; die Karte nennt deshalb auch den festen Namen.
+
+### JS8Call
+
+Alles steht unter *File*, *Settings*. Der Reiter *Radio* hat selbst zwei Reiter: *CAT Control* für den Port und *Rig Options* für das Senden.
+
+- **PTT Method** auf CAT lässt das Gerät über das USB-Kabel senden. **Mode** auf Data/Pkt stellt es auf USB-D oder DATA-USB. **Split Operation** auf
+  Fake It verschiebt die Frequenz beim Senden ein wenig, damit der Ton immer gut ins Filter passt.
+- **Modulation Soundcard** auf dem Reiter *Audio* ist die Soundkarte deines Funkgeräts. Die anderen Soundkarten auf diesem Reiter lässt du, wie sie sind.
+- **Uhr:** Die deines Computers darf höchstens 2 Sekunden abweichen.
+- **Frequenzen:** unter anderem 3,578, 7,078, 10,130, 14,078, 28,078, 50,318 und 144,178 MHz.
+- **Sendepegel:** Der Regler ganz rechts im Hauptfenster hat keinen Namen. JS8Call sendet lange am Stück, nimm also höchstens die halbe Leistung.
+
+Benutze JS8Call und WSJT-X nicht gleichzeitig am selben Funkgerät. Die Karte stammt aus dem Quellcode von JS8Call 3.0.3 und wurde noch nicht mit
+einem echten Funkgerät getestet.
+
+### Fldigi: Hell, PSK, RTTY
+
+Alles steht unter *Configure*, *Config Dialog*. Links ist eine Liste mit Seiten. Klicke am Ende auf *Save*.
+
+- **Rig** wählst du zuerst, denn danach trägt Fldigi selbst Werte ein. Hinter dem Namen steht noch, wie gut Hamlib das Gerät kennt, etwa *(Stable)*.
+- **PTT via Hamlib command** lässt das Gerät über das USB-Kabel senden.
+- **RTS/CTS flow control** ist an bei Geräten, die darauf warten, wie dem FT-991A. Hat deines nur ohne geantwortet, steht auf der Karte *RTS +12* an.
+  Bei Icom bleiben *RTS +12* und *DTR +12* aus: Steht das Menü USB SEND auf RTS oder DTR, würde das Gerät sonst sofort senden.
+- **Sideband** auf Rig mode: Fldigi übernimmt vom Gerät, ob es USB oder LSB ist.
+- **Use Hamlib** und danach *Initialize* stellt die Verbindung her. Wird *Initialize* grau, hat es geklappt. Verschwindet das Häkchen, dann nicht.
+- **Capture** und **Playback** sind die Soundkarte deines Funkgeräts.
+
+Fldigi ändert die Betriebsart deines Funkgeräts nicht. Wähle selbst USB-D oder DATA-USB, auf jedem Band.
+
+**Hell 105** heißt in Fldigi *FSK Hell-105* und steht unter *Op Mode*, *Hell*. Beide Stationen müssen USB benutzen, sonst stimmt das Bild nicht. Andere
+Hell-Stationen findest du um 14,063 MHz und auch auf 3,578 bis 3,586, 7,080 bis 7,090 und 10,137 bis 10,144 MHz. Den Sendepegel in dB stellst du
+unten rechts im Hauptfenster ein.
+
+### Fldigi über flrig
+
+flrig ist ein kostenloses Programm vom selben Autor. Es hält den Port deines Funkgeräts, und Fldigi fragt flrig nach der Frequenz und nach dem Senden.
+
+- **Rig, Port, Baud:** Wähle zuerst das Gerät. Fehlt der Port in der Liste, klicke auf *Update*. Danach klickst du auf *Init*.
+- **RTS +12 v** und **DTR +12 v:** flrig schaltet sie unter anderem bei IC-9700 und IC-705 selbst ein. Schalte sie aus: Steht das Menü USB SEND auf RTS
+  oder DTR, würde das Gerät sofort senden.
+- **PTT on CAT Serial Port: CAT** (Reiter *PTT-Generic*) lässt das Gerät über das USB-Kabel senden.
+- **Use Hamlib** in Fldigi muss aus sein, sonst wollen zwei Programme denselben Port.
+- **Addr** und **Port** (127.0.0.1 und 12345) stimmen schon, wenn flrig auf demselben Computer läuft.
+
+**flrig ändert selbst Menüs.** Beim Verbinden stellt es die Einstellungen für VOX (Senden durch deine Stimme) auf eigene Werte, unter anderem die
+VOX-Verzögerung des IC-7300 und Menü 142 des FT-991A. RigReady macht das nie. Benutzt du VOX, prüfe diese Einstellungen danach.
+
+Die Karten für Fldigi und flrig wurden mit einem simulierten IC-7300 und FT-991A ausprobiert, noch nicht mit einem echten Funkgerät.
 
 ### SSTV mit MMSSTV
 

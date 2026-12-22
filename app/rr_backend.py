@@ -25,7 +25,7 @@ class Backend:
         return cat.find(lambda usb_id: profiles.preferred(usb_id, "windows" if sys.platform == "win32" else "linux"), attempts, progress)
 
     def menus(self, rig, goal):
-        return menus.to_look_at(rig, goal) if cat.no_cat(rig) else menus.check(rig, goal.lower())
+        return menus.to_look_at(rig, goal) if cat.no_cat(rig) else menus.check(rig, programs.application(goal))
 
     def status(self, rig):
         return cat.status(rig)
@@ -99,8 +99,8 @@ class Demo(Backend):
         if cat.no_cat(rig):
             return menus.to_look_at(rig, goal)
         if rig["model"] in cat.FAMILY:      # nothing to read, so the real one does not ask it either
-            return menus.check(rig, goal.lower())
-        p, values = menus.profile(rig["model"], goal.lower(), rig["hz"]), self.values[rig["model"]]
+            return menus.check(rig, programs.application(goal))
+        p, values = menus.profile(rig["model"], programs.application(goal), rig["hz"]), self.values[rig["model"]]
         checked = menus.judged(p["checks"], values)
         for c in p["checks"]:                             # "the user changes the menu"
             if menus.judge(c, values.get(c.get("command"))) == "change":
