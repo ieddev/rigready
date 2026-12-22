@@ -8,6 +8,9 @@ RigReady öffnet sich in einem eigenen Fenster. Geht das nicht, öffnet es sich 
 Startmenü wählen (*RigReady (im Browser)*). Oben rechts wählst du Niederländisch, Englisch oder Deutsch. Hell oder dunkel folgt deinem
 System. Zum Ausprobieren ohne Funkgerät wähle *RigReady (Beispiel ohne Funkgerät)* im Startmenü oder gib unter Linux `rigready --demo` ein.
 
+Auf Linux brauchst du die `.deb`-Datei. Die Windows-Version startet dort manchmal auch, über Wine, findet dein Funkgerät dann aber nicht;
+RigReady meldet das oben im Fenster.
+
 ## 1 Ziel
 
 Wähle zuerst, was du machen willst, und dann mit welchem Programm. In dieser Version: FT8 oder FT4 mit WSJT-X, JTDX, MSHV, WS (früher WSJT-X

@@ -18,6 +18,7 @@ import uuid
 
 import companions
 import programs
+import rig_system as system
 import rig_usb as usb
 import rr_report as report
 import rr_text
@@ -46,6 +47,7 @@ class App:
         self.wizard, self.version = wizard, version
         self.token = secrets.token_urlsafe(24)
         self.window = False                                # shown by pywebview, whose bridge needs eval in the page
+        self.wine = system.in_wine()
         self.settings_file = os.path.join(data_folder(), "settings.json")
         try:
             with open(self.settings_file, encoding="utf-8") as f:
@@ -113,6 +115,9 @@ class App:
         langs = "".join(self.button("lang", x.upper(), "lang" + (" on" if x == t.lang else ""), lang=x)
                         for x in rr_text.LANGUAGES)
         demo = f'<div class="demo">{t("demo")}</div>' if w.backend.demo else ""
+        if self.wine:
+            demo += (f'<div class="demo" role="alert">{t("wine")} <a href="{GITHUB}/releases" data-extern target="_blank" rel="noopener">'
+                     f'{t("wine.get")}</a></div>')
         return f"""<!doctype html><html lang="{t.lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{title or "RigReady"}</title>
 <link rel="icon" href="/rigready.svg"><link rel="stylesheet" href="/rigready.css"></head>

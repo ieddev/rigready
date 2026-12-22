@@ -320,6 +320,20 @@ class TestCards(Site):
             self.wizard.reset()
 
 
+class TestWine(Site):
+    def test_points_to_the_linux_version(self):
+        self.assertNotIn("Naar de Linux-versie", self.page())      # also on real Windows, see tests.yml
+        self.app.wine = True
+        self.assertIn("Naar de Linux-versie", self.page())
+        self.assertIn("releases", self.page("/ask"))
+
+    def test_only_wine_has_the_function(self):
+        system = wsjtx.system
+        for ntdll, wine in ((mock.Mock(spec=["wine_get_version"]), True), (mock.Mock(spec=[]), False)):
+            with mock.patch.object(system.sys, "platform", "win32"), mock.patch("ctypes.WinDLL", return_value=ntdll, create=True):
+                self.assertEqual(system.in_wine(), wine)
+
+
 class TestCompanions(Site):
     def test_gridtracker_may_stay_open(self):
         self.wizard.backend.programs = lambda: ["GridTracker2"]

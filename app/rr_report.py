@@ -14,6 +14,7 @@ import urllib.error
 import urllib.request
 
 import rig_cat as cat
+import rig_system as system
 
 URL = os.environ.get("RIGREADY_REPORT_URL") or "https://ied.nl/wp-json/setprofielen/v1/probleem"
 AGENT = "RigReady-report (+https://github.com/ieddev/rigready)"
@@ -34,7 +35,7 @@ def check(text, mail):
 def attachment(version, lang, wizard):
     """What RigReady found, as plain text. No names, folders or addresses of the user."""
     lines = [f"RigReady {version} - {time.strftime('%Y-%m-%d %H:%M')}",
-             f"System: {platform.system()} {platform.release()} ({platform.machine()}), language {lang}",
+             f"System: {platform.system()} {platform.release()} ({platform.machine()}){' in Wine' if system.in_wine() else ''}, language {lang}",
              f"Hamlib: {cat.hamlib_version() or 'missing'}",
              f"Goal: {wizard.goal or '-'}, program {wizard.program or '-'}, step {wizard.step}" + (f", DEMO {wizard.backend.demo}" if wizard.backend.demo else ""),
              f"Running CAT programs: {', '.join(wizard.programs) or '-'}"]

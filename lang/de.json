@@ -5,6 +5,8 @@
  "later": "später",
  "nav.ask": "Frage oder Problem",
  "nav.about": "Über",
+ "wine": "**Das ist RigReady für Windows, aber dein Computer läuft mit Linux.** So findet es dein Funkgerät nicht. Entferne diese Version und installiere die .deb-Datei.",
+ "wine.get": "Zur Linux-Version",
  "demo": "Beispiel mit einem simulierten Funkgerät. Es ist kein echtes Gerät angeschlossen.",
  "step.goal": "Ziel",
  "step.link": "Verbindung",

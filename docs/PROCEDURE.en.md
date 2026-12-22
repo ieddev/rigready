@@ -8,6 +8,9 @@ RigReady opens in its own window. If that is not possible it opens in the browse
 Start menu (*RigReady (in the browser)*). Choose Dutch, English or German at the top right. Light or dark follows your system. To
 look around without a transceiver, choose *RigReady (example without a rig)* in the Start menu, or type `rigready --demo` on Linux.
 
+On Linux you need the `.deb` file. The Windows version sometimes starts there too, through Wine, but then it cannot find your transceiver;
+RigReady says so at the top of the screen.
+
 ## 1 Goal
 
 First choose what you want to do, then with which program. In this version: FT8 or FT4 with WSJT-X, JTDX, MSHV,

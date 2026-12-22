@@ -28,3 +28,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T19 | GridTracker2 naast WSJT-X, JTDX of MSHV volgens de kaart | GridTracker2 toont *RECEIVE* en de stations; het FT8-programma houdt de set |
 | T20 | Log4OM ernaast volgens de kaart, zonder GridTracker2 | Een gelogde verbinding staat één keer in Log4OM |
 | T21 | GridTracker2 en Log4OM allebei volgens de kaart | De verbinding staat één keer in Log4OM. Namen van menu's en velden kloppen |
+| T22 | De Windows-installer op Linux openen (Wine) | Bovenaan staat dat dit de Windows-versie is, met een link naar de Linux-versie |

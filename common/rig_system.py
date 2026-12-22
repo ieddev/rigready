@@ -39,6 +39,14 @@ def run(cmd, timeout=10, **kwargs):
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=NO_WINDOW, **kwargs)
 
 
+def in_wine():
+    """Is this the Windows version running on Linux (or a Mac) through Wine? USB is not visible from there."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    return hasattr(ctypes.WinDLL("ntdll"), "wine_get_version")      # only the ntdll of Wine has this function
+
+
 # ---------------------------------------------------------------------------
 # Who is using a serial port? (Ham Radio Deluxe, WSJT-X, flrig ...)
 # ---------------------------------------------------------------------------

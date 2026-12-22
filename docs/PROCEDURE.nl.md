@@ -8,6 +8,9 @@ RigReady opent in een eigen venster. Lukt dat niet, dan opent het in de browser;
 het Startmenu (*RigReady (in de browser)*). Rechtsboven kies je Nederlands, Engels of Duits. Licht of donker volgt je systeem.
 Wil je eerst kijken zonder set, kies dan *RigReady (voorbeeld zonder set)* in het Startmenu, of typ op Linux `rigready --demo`.
 
+Op Linux heb je het `.deb`-bestand nodig. De Windows-versie start daar soms ook, via Wine, maar vindt je set dan niet; RigReady meldt dat
+bovenaan het scherm.
+
 ## 1 Doel
 
 Kies eerst wat je wilt doen en daarna met welk programma. In deze versie: FT8 of FT4 met WSJT-X, JTDX, MSHV,
