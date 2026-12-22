@@ -45,6 +45,8 @@ def attachment(version, lang, wizard):
             ports = ", ".join(f"{p} [{k}] {cat.usb.usb_id(p)}".strip() for p, k in g["ports"])
             lines.append(f"{g['kind']} {g['name']}: card {g['card'] or '-'}{' (guessed)' if g['guessed'] else ''}; {ports or '-'}")
         lines += ["", "== Search =="] + [f"event: {e}" for e in wizard.result["events"]]
+    if wizard.attempts:                                  # also if the search crashed halfway
+        lines += [""]
         for a in wizard.attempts:
             lines.append(f"{a['port']} model {a['model']} {a['baud']} baud {a.get('handshake') or ''}: {a['result']} "
                          f"{a['detail']} ({a['seconds']} s)")

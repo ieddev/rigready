@@ -62,10 +62,11 @@ class Wizard:
 
         def run():
             try:
+                self.tests.pop("crash", None)
                 work()
             except Exception:                              # never leave the page waiting
                 traceback.print_exc()
-                self.tests.setdefault("crash", traceback.format_exc()[-1500:])
+                self.tests["crash"] = traceback.format_exc()[-1500:]
             finally:
                 self.job = {"name": "", "key": "", "values": {}, "part": 0.0}
         self.thread = threading.Thread(target=run, name=name)     # not a daemon: a running test finishes properly

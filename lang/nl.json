@@ -5,6 +5,8 @@
  "later": "later",
  "nav.ask": "Vraag of probleem",
  "nav.about": "Over",
+ "crash": "**Er ging iets mis in RigReady zelf.** Dit ligt niet aan je set of je kabel. Probeer het opnieuw; blijft het zo, stuur ons dan de gegevens.",
+ "crash.send": "Stuur de gegevens",
  "wine": "**Dit is RigReady voor Windows, maar je computer draait op Linux.** Zo kan het je set niet vinden. Verwijder deze versie en installeer het .deb-bestand.",
  "wine.get": "Naar de Linux-versie",
  "demo": "Voorbeeld met een nagebootste set. Er is geen echte set aangesloten.",

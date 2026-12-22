@@ -22,6 +22,32 @@ class Result:
         self.stdout, self.returncode, self.stderr = stdout, returncode, stderr
 
 
+class TestWhoHasThePort(unittest.TestCase):
+    def test_programs_that_may_not_be_read_are_skipped(self):
+        """PD3PAM, 0.2.1 on Linux: /proc/1465/fd could be listed, but reading fd 0 was refused and the search crashed."""
+        links = {"/proc/1465/fd/0": PermissionError(13, "Permission denied"), "/proc/1465/fd/1": FileNotFoundError(2, "gone"),
+                 "/proc/20/fd/0": "/dev/null", "/proc/20/fd/3": "/dev/ttyUSB0"}
+
+        def readlink(path, **_):
+            answer = links[path]
+            if isinstance(answer, OSError):
+                raise answer
+            return answer
+
+        def listdir(path):
+            if path == "/proc/7/fd":
+                raise PermissionError(13, "Permission denied")
+            return [x.rsplit("/", 1)[1] for x in links if x.startswith(path + "/")]
+        system = cat.system
+        with mock.patch.object(system, "_linux_processes", return_value=[(7, "root's"), (1465, "secret"), (20, "wsjtx")]), \
+                mock.patch.object(system.os.path, "realpath", return_value="/dev/ttyUSB0"), \
+                mock.patch.object(system.os, "listdir", listdir), mock.patch.object(system.os, "readlink", readlink, create=True), \
+                mock.patch.object(system.sys, "platform", "linux"):
+            self.assertEqual(system.port_busy("/dev/serial/by-id/x"), ["WSJT-X"])
+            del links["/proc/20/fd/3"]
+            self.assertIsNone(system.port_busy("/dev/serial/by-id/x"))
+
+
 class TestSearch(unittest.TestCase):
     def setUp(self):
         for p in (mock.patch.object(cat.usb, "name", lambda p: YAESU), mock.patch.object(cat.system, "port_busy", lambda p: self.busy),

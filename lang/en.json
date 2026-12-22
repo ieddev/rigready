@@ -5,6 +5,8 @@
  "later": "later",
  "nav.ask": "Question or problem",
  "nav.about": "About",
+ "crash": "**Something went wrong in RigReady itself.** It is not your transceiver or your cable. Try again; if it keeps happening, please send us the details.",
+ "crash.send": "Send the details",
  "wine": "**This is RigReady for Windows, but your computer runs Linux.** It cannot find your transceiver this way. Remove this version and install the .deb file.",
  "wine.get": "Get the Linux version",
  "demo": "Example with a simulated transceiver. No real transceiver is connected.",

@@ -32,6 +32,7 @@ speed and the sound card. If there are more transceivers, you choose one.
 - **Port is in use:** close the program that is named and click *Search again*.
 - **No transceiver found:** you see what is on USB. Check that the transceiver is on and that the driver is installed.
 - **See what we tried:** every attempt, with the answer of your transceiver or the computer. Useful to send along.
+- **Something went wrong in RigReady itself:** our mistake, not your transceiver. Click *Send the details* so we can fix it.
 - **DigiRig:** RigReady sees the DigiRig, but cannot set up rigs connected to it yet. An FM-only rig is not suitable for FT8 on the
   usual frequencies.
 - **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.

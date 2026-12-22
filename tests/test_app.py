@@ -176,6 +176,26 @@ class TestBusy(Site):
         self.assertIn("Gevonden", self.page())
 
 
+class TestCrash(Site):
+    def test_own_mistake_is_not_no_transceiver(self):
+        find = self.wizard.backend.find
+        self.wizard.backend.find = mock.Mock(side_effect=PermissionError(13, "Permission denied"))
+        self.choose()
+        self.do("go", step="link")
+        self.do("go", step="find")
+        with mock.patch("traceback.print_exc"):
+            self.do("search")
+            page = self.page()
+        self.assertIn("Er ging iets mis in RigReady zelf", page)
+        self.assertNotIn("Geen set gevonden", page)
+        self.assertIn("PermissionError", self.page("/ask?kind=problem"))
+        self.wizard.backend.find = find
+        self.do("search")
+        page = self.page()
+        self.assertIn("Gevonden", page)
+        self.assertNotIn("Er ging iets mis", page)
+
+
 class TestSafety(Site):
     def test_only_with_token_and_own_host(self):
         self.until_test()

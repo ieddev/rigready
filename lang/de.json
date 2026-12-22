@@ -5,6 +5,8 @@
  "later": "später",
  "nav.ask": "Frage oder Problem",
  "nav.about": "Über",
+ "crash": "**In RigReady selbst ist etwas schiefgegangen.** Es liegt nicht an deinem Funkgerät oder Kabel. Versuche es noch einmal; bleibt es so, schick uns bitte die Angaben.",
+ "crash.send": "Angaben senden",
  "wine": "**Das ist RigReady für Windows, aber dein Computer läuft mit Linux.** So findet es dein Funkgerät nicht. Entferne diese Version und installiere die .deb-Datei.",
  "wine.get": "Zur Linux-Version",
  "demo": "Beispiel mit einem simulierten Funkgerät. Es ist kein echtes Gerät angeschlossen.",

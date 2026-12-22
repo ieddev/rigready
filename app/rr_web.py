@@ -130,8 +130,10 @@ class App:
     # -------------------------------------------------------------- the steps
 
     def step_page(self):
-        step = self.wizard.step
-        return self.page(getattr(self, "page_" + step)(), self.t("step." + step) + " · RigReady", step)
+        step, crash = self.wizard.step, ""
+        if self.wizard.tests.get("crash") and not self.wizard.busy():
+            crash = self.note("bad", f'{self.t("crash")} {self.link_ask(self.t("crash.send"), "problem")}', "alert")
+        return self.page(crash + getattr(self, "page_" + step)(), self.t("step." + step) + " · RigReady", step)
 
     @property
     def program(self):

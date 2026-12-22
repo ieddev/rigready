@@ -32,6 +32,7 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Poort is bezet:** sluit het genoemde programma en klik op *Opnieuw zoeken*.
 - **Geen set gevonden:** je ziet wat er wel op USB zit. Kijk of de set aan staat en of de driver geïnstalleerd is.
 - **Bekijk wat we geprobeerd hebben:** hier staat elke poging, met het antwoord van je set of van de computer. Handig om mee te sturen.
+- **Er ging iets mis in RigReady zelf:** een fout van ons, niet van je set. Klik op *Stuur de gegevens*; dan kunnen we het oplossen.
 - **DigiRig:** RigReady ziet de DigiRig, maar kan sets die eraan hangen nog niet instellen. Een set die alleen FM doet, is niet geschikt
   voor FT8 op de gebruikelijke frequenties.
 - **Waarschijnlijk van deze set:** Windows vertelde niet bij welke set de geluidskaart hoort. Het is de enige, dus het klopt bijna altijd.

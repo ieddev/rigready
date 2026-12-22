@@ -148,7 +148,11 @@ def _linux_users(port):
         except OSError:
             continue                                       # someone else's process (no rights) or already gone
         for fd in fds:
-            if os.path.realpath(f"/proc/{pid}/fd/{fd}") == target:
+            try:
+                file = os.readlink(f"/proc/{pid}/fd/{fd}")
+            except OSError:
+                continue                                   # closed meanwhile, or a protected program (password manager)
+            if file == target:
                 out.append((pid, name))
                 break
     return out
