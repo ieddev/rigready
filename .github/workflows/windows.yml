@@ -82,7 +82,7 @@ jobs:
           cat "$RUNNER_TEMP/self.txt" || { cat "$RIGREADY_FOLDER/rigready.log"; exit 1; }
           ! grep -q FAIL "$RUNNER_TEMP/self.txt"
           RIGREADY_WINDOWTEST="$RUNNER_TEMP/window.txt" timeout 120 ./dist/RigReady/RigReady.exe --demo || true
-          cat "$RIGREADY_FOLDER/rigready.log"
+          cat "$RIGREADY_FOLDER/rigready.log" || true          # only there when started without a console
           grep "^ok .*RigReady bridge function" "$RUNNER_TEMP/window.txt"
 
       - name: Installer (Inno Setup)
