@@ -68,7 +68,7 @@ class TestWindows(unittest.TestCase):
         g = groups[0]
         self.assertEqual((g["kind"], g["card"], g["guessed"]), ("yaesu", "3- USB Audio CODEC", True))
         self.assertEqual(dict(g["ports"]), {"COM3": "yaesu", "COM4": "ptt"})
-        self.assertEqual(cat.candidates(usb.name("COM3"), "yaesu")[0], 1035)
+        self.assertEqual(cat.candidates(usb.name("COM3"), "yaesu")[0], cat.YAESU_SEARCH)
         self.assertEqual(cat.candidates(usb.name("COM4"), "ptt"), [], "opening the PTT port could transmit")
         self.assertEqual(usb.sound_names(g["card"])["in"], "Microphone (3- USB Audio CODEC)")
 

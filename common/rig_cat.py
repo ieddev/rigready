@@ -43,21 +43,47 @@ MODELS = [
     (2042, "Kenwood", "TH-D74", [9600, 57600]),
     (2007, "Kenwood", "TS-790", [4800, 9600]),
 ]
-MODEL_NAME = {m: f"{brand} {model}" for m, brand, model, _ in MODELS}
-SPEEDS = {m: speeds for m, _, _, speeds in MODELS}
+# Only tried if the USB name tells that it is this one (an Icom), or recognised by the answer to ID; (a Yaesu)
+BY_NAME = [
+    (3078, "Icom", "IC-7610", [115200, 19200, 9600]),
+    (3063, "Icom", "IC-7600", [19200, 9600]),
+    (3067, "Icom", "IC-7410", [19200, 9600]),
+    (3061, "Icom", "IC-7200", [19200, 9600]),
+    (1049, "Yaesu", "FT-710", []),
+    (1036, "Yaesu", "FT-891", []),
+    (1042, "Yaesu", "FTDX10", []),
+    (1040, "Yaesu", "FTDX101D", []),
+    (1044, "Yaesu", "FTDX101MP", []),
+    (1034, "Yaesu", "FTDX1200", []),
+    (1032, "Yaesu", "FTDX5000", []),
+    (1029, "Yaesu", "FT-2000", []),
+    (1028, "Yaesu", "FT-950", []),
+    (1027, "Yaesu", "FT-450", []),
+]
+MODEL_NAME = {m: f"{brand} {model}" for m, brand, model, _ in MODELS + BY_NAME}
+SPEEDS = {m: speeds for m, _, _, speeds in MODELS + BY_NAME}
 
 # Models for which Hamlib uses the RTS/CTS handshake. There Hamlib refuses rts_state=OFF ("cannot set RTS with
 # hardware handshake"), and an FT-991 for example was never found. So leave RTS alone for these.
-HANDSHAKE_HW = {1035, 1037, 2014, 2034, 2007}      # FT-991/991A, FTDX3000, TS-2000, TM-D710, TS-790
+HANDSHAKE_HW = {1035, 1037, 2014, 2034, 2007,      # FT-991/991A, FTDX3000, TS-2000, TM-D710, TS-790
+                1027, 1028, 1029, 1032, 1034, 1036, 1040, 1042, 1044}      # all Yaesu of BY_NAME except the FT-710
 # If that handshake does not work (the transceiver does not set CTS, for instance by menu CAT RTS or the driver), try
 # once more without handshake and with RTS on. If that works, other programs need the same setting: handshake 'none'.
 CONF_NO_HANDSHAKE = "serial_handshake=None,rts_state=ON"
 # Yaesu with the 'newcat' protocol (FA; ID; ...): the answer to ID; tells which model it really is.
 YAESU_ID = {"0570": (1035, "Yaesu FT-991"), "0670": (1035, "Yaesu FT-991A"), "0462": (1037, "Yaesu FTDX3000"),
-            "0840": (1051, "Yaesu FTX-1")}
-YAESU_NEWCAT = {1035, 1037, 1051}
+            "0840": (1051, "Yaesu FTX-1"), "0800": (1049, "Yaesu FT-710"), "0761": (1042, "Yaesu FTDX10"),
+            "0681": (1040, "Yaesu FTDX101D"), "0682": (1044, "Yaesu FTDX101MP"), "0583": (1034, "Yaesu FTDX1200"),
+            "0362": (1032, "Yaesu FTDX5000"), "0251": (1029, "Yaesu FT-2000"), "0252": (1029, "Yaesu FT-2000D"),
+            "0310": (1028, "Yaesu FT-950"), "0241": (1027, "Yaesu FT-450"), "0244": (1027, "Yaesu FT-450D"),
+            "0650": (1036, "Yaesu FT-891"), "0135": (1036, "Yaesu FT-891")}        # Hamlib has 0135 for the FT-891
+YAESU_NEWCAT = {m for m, _ in YAESU_ID.values()}
+# The model to look for any of these with. Not the FT-991: opened as FT-991, Hamlib writes to menu 032, also if it is an
+# FTDX3000, FT-950 or FT-2000 where 032 is something else. As FTDX101D it goes by the real ID (Hamlib newcat_open).
+YAESU_SEARCH = 1040
+SPEEDS[YAESU_SEARCH] = [4800, 38400, 9600, 19200]
 # Models that only exist in a new Hamlib, with an older one that speaks (nearly) the same CAT protocol.
-SUBSTITUTE = {1051: 1035}
+SUBSTITUTE = {1051: 1035, 1049: 1035}
 ICOM_ADDRESS = {3081: 0xA2, 3073: 0x94, 3085: 0xA4, 3070: 0x88, 3068: 0x7C, 3044: 0x60, 3071: 0x8C}   # default CI-V
 
 # Amateur bands (Hz), the widest limits of the three ITU regions. Outside these RigReady never keys a transceiver.
@@ -136,15 +162,14 @@ def candidates(port_name, kind=""):
     n = port_name.lower()
     if kind in ("digirig", "ptt", "other") or ("cp2105" in n and "if01" in n):
         return []          # DigiRig: PTT only. CP2105 port B: the PTT port (RTS = transmit), never open. Other: no radio.
-    for m, _, model, _ in MODELS:
+    for m, _, model, _ in BY_NAME + MODELS:
         if model.lower() in n or model.lower().replace("-", "") in n:
-            return [m]
+            return [YAESU_SEARCH if m in YAESU_NEWCAT else m]
     if "cp2105" in n:            # FT-991A / FTDX3000 / FTX-1 (Enhanced COM) or a Yaesu SCU-17 (FT-817/818/857/897)
-        # An FTDX3000 or FTX-1 also answers to the FT-991 model and is then recognised by its ID.
-        return [1035] + ([1051] if hamlib_knows(1051) else []) + [1041, 1020, 1022, 1023]
+        return [YAESU_SEARCH, 1041, 1020, 1022, 1023]
     if "silicon_labs" in n or "cp210" in n:               # Icom with built-in USB
         return [3081, 3073, 3085, 3070, 3068, 3044]
-    return [m for m, *_ in MODELS]
+    return list(dict.fromkeys(YAESU_SEARCH if m in YAESU_NEWCAT else m for m, *_ in MODELS))
 
 
 def probe(model, port, baud, handshake="", timeout=4):
@@ -172,7 +197,7 @@ def probe(model, port, baud, handshake="", timeout=4):
     m = re.search(r"ID(\d{4})", " ".join(lines[1:]))
     if m and model in YAESU_NEWCAT:
         out["detail"] = "ID" + m.group(1)
-        real, name = YAESU_ID.get(m.group(1), (model, out["name"]))
+        real, name = YAESU_ID.get(m.group(1), (model, f"Yaesu ({m.group(0)})"))
         if handshake and hamlib_model(real) not in HANDSHAKE_HW:
             out["handshake"] = ""                         # e.g. FTX-1: Hamlib opens that one without handshake anyway
         out.update(model=real, name=name)
@@ -230,7 +255,7 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
                 events.append({"code": "time_up"})
                 return found, events
             if progress:
-                progress(port, MODEL_NAME[model], baud)
+                progress(port, "Yaesu" if model == YAESU_SEARCH else MODEL_NAME[model], baud)
             t = time.time()
             result = probe(model, port, baud, handshake)
             attempts.append(dict(result, seconds=round(time.time() - t, 1)))

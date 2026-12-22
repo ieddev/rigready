@@ -53,6 +53,17 @@ class TestSearch(unittest.TestCase):
     def test_recognised_by_id(self):
         found, _ = self.search(lambda cmd: Result("7074000\nID0462\n"))
         self.assertEqual((found[0]["model"], found[0]["name"]), (1037, "Yaesu FTDX3000"))
+        found, _ = self.search(lambda cmd: Result("7074000\nID0800\n"))
+        self.assertEqual((found[0]["model"], found[0]["name"]), (1049, "Yaesu FT-710"))
+        found, _ = self.search(lambda cmd: Result("7074000\nID0999\n"))
+        self.assertEqual(found[0]["name"], "Yaesu (ID0999)")
+        self.assertNotIn(["-m", "1035"], [c[1:3] for c in self.calls], "as FT-991 Hamlib writes to menu 032")
+
+    def test_names_and_speeds_of_all_models(self):
+        for model, name in cat.YAESU_ID.values():
+            self.assertIn(model, cat.MODEL_NAME, name)
+        self.assertEqual(cat.candidates("usb-Silicon_Labs_CP2102_IC-7610_123"), [3078])
+        self.assertEqual(cat.candidates("usb-Silicon_Labs_CP2102_IC-7100_123"), [3070])
 
     def test_preferred_first(self):
         self.search(lambda cmd: Result("7074000\nID0670\n"), preferred=lambda usb_id: [(1035, 38400, ""), (99999, 1, "")])

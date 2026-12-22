@@ -61,6 +61,14 @@ class TestWithHamlib(unittest.TestCase):
     def test_ft991a(self):
         self.full_round("ft991a", 1035, "Yaesu FT-991A", "yaesu", 4800, ["070 DATA IN SELECT"])
 
+    def test_other_yaesu_keeps_its_menu_032(self):
+        port = self.start("ftdx3000")
+        with mock.patch.object(cat.usb, "name", lambda p: "usb-Silicon_Labs_CP2105_X-if00-port0"):
+            found, _ = cat.search([(port, "yaesu")])
+        self.assertEqual((found[0]["model"], found[0]["name"], found[0]["hz"]), (1037, "Yaesu FTDX3000", 14074000))
+        self.assertEqual(cat.status(found[0]), {"hz": 14074000, "mode": "PKTUSB"})
+        self.assertIsNone(self.fake.poll(), self.lines())
+
     def test_ic7300(self):
         self.full_round("ic7300", 3073, "Icom IC-7300", "icom", 115200, [])
 

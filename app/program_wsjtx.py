@@ -12,7 +12,8 @@ import rig_system as system
 import rig_usb as usb
 
 # The name in the list Rig, where it differs from brand + model
-RIG_NAMES = {1035: "Yaesu FT-991"}
+RIG_NAMES = {1037: "Yaesu FTDX-3000", 1042: "Yaesu FTDX-10", 1040: "Yaesu FTDX-101D", 1044: "Yaesu FTDX-101MP",
+             1034: "Yaesu FTDX-1200", 1032: "Yaesu FTDX-5000"}
 
 
 def places(drive, program_files):
