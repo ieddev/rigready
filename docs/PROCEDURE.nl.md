@@ -106,7 +106,7 @@ De mode zet je zelf op de set. MMSSTV verandert die niet.
 Installeer OmniRig en vul dat eerst in, op het tabblad *RIG 1*. Zet daarna in YONIQ op het tabblad *TX* het vinkje bij *Omni-Rig*. De
 geheugens M1 tot en met M9 vragen om gewone LSB, USB of FM. Zet je set daarna terug op de datamode, anders kan hij de microfoon uitzenden.
 
-Deze gegevens komen uit de broncode van YONIQ en OmniRig en zijn nog niet met een echte set getest. MMSSTV is wel getest, met Icom.
+Dit is getest met een IC-9700 en YONIQ 1.13.3. MMSSTV is ook met Icom getest, met Yaesu nog niet.
 
 ### SSTV met QSSTV (Linux)
 
@@ -118,6 +118,8 @@ Alles staat in *Options*, *Configuration*, op de tabbladen *Sound* en *CAT*.
   CAT, zoals de IC-7300. Zet er maar één aan: staan ze allebei aan op dezelfde poort, dan zet QSSTV de eerste uit.
 - **PTT Control via** blijft op CAT (Voice port), ook in de datamode. QSSTV stuurt dan de gewone zendopdracht, dezelfde als RigReady bij *Test zenden*.
 - **TX on Delay** is de tijd in seconden tussen het indrukken van de zender en het geluid. Met 0.3 valt het begin van het plaatje niet weg.
+- **Auto Slant** op het tabblad *Receive* staat vanzelf uit. Zet het aan: het trekt een plaatje recht als de geluidskaarten van zender en
+  ontvanger niet precies even snel lopen. Zonder dat zie je een schuine rand en verschoven kleuren.
 - **De frequentielijst** in QSSTV zet ook de mode om, naar gewone LSB, USB of FM. Zet je set daarna terug op de datamode.
 
 Met een FTM-200D aan een DigiRig is dit getest (QSSTV 9.5.8). Met een set met CAT nog niet.

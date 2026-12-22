@@ -63,3 +63,5 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | Icom IC-7300 | Windows | MMSSTV 1.13A | 0.6 | T35: 115200 zelf getypt, zenden werkt (PD3PAM) |
 | 22-12-2026 | Yaesu FTM-200D aan DigiRig | Linux | QSSTV 9.5.8 | 0.7-test1 | T38: Martin 1 op 144,500 MHz komt scherp over (PD3PAM) |
 | 22-12-2026 | Icom IC-9700 | Windows | MMSSTV 1.13A | 0.6.1 | T32: plaatje van de FTM-200D op 144,500 MHz scherp ontvangen (PD3PAM) |
+| 22-12-2026 | Icom IC-9700 | Windows | YONIQ 1.13.3 | niet genoteerd | T33: plaatje ontvangen en gezonden (PD3PAM) |
+| 22-12-2026 | Yaesu FTM-200D aan DigiRig | Linux | QSSTV 9.5.8 | 0.7-test1 | Robot 36 van de IC-9700 ontvangen; iets scheef, Auto Slant stond uit (PD3PAM) |

@@ -220,7 +220,7 @@
  "card.tab.qsstv": "Tabblad {tab}",
  "card.rest": "De velden die hier niet staan, laat je zoals ze zijn.",
  "card.rest.mmsstv": "De velden die hier niet staan, laat je zoals ze zijn. Staat jouw poort of snelheid niet in een lijst? Typ hem dan in het vakje.",
- "card.rest.qsstv": "De velden die hier niet staan, laat je zoals ze zijn. In de lijst bij Sound staat achter de naam nog een omschrijving. Kan {program} de geluidskaart niet openen, sluit dan andere programma's die hem gebruiken.",
+ "card.rest.qsstv": "De velden die hier niet staan, laat je zoals ze zijn. In de lijst bij Sound staat achter de naam nog een omschrijving. Kan {program} de geluidskaart niet openen, sluit dan andere programma's die hem gebruiken. Zet op het tabblad Receive ook Auto Slant aan, anders kan een plaatje scheef binnenkomen.",
  "card.from_source": "Deze gegevens komen uit de broncode van {program} en zijn nog niet met een echte set getest. Klopt er iets niet, meld het ons dan.",
  "card.linux_sound": "Op Linux kan de naam in {program} er anders uitzien. Kies de naam waar {card} of USB Audio in staat.",
  "card.linux_port": "Verandert het nummer van {port} als je de kabel opnieuw aansluit? Vul dan de vaste naam in: {fixed}",
