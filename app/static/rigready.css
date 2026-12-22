@@ -39,6 +39,13 @@ header :focus-visible { outline-color: #fff; }
 button.lang { background: none; color: #fff; border: 0; border-radius: 6px; font-size: .85rem; font-weight: 600; padding: .25rem .6rem; }
 button.lang:hover { background: rgba(255, 255, 255, .16); }
 button.lang.on { background: #fff; color: #1d4f91; }
+.update { background: var(--good-bg); color: var(--good); display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; justify-content: center;
+  padding: .4rem 1rem; font-size: .92rem; }
+.update .primary { padding: .25rem .8rem; font-size: .92rem; }
+dialog { max-width: 30rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); padding: 1.4rem 1.6rem; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog h2 { margin-top: 0; }
+dialog .right { display: flex; justify-content: flex-end; gap: .7rem; margin-top: 1.2rem; }
 .demo { background: var(--warn-bg); color: var(--warn); text-align: center; padding: .4rem 1rem; font-size: .92rem; }
 
 nav { background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -187,7 +194,7 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
 }
 @media print {
   :root { color-scheme: light; --text: #000; --soft: #444; --surface: #fff; --page: #fff; --line: #bbb; --shadow: none; }
-  header .tools, nav, .foot, .demo { display: none; }
+  header .tools, nav, .foot, .demo, .update, dialog { display: none; }
   header { background: none; padding: 0; }
   .brand { color: #000; }
   main { padding: 1rem 0; }

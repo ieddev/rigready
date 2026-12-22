@@ -159,6 +159,8 @@ def main():
     args = p.parse_args()
     wizard = Wizard(rr_backend.Demo(args.demo) if args.demo else rr_backend.Backend())
     app = rr_web.App(wizard, version())
+    if not args.demo:
+        app.update.start()
     server = rr_web.make_server(app, args.port)
     address = f"http://127.0.0.1:{server.server_port}/"
     print(f"{time.strftime('%Y-%m-%d %H:%M:%S')} RigReady {app.version} {address}", flush=True)

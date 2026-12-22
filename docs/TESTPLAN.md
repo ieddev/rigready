@@ -29,6 +29,8 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T20 | Log4OM ernaast volgens de kaart, zonder GridTracker2 | Een gelogde verbinding staat één keer in Log4OM |
 | T21 | GridTracker2 en Log4OM allebei volgens de kaart | De verbinding staat één keer in Log4OM. Namen van menu's en velden kloppen |
 | T22 | De Windows-installer op Linux openen (Wine) | Bovenaan staat dat dit de Windows-versie is, met een link naar de Linux-versie |
+| T23 | Een oudere versie starten terwijl er een nieuwe op GitHub staat; *Later*, daarna *Bijwerken* in de balk | Popup binnen een halve minuut; na *Later* alleen de balk; na *Bijwerken* start de nieuwe versie. Op Linux vraagt het systeem om je wachtwoord |
+| T24 | Op Linux het wachtwoordvenster annuleren | RigReady meldt dat er niets veranderd is en werkt gewoon door |
 
 ## Met een echte set getest
 

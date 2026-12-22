@@ -1,5 +1,6 @@
 """The screens: texts in all languages, the whole wizard over HTTP, and above all: when it may and may not transmit."""
 
+import hashlib
 import http.client
 import io
 import json
@@ -23,6 +24,7 @@ import programs  # noqa: E402
 import rr_backend  # noqa: E402
 import rr_report as report  # noqa: E402
 import rr_text  # noqa: E402
+import rr_update  # noqa: E402
 import rr_web  # noqa: E402
 from rr_wizard import Wizard  # noqa: E402
 
@@ -43,7 +45,7 @@ class TestTexts(unittest.TestCase):
         for file in ("rr_web.py", "rr_report.py", "rr_wizard.py"):
             with open(os.path.join(HERE, "..", "app", file), encoding="utf-8") as f:
                 code = f.read()
-            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|ask|about|nav)\.[a-z_0-9]+)"(?! \+)', code):
+            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|ask|about|nav|update|crash)\.[a-z_0-9]+)"(?! \+)', code):
                 self.assertIn(key, texts, file)
 
     def test_values_are_escaped(self):
@@ -174,6 +176,95 @@ class TestBusy(Site):
         self.assertIn("Waarschijnlijk door Ham Radio Deluxe", page)
         self.do("search")
         self.assertIn("Gevonden", self.page())
+
+
+def release(tag, content=b"new", **more):
+    names = (f"RigReady-setup-{tag[1:]}.exe", f"rigready_{tag[1:]}_all.deb")
+    return {"tag_name": tag, "draft": False, "prerelease": True, "assets": [
+        {"name": n, "size": len(content), "digest": "sha256:" + hashlib.sha256(content).hexdigest(),
+         "browser_download_url": f"{rr_update.FILES}{tag}/{n}"} for n in names], **more}
+
+
+class TestUpdate(Site):
+    def setUp(self):
+        super().setUp()
+        self.releases, self.content = [release("v0.9"), release("v0.10"), release("v0.2"), release("v9.0", draft=True)], b"new"
+        p = mock.patch.object(rr_update, "get", lambda url, timeout=0: io.BytesIO(
+            json.dumps(self.releases).encode() if url == rr_update.RELEASES else self.content))
+        p.start()
+        self.addCleanup(p.stop)
+        self.app.update = rr_update.Update("0.9", ".deb")
+
+    def test_which_is_newer(self):
+        """Also releases marked as test version count, and 0.10 comes after 0.9."""
+        for version, newer in (("0.9", "0.10"), ("0.10", None), ("0.11-test.3", None), ("0.10-test.3", "0.10")):
+            found = rr_update.Update(version, ".exe").check()
+            self.assertEqual(found and found["version"], newer, version)
+        self.assertTrue(rr_update.Update("0.9", ".exe").check()["name"].endswith(".exe"))
+
+    def test_only_our_own_files_with_a_checksum(self):
+        self.releases = [release("v0.10"), release("v0.11")]
+        self.releases[0]["assets"][1]["browser_download_url"] = "https://example.org/rigready_0.10_all.deb"
+        del self.releases[1]["assets"][1]["digest"]
+        self.assertIsNone(self.app.update.check())
+
+    def test_not_for_source_code(self):
+        self.assertEqual(rr_update.kind(), "")
+        self.app.update = rr_update.Update("0.9")
+        self.assertNotIn("Controleren op updates", self.page("/about"))
+
+    def test_popup_later_and_bar(self):
+        self.assertNotIn("<dialog", self.page())
+        self.do("check")
+        self.assertIn("<dialog", self.page())
+        self.assertIn("<dialog", json.loads(self.page("/ping.json"))["update"])
+        self.assertNotIn("<dialog", self.page("/ask"))
+        self.do("later")
+        page = self.page()
+        self.assertNotIn("<dialog", page)
+        self.assertIn("RigReady 0.10 staat klaar", page)
+
+    def test_about_says_up_to_date_or_no_internet(self):
+        self.releases = []
+        self.do("check")
+        self.assertIn("Je hebt de nieuwste versie", self.page("/about"))
+        with mock.patch.object(rr_update, "get", side_effect=OSError("offline")):
+            self.do("check")
+        self.assertIn("Controleren lukte niet", self.page("/about"))
+
+    def update(self, code, pkexec="/usr/bin/pkexec"):
+        self.do("check")
+        ran = []
+
+        def run(cmd, **_):
+            with open(cmd[-1], "rb") as f:
+                ran.append((cmd[:-1], f.read()))
+            return mock.Mock(returncode=code, stdout="", stderr="")
+        with mock.patch.object(rr_update.subprocess, "run", run), mock.patch.object(rr_update.shutil, "which", return_value=pkexec), \
+                mock.patch.object(rr_update.time, "sleep"), mock.patch.object(rr_update.os, "execv") as start:
+            self.do("update")
+            page = self.page()
+        return ran, start.called, page
+
+    def test_install_and_start_again(self):
+        ran, started, _ = self.update(0)
+        self.assertEqual(ran, [(["pkexec", "apt-get", "install", "-y", "--no-remove"], b"new")])
+        self.assertTrue(started)
+
+    def test_password_cancelled_or_impossible(self):
+        _, started, page = self.update(126)
+        self.assertFalse(started)
+        self.assertIn("Er is niets veranderd", page)
+        for code, pkexec in ((127, "/usr/bin/pkexec"), (0, None)):
+            _, started, page = self.update(code, pkexec)
+            self.assertFalse(started)
+            self.assertRegex(page, r"sudo apt install \S+rigready_0\.10_all\.deb")
+
+    def test_wrong_file_is_never_installed(self):
+        self.content = b"something else"
+        ran, started, page = self.update(0)
+        self.assertEqual((ran, started), ([], False))
+        self.assertIn("klopt niet", page)
 
 
 class TestMenus(Site):

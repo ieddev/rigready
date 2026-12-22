@@ -79,6 +79,15 @@ These programs get in each other's way in two places:
 The bottom of the card shows what to enter in each program. If one of the two is open when RigReady looks, that part is already unfolded.
 Only what is unfolded is printed. These settings have not been tested yet.
 
+## Updating
+
+Shortly after starting and then every day, RigReady looks on GitHub for a new version. Nothing about you or your transceiver is sent.
+If there is one, a window offers *Update* and *Later*. After *Later* a bar stays at the top. You can also check yourself under *About*.
+Without internet nothing happens.
+
+- **Windows:** RigReady downloads the installer, closes and starts it.
+- **Linux:** RigReady downloads the `.deb` and Linux asks for your password. If that fails, you see the command to do it yourself.
+
 ## Question or problem
 
 Your message is mailed to the makers through ied.nl. Enter your e-mail address if you want an answer. *See what is sent along* shows

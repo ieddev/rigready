@@ -79,6 +79,15 @@ Deze programma's zitten elkaar op twee plekken in de weg:
 Onderaan de kaart staat per programma wat je invult. Is een van de twee open als RigReady ernaar kijkt, dan staat dat deel al open. Alleen
 wat openstaat, wordt afgedrukt. Deze gegevens zijn nog niet getest.
 
+## Bijwerken
+
+RigReady kijkt kort na het starten en daarna elke dag op GitHub of er een nieuwe versie is. Daarbij gaat niets over jou of je set mee.
+Is er een nieuwe, dan krijg je een venster met *Bijwerken* en *Later*. Na *Later* blijft er een balk bovenaan staan. Zelf kijken kan bij
+*Over*. Zonder internet gebeurt er niets.
+
+- **Windows:** RigReady haalt de installer op, sluit en start die.
+- **Linux:** RigReady haalt het `.deb` op en Linux vraagt om je wachtwoord. Lukt dat niet, dan zie je de opdracht om het zelf te doen.
+
 ## Vraag of probleem
 
 Je bericht gaat via ied.nl per mail naar de makers. Vul je e-mailadres in als je antwoord wilt. *Bekijk wat we meesturen* laat
