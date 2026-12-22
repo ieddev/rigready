@@ -90,8 +90,10 @@ the bottom: MMSSTV then fills in the commands and changes *xx*. Only then enter 
 - **Baud:** the list always ends at 19200, on every version of Windows. Type a higher speed, such as 115200, in the box yourself. MMSSTV remembers it
   and shows it from then on.
   Rather do not lower the speed of the transceiver: WSJT-X, JTDX, AX25Chat and other programs on that computer still use the old speed and will no
-  longer find the transceiver. If you want to use 19200 anyway, set *MENU > SET > Connectors > CI-V > CI-V USB Baud Rate* of the IC-7300 or IC-9700 to
-  Auto. According to Icom the transceiver then follows the speed of the program. Check your other programs afterwards.
+  longer find the transceiver. If you want to use 19200 anyway, set *MENU > SET > Connectors > CI-V > CI-V USB Baud Rate* of the IC-7300 to Auto. According
+  to Icom the transceiver then follows the speed of the program. Check your other programs afterwards.
+- **Which Baud Rate on the transceiver?** For the USB cable *CI-V USB Baud Rate* counts. *CI-V Baud Rate* is for the [REMOTE] jack and *CI-V DATA Baud
+  Rate* (IC-9700) for the [DATA] jack. That the last one does not go above 19200 does not matter for USB.
 - **DTR/RTS: PTT** is on for Icom. Otherwise MMSSTV keeps RTS on all the time, and the transceiver may start transmitting if its menu USB SEND is set
   to RTS. For Yaesu it is off, because the transceiver may need RTS to answer.
 - **VFO polling** is NONE for the FT-991A. MMSSTV misreads the frequency of this transceiver and would show 1.423 MHz instead of 14.230, for example.
