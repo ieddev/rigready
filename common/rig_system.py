@@ -50,13 +50,18 @@ def run(cmd, timeout=10, **kwargs):
 CAT_PROGRAMS = {
     "hamradiodeluxe": "Ham Radio Deluxe", "hrdrigcontrol": "Ham Radio Deluxe",
     "rigctld": "rigctld (Hamlib)", "rigctl": "rigctl (Hamlib)", "ax25chat": "AX25Chat",
-    "flrig": "flrig", "omnirig": "OmniRig", "wsjtx": "WSJT-X", "jtdx": "JTDX", "js8call": "JS8Call",
+    "flrig": "flrig", "omnirig": "OmniRig", "wsjtx": "WSJT-X", "ws": "WS", "jtdx": "JTDX", "js8call": "JS8Call",
     "fldigi": "fldigi", "n1mmlogger.net": "N1MM Logger+", "l4ong": "Log4OM", "log4omcommunicator": "Log4OM",
     "commander": "DXLab Commander", "rms express": "Winlink Express", "vara": "VARA HF", "varafm": "VARA FM",
     "mixw": "MixW", "mixw4": "MixW", "logger32": "Logger32", "swisslog": "Swisslog", "mshv": "MSHV",
     "ft8call": "FT8Call", "sdrconsole": "SDR Console", "hdsdr": "HDSDR", "direwolf": "Direwolf",
     "ucxlog": "UcxLog", "dxlog": "DXLog", "wintelex": "Wintelex", "chirp": "CHIRP", "rt systems": "RT Systems",
 }
+
+def wsjtx_kind(path):
+    """WSJT-X, or its fork WSJT-Z? Both are called wsjtx.exe; only the folder differs (C:\\WSJT\\wsjtz)."""
+    return "WSJT-Z" if re.search(r"wsjt[-_ ]?z", path, re.I) else "WSJT-X"
+
 
 OWN_PIDS = set()          # helper programs started by the caller itself; those do not count as "another program"
 
@@ -92,6 +97,26 @@ def _win_processes():
     return out
 
 
+def _win_process_path(pid):
+    """Full path of a running program, or '' (gone, or no rights)."""
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.OpenProcess.restype = wintypes.HANDLE
+    k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    k32.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+    k32.CloseHandle.argtypes = [wintypes.HANDLE]
+    h = k32.OpenProcess(0x1000, False, pid)                # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return ""
+    try:
+        size = wintypes.DWORD(1024)
+        text = ctypes.create_unicode_buffer(size.value)
+        return text.value if k32.QueryFullProcessImageNameW(h, 0, text, ctypes.byref(size)) else ""
+    finally:
+        k32.CloseHandle(h)
+
+
 def _linux_processes():
     out = []
     for path in glob.glob("/proc/[0-9]*/comm"):
@@ -124,9 +149,35 @@ def running_programs():
     names = []
     for pid, name in (_win_processes() if sys.platform == "win32" else _linux_processes()):
         known = CAT_PROGRAMS.get(name.lower())
+        if known == "WSJT-X" and sys.platform == "win32":
+            known = wsjtx_kind(_win_process_path(pid))
         if known and pid != os.getpid() and pid not in OWN_PIDS and known not in names:
             names.append(known)
     return names
+
+
+def installed_programs():
+    """Windows: the main .exe of every installed program that tells it (the icon in the list of installed apps)."""
+    if sys.platform != "win32":
+        return []
+    import winreg
+    out = []
+    for root in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+        for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
+            try:
+                apps = winreg.OpenKey(root, r"Software\Microsoft\Windows\CurrentVersion\Uninstall", 0, winreg.KEY_READ | view)
+            except OSError:
+                continue
+            with apps:
+                for i in range(winreg.QueryInfoKey(apps)[0]):
+                    try:
+                        with winreg.OpenKey(apps, winreg.EnumKey(apps, i)) as app:
+                            path = str(winreg.QueryValueEx(app, "DisplayIcon")[0]).split(",")[0].strip('" ')
+                    except OSError:                        # this one has no icon
+                        continue
+                    if path.lower().endswith(".exe") and path not in out:
+                        out.append(path)
+    return out
 
 
 def port_busy(port):

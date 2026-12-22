@@ -9,7 +9,7 @@ then shows exactly what to enter in your program. It never changes the menus or 
 
 ![The menus of an FT-991A: one of them must be changed](docs/images/menus.png)
 
-**This is a first test version:** FT8 with WSJT-X, with the Icom IC-7300 and IC-9700 and the Yaesu FT-991 and FT-991A.
+**This is a first test version:** FT8 with WSJT-X, WS or WSJT-Z, with the Icom IC-7300 and IC-9700 and the Yaesu FT-991 and FT-991A.
 Other rigs may be found too, but RigReady cannot check their menus yet. JTDX, Ham Radio Deluxe, packet, CW and phone
 come later.
 

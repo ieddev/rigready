@@ -1,19 +1,26 @@
 """
-program_wsjtx.py - WSJT-X: is it on this computer, and what does the user enter in it?
+program_wsjtx.py - WSJT-X and the two programs made from it, WS and WSJT-Z: which of them are on this computer, and what
+does the user enter in them? The three have the same Settings window, so they share this file.
 
-One file like this per program (JTDX, Ham Radio Deluxe, AX25Chat come later). Field names and choices are written
-exactly as WSJT-X shows them and are therefore never translated.
+One file like this per family of programs (JTDX, Ham Radio Deluxe, AX25Chat come later). Field names and choices are
+written exactly as the program shows them and are therefore never translated.
 """
 
+import glob
 import os
 import shutil
 import sys
 
 import rig_cat as cat
+import rig_system as system
 import rig_usb as usb
 
-NAME = "WSJT-X"
-DOWNLOAD = "https://wsjt.sourceforge.io/wsjtx.html"
+# Key -> name and where to get it. WS was called WSJT-X Improved until version 3.2.
+PROGRAMS = {
+    "wsjtx": {"name": "WSJT-X", "download": "https://wsjt.sourceforge.io/wsjtx.html"},
+    "ws": {"name": "WS", "download": "https://wsjt-x-improved.sourceforge.io/"},
+    "wsjtz": {"name": "WSJT-Z", "download": "https://github.com/sq9fve/wsjt-z/releases"},
+}
 MODE = "PKTUSB"                     # Hamlib's name of the mode for FT8 ...
 MODE_NAMES = {"Icom": "USB-D", "Yaesu": "DATA-USB", "Kenwood": "USB DATA"}      # ... and what the transceiver calls it
 
@@ -22,13 +29,25 @@ RIG_NAMES = {1035: "Yaesu FT-991"}
 
 
 def installed():
-    if sys.platform == "win32":
-        places = [os.path.join(os.environ.get(v, "?"), *rest) for v, *rest in (
-            ("SystemDrive", os.sep, "WSJT", "wsjtx", "bin", "wsjtx.exe"),
-            ("ProgramFiles", "wsjtx", "bin", "wsjtx.exe"),
-            ("LOCALAPPDATA", "WSJT-X"))]                  # its settings: it has been used here
-        return any(os.path.exists(p) for p in places)
-    return bool(shutil.which("wsjtx"))
+    """The keys of PROGRAMS that are on this computer."""
+    if sys.platform != "win32":
+        # WSJT-Z is also called wsjtx on Linux. 'ws' alone could be anything; its companion wsmap could not
+        return {key for key, there in (("wsjtx", shutil.which("wsjtx")), ("ws", shutil.which("ws") and shutil.which("wsmap")))
+                if there}
+    drive = os.environ.get("SystemDrive", "C:") + os.sep
+    paths = [p for p in system.installed_programs() if os.path.isfile(p)]
+    for pattern in ((drive, "WSJT", "*", "bin", "wsjtx.exe"), (os.environ.get("ProgramFiles", "?"), "wsjtx", "bin", "wsjtx.exe"),
+                    (drive, "WS", "bin", "ws.exe"), (drive, "WS", "*", "bin", "ws.exe")):      # C:\\WS\\3.2.1\\bin\\ws.exe
+        paths += glob.glob(os.path.join(*pattern))
+    return {key for key in map(kind, paths) if key}
+
+
+def kind(path):
+    """Which of the three an .exe is, or ''."""
+    name = path.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    if name == "wsjtx.exe":
+        return "wsjtz" if system.wsjtx_kind(path) == "WSJT-Z" else "wsjtx"
+    return "ws" if name == "ws.exe" else ""
 
 
 def settings(rig):

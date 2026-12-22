@@ -10,7 +10,9 @@ look around without a transceiver, choose *RigReady (example without a rig)* in 
 
 ## 1 Goal
 
-In this version: FT8 or FT4 with WSJT-X. The choices marked *later* do not work yet. You see whether WSJT-X is on this computer.
+First choose what you want to do, then with which program. In this version: FT8 or FT4 with WSJT-X, WS (formerly WSJT-X Improved) or
+WSJT-Z. You see which of them are on this computer. The choices marked *later* do not work yet. You can always choose another program:
+click *Goal* at the top. WSJT-X and WSJT-Z keep their settings in the same place, so what you enter in one also counts in the other.
 
 ## 2 Connection
 
@@ -49,7 +51,7 @@ You may skip tests. The card then says what has not been tested yet.
 
 ## 6 Done
 
-The card uses the same words as WSJT-X (*File*, *Settings*). *Copy* copies a value. *Print or save as PDF* keeps the card. Close RigReady before
+The card uses the same words as the program you chose (*File*, *Settings*). Most values are chosen from a list there. *Print or save as PDF* keeps the card. Close RigReady before
 you click *Test CAT* in WSJT-X.
 
 ## Question or problem

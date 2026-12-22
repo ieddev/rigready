@@ -62,6 +62,33 @@ class WindowApi:
         return str(url).startswith("https://") and webbrowser.open(str(url))
 
 
+def centre(window, move=True):
+    """Windows: put the window in the middle of its screen, never larger than that screen. pywebview (6.2) asks for this
+    too late, so Windows picks a place itself; on Linux it does work. Returns the place found: (left, right, top, bottom
+    margin) in pixels."""
+    import ctypes
+    from ctypes import wintypes
+
+    class MonitorInfo(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("all", wintypes.RECT), ("work", wintypes.RECT), ("flags", wintypes.DWORD)]
+    user32 = ctypes.WinDLL("user32")
+    user32.MonitorFromWindow.restype = wintypes.HANDLE
+    user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
+    user32.GetMonitorInfoW.argtypes = [wintypes.HANDLE, ctypes.POINTER(MonitorInfo)]
+    user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, *[ctypes.c_int] * 4, wintypes.UINT]
+    hwnd = window.native.Handle.ToInt64()
+    info, now = MonitorInfo(size=ctypes.sizeof(MonitorInfo)), wintypes.RECT()
+    user32.GetMonitorInfoW(user32.MonitorFromWindow(hwnd, 2), ctypes.byref(info))      # 2 = the nearest screen
+    user32.GetWindowRect(hwnd, ctypes.byref(now))
+    work = info.work                                       # without the taskbar
+    if move:
+        w, h = min(now.right - now.left, work.right - work.left), min(now.bottom - now.top, work.bottom - work.top)
+        user32.SetWindowPos(hwnd, None, (work.left + work.right - w) // 2, (work.top + work.bottom - h) // 2, w, h, 0x14)
+        user32.GetWindowRect(hwnd, ctypes.byref(now))      # 0x14 = keep the order, do not activate
+    return now.left - work.left, work.right - now.right, now.top - work.top, work.bottom - now.bottom
+
+
 def in_window(address, app):
     """Show the window until it is closed. False if this computer cannot show one."""
     try:
@@ -81,6 +108,10 @@ def in_window(address, app):
             if test and not shown:
                 try:                                       # the title, and whether links can reach the real browser
                     line = window.evaluate_js("'ok ' + document.title + ' bridge ' + typeof window.pywebview.api.extern")
+                    if sys.platform == "win32":
+                        left, right, top, bottom = centre(window, move=False)
+                        middle = abs(left - right) < 3 and abs(top - bottom) < 3 and min(left, top) >= 0
+                        line += f" {'centred' if middle else 'NOT CENTRED'} {left, right, top, bottom}"
                 except Exception as error:
                     line = f"FAIL {error!r}"
                 with open(test, "w", encoding="utf-8") as f:
@@ -88,6 +119,8 @@ def in_window(address, app):
                 threading.Timer(1, window.destroy).start()
             shown.append(1)
         window.events.loaded += loaded
+        if sys.platform == "win32":
+            window.events.before_show += lambda: centre(window) and None
         app.window = True
         webview.start()
     except Exception:

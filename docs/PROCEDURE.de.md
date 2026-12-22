@@ -10,8 +10,10 @@ System. Zum Ausprobieren ohne Funkgerät wähle *RigReady (Beispiel ohne Funkger
 
 ## 1 Ziel
 
-In dieser Version: FT8 oder FT4 mit WSJT-X. Was mit *später* markiert ist, funktioniert noch nicht. Du siehst, ob WSJT-X auf diesem
-Computer ist.
+Wähle zuerst, was du machen willst, und dann mit welchem Programm. In dieser Version: FT8 oder FT4 mit WSJT-X, WS (früher WSJT-X
+Improved) oder WSJT-Z. Du siehst, welche davon auf diesem Computer sind. Was mit *später* markiert ist, funktioniert noch nicht. Ein
+anderes Programm kannst du jederzeit wählen: Klicke oben auf *Ziel*. WSJT-X und WSJT-Z speichern ihre Einstellungen am selben Ort;
+was du in einem einträgst, gilt also auch im anderen.
 
 ## 2 Verbindung
 
@@ -50,7 +52,7 @@ Du darfst Tests überspringen. Die Karte sagt dann, was noch nicht getestet ist.
 
 ## 6 Fertig
 
-Die Karte benutzt dieselben Wörter wie WSJT-X (*File*, *Settings*). Mit *Kopieren* übernimmst du einen Wert. Mit *Drucken oder als PDF
+Die Karte benutzt dieselben Wörter wie das gewählte Programm (*File*, *Settings*). Die meisten Werte wählst du dort aus einer Liste. Mit *Drucken oder als PDF
 speichern* bewahrst du die Karte auf. Schließe RigReady, bevor du in WSJT-X auf *Test CAT* klickst.
 
 ## Frage oder Problem

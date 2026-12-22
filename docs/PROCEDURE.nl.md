@@ -10,7 +10,9 @@ Wil je eerst kijken zonder set, kies dan *RigReady (voorbeeld zonder set)* in he
 
 ## 1 Doel
 
-In deze versie: FT8 of FT4 met WSJT-X. De keuzes met *later* erbij werken nog niet. Je ziet of WSJT-X op deze computer staat.
+Kies eerst wat je wilt doen en daarna met welk programma. In deze versie: FT8 of FT4 met WSJT-X, WS (heette eerst WSJT-X Improved) of
+WSJT-Z. Je ziet welke op deze computer staan. De keuzes met *later* erbij werken nog niet. Een ander programma kiezen kan altijd: klik
+bovenaan op *Doel*. WSJT-X en WSJT-Z bewaren hun instellingen op dezelfde plek; wat je in de een invult, geldt dus ook in de ander.
 
 ## 2 Koppeling
 
@@ -49,7 +51,7 @@ Je mag tests overslaan. De kaart zegt dan wat nog niet getest is.
 
 ## 6 Klaar
 
-De kaart gebruikt dezelfde woorden als WSJT-X (*File*, *Settings*). Met *Kopiëren* neem je een waarde over. Met *Afdrukken of bewaren
+De kaart gebruikt dezelfde woorden als het programma dat je koos (*File*, *Settings*). De meeste waarden kies je daar uit een lijst. Met *Afdrukken of bewaren
 als PDF* bewaar je de kaart. Sluit RigReady voordat je in WSJT-X op *Test CAT* klikt.
 
 ## Vraag of probleem

@@ -36,7 +36,7 @@ def attachment(version, lang, wizard):
     lines = [f"RigReady {version} - {time.strftime('%Y-%m-%d %H:%M')}",
              f"System: {platform.system()} {platform.release()} ({platform.machine()}), language {lang}",
              f"Hamlib: {cat.hamlib_version() or 'missing'}",
-             f"Goal: FT8, program WSJT-X, step {wizard.step}" + (f", DEMO {wizard.backend.demo}" if wizard.backend.demo else ""),
+             f"Goal: {wizard.goal or '-'}, program {wizard.program or '-'}, step {wizard.step}" + (f", DEMO {wizard.backend.demo}" if wizard.backend.demo else ""),
              f"Running CAT programs: {', '.join(wizard.programs) or '-'}"]
     if wizard.result:
         lines += ["", "== USB =="]
@@ -66,7 +66,7 @@ def full_text(kind, text, extra):
 
 
 def send(installation, version, lang, kind, text, call="", mail="", extra="", timeout=20):
-    """Returns (sent, detail for the log)."""
+    """Returns (sent, detail for the log, reason the server gave for refusing it or '')."""
     body = {"installatie": installation, "programma": "RigReady", "versie": version,
             "platform": "windows" if sys.platform == "win32" else "linux", "roepnaam": call.strip().upper(),
             "contact": mail, "omschrijving": f"[{KINDS.get(kind, KINDS['problem'])}, taal {lang}]\n{text.strip()}",
@@ -76,8 +76,14 @@ def send(installation, version, lang, kind, text, call="", mail="", extra="", ti
     try:
         with urllib.request.urlopen(request, timeout=timeout) as r:
             answer = json.loads(r.read().decode() or "{}")
-        return bool(isinstance(answer, dict) and answer.get("ok")), str(answer)[:300]
+        return bool(isinstance(answer, dict) and answer.get("ok")), str(answer)[:300], ""
     except urllib.error.HTTPError as error:
-        return False, f"HTTP {error.code}: {error.read()[:300]!r}"
+        data = error.read()[:2000]
+        try:
+            answer = json.loads(data.decode())
+            reason = str(answer.get("fout") or answer.get("message") or "")
+        except (ValueError, AttributeError):
+            reason = ""
+        return False, f"HTTP {error.code}: {data[:300]!r}", f"{reason[:200]} (HTTP {error.code})".strip()
     except (OSError, ValueError) as error:
-        return False, str(error)
+        return False, str(error), ""

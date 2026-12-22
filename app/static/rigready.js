@@ -1,4 +1,4 @@
-// Progress of a running job, copy buttons, print, and links that open outside the RigReady window.
+// Progress of a running job, print, and links that open outside the RigReady window.
 (function () {
   "use strict";
   var body = document.body;
@@ -26,30 +26,7 @@
     }, 0);
   });
 
-  function copy(text) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(function () { old(text); });
-    old(text);
-    return Promise.resolve();
-  }
-  function old(text) {
-    var field = document.createElement("textarea");
-    field.value = text;
-    body.appendChild(field);
-    field.select();
-    document.execCommand("copy");
-    field.remove();
-  }
-
   document.addEventListener("click", function (ev) {
-    var c = ev.target.closest("[data-copy]");
-    if (c) {
-      var was = c.textContent;
-      copy(c.dataset.copy).then(function () {
-        c.textContent = body.dataset.copied;
-        c.classList.add("done");
-        setTimeout(function () { c.textContent = was; c.classList.remove("done"); }, 1400);
-      });
-    }
     if (ev.target.closest("[data-print]")) window.print();
     var link = ev.target.closest("a[data-extern]");
     if (link && window.pywebview && window.pywebview.api) {

@@ -1,6 +1,7 @@
 """The screens: texts in all languages, the whole wizard over HTTP, and above all: when it may and may not transmit."""
 
 import http.client
+import io
 import json
 import os
 import re
@@ -86,7 +87,12 @@ class Site(unittest.TestCase):
             time.sleep(0.01)
         self.assertFalse(self.wizard.busy())
 
+    def choose(self, program="wsjtx"):
+        self.do("goal", goal="FT8")
+        self.do("program", program=program)
+
     def until_test(self):
+        self.choose()
         self.do("go", step="link")
         self.do("go", step="find")
         self.do("search")
@@ -98,7 +104,17 @@ class Site(unittest.TestCase):
 
 class TestWizard(Site):
     def test_whole_round(self):
-        self.assertIn("Wat wil je gaan doen?", self.page())
+        page = self.page()
+        self.assertIn("Wat wil je gaan doen?", page)
+        self.assertNotIn("WSJT-X", page, "the programs come after the goal")
+        self.assertNotIn('"tile on"', page, "nothing is chosen beforehand")
+        self.do("go", step="link")
+        self.assertEqual(self.wizard.step, "goal", "not without a program")
+        self.do("goal", goal="FT8")
+        page = self.page()
+        self.assertIn("WSJT-Z", page)
+        self.assertIn('<button class="primary" disabled>', page)
+        self.do("program", program="wsjtx")
         self.do("go", step="link")
         self.assertIn("We zien geen ander programma", self.page())
         self.do("go", step="find")
@@ -144,8 +160,11 @@ class TestBusy(Site):
     demo = "busy"
 
     def test_busy_then_found(self):
+        self.choose("ws")
         self.do("go", step="link")
-        self.assertIn("Nu open: Ham Radio Deluxe.", self.page())
+        page = self.page()
+        self.assertIn("Nu open: Ham Radio Deluxe.", page)
+        self.assertIn("Alleen WS<", page)
         self.do("go", step="find")
         self.do("search")
         page = self.page()
@@ -228,6 +247,11 @@ class TestMessage(Site):
         self.assertIn("Versturen lukte niet", page)
         self.assertIn("Mijn &lt;set&gt; ontbreekt", page)
         self.assertIn('name="save"', page)
+        self.assertNotIn("Antwoord van de server", page)
+        refused = report.urllib.error.HTTPError("u", 400, "", {}, io.BytesIO(b'{"ok": false, "fout": "programma <onbekend>"}'))
+        with mock.patch.object(report.urllib.request, "urlopen", side_effect=refused):
+            self.do("message", **fields)
+        self.assertIn("Antwoord van de server: programma &lt;onbekend&gt; (HTTP 400)", self.page("/ask?result=1"))
 
     def test_checks(self):
         self.assertEqual([report.check("hoi", ""), report.check("x" * 5000, ""), report.check("goed zo", "a@b"), report.check("goed zo", "")],
@@ -235,6 +259,23 @@ class TestMessage(Site):
 
 
 class TestWsjtx(unittest.TestCase):
+    def test_which_of_the_three(self):
+        for path, key in ((r"C:\WSJT\wsjtx\bin\wsjtx.exe", "wsjtx"), (r"C:\WSJT\wsjtz\bin\wsjtx.exe", "wsjtz"),
+                          (r"C:\WS\3.2.1\bin\ws.exe", "ws"), (r"C:\WS\3.2.1\bin\wsmap.exe", ""), (r"C:\x\news.exe", "")):
+            self.assertEqual(wsjtx.kind(path), key, path)
+
+    def test_running_ones_get_their_own_name(self):
+        system = wsjtx.system
+        paths = {1: r"C:\WSJT\wsjtz\bin\wsjtx.exe", 2: r"C:\WSJT\wsjtx\bin\wsjtx.exe"}
+        with mock.patch.object(system.sys, "platform", "win32"), mock.patch.object(system, "_win_process_path", paths.get), \
+                mock.patch.object(system, "_win_processes", return_value=[(1, "wsjtx"), (2, "wsjtx"), (3, "ws"), (4, "notepad")]):
+            self.assertEqual(system.running_programs(), ["WSJT-Z", "WSJT-X", "WS"])
+
+    @unittest.skipUnless(sys.platform == "win32", "reads the registry of Windows")
+    def test_looks_in_the_real_registry(self):
+        self.assertTrue(wsjtx.system.installed_programs(), "GitHub's Windows has installed programs")
+        self.assertEqual(wsjtx.system._win_process_path(os.getpid()).lower(), sys.executable.lower())
+
     def test_without_handshake(self):
         rig = {"model": 1035, "port": "COM3", "baud": 38400, "handshake": "none", "card": ""}
         tabs = dict(wsjtx.settings(rig))

@@ -19,9 +19,11 @@ class Wizard:
         self.job = {"name": "", "key": "", "values": {}, "part": 0.0}
         self.programs = []
         self.closing = False
+        self.goal = self.program = ""                      # nothing chosen beforehand
         self.reset()
 
     def reset(self):
+        """Another transceiver. The goal and the program stay as they were."""
         self.step, self.furthest = "goal", 0
         self.forget_rig()
 
@@ -38,7 +40,7 @@ class Wizard:
 
     def go(self, step):
         i = STEPS.index(step)
-        if self.busy() or i > self.furthest + 1 or (i > 2 and not self.rig):
+        if self.busy() or i > self.furthest + 1 or (i > 0 and not self.program) or (i > 2 and not self.rig):
             return
         self.step, self.furthest = step, max(i, self.furthest)
         if step == "link":

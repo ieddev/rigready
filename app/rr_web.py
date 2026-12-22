@@ -53,6 +53,7 @@ class App:
         self.settings.setdefault("installation", str(uuid.uuid4()))
         self.t = rr_text.Text(self.settings.get("lang") or rr_text.system_language())
         self.message = {"kind": "problem", "text": "", "call": "", "mail": self.settings.get("mail", ""), "include": True}
+        self.reason = ""                                   # why the server refused the message
         self.sent = None                                   # None, True or the key of an error text
         self.last_seen = time.time()
 
@@ -113,7 +114,7 @@ class App:
         return f"""<!doctype html><html lang="{t.lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{title or "RigReady"}</title>
 <link rel="icon" href="/rigready.svg"><link rel="stylesheet" href="/rigready.css"></head>
-<body{' data-busy="1"' if busy else ""} data-copied="{t("copied")}">
+<body{' data-busy="1"' if busy else ""}>
 <header><a class="brand" href="/"><img src="/rigready.svg" alt="">RigReady</a><div class="tools">
 <a href="/ask">{t("nav.ask")}</a><a href="/about">{t("nav.about")}</a><div class="langs">{langs}</div></div></header>
 {demo}<nav aria-label="RigReady"><ol>{"".join(items)}</ol></nav><main>{body}</main>
@@ -125,24 +126,36 @@ class App:
         step = self.wizard.step
         return self.page(getattr(self, "page_" + step)(), self.t("step." + step) + " · RigReady", step)
 
+    @property
+    def program(self):
+        """Name of the chosen program, as it calls itself."""
+        return wsjtx.PROGRAMS[self.wizard.program]["name"]
+
     def page_goal(self):
-        t = self.t
-        found = wsjtx.installed() or bool(self.wizard.backend.demo)
+        t, w = self.t, self.wizard
         later = t("later")
-        goals = (self.option("FT8 / FT4", t("goal.ft8"), "on") + self.option("Packet", t("goal.packet"), "off", later)
+        ft8 = self.button("goal", f'<b>FT8 / FT4</b><small>{t("goal.ft8")}</small>', "tile" + (" on" if w.goal else ""), goal="FT8")
+        goals = (ft8 + self.option("Packet", t("goal.packet"), "off", later)
                  + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
-        programs = (self.option("WSJT-X", t("goal.installed" if found else "goal.not_installed"), "on")
-                    + self.option("JTDX", "FT8 / FT4", "off", later) + self.option("AX25Chat", "Packet", "off", later))
-        missing = "" if found else self.note("info", f'{t("goal.download")} <a href="{wsjtx.DOWNLOAD}" data-extern '
-                                             f'target="_blank" rel="noopener">{t("goal.download_link")}</a>')
-        return (f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
-                f'<h2>{t("goal.program")}</h2><div class="tiles four">{programs}</div>{missing}' + self.foot("", self.next("link")))
+        body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
+        if w.goal:
+            here = set(wsjtx.PROGRAMS) if w.backend.demo else wsjtx.installed()
+            programs = "".join(self.button(
+                "program", f'<b>{p["name"]}</b><small>{t("goal." + key)}</small>'
+                f'<span class="tag{" good" if key in here else ""}">{t("goal.installed" if key in here else "goal.not_installed")}</span>',
+                "tile" + (" on" if key == w.program else ""), program=key) for key, p in wsjtx.PROGRAMS.items())
+            body += (f'<h2>{t("goal.program")}</h2><p class="sub">{t("goal.program_sub")}</p><div class="tiles four">{programs}'
+                     + self.option("JTDX", "FT8 / FT4", "off", later) + "</div>")
+            if w.program and w.program not in here:
+                body += self.note("info", f'{t("goal.download", program=self.program)} <a href="{wsjtx.PROGRAMS[w.program]["download"]}" '
+                                  f'data-extern target="_blank" rel="noopener">{t("goal.download_link", program=self.program)}</a>')
+        return body + self.foot("", self.next("link") if w.program else f'<button class="primary" disabled>{t("next")}</button>')
 
     def page_link(self):
         t, w = self.t, self.wizard
         later = t("later")
-        tiles = (self.option(t("link.direct"), t("link.direct_sub"), "on", t("link.advice"), "good")
-                 + self.option("Ham Radio Deluxe", t("link.hrd_sub"), "off", later)
+        tiles = (self.option(t("link.direct", program=self.program), t("link.direct_sub", program=self.program), "on", t("link.advice"), "good")
+                 + self.option("Ham Radio Deluxe", t("link.hrd_sub", program=self.program), "off", later)
                  + self.option(t("link.other"), t("link.other_sub"), "off", later))
         note = (self.note("warn", t("link.running", programs=t.names(w.programs))) if w.programs
                 else self.note("good", t("link.free")))
@@ -316,19 +329,18 @@ class App:
         t, w = self.t, self.wizard
         parts = ""
         for tab, fields in wsjtx.settings(w.rig):
-            rows = "".join(f'<tr><td>{e(f)}</td><td><b>{e(v)}</b></td><td><button type="button" class="copy" '
-                           f'data-copy="{e(v)}">{t("copy")}</button></td></tr>' for f, v in fields)
+            rows = "".join(f'<tr><td>{e(f)}</td><td><b>{e(v)}</b></td></tr>' for f, v in fields)
             parts += f'<section><h2>{t("card.tab", tab=tab)}</h2><table class="values">{rows}</table></section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo:
-            parts += self.note("info", t("card.linux_sound", card=w.rig["card"]))
+            parts += self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
         open_ = [t.plain("test." + n) for n, ok in (
             ("control", "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") == "good"),
             ("send", w.tests.get("answer") == "yes")) if not ok]
         notes = self.note("warn", t("card.open_test", what=", ".join(open_).lower() if t.lang != "de" else ", ".join(open_))) if open_ else ""
         if w.menus and any(c["status"] == "change" for c in w.menus["checked"]):
             notes += self.note("warn", t("card.open_menus"))
-        last = "".join(f"<li>{t('card.last' + n)}</li>" for n in "123")
-        return (f'<h1>{t("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, FT8. {t("card.sub")}</p>{notes}'
+        last = "".join(f"<li>{t('card.last' + n, program=self.program)}</li>" for n in "123")
+        return (f'<h1>{t("card.title", program=self.program)}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, FT8. {t("card.sub", program=self.program)}</p>{notes}'
                 f'<div class="sheet">{parts}</div><p class="hint">{t("card.rest")}</p>'
                 f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
                 + self.foot("test", self.button("restart", t("card.restart"), "second"),
@@ -348,7 +360,8 @@ class App:
                              + f'<div class="foot"><a class="quiet" href="/">{t("back")}</a></div>')
         kinds = "".join(f'<label class="tile"><input type="radio" name="kind" value="{k}"{" checked" if m["kind"] == k else ""}>'
                         f'<b>{t("ask." + k)}</b><small>{t("ask." + k + "_sub")}</small></label>' for k in report.KINDS)
-        error = self.note("bad", t(self.sent), "alert") if self.sent else ""
+        why = f'<br>{t("ask.reason", reason=self.reason)}' if self.sent == "ask.failed" and self.reason else ""
+        error = self.note("bad", t(self.sent) + why, "alert") if self.sent else ""
         save = f'<button class="second" name="save" value="1">{t("ask.save")}</button>' if self.sent == "ask.failed" else ""
         body = (f'<div class="tiles three">{kinds}</div>'
                 f'<label class="field"><span>{t("ask.text")}</span><textarea name="text" rows="5" required maxlength="3900">{e(m["text"])}</textarea></label>'
@@ -374,6 +387,10 @@ class App:
         w, action = self.wizard, form.get("action", "")
         if action == "go" and form.get("step") in STEPS:
             w.go(form["step"])
+        elif action == "goal" and form.get("goal") == "FT8" and not w.busy():
+            w.goal = "FT8"
+        elif action == "program" and form.get("program") in wsjtx.PROGRAMS and w.goal and not w.busy():
+            w.program = form["program"]
         elif action == "lang" and form.get("lang") in rr_text.LANGUAGES:
             self.t = rr_text.Text(form["lang"])
             self.save(lang=form["lang"])
@@ -406,7 +423,7 @@ class App:
             return "rigready.txt", report.full_text(m["kind"], m["text"], extra)
         self.sent = report.check(m["text"], m["mail"]) or None
         if not self.sent:
-            ok, detail = report.send(self.settings["installation"], self.version, self.t.lang, m["kind"], m["text"],
+            ok, detail, self.reason = report.send(self.settings["installation"], self.version, self.t.lang, m["kind"], m["text"],
                                      m["call"], m["mail"], extra)
             print(f"message sent: {ok} {detail}", flush=True)
             self.sent = True if ok else "ask.failed"
