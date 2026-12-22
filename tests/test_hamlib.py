@@ -1,0 +1,82 @@
+"""Finding, reading menus and keying simulated transceivers, through the real rigctl (sudo apt install libhamlib-utils)."""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "common"))
+
+import rig_cat as cat  # noqa: E402
+import rig_menus as menus  # noqa: E402
+
+
+@unittest.skipUnless(shutil.which("rigctl") and sys.platform != "win32", "rigctl (Hamlib) is not installed")
+class TestWithHamlib(unittest.TestCase):
+    def setUp(self):
+        # A pty has no RTS and DTR lines
+        for patch in (mock.patch.object(cat, "_conf", lambda m, h="", t=500: f"timeout={t},retry=0,serial_handshake=None"),
+                      mock.patch.object(cat.system, "port_busy", lambda p: None)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def start(self, kind):
+        log = tempfile.TemporaryFile("w+")
+        p = subprocess.Popen([sys.executable, os.path.join(HERE, "fake_rig.py"), kind], stdout=subprocess.PIPE,
+                             stderr=log, text=True)
+        self.addCleanup(lambda: (p.kill(), p.wait(), p.stdout.close(), log.close()))
+        self.fake, self.log = p, log
+        return p.stdout.readline().strip()
+
+    def lines(self):
+        self.log.seek(0)
+        return self.log.read().splitlines()
+
+    def full_round(self, kind, model, name, port_kind, baud, changes):
+        port = self.start(kind)
+        with mock.patch.object(cat.usb, "name", lambda p: "usb-Silicon_Labs_CP2105_X-if00-port0" if port_kind == "yaesu"
+                               else "usb-Silicon_Labs_CP2102_" + name.split()[1]):
+            attempts = []
+            found, events = cat.search([(port, port_kind)], attempts=attempts)
+        self.assertEqual(events, [])
+        self.assertEqual((found[0]["model"], found[0]["name"], found[0]["hz"], found[0]["baud"]),
+                         (model, name, 14074000, baud), attempts)
+        rig = found[0]
+        self.assertEqual(cat.status(rig), {"hz": 14074000, "mode": "PKTUSB"})
+        result = menus.check(rig)
+        self.assertEqual(result["error"], "", result)
+        self.assertEqual([c["name"] for c in result["checked"] if c["status"] == "change"], changes)
+        self.assertNotIn("unknown", [c["status"] for c in result["checked"]])
+        self.assertNotIn("PTT 1", self.lines(), "searching and reading menus must never transmit")
+        k = cat.key(rig, 1)
+        self.assertEqual((k["ok"], k["off"]), (True, True), k)
+        ptt = [x for x in self.lines() if x.startswith("PTT")]
+        self.assertEqual((ptt[0], ptt[-1]), ("PTT 1", "PTT 0"))
+        self.assertIsNone(self.fake.poll(), "the simulated transceiver stops when a menu is written")
+
+    def test_ft991a(self):
+        self.full_round("ft991a", 1035, "Yaesu FT-991A", "yaesu", 4800, ["070 DATA IN SELECT"])
+
+    def test_ic7300(self):
+        self.full_round("ic7300", 3073, "Icom IC-7300", "icom", 115200, [])
+
+    def test_ic9700_with_echo(self):
+        self.full_round("ic9700", 3081, "Icom IC-9700", "icom", 115200, ["USB SEND", "CI-V USB Port"])
+
+    def test_transceiver_gone(self):
+        port = self.start("ic7300")
+        self.fake.kill()
+        self.fake.wait()
+        rig = {"model": 3073, "port": port, "baud": 115200, "handshake": ""}
+        self.assertEqual(cat.status(rig)["error"], "no_answer")
+        self.assertEqual(menus.check(rig)["error"], "no_answer")
+        k = cat.key(rig, 1)
+        self.assertEqual((k["ok"], k["off"]), (False, False))
+
+
+if __name__ == "__main__":
+    unittest.main()

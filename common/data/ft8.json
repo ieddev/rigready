@@ -1,0 +1,264 @@
+{
+ "format": 1,
+ "application": "FT8",
+ "about": "Menu settings per transceiver for FT8 and other digital modes in DATA-USB. See docs/MENUS.md. verified: the value read via CAT was compared with a real transceiver; otherwise it comes from the manual.",
+ "transceivers": [
+  {
+   "hamlib_model": 3073,
+   "name": "Icom IC-7300",
+   "tested_by": "PD3PAM",
+   "checks": [
+    {
+     "command": "1A050067",
+     "name": "DATA MOD",
+     "path": "MENU > SET > Connectors > MOD Input",
+     "values": {
+      "0": "MIC",
+      "1": "ACC",
+      "2": "MIC,ACC",
+      "3": "USB"
+     },
+     "good": [
+      3
+     ],
+     "verified": true,
+     "why": {
+      "nl": "Anders komt het geluid van de computer niet bij de set.",
+      "en": "Otherwise the sound from the computer does not reach the transceiver.",
+      "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an."
+     }
+    },
+    {
+     "command": "1A050078",
+     "name": "USB SEND",
+     "path": "MENU > SET > Connectors",
+     "values": {
+      "0": "OFF",
+      "1": "DTR",
+      "2": "RTS"
+     },
+     "good": [
+      0
+     ],
+     "verified": true,
+     "why": {
+      "nl": "WSJT-X laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
+      "en": "WSJT-X makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
+      "de": "WSJT-X schaltet das Funkgerät über CAT auf Senden. Mit einer anderen Einstellung kann es senden, sobald ein Programm den COM-Port öffnet."
+     }
+    },
+    {
+     "command": "1A050065",
+     "name": "USB MOD Level",
+     "path": "MENU > SET > Connectors > MOD Input",
+     "range": [
+      20,
+      80
+     ],
+     "verified": true,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat. Begin rond 50% en regel daarna af op de ALC.",
+      "en": "How loud the sound from the computer enters the transceiver. Start around 50% and then adjust using the ALC meter.",
+      "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit etwa 50% beginnen und danach nach der ALC-Anzeige einstellen."
+     }
+    },
+    {
+     "command": "1A050060",
+     "name": "USB AF Output Level",
+     "path": "MENU > SET > Connectors > ACC/USB AF Output Level",
+     "verified": true,
+     "why": {
+      "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+      "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+      "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+     }
+    },
+    {
+     "command": "1A050074",
+     "name": "CI-V USB Port",
+     "path": "MENU > SET > Connectors > CI-V",
+     "values": {
+      "0": "Link to [REMOTE]",
+      "1": "Unlink from [REMOTE]"
+     },
+     "good": [
+      1
+     ],
+     "verified": true,
+     "why": {
+      "nl": "Dan heeft de besturing via USB een eigen verbinding, los van de REMOTE-bus.",
+      "en": "Then control via USB has its own connection, separate from the REMOTE jack.",
+      "de": "Dann hat die Steuerung über USB eine eigene Verbindung, getrennt von der REMOTE-Buchse."
+     }
+    }
+   ]
+  },
+  {
+   "hamlib_model": 3081,
+   "name": "Icom IC-9700",
+   "tested_by": "PD3PAM",
+   "checks": [
+    {
+     "command": "1A050116",
+     "name": "DATA MOD",
+     "path": "MENU > SET > Connectors > MOD Input",
+     "values": {
+      "0": "MIC",
+      "1": "ACC",
+      "2": "MIC,ACC",
+      "3": "USB",
+      "4": "MIC,USB",
+      "5": "LAN"
+     },
+     "good": [
+      3
+     ],
+     "verified": true,
+     "why": {
+      "nl": "Anders komt het geluid van de computer niet bij de set.",
+      "en": "Otherwise the sound from the computer does not reach the transceiver.",
+      "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an."
+     }
+    },
+    {
+     "command": "1A050120",
+     "name": "USB SEND",
+     "path": "MENU > SET > Connectors > USB SEND/Keying",
+     "values": {
+      "0": "OFF",
+      "1": "USB(A) DTR",
+      "2": "USB(A) RTS",
+      "3": "USB(B) DTR",
+      "4": "USB(B) RTS"
+     },
+     "good": [
+      0
+     ],
+     "verified": true,
+     "why": {
+      "nl": "WSJT-X laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
+      "en": "WSJT-X makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
+      "de": "WSJT-X schaltet das Funkgerät über CAT auf Senden. Mit einer anderen Einstellung kann es senden, sobald ein Programm den COM-Port öffnet."
+     }
+    },
+    {
+     "command": "1A050113",
+     "name": "USB MOD Level",
+     "path": "MENU > SET > Connectors > MOD Input",
+     "range": [
+      20,
+      80
+     ],
+     "verified": true,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat. Begin rond 50% en regel daarna af op de ALC.",
+      "en": "How loud the sound from the computer enters the transceiver. Start around 50% and then adjust using the ALC meter.",
+      "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit etwa 50% beginnen und danach nach der ALC-Anzeige einstellen."
+     }
+    },
+    {
+     "command": "1A050106",
+     "name": "AF Output Level",
+     "path": "MENU > SET > Connectors > USB AF/IF Output",
+     "verified": true,
+     "why": {
+      "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+      "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+      "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+     }
+    },
+    {
+     "command": "1A050129",
+     "name": "CI-V USB Port",
+     "path": "MENU > SET > Connectors > CI-V",
+     "values": {
+      "0": "Link to [REMOTE]",
+      "1": "Unlink from [REMOTE]"
+     },
+     "good": [
+      1
+     ],
+     "verified": true,
+     "why": {
+      "nl": "Dan heeft de besturing via USB een eigen verbinding, los van de REMOTE-bus.",
+      "en": "Then control via USB has its own connection, separate from the REMOTE jack.",
+      "de": "Dann hat die Steuerung über USB eine eigene Verbindung, getrennt von der REMOTE-Buchse."
+     }
+    }
+   ]
+  },
+  {
+   "hamlib_model": 1035,
+   "name": "Yaesu FT-991 / FT-991A",
+   "tested_by": "PD3F, PA7HS",
+   "checks": [
+    {
+     "command": "EX062",
+     "name": "062 DATA MODE",
+     "values": {
+      "0": "PSK",
+      "1": "OTHERS"
+     },
+     "good": [
+      1
+     ],
+     "verified": false,
+     "why": {
+      "nl": "Voor digitale modes zoals FT8.",
+      "en": "For digital modes such as FT8.",
+      "de": "Für digitale Betriebsarten wie FT8."
+     }
+    },
+    {
+     "command": "EX070",
+     "name": "070 DATA IN SELECT",
+     "values": {
+      "0": "MIC",
+      "1": "REAR"
+     },
+     "good": [
+      1
+     ],
+     "verified": false,
+     "why": {
+      "nl": "Anders zendt de set het geluid van de microfoon uit.",
+      "en": "Otherwise the transceiver transmits the sound of the microphone.",
+      "de": "Sonst sendet das Funkgerät den Ton des Mikrofons."
+     }
+    },
+    {
+     "command": "EX072",
+     "name": "072 DATA PORT SELECT",
+     "values": {
+      "0": "DATA",
+      "1": "USB"
+     },
+     "good": [
+      1
+     ],
+     "verified": true,
+     "why": {
+      "nl": "Dan gaat het geluid via de USB-kabel.",
+      "en": "Then the sound goes through the USB cable.",
+      "de": "Dann geht der Ton über das USB-Kabel."
+     }
+    },
+    {
+     "command": "EX073",
+     "name": "073 DATA OUT LEVEL",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard de ontvangst naar de computer gaat; 50 is een goed begin. De ontvangsttest zegt of het goed staat.",
+      "en": "How loud the received sound goes to the computer; 50 is a good start. The receive test tells whether it is right.",
+      "de": "Wie laut der Empfang zum Computer geht; 50 ist ein guter Anfang. Der Empfangstest zeigt, ob es passt."
+     }
+    }
+   ],
+   "note": {
+    "nl": "Hamlib, dat ook in WSJT-X zit, zet bij deze set zelf menu 032 CAT TOT op 100 ms. Dat is goed zo.",
+    "en": "Hamlib, which is also inside WSJT-X, sets menu 032 CAT TOT of this transceiver to 100 ms by itself. That is fine.",
+    "de": "Hamlib, das auch in WSJT-X steckt, stellt bei diesem Gerät das Menü 032 CAT TOT selbst auf 100 ms. Das ist in Ordnung."
+   }
+  }
+ ]
+}

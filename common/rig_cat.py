@@ -1,0 +1,311 @@
+"""
+rig_cat.py - find a transceiver via CAT with Hamlib (rigctl), read its frequency and mode, and key it for a short test.
+
+  search()     tries known models and speeds on the USB ports (see rig_usb.py for recognising the USB devices)
+  status()     frequency and mode of the transceiver that was found
+  key()        transmit for a few seconds; rigctl itself switches PTT off again, even if the caller stops
+
+Every call starts rigctl once and closes the port again, so that WSJT-X or another program can use it afterwards.
+Nothing here changes frequency, mode or menus. No texts for the user, only codes. Standard Python only.
+"""
+
+import re
+import subprocess
+import time
+
+import rig_system as system
+import rig_usb as usb
+
+RIGCTL = system.program("rigctl")
+SEARCH_SECONDS = 90
+
+# (Hamlib number, brand, model, speeds to try)
+MODELS = [
+    (3081, "Icom", "IC-9700", [115200, 19200, 9600]),
+    (3073, "Icom", "IC-7300", [115200, 19200, 9600]),
+    (3085, "Icom", "IC-705", [115200, 19200, 9600]),
+    (3070, "Icom", "IC-7100", [19200, 115200, 9600]),
+    (3068, "Icom", "IC-9100", [19200, 115200, 9600]),
+    (3044, "Icom", "IC-910", [19200, 9600]),
+    (3071, "Icom", "ID-5100", [19200, 9600]),
+    (1035, "Yaesu", "FT-991", [4800, 38400, 9600, 19200]),             # menu 031 CAT RATE, default 4800
+    (1037, "Yaesu", "FTDX3000", [4800, 38400, 9600, 19200]),           # menu 038 CAT RATE; 037 CAT SELECT = USB
+    (1051, "Yaesu", "FTX-1", [38400]),                                 # CAT-1 RATE, default 38400; Hamlib 4.7+
+    (1041, "Yaesu", "FT-818", [38400, 9600, 4800]),
+    (1020, "Yaesu", "FT-817", [38400, 9600, 4800]),
+    (1022, "Yaesu", "FT-857", [38400, 9600, 4800]),
+    (1043, "Yaesu", "FT-897D", [38400, 9600, 4800]),
+    (1023, "Yaesu", "FT-897", [38400, 9600, 4800]),
+    (1001, "Yaesu", "FT-847", [57600, 9600, 4800]),
+    (2014, "Kenwood", "TS-2000", [57600, 9600, 38400]),
+    (2034, "Kenwood", "TM-D710", [57600, 9600]),
+    (2035, "Kenwood", "TM-V71", [57600, 9600]),
+    (2042, "Kenwood", "TH-D74", [9600, 57600]),
+    (2007, "Kenwood", "TS-790", [4800, 9600]),
+]
+MODEL_NAME = {m: f"{brand} {model}" for m, brand, model, _ in MODELS}
+SPEEDS = {m: speeds for m, _, _, speeds in MODELS}
+
+# Models for which Hamlib uses the RTS/CTS handshake. There Hamlib refuses rts_state=OFF ("cannot set RTS with
+# hardware handshake"), and an FT-991 for example was never found. So leave RTS alone for these.
+HANDSHAKE_HW = {1035, 1037, 2014, 2034, 2007}      # FT-991/991A, FTDX3000, TS-2000, TM-D710, TS-790
+# If that handshake does not work (the transceiver does not set CTS, for instance by menu CAT RTS or the driver), try
+# once more without handshake and with RTS on. If that works, other programs need the same setting: handshake 'none'.
+CONF_NO_HANDSHAKE = "serial_handshake=None,rts_state=ON"
+# Yaesu with the 'newcat' protocol (FA; ID; ...): the answer to ID; tells which model it really is.
+YAESU_ID = {"0570": (1035, "Yaesu FT-991"), "0670": (1035, "Yaesu FT-991A"), "0462": (1037, "Yaesu FTDX3000"),
+            "0840": (1051, "Yaesu FTX-1")}
+YAESU_NEWCAT = {1035, 1037, 1051}
+# Models that only exist in a new Hamlib, with an older one that speaks (nearly) the same CAT protocol.
+SUBSTITUTE = {1051: 1035}
+ICOM_ADDRESS = {3081: 0xA2, 3073: 0x94, 3085: 0xA4, 3070: 0x88, 3068: 0x7C, 3044: 0x60, 3071: 0x8C}   # default CI-V
+
+# Amateur bands (Hz), the widest limits of the three ITU regions. Outside these RigReady never keys a transceiver.
+BANDS = [(1800000, 2000000), (3500000, 4000000), (5250000, 5450000), (7000000, 7300000), (10100000, 10150000),
+         (14000000, 14350000), (18068000, 18168000), (21000000, 21450000), (24890000, 24990000), (28000000, 29700000),
+         (50000000, 54000000), (70000000, 70500000), (144000000, 148000000), (420000000, 450000000),
+         (1240000000, 1300000000)]
+
+
+def in_band(hz):
+    return any(low <= (hz or 0) <= high for low, high in BANDS)
+
+
+# ---------------------------------------------------------------------------
+# Hamlib
+# ---------------------------------------------------------------------------
+
+_HAMLIB = {}
+
+
+def hamlib_version():
+    """'4.5.5' from rigctl --version; '' if Hamlib is missing."""
+    if "version" not in _HAMLIB:
+        try:
+            m = re.search(r"Hamlib\s+(\d+(?:\.\d+){0,2})", system.run([RIGCTL, "--version"]).stdout or "")
+            _HAMLIB["version"] = m.group(1) if m else ""
+        except (OSError, subprocess.SubprocessError):
+            return ""
+    return _HAMLIB["version"]
+
+
+def hamlib_knows(model):
+    """Does the installed Hamlib know this model? If in doubt (rigctl -l gave nothing): yes."""
+    if "models" not in _HAMLIB:
+        try:
+            out = system.run([RIGCTL, "-l"]).stdout or ""
+            _HAMLIB["models"] = {int(m) for m in re.findall(r"^\s*(\d{1,6})\s", out, re.M)}
+        except (OSError, subprocess.SubprocessError):
+            return True
+    return not _HAMLIB["models"] or int(model) in _HAMLIB["models"]
+
+
+def hamlib_model(model):
+    """The model rigctl really gets: model itself, or its SUBSTITUTE if this Hamlib does not know it."""
+    return SUBSTITUTE[model] if model in SUBSTITUTE and not hamlib_knows(model) else model
+
+
+def _conf(model, handshake="", timeout=500):
+    base = f"timeout={timeout},retry=0,"
+    if handshake == "none":
+        return base + CONF_NO_HANDSHAKE + ",dtr_state=OFF"
+    return base + ("dtr_state=OFF" if model in HANDSHAKE_HW else "rts_state=OFF,dtr_state=OFF")
+
+
+def rigctl_cmd(rig, *commands, timeout=500):
+    """The rigctl command line for a rig {model, port, baud, handshake} plus rigctl commands."""
+    port = rig["port"]
+    if re.fullmatch(r"COM\d{2,}", port):                  # Windows: COM10 and up need the \\.\ prefix
+        port = "\\\\.\\" + port
+    return [RIGCTL, "-m", str(hamlib_model(rig["model"])), "-r", port, "-s", str(rig["baud"]),
+            "-C", _conf(rig["model"], rig.get("handshake", ""), timeout), *commands]
+
+
+def last_line(text):
+    """The last sensible line of what rigctl reports, e.g. 'rig_open: error = Communication timed out'."""
+    lines = [x.strip() for x in (text or "").splitlines() if x.strip()]
+    return lines[-1][:200] if lines else ""
+
+
+# ---------------------------------------------------------------------------
+# Searching
+# ---------------------------------------------------------------------------
+
+def candidates(port_name, kind=""):
+    """Models to try on a USB port, based on its name and (if known) the kind of connection."""
+    n = port_name.lower()
+    if kind in ("digirig", "ptt", "other") or ("cp2105" in n and "if01" in n):
+        return []          # DigiRig: PTT only. CP2105 port B: the PTT port (RTS = transmit), never open. Other: no radio.
+    for m, _, model, _ in MODELS:
+        if model.lower() in n or model.lower().replace("-", "") in n:
+            return [m]
+    if "cp2105" in n:            # FT-991A / FTDX3000 / FTX-1 (Enhanced COM) or a Yaesu SCU-17 (FT-817/818/857/897)
+        # An FTDX3000 or FTX-1 also answers to the FT-991 model and is then recognised by its ID.
+        return [1035] + ([1051] if hamlib_knows(1051) else []) + [1041, 1020, 1022, 1023]
+    if "silicon_labs" in n or "cp210" in n:               # Icom with built-in USB
+        return [3081, 3073, 3085, 3070, 3068, 3044]
+    return [m for m, *_ in MODELS]
+
+
+def probe(model, port, baud, handshake="", timeout=4):
+    """One attempt. Returns {model, port, baud, handshake, hz, name, result, detail}: hz None = not found.
+    result: 'found', 'no_answer', 'error', 'bad_answer' or 'no_hamlib'; detail: what rigctl said (for the log)."""
+    out = {"model": model, "port": port, "baud": baud, "handshake": handshake, "hz": None,
+           "name": MODEL_NAME.get(model, str(model)), "result": "", "detail": ""}
+    cmd = rigctl_cmd(out, "f", *(["_"] if model in YAESU_NEWCAT else []))   # _ : newcat answers with ID0670
+    try:
+        r = system.run(cmd, timeout=timeout, errors="replace")
+    except OSError as error:
+        return dict(out, result="no_hamlib", detail=f"{RIGCTL}: {error}")
+    except subprocess.TimeoutExpired:
+        return dict(out, result="no_answer", detail=f"timeout {timeout} s")
+    if r.returncode != 0:
+        return dict(out, result="error", detail=last_line(r.stderr) or last_line(r.stdout))
+    lines = r.stdout.strip().splitlines()
+    try:
+        hz = int(float(lines[0]))
+    except (ValueError, IndexError):
+        return dict(out, result="bad_answer", detail=last_line(r.stdout))
+    if not 1000000 <= hz <= 10000000000:
+        return dict(out, result="bad_answer", detail=f"{hz} Hz")
+    out.update(hz=hz, result="found")
+    m = re.search(r"ID(\d{4})", " ".join(lines[1:]))
+    if m and model in YAESU_NEWCAT:
+        out["detail"] = "ID" + m.group(1)
+        real, name = YAESU_ID.get(m.group(1), (model, out["name"]))
+        if handshake and hamlib_model(real) not in HANDSHAKE_HW:
+            out["handshake"] = ""                         # e.g. FTX-1: Hamlib opens that one without handshake anyway
+        out.update(model=real, name=name)
+    return out
+
+
+def _same_rig(port1, port2):
+    """Two ports of the same transceiver (port A and B of an IC-9700 or IC-705), judged by their name."""
+    def core(p):
+        return re.sub(r"(_[AB])?-if0\d.*$", "", usb.name(p))
+    return port1 != port2 and core(port1) == core(port2) and "-if0" in usb.name(port1)
+
+
+def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_seconds=SEARCH_SECONDS):
+    """Look for transceivers on ports [(port, kind)]. Returns (found, events).
+
+    found:     [result of probe()], at most one per port
+    events:    [{"code": "port_busy", "port", "programs"} or {"code": "time_up"} or {"code": "no_hamlib"}]
+    loose:     ports without a sound card and without a recognised transceiver: tried last, and skipped if a
+               transceiver was found already
+    preferred: function(usb id) -> [(model, baud, handshake)] to try first (settings that worked for other users)
+    attempts:  list that receives every attempt, for the log
+    progress:  function(port, model name, baud), called before each attempt"""
+    found, events, begin = [], [], time.time()
+    attempts = [] if attempts is None else attempts
+    loose = set(loose)
+
+    def skip(port, why, **more):
+        attempts.append({"port": port, "model": 0, "baud": 0, "hz": None, "result": why, "detail": "", "seconds": 0,
+                         **more})
+
+    for port, kind in sorted(ports, key=lambda x: x[0] in loose):
+        if kind == "icom" and any(_same_rig(port, f["port"]) for f in found):
+            continue           # IC-705/IC-9700: CAT found on port A already
+        if port in loose and found:
+            skip(port, "skipped_loose")
+            continue
+        models = candidates(usb.name(port), kind)
+        if not models:
+            skip(port, "skipped_no_cat", detail=kind)
+            continue
+        busy = system.port_busy(port)
+        if busy is not None:
+            skip(port, "busy", detail=", ".join(busy))
+            events.append({"code": "port_busy", "port": port, "programs": busy})
+            continue
+        # First as usual; models with RTS/CTS handshake then once more without. The latter only on a port that is
+        # recognised as Yaesu/Icom: on an unknown serial device it only costs time.
+        known = kind in ("yaesu", "icom") or len(models) == 1
+        rounds = [(m, b, h) for m in models for h in (("", "none") if m in HANDSHAKE_HW and known else ("",))
+                  for b in SPEEDS[m]]
+        first = [x for x in (preferred(usb.usb_id(port)) if preferred else []) if x[0] in MODEL_NAME]
+        for model, baud, handshake in first + [x for x in rounds if x not in first]:
+            if time.time() - begin > max_seconds:
+                events.append({"code": "time_up"})
+                return found, events
+            if progress:
+                progress(port, MODEL_NAME[model], baud)
+            t = time.time()
+            result = probe(model, port, baud, handshake)
+            attempts.append(dict(result, seconds=round(time.time() - t, 1)))
+            if result["result"] == "no_hamlib":
+                events.append({"code": "no_hamlib"})
+                return found, events
+            if result["hz"]:
+                found.append(result)
+                break
+            if re.search(r"denied|permission|busy", result["detail"], re.I):
+                busy = system.port_busy(port)             # opened by another program while searching
+                if busy is not None:
+                    events.append({"code": "port_busy", "port": port, "programs": busy})
+                    break
+                if re.search(r"permission", result["detail"], re.I) and not usb.WINDOWS:
+                    events.append({"code": "no_permission", "port": port})     # Linux: not in the group dialout
+                    break
+    return found, events
+
+
+def find(preferred=None, attempts=None, progress=None):
+    """Everything at once: look at USB, search via CAT and combine. Returns {rigs, groups, events}.
+    A rig: the result of probe() plus {card, guessed, kind}. groups: the USB groups, also those without CAT answer."""
+    groups = usb.inventory()
+    ports = [p for g in groups for p in g["ports"]]
+    loose = [p for g in groups if g["kind"] == "serial" and not g["card"] for p, _ in g["ports"]]
+    found, events = search(ports, loose, preferred, attempts, progress)
+    rigs = []
+    for f in found:
+        g = next(g for g in groups if f["port"] in [p for p, _ in g["ports"]])
+        rigs.append(dict(f, card=g["card"], guessed=g["guessed"], kind=g["kind"]))
+    return {"rigs": rigs, "groups": groups, "events": events}
+
+
+# ---------------------------------------------------------------------------
+# Status and keying
+# ---------------------------------------------------------------------------
+
+def status(rig):
+    """{hz, mode} of the transceiver, or {error: code, detail}. Error: 'port_busy' (with programs) or 'no_answer'."""
+    busy = system.port_busy(rig["port"])
+    if busy is not None:
+        return {"error": "port_busy", "programs": busy, "detail": ""}
+    try:
+        r = system.run(rigctl_cmd(rig, "f", "m"), timeout=6, errors="replace")
+        lines = r.stdout.split()
+        if r.returncode == 0:
+            return {"hz": int(float(lines[0])), "mode": lines[1]}
+        return {"error": "no_answer", "detail": last_line(r.stderr)}
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError) as error:
+        return {"error": "no_answer", "detail": str(error)}
+
+
+def key(rig, seconds=2):
+    """Transmit for a few seconds. Returns {ok, off, detail}: ok = the transceiver accepted the command,
+    off = we know for sure that it stopped transmitting.
+
+    All commands go to rigctl at once, including the pause and PTT off. So it also stops transmitting if the caller
+    crashes or is closed halfway. If it is not certain that PTT is off, it is switched off again, up to three times.
+    The pause before the last t is needed: Hamlib remembers PTT for half a second and would repeat its own command."""
+    ok, off, detail = False, False, ""
+    try:
+        r = system.run(rigctl_cmd(rig, "T", "1", "pause", str(int(seconds)), "t", "T", "0", "pause", "1", "t"),
+                       timeout=seconds + 11, errors="replace")
+        ptt = re.findall(r"^[01]$", r.stdout, re.M)         # rigctl gives exit code 0 even if a command failed
+        ok, off = ptt[:1] == ["1"], len(ptt) == 2 and ptt[1] == "0"
+        detail = last_line(r.stderr)
+    except (OSError, subprocess.SubprocessError) as error:
+        detail = str(error)
+    for _ in range(3):
+        if off:
+            break
+        try:
+            r = system.run(rigctl_cmd(rig, "T", "0", "pause", "1", "t"), timeout=7, errors="replace")
+            off = re.findall(r"^[01]$", r.stdout, re.M) == ["0"]
+        except (OSError, subprocess.SubprocessError) as error:
+            detail = detail or str(error)
+    return {"ok": ok, "off": off, "detail": detail}

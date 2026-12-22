@@ -1,0 +1,155 @@
+"""Searching, reading menus and sound, without Hamlib and without a sound card."""
+
+import array
+import math
+import os
+import sys
+import unittest
+from unittest import mock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "common"))
+
+import rig_audio as audio  # noqa: E402
+import rig_cat as cat  # noqa: E402
+import rig_menus as menus  # noqa: E402
+
+YAESU = "usb-Silicon_Labs_CP2105_X-if00-port0"
+
+
+class Result:
+    def __init__(self, stdout="", returncode=0, stderr=""):
+        self.stdout, self.returncode, self.stderr = stdout, returncode, stderr
+
+
+class TestSearch(unittest.TestCase):
+    def setUp(self):
+        for p in (mock.patch.object(cat.usb, "name", lambda p: YAESU), mock.patch.object(cat.system, "port_busy", lambda p: self.busy),
+                  mock.patch.object(cat, "hamlib_knows", lambda m: True)):
+            p.start()
+            self.addCleanup(p.stop)
+        self.busy = None
+
+    def search(self, answer, **kwargs):
+        self.calls = []
+
+        def run(cmd, **_):
+            self.calls.append(cmd)
+            return answer(cmd)
+        with mock.patch.object(cat.system, "run", run):
+            return cat.search([("COM3", "yaesu")], **kwargs)
+
+    def test_busy_port_is_not_touched(self):
+        self.busy = ["Ham Radio Deluxe"]
+        found, events = self.search(lambda cmd: self.fail("must not open the port"))
+        self.assertEqual((found, events), ([], [{"code": "port_busy", "port": "COM3", "programs": ["Ham Radio Deluxe"]}]))
+
+    def test_without_handshake(self):
+        found, _ = self.search(lambda cmd: Result("7074000\nID0670\n") if "serial_handshake=None" in " ".join(cmd) and "38400" in cmd
+                               else Result(returncode=2, stderr="rig_open: error = Communication timed out"))
+        self.assertEqual((found[0]["name"], found[0]["handshake"], found[0]["baud"]), ("Yaesu FT-991A", "none", 38400))
+        self.assertFalse(any("rts_state=OFF" in " ".join(c) for c in self.calls), "Hamlib refuses that for an FT-991")
+
+    def test_recognised_by_id(self):
+        found, _ = self.search(lambda cmd: Result("7074000\nID0462\n"))
+        self.assertEqual((found[0]["model"], found[0]["name"]), (1037, "Yaesu FTDX3000"))
+
+    def test_preferred_first(self):
+        self.search(lambda cmd: Result("7074000\nID0670\n"), preferred=lambda usb_id: [(1035, 38400, ""), (99999, 1, "")])
+        self.assertIn("38400", self.calls[0])
+
+    def test_no_hamlib(self):
+        def missing(cmd):
+            raise FileNotFoundError("rigctl")
+        self.assertEqual(self.search(missing), ([], [{"code": "no_hamlib"}]))
+        self.assertEqual(len(self.calls), 1)
+
+    def test_com10_and_up(self):
+        self.assertIn("\\\\.\\COM12", cat.rigctl_cmd({"model": 3073, "port": "COM12", "baud": 19200}, "f"))
+
+
+class TestKey(unittest.TestCase):
+    RIG = {"model": 3073, "port": "COM3", "baud": 115200, "handshake": ""}
+
+    def key(self, *outputs):
+        with mock.patch.object(cat.system, "run", side_effect=list(outputs)) as run:
+            return cat.key(self.RIG, 2), [c.args[0] for c in run.call_args_list]
+
+    def test_off_is_part_of_the_same_call(self):
+        result, calls = self.key(Result("1\n0\n"))
+        self.assertEqual((result["ok"], result["off"]), (True, True))
+        self.assertEqual(calls[0][-10:], ["T", "1", "pause", "2", "t", "T", "0", "pause", "1", "t"])
+
+    def test_exit_code_0_with_failed_commands(self):
+        result, _ = self.key(Result(""), Result("0\n"))
+        self.assertEqual((result["ok"], result["off"]), (False, True))
+
+    def test_keeps_trying_to_switch_off(self):
+        result, calls = self.key(Result("1\n1\n"), Result("1\n"), Result("0\n"))
+        self.assertEqual((result["off"], len(calls)), (True, 3))
+        result, calls = self.key(Result("1\n1\n"), *[Result("", 2)] * 3)
+        self.assertEqual((result["off"], len(calls)), (False, 4))
+
+
+class TestMenus(unittest.TestCase):
+    def test_data(self):
+        for model in (1035, 3073, 3081):
+            p = menus.profile(model)
+            for c in p["checks"]:
+                self.assertRegex(c["command"], r"^(EX\d{3}|1A05\d{4})$")
+                self.assertTrue(all(c["why"].get(x) for x in menus.LANGUAGES), c["name"])
+                self.assertTrue(all(str(g) in c["values"] for g in c.get("good", [])), c["name"])
+                self.assertIsInstance(c.get("verified"), bool)
+        self.assertIsNone(menus.profile(1))
+
+    def test_icom_with_and_without_echo(self):
+        c = menus.profile(3081)["checks"]
+        mod, level = c[0], c[2]
+        self.assertEqual(menus.commands([mod, level], 0xA2, False)[1].split()[-1], "11")
+        self.assertEqual(menus.commands([mod, level], 0xA2, True)[0].split()[-1], "19")
+        stream = bytes.fromhex("FEFEA2E01A050116FD" "FEFEE0A21A05011603FD" "FEFEE0A21A0501130128FD")
+        self.assertEqual(menus.icom_values(stream, [mod, level]), {"1A050116": 3, "1A050113": 128})
+        self.assertEqual((menus.value_text(level, 128), menus.judge(level, 128), menus.judge(level, 20)), ("50%", "good", "change"))
+        self.assertEqual(menus.wanted_text(level), "20-80%")
+
+    def test_yaesu(self):
+        c = {x["command"]: x for x in menus.profile(1035)["checks"]}
+        self.assertEqual(menus.text_values("EX0700;\nEX073050;?;", list(c.values())), {"EX070": 0, "EX073": 50})
+        self.assertEqual((menus.judge(c["EX070"], 0), menus.value_text(c["EX070"], 0), menus.wanted_text(c["EX070"])), ("change", "MIC", "REAR"))
+        self.assertEqual((menus.judge(c["EX073"], 50), menus.judge(c["EX062"], None)), ("info", "unknown"))
+
+
+class TestAudio(unittest.TestCase):
+    def test_level_and_judge(self):
+        def sine(amplitude, offset=0):
+            return array.array("h", [int(offset + amplitude * math.sin(i / 5)) for i in range(4800)])
+        for samples, result in ((sine(0, 500), "nothing"), (sine(5), "soft"), (sine(50), "good"), (sine(32760), "loud")):
+            db, peak = audio.level(samples)
+            self.assertEqual(audio.judge(db, peak), result, (db, peak))
+        self.assertAlmostEqual(audio.level(sine(45))[0], 30, delta=.5)
+
+    def test_pick_device_by_cut_off_name(self):
+        apis = [{"name": "MME"}, {"name": "Windows WASAPI"}]
+
+        def d(name, api, i, o):
+            return {"name": name, "hostapi": api, "max_input_channels": i, "max_output_channels": o}
+        devices = [d("Microfoon (USB Audio CODEC)", 1, 2, 0), d("Microfoon (2- USB Audio CODEC)", 0, 2, 0),
+                   d("Luidsprekers (2- USB Audio CODE", 0, 0, 2), d("Microfoon (USB Audio CODEC)", 0, 1, 0)]
+        names = {"2- USB Audio CODEC": {"in": "Microfoon (2- USB Audio CODEC)", "out": "Luidsprekers (2- USB Audio CODEC)"},
+                 "USB Audio CODEC": {"in": "Microfoon (USB Audio CODEC)"}}
+        with mock.patch.object(audio.usb, "WINDOWS", True), mock.patch.object(audio.usb, "_WIN_CARDS", names):
+            self.assertEqual(audio.pick_device(devices, apis, "2- USB Audio CODEC", "out"), 2)
+            self.assertEqual(audio.pick_device(devices, apis, "USB Audio CODEC", "in"), 3)
+            self.assertIsNone(audio.pick_device(devices, apis, "Something else", "in"))
+
+    def test_tone(self):
+        t = audio.Tone("x")
+        t.table, t.channels = [int(1000 * math.sin(2 * math.pi * i / 32)) for i in range(32)], 2
+        out = bytearray(4 * 50)
+        t._fill(out, 50)
+        samples = array.array("h", bytes(out))
+        self.assertEqual((samples[16], samples[17], t.phase), (1000, 1000, 50))
+
+
+if __name__ == "__main__":
+    unittest.main()

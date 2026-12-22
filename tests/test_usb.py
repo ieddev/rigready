@@ -1,0 +1,109 @@
+"""Recognising transceivers on USB: Windows with recorded PowerShell output, Linux with a copied /sys tree."""
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "common"))
+
+import rig_cat as cat  # noqa: E402
+import rig_usb as usb  # noqa: E402
+
+R = "PCIROOT(0)#PCI(1400)#USBROOT(0)"
+
+
+def port(name, id_, usb_=None, path=""):
+    return {"class": "Ports", "name": name, "id": id_, "usb": id_ if usb_ is None else usb_, "path": path}
+
+
+def sound(name, direction, usb_, path):
+    return {"class": "AudioEndpoint", "name": name, "id": "SWD\\MMDEVAPI\\{0.0.%d.00000000}.{x}" % direction, "usb": usb_, "path": path}
+
+
+IC9700 = [port("Silicon Labs CP210x USB to UART Bridge (COM5)", "USB\\VID_10C4&PID_EA60\\IC-9700 12345678 A", path=R + "#USB(3)#USB(1)"),
+          port("Silicon Labs CP210x USB to UART Bridge (COM6)", "USB\\VID_10C4&PID_EA60\\IC-9700 12345678 B", path=R + "#USB(3)#USB(2)"),
+          sound("Microfoon (USB Audio CODEC)", 1, "USB\\VID_08BB&PID_2901\\5&1&0&4", R + "#USB(3)#USB(4)"),
+          sound("Luidsprekers (USB Audio CODEC)", 0, "USB\\VID_08BB&PID_2901\\5&1&0&4", R + "#USB(3)#USB(4)")]
+DIGIRIG = [port("Silicon Labs CP210x USB to UART Bridge (COM11)", "USB\\VID_10C4&PID_EA60\\b2c3d4e5", path=R + "#USB(5)#USB(1)"),
+           sound("Microfoon (2- USB PnP Sound Device)", 1, "USB\\VID_0D8C&PID_0012\\6&2&0&2", R + "#USB(5)#USB(2)")]
+# As an FT-991A was seen on Windows 11: no USB parent for the ports and the microphone
+FT991A = [port("Silicon Labs Dual CP2105 USB to UART Bridge: Enhanced COM Port (COM3)", "USB\\VID_10C4&PID_EA70&MI_00\\8&38DE0271&0&0000", ""),
+          port("Silicon Labs Dual CP2105 USB to UART Bridge: Standard COM Port (COM4)", "USB\\VID_10C4&PID_EA70&MI_01\\8&38DE0271&0&0001", ""),
+          sound("Microphone (3- USB Audio CODEC)", 1, "", ""),
+          sound("Speakers (3- USB Audio CODEC)", 0, "USB\\VID_08BB&PID_29B3\\6&3&0&2", R + "#USB(6)#USB(2)")]
+NOT_USB = [sound("Luidsprekers (Realtek(R) Audio)", 0, "", ""), port("Communicatiepoort (COM1)", "ACPI\\PNP0501\\0", "")]
+IC705 = [port("IC-705 Serial Port A (CI-V) (COM8)", "USB\\VID_0C26&PID_0036&MI_00\\7&1&0&0000", "USB\\VID_0C26&PID_0036\\12008004", R + "#USB(2)"),
+         port("IC-705 Serial Port B (COM9)", "USB\\VID_0C26&PID_0036&MI_02\\7&1&0&0002", "USB\\VID_0C26&PID_0036\\12008004", R + "#USB(2)"),
+         sound("Microfoon (IC-705)", 1, "USB\\VID_0C26&PID_0036\\12008004", R + "#USB(2)")]
+ESP32 = [port("USB-serieel apparaat (COM7)", "USB\\VID_303A&PID_1001&MI_00\\1", "USB\\VID_303A&PID_1001\\AA", R + "#USB(9)")]
+
+
+class TestWindows(unittest.TestCase):
+    def inventory(self, *devices):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump([x for d in devices for x in d], f)
+        self.addCleanup(os.unlink, f.name)
+        for name, value in (("WIN_JSON", f.name), ("WINDOWS", True)):
+            p = mock.patch.object(usb, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        return usb.inventory()
+
+    def test_ic9700_and_digirig(self):
+        groups = {g["kind"]: g for g in self.inventory(IC9700, DIGIRIG, NOT_USB)}
+        self.assertEqual(sorted(groups), ["digirig", "icom"])
+        g = groups["icom"]
+        self.assertEqual((g["name"], g["card"], [p for p, _ in g["ports"]]), ("Icom IC-9700", "USB Audio CODEC", ["COM5", "COM6"]))
+        self.assertEqual(usb.sound_names(g["card"]), {"in": "Microfoon (USB Audio CODEC)", "out": "Luidsprekers (USB Audio CODEC)"})
+        self.assertEqual(usb.cat_ports(groups["digirig"]), [])
+        self.assertEqual(cat.candidates(usb.name("COM5"), "icom"), [3081])
+
+    def test_ft991a_without_parents(self):
+        groups = self.inventory(FT991A, NOT_USB)
+        self.assertEqual(len(groups), 1)
+        g = groups[0]
+        self.assertEqual((g["kind"], g["card"], g["guessed"]), ("yaesu", "3- USB Audio CODEC", True))
+        self.assertEqual(dict(g["ports"]), {"COM3": "yaesu", "COM4": "ptt"})
+        self.assertEqual(cat.candidates(usb.name("COM3"), "yaesu")[0], 1035)
+        self.assertEqual(cat.candidates(usb.name("COM4"), "ptt"), [], "opening the PTT port could transmit")
+        self.assertEqual(usb.sound_names(g["card"])["in"], "Microphone (3- USB Audio CODEC)")
+
+    def test_ic705_is_one_device(self):
+        g = self.inventory(IC705)[0]
+        self.assertEqual((g["kind"], g["name"], g["card"], [usb.port_letter(usb.name(p)) for p, _ in g["ports"]]),
+                         ("icom", "Icom IC-705", "IC-705", ["A", "B"]))
+
+    def test_microcontroller_is_skipped(self):
+        self.assertEqual(self.inventory(ESP32)[0]["kind"], "other")
+        attempts = []
+        self.assertEqual(cat.search([("COM7", "other")], attempts=attempts), ([], []))
+        self.assertEqual(attempts[0]["result"], "skipped_no_cat")
+
+
+class TestLinux(unittest.TestCase):
+    def test_ic7300_behind_hub(self):
+        root = tempfile.mkdtemp()
+
+        def link(target, *name):
+            os.makedirs(os.path.join(root, target), exist_ok=True)
+            os.makedirs(os.path.join(root, *name[:-1]), exist_ok=True)
+            os.symlink(os.path.join(root, target), os.path.join(root, *name))
+        link("devices/usb1/1-1/1-1.2/1-1.2:1.0", "class", "sound", "card1", "device")
+        link("devices/usb1/1-1/1-1.1/1-1.1:1.0/ttyUSB0", "class", "tty", "ttyUSB0", "device")
+        os.makedirs(root + "/by-id")
+        open(root + "/ttyUSB0", "w").close()
+        os.symlink(root + "/ttyUSB0", root + "/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_IC-7300_0123456-if00-port0")
+        with open(root + "/cards", "w") as f:
+            f.write(" 0 [PCH            ]: HDA-Intel - HDA Intel PCH\n                      HDA Intel PCH at 0xf7\n"
+                    " 1 [CODEC          ]: USB-Audio - USB Audio CODEC\n                      Burr-Brown from TI USB Audio CODEC\n")
+        with mock.patch.multiple(usb, WINDOWS=False, SYS=root, SERIAL_BY_ID=root + "/by-id", ASOUND_CARDS=root + "/cards"):
+            groups = usb.inventory()
+        self.assertEqual([(g["kind"], g["name"], g["card"], len(g["ports"])) for g in groups], [("icom", "Icom IC-7300", "CODEC", 1)])
+
+
+if __name__ == "__main__":
+    unittest.main()
