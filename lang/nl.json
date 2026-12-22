@@ -238,6 +238,8 @@
  "hrd.untested": "De instellingen via HRD komen uit de broncode van de FT8-programma's en de uitleg van HRD. Ze zijn nog niet met een echte set getest. Klopt er iets niet, meld het ons dan.",
  "hrd.untested.sstv": "De maker van HRDPTT heeft het getest met HRD 6.10 en MMTTY, een zusterprogramma van {program}. Met {program} zelf hebben wij het nog niet getest. Klopt er iets niet, meld het ons dan.",
  "sstv.list": "Keuzelijst onderaan (zonder naam)",
+ "sstv.type": "(zelf typen)",
+ "sstv.type_baud": "**{baud} staat niet in de lijst bij Baud. Typ het zelf.** De lijst van {program} stopt bij 19200, maar hogere snelheden werken wel. Klik in het vakje Baud, haal weg wat er staat en typ {baud}. Aan je set hoef je niets te veranderen.",
  "sstv.no_commands": "{program} heeft geen kant-en-klare opdrachten voor de {name}. Hieronder staat daarom alleen het geluid. Zenden kan dan met VOX.",
  "sstv.omnirig": "{program} heeft OmniRig nodig om je set te besturen. Dat installeer je apart.",
  "sstv.omnirig_get": "OmniRig downloaden",

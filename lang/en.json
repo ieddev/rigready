@@ -238,6 +238,8 @@
  "hrd.untested": "The settings through HRD come from the source code of the FT8 programs and the manual of HRD. They have not been tested with a real transceiver yet. If something is wrong, please tell us.",
  "hrd.untested.sstv": "The author of HRDPTT tested it with HRD 6.10 and MMTTY, a sister program of {program}. We have not tested it with {program} itself yet. If something is wrong, please tell us.",
  "sstv.list": "List at the bottom (without a name)",
+ "sstv.type": "(type it)",
+ "sstv.type_baud": "**{baud} is not in the list at Baud. Type it yourself.** The list of {program} stops at 19200, but higher speeds do work. Click in the box Baud, delete what is there and type {baud}. You do not have to change anything on your transceiver.",
  "sstv.no_commands": "{program} has no ready-made commands for the {name}. So below you only find the sound. You can then transmit with VOX.",
  "sstv.omnirig": "{program} needs OmniRig to control your transceiver. You install that separately.",
  "sstv.omnirig_get": "Download OmniRig",

@@ -400,10 +400,11 @@ class App:
         return (f'<h1>{t("test.title")}</h1><p class="sub">{t("test.sub")}</p><div class="tests">{cards}</div>'
                 + self.foot("menus", "" if job else self.next("card")))
 
-    def values(self, fields):
-        """A field that starts with @ has no name on the screen of the program; then it is a key in lang/."""
+    def values(self, fields, typed=()):
+        """A field that starts with @ has no name on the screen of the program; then it is a key in lang/.
+        typed: fields whose value is not in the list of the program, so the user has to type it."""
         return '<table class="values">' + "".join(
-            f'<tr><td>{self.t(f[1:]) if f[0] == "@" else e(f)}</td><td><b>{e(v)}</b></td></tr>' for f, v in fields) + "</table>"
+            f'<tr><td>{self.t(f[1:]) if f[0] == "@" else e(f)}</td><td><b>{e(v)}</b>{" " + self.t("sstv.type") if f in typed else ""}</td></tr>' for f, v in fields) + "</table>"
 
     def companions(self):
         """The card: how to run GridTracker2 and Log4OM next to the program. What is open now is unfolded."""
@@ -474,9 +475,10 @@ class App:
         if w.job["name"] == "hrd":
             return self.working(t("hrd.busy"))
         through = w.link == "hrd"
+        type_baud = w.goal == "SSTV" and not through and programs.sstv.type_baud(w.program, w.rig)
         parts = ""
         for tab, fields in programs.settings(w.program, w.rig, w.link, w.tests.get("hrd")):
-            parts += f'<section><h2>{self.own("card.tab", tab=tab)}</h2>{self.values(fields)}</section>'
+            parts += f'<section><h2>{self.own("card.tab", tab=tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo:
             parts += self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
         if w.rig["port"].startswith("/dev/serial/") and not through:
@@ -491,6 +493,8 @@ class App:
             notes += self.note("info", f'{t("sstv.omnirig", program=self.program)} {self.link(OMNIRIG, t("sstv.omnirig_get"))}')
         if w.goal == "SSTV" and not through and w.program == "mmsstv" and not programs.sstv.radio_command(w.rig):
             notes += self.note("warn", t("sstv.no_commands", program=self.program, name=w.rig["name"]))
+        if type_baud:
+            notes += self.note("warn", t("sstv.type_baud", program=self.program, baud=w.rig["baud"]))
         source = (self.note("info", self.own("hrd.untested")) if through else
                   "" if programs.PROGRAMS[w.program]["tested"] else self.note("info", t("card.from_source", program=self.program)))
         names = {x: self.mode_name(m) for x, m in (("lsb", "PKTLSB"), ("usb", "PKTUSB"), ("fm", "PKTFM"))}
