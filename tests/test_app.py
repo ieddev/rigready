@@ -366,7 +366,7 @@ class TestDigirig(Site):
         self.assertIn("We zien je DigiRig", page)
         self.assertIn("Bekijk wat we geprobeerd hebben", page)
         self.assertNotIn("geen enkele set", page)
-        self.assertNotIn("Windows", page)
+        self.assertNotIn(self.app.t("find.none_driver"), page)      # the driver is not the problem
 
 
 if __name__ == "__main__":
