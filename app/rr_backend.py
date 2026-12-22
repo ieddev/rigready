@@ -6,6 +6,7 @@ rr_backend.py - everything the wizard asks of the transceiver, in one place: the
 import sys
 import time
 
+import programs
 import rig_audio as audio
 import rig_cat as cat
 import rig_hrd as hrd
@@ -53,10 +54,12 @@ class Demo(Backend):
             "ic7300": (3073, "Icom IC-7300", "icom", 115200, 14074000),
             "ic9700": (3081, "Icom IC-9700", "icom", 115200, 144174000)}
     # The menu values of the simulated transceivers; EX070 = MIC is wrong until the menu is read for the second time
-    VALUES = {1035: {"EX062": 1, "EX070": 0, "EX072": 1, "EX073": 50},
+    VALUES = {1035: {"EX062": 1, "EX070": 0, "EX072": 1, "EX073": 50,
+                     "EX074": 1, "EX075": 55, "EX077": 0, "EX079": 0},
               3073: {"1A050067": 3, "1A050078": 0, "1A050065": 128, "1A050060": 128, "1A050074": 1},
               3081: {"1A050116": 3, "1A050120": 4, "1A050113": 128, "1A050106": 115, "1A050129": 1}}
     pause = 0.4
+    goal = "FT8"
 
     def __init__(self, kind):
         self.demo = kind if kind in (*self.RIGS, "digirig", "busy", "none") else "ft991a"
@@ -89,6 +92,7 @@ class Demo(Backend):
                           "card": "USB Audio CODEC", "guessed": False, "kind": kind}], "groups": [group], "events": []}
 
     def menus(self, rig, goal):
+        self.goal = goal
         time.sleep(self.pause)
         if cat.no_cat(rig):
             return menus.to_look_at(rig, goal)
@@ -104,7 +108,7 @@ class Demo(Backend):
 
     def status(self, rig):
         time.sleep(self.pause)
-        return {"hz": rig["hz"], "mode": "PKTUSB"}
+        return {"hz": rig["hz"], "mode": programs.modes(self.goal, rig["hz"])[0]}
 
     def listen(self, rig, progress):
         for i in range(6):

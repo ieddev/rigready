@@ -23,6 +23,9 @@ For **SSTV** you choose MMSSTV or YONIQ on Windows, and QSSTV on Linux. YONIQ is
 then only sees YONIQ. If you choose another goal, the transceiver that was found stays, but you start again at the menus and the tests,
 because those differ per goal.
 
+For **Packet** (chat, BBS and APRS) you choose AX25Chat, on Windows or Linux. It is only in Dutch. If you do not have it yet, there is a link to the
+download page. AX25Chat on a Raspberry Pi is set up on the Pi itself, not with RigReady.
+
 ## 2 Connection
 
 The port of your transceiver can be used by only one program at a time. If a program is running that may occupy the port, such as Ham
@@ -31,6 +34,9 @@ Radio Deluxe, RigReady names it. Close it first. RigReady never closes a program
 **Only your FT8 program** is the simplest choice. If you use **Ham Radio Deluxe** (HRD, Windows only), HRD keeps the port and your FT8
 program goes through HRD. RigReady still does steps 3 to 5 itself, with HRD closed: that way it can read your menus and test safely.
 On the last page you open HRD.
+
+**AX25Chat** cannot go through HRD: it controls the transceiver itself, with Hamlib. If AX25Chat is still open, RigReady names it. Close it before you
+search.
 
 **MMSSTV** can go through HRD too. **YONIQ** cannot: it controls the transceiver through OmniRig, and OmniRig wants the port for itself. So do
 not use OmniRig and HRD at the same time.
@@ -45,13 +51,13 @@ speed and the sound card. If there are more transceivers, you choose one.
 - **No transceiver found:** you see what is on USB. Check that the transceiver is on and that the driver is installed.
 - **See what we tried:** every attempt, with the answer of your transceiver or the computer. Useful to send along.
 - **Something went wrong in RigReady itself:** our mistake, not your transceiver. Click *Send the details* so we can fix it.
-- **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For SSTV you choose the transceiver yourself, see *A transceiver without
+- **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For packet and SSTV you choose the transceiver yourself, see *A transceiver without
   CAT on a DigiRig*. A transceiver that only does FM is not suitable for FT8 on the usual frequencies.
 - **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.
 
 ## 4 Menus
 
-RigReady reads the menus that matter for FT8 or SSTV. What must change is at the top in orange, with the reason. Change it on your transceiver and
+RigReady reads the menus that matter for FT8, SSTV or packet. What must change is at the top in orange, with the reason. Change it on your transceiver and
 click *Read again*. *From the manual* means: not yet compared with a real transceiver.
 
 RigReady does not change menus itself. There is one exception inside Hamlib, the helper program that is also in WSJT-X: with the FT-991
@@ -60,6 +66,7 @@ and FT-991A it sets menu 032 CAT TOT to 100 ms.
 ## 5 Test
 
 1. **Control** reads the frequency and the mode. For FT8 the transceiver must be on USB-D (Icom) or DATA-USB (Yaesu).
+   For packet it is FM-D or DATA-FM on 2 m and 70 cm (PKT on an FT-817, 818, 857 or 897), and USB-D or DATA-USB on HF.
    For SSTV it depends on the band: LSB-D or DATA-LSB on 80 and 40 metres, USB-D or DATA-USB on the higher HF bands, and from 28 MHz up
    also FM-D or DATA-FM (usual on 144.500 MHz).
 2. **Receive** listens for 10 seconds. The level is about that of the meter in WSJT-X. From 15 to 70 dB is fine; around 30 dB with only noise
@@ -125,14 +132,30 @@ Everything is in *Options*, *Configuration*, on the tabs *Sound* and *CAT*.
 
 This was tested with an FTM-200D on a DigiRig (QSSTV 9.5.8), but not yet with a transceiver with CAT.
 
+### Packet with AX25Chat
+
+AX25Chat has its own search, *Zoek mijn set*, which finds the same transceiver. The card shows what is filled in after that, so you can compare. If the
+search fails, enter it yourself at *Set*, *Handmatig instellen*.
+
+- **Menus of the FT-991 and FT-991A:** 074, 075, 077 and 079 are for 2 m and 70 cm. RigReady always shows them, even if your transceiver is on HF now. 062,
+  070, 072 and 073 are for packet on HF.
+- **079 FM PKT MODE** should be 1200. Only for 9600 baud do you set it to 9600.
+- **Handshake** stays on *Standaard van het model* (default of the model), unless the card says otherwise.
+- **Modem** on *Automatisch* follows the frequency. After *Zoek mijn set* it may also say 1200 or 300 baud, to suit your transceiver. That is fine too.
+- **TXDELAY** is the time in milliseconds between keying the transmitter and the message. 300 is usually fine; the UV-5R needs 350.
+- **Transceiver unknown to AX25Chat:** then the card shows only the sound, with a message.
+
+The menus and the control were tested with AX25Chat on real transceivers. The card of RigReady was not yet.
+
 ### A transceiver without CAT on a DigiRig
 
 Some transceivers do not answer the computer. The DigiRig only makes them transmit and passes on the sound. RigReady then finds the DigiRig, but not
-the transceiver. If you choose SSTV, you tell RigReady which transceiver it is, in the step where it searches. You can also do that if a transceiver
+the transceiver. If you choose packet or SSTV, you tell RigReady which transceiver it is, in the step where it searches. You can also do that if a transceiver
 with CAT was found as well.
 
 - **Yaesu FTM-200D:** RigReady lists the menus that matter. Check them on the transceiver yourself. This was tested with a DigiRig for packet and
   SSTV.
+- **Baofeng UV-5R:** only for packet. Here too RigReady lists the menus that matter, tested with a DigiRig and AX25Chat.
 - **Other FM transceiver:** RigReady does not know its menus. Set it to ordinary FM, turn off power saving and scanning, and adjust the volume yourself.
 - **Testing:** RigReady cannot read the frequency. So check yourself that your transceiver is on a free amateur frequency; you confirm that with the
   tick. Listen on another receiver and check that the transceiver stops after 2 seconds.
@@ -155,6 +178,15 @@ mode it sees, and whether the *TX* button is there. It only asks: RigReady never
 - **HRD does not let RigReady in:** other programs come in through port 7809. Check that HRD Rig Control is open and connected.
 
 These details have not been tested with a real transceiver yet.
+
+### Useful alongside
+
+For FT8 and FT4, programs that go well with it are listed below the card, with a download link, or *found* if you already have them. This part is not printed.
+
+- **GridTracker2** shows the stations on a map, **Log4OM** is a logbook. How to run them next to your FT8 program is explained below.
+- **DDAC Exporter** is for the Dutch Digital Activity Contest: every month on Wednesday evening from 19:00 to 22:00 Dutch time, the first Wednesday on 2 m,
+  the second on 70 cm and the third on 23 cm. Afterwards it turns your log into the file that you submit to the contest robot of VERON. It is only
+  in Dutch. You do not need to set up anything on your transceiver for it.
 
 ### Using GridTracker2 or Log4OM as well
 

@@ -6,6 +6,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -46,7 +48,7 @@ class TestTexts(unittest.TestCase):
         for file in ("rr_web.py", "rr_report.py", "rr_wizard.py"):
             with open(os.path.join(HERE, "..", "app", file), encoding="utf-8") as f:
                 code = f.read()
-            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash|sstv)\.[a-z_0-9]+)"(?! \+)', code):
+            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash|sstv|packet|with)\.[a-z_0-9]+)"(?! \+)', code):
                 self.assertIn(key, texts, file)
 
     def test_values_are_escaped(self):
@@ -506,7 +508,8 @@ class TestCards(Site):
             self.assertIn(p["name"], page)
             self.assertEqual("Interface Control" in page, key == "mshv")
             self.assertEqual("Test CAT" in page, key != "mshv" and p["goal"] == "FT8")
-            self.assertEqual("GridTracker2" in page, p["goal"] == "FT8")
+            for name in ("GridTracker2", "DDAC Exporter"):
+                self.assertEqual(name in page, p["goal"] == "FT8")
             self.assertEqual("FT8" in page, p["goal"] == "FT8")
             self.assertEqual("uit de broncode" in page, p["tested"] not in (True, "cat"))
             self.wizard.reset()
@@ -758,6 +761,112 @@ class TestWithoutCat(Site):
         self.assertIn("Gekozen: Yaesu FTM-200D", self.page())
         self.do("choose", number="0")
         self.assertIn("Gevonden: Icom IC-7300", self.page())
+
+
+class TestPacket(Site):
+    def test_menus_of_fm_and_hf(self):
+        """The simulated FT-991A is on 20 m, but the menus for 2 m must be there too."""
+        self.choose("ax25chat")
+        for step in ("link", "find"):
+            self.do("go", step=step)
+        self.assertIn("niet met AX25Chat", (self.do("go", step="link"), self.page())[1])
+        self.do("go", step="find")
+        self.do("search")
+        self.wait()
+        self.do("go", step="menus")
+        self.wait()
+        checked = {c["name"][:3]: c["status"] for c in self.wizard.menus["checked"]}
+        self.assertEqual((checked["072"], checked["077"], checked["079"]), ("good", "change", "good"))
+
+    def test_modes(self):
+        for hz, wanted in ((14102500, "PKTUSB"), (27235000, "PKTUSB"), (50000000, "PKTFM"), (144800000, "PKTFM"), (438175000, "PKTFM")):
+            self.assertEqual(programs.modes("Packet", hz), (wanted,))
+        self.assertEqual(programs.mode_name({"model": 1041, "name": "Yaesu FT-818"}, "PKTFM"), "PKT")
+        self.assertEqual(programs.mode_name({"model": 1035, "name": "Yaesu FT-991A"}, "PKTFM"), "DATA-FM")
+
+    def test_card(self):
+        rig = {"model": 1035, "name": "Yaesu FT-991A", "port": "/dev/serial/by-id/usb-Silicon_Labs_CP2105_Dual_USB_to_UART_Bridge_Controller_00B3C1D2-if00-port0",
+               "baud": 38400, "handshake": "none", "card": "CODEC"}
+        fields = dict(programs.settings("ax25chat", rig)[0][1])
+        self.assertEqual(fields["CAT-poort"], "Silicon_Labs_CP2105_Dual_USB_to_UART_Bridge_Controller [poort A]")
+        self.assertEqual((fields["Set"], fields["Snelheid"]), ("Yaesu FT-991 / FT-991A", "38400 baud"))
+        self.assertIn("RTS aan", fields["Handshake"])
+        self.assertEqual(dict(programs.settings("ax25chat", dict(rig, port="COM5"))[0][1])["CAT-poort"], "COM5")
+        self.until_test("ax25chat")
+        self.do("go", step="card")
+        self.assertNotIn("nog niet, dus", self.page())
+        self.wizard.rig = dict(rig, model=1036, name="Yaesu FT-891")
+        self.assertIn("kent de Yaesu FT-891 nog niet", self.page())
+        self.assertNotIn("CAT-poort", self.page())
+
+    def test_without_cat(self):
+        self.wizard.backend.demo = "digirig"
+        self.choose("ax25chat")
+        for step in ("link", "find"):
+            self.do("go", step=step)
+        self.do("search")
+        page = self.page()
+        for name in ("Yaesu FTM-200D", "Baofeng UV-5R", "Andere FM-set"):
+            self.assertIn(name, page)
+        self.do("nocat", number="1")
+        for step, text in (("menus", "5 WN"), ("test", "squelch open"), ("card", "Welke set hangt eraan?")):
+            self.do("go", step=step)
+            self.wait()
+            self.assertIn(text, self.page())
+        page = self.page()
+        for text in ("350", "RTS: alleen PTT", "144,800"):
+            self.assertIn(text, page)
+        for text in ("plaatje", "SSTV", "CAT-poort"):
+            self.assertNotIn(text, page)
+
+    def test_only_sets_for_this_goal(self):
+        self.assertEqual([x["name"] for x in rr_web.rig_menus.without_cat("SSTV")], ["Yaesu FTM-200D"])
+
+    def test_found(self):
+        self.assertEqual(programs.kind(r"C:\Users\x\AppData\Local\Programs\AX25Chat\AX25Chat.exe"), "ax25chat")
+        home = tempfile.mkdtemp()
+        path = os.path.join(home, ".local", "bin", "ax25chat")
+        os.makedirs(os.path.dirname(path))
+        with open(path, "w") as f:
+            f.write("#!/bin/sh\n")
+        os.chmod(path, 0o755)
+        with mock.patch.object(programs.sys, "platform", "linux"), mock.patch.dict(os.environ, HOME=home, USERPROFILE=home):
+            if os.name == "posix":
+                self.assertIn("ax25chat", programs.installed())
+
+    @unittest.skipUnless(sys.platform == "linux", "reads /proc")
+    def test_running_on_linux(self):
+        """AX25Chat runs as python3, and starts rigctld itself: that is not another program."""
+        folder = tempfile.mkdtemp()
+        script, tool = os.path.join(folder, "ax25chat_venster.py"), os.path.join(folder, "rigctld")
+        shutil.copy(shutil.which("sleep"), tool)
+        with open(script, "w") as f:
+            f.write(f"import subprocess\np = subprocess.Popen([{tool!r}, '30'])\nprint(p.pid, flush=True)\np.wait()\n")
+        with subprocess.Popen([sys.executable, script], stdout=subprocess.PIPE, text=True) as p:
+            child = int(p.stdout.readline())
+            try:
+                self.assertEqual([programs.system._linux_known(x, n) for x, n in ((child, "rigctld"), (p.pid, "python3"))], ["AX25Chat"] * 2)
+                self.assertEqual(programs.system._linux_known(os.getpid(), "rigctld"), "rigctld (Hamlib)")
+            finally:
+                os.kill(child, 9)
+
+
+class TestHandy(Site):
+    def test_ddac_exporter_with_its_days(self):
+        self.until_test()
+        self.do("go", step="card")
+        page = self.page()
+        self.assertIn("ied.nl/ddac-exporter", page)
+        self.assertIn("woensdagavond", page)
+
+    def test_found_or_download(self):
+        with mock.patch.object(programs.sys, "platform", "linux"), \
+                mock.patch.object(programs, "command", lambda name: name == "ddac-exporter"):
+            self.assertEqual([(x[1], x[3]) for x in companions.handy([])], [("GridTracker2", False), ("DDAC Exporter", True)])
+            self.assertTrue(companions.handy(["GridTracker2"])[0][3])
+        with mock.patch.object(programs.sys, "platform", "win32"), \
+                mock.patch.object(programs, "windows_programs", lambda: [r"C:\Program Files\DDAC Exporter\DDAC_Exporter.exe"]):
+            self.assertEqual([x[3] for x in companions.handy(["Log4OM"])], [False, True, True])
 
 
 class TestWine(Site):

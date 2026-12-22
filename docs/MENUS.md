@@ -19,6 +19,9 @@ read via CAT.
 
 `common/data/sstv.json` holds what SSTV needs on top of that. `based_on` names the file whose checks count too.
 
+`common/data/packet.json` does the same for packet: its own checks are for DATA-FM on 2 m and 70 cm, those of FT8 count on HF. They have no `from_hz`, because
+the transceiver may be on another band while the menus are read.
+
 `common/data/nocat.json` lists transceivers without CAT that hang on a DigiRig. The computer cannot read them, so each check has only `name`, `wanted`
 and `why`, and the user looks at the transceiver. `goals` says for which goals it can be chosen. Only add one that was tried with a real transceiver.
 

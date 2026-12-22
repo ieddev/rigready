@@ -1,7 +1,7 @@
 """
 programs.py - the programs RigReady can help with: their names, whether they are on this computer, and what the user enters
-in them. One file per family does the work: program_wsjtx.py, program_mshv.py, program_sstv.py and
-program_qsstv.py (AX25Chat comes later).
+in them. One file per family does the work: program_wsjtx.py, program_mshv.py, program_sstv.py,
+program_qsstv.py and program_ax25chat.py.
 """
 
 import glob
@@ -9,6 +9,7 @@ import os
 import shutil
 import sys
 
+import program_ax25chat as ax25chat
 import program_mshv as mshv
 import program_qsstv as qsstv
 import program_sstv as sstv
@@ -29,19 +30,25 @@ PROGRAMS = {
     "mmsstv": {"goal": "SSTV", "name": "MMSSTV", "download": "https://hamsoft.ca/pages/mmsstv.php", "family": sstv, "only": "win32", "tested": "cat"},
     "yoniq": {"goal": "SSTV", "name": "YONIQ", "download": "https://hamsoft.ca/pages/mmsstv-yoniq.php", "family": sstv, "only": "win32", "tested": "cat"},
     "qsstv": {"goal": "SSTV", "name": "QSSTV", "download": "https://github.com/ON4QZ/QSSTV", "family": qsstv, "only": "linux", "tested": "nocat"},
+    "ax25chat": {"goal": "Packet", "name": "AX25Chat", "download": "https://ied.nl/ax25chat/downloads-ax/", "family": ax25chat, "tested": False},
 }
-GOALS = ("FT8", "SSTV")
-NO_HRD = {"yoniq", "qsstv"}         # YONIQ uses OmniRig, and that wants the port for itself; HRD is not there for Linux
+GOALS = ("FT8", "SSTV", "Packet")
+NO_HRD = {"yoniq", "qsstv", "ax25chat"}     # YONIQ uses OmniRig, and that wants the port for itself; HRD is not there for Linux;
+                                            # AX25Chat only knows Hamlib
 
 # Hamlib's names of the modes with sound from the computer -> what the transceiver calls them
 MODE_NAMES = {"Icom": {"PKTUSB": "USB-D", "PKTLSB": "LSB-D", "PKTFM": "FM-D"},
               "Yaesu": {"PKTUSB": "DATA-USB", "PKTLSB": "DATA-LSB", "PKTFM": "DATA-FM"},
               "Kenwood": {"PKTUSB": "USB DATA", "PKTLSB": "LSB DATA", "PKTFM": "FM DATA"}}
+PKT = {1041, 1020, 1022, 1023, 1043}        # FT-817, 818, 857 and 897 call DATA-FM simply PKT
 
 
 def modes(goal, hz):
     """Hamlib's names of the modes that are right for this goal on this frequency, the usual one first. SSTV follows the
-    habits of phone: LSB below 10 MHz (not on 60 m), USB above it, and also FM from 10 m up."""
+    habits of phone: LSB below 10 MHz (not on 60 m), USB above it, and also FM from 10 m up. Packet is
+    FM, except on HF (the same limit as in AX25Chat)."""
+    if goal == "Packet":
+        return ("PKTUSB",) if hz < 30000000 else ("PKTFM",)
     if goal != "SSTV" or 5000000 <= hz < 6000000 or 10000000 <= hz < 28000000:
         return ("PKTUSB",)
     return ("PKTLSB",) if hz < 10000000 else ("PKTUSB", "PKTFM") if hz < 144000000 else ("PKTFM", "PKTUSB")
@@ -49,24 +56,37 @@ def modes(goal, hz):
 
 def mode_name(rig, mode):
     """How this transceiver itself calls the mode, for the modes that matter here."""
+    if mode == "PKTFM" and rig["model"] in PKT:
+        return "PKT"
     return MODE_NAMES.get(rig["name"].split()[0], MODE_NAMES["Yaesu"]).get(mode, mode)
 
 # Linux: the commands that must all be there. WSJT-Z is also called wsjtx there; 'ws' alone could be anything, its
 # companion wsmap could not. MSHV is a folder without a fixed place on Linux.
-COMMANDS = {"wsjtx": ("wsjtx",), "jtdx": ("jtdx",), "ws": ("ws", "wsmap"), "qsstv": ("qsstv",)}
-SHORTCUTS = r"wsjt|jtdx|mshv|^ws\b|sstv|yoniq"          # Windows: names of shortcuts that may point to one of the programs
+COMMANDS = {"wsjtx": ("wsjtx",), "jtdx": ("jtdx",), "ws": ("ws", "wsmap"), "qsstv": ("qsstv",),
+            "ax25chat": ("ax25chat",)}
+SHORTCUTS = r"wsjt|jtdx|mshv|^ws\b|sstv|yoniq|ax25chat|gridtracker|log4om|ddac"          # Windows: names of shortcuts that may point to one of the programs
+
+
+def command(name):
+    """Linux: is there such a command? Also in the folder of the user, where AX25Chat is; the desktop may not have that on its PATH."""
+    return shutil.which(name) or shutil.which(name, path=os.path.expanduser("~/.local/bin"))
+
+
+def windows_programs():
+    """Windows: the .exe files that the list of installed apps and the shortcuts tell about."""
+    return [p for p in system.installed_programs() + system.shortcut_targets(SHORTCUTS) if os.path.isfile(p)]
 
 
 def installed(running=()):
     """The keys of PROGRAMS that are on this computer. running: names of programs that are open now."""
     found = {key for key, p in PROGRAMS.items() if p["name"] in running}
     if sys.platform != "win32":
-        return found | {key for key, commands in COMMANDS.items() if all(map(shutil.which, commands))}
+        return found | {key for key, commands in COMMANDS.items() if all(map(command, commands))}
     drive, program_files = os.environ.get("SystemDrive", "C:") + os.sep, os.environ.get("ProgramFiles", "?")
-    paths = [p for p in system.installed_programs() + system.shortcut_targets(SHORTCUTS) if os.path.isfile(p)]
+    paths = windows_programs()
     for path in list(paths):                             # MSHV, MMSSTV and YONIQ list their uninstaller; the program is next to it
         paths += [p for p in sstv.next_to(path) if os.path.isfile(p)] + glob.glob(os.path.join(glob.escape(os.path.dirname(path)), "MSHV_WIN*.exe"))
-    for family in (wsjtx, mshv, sstv):
+    for family in (wsjtx, mshv, sstv, ax25chat):
         for pattern in family.places(drive, program_files):
             paths += glob.glob(os.path.join(*pattern))
     return found | {kind(path) for path in paths} - {""}
@@ -74,7 +94,7 @@ def installed(running=()):
 
 def kind(path):
     """The key of PROGRAMS for an .exe, or ''."""
-    return wsjtx.kind(path) or mshv.kind(path) or sstv.kind(path)
+    return wsjtx.kind(path) or mshv.kind(path) or sstv.kind(path) or ax25chat.kind(path)
 
 
 def settings(program, rig, link="direct", found=None):
