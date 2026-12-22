@@ -105,6 +105,9 @@ class TestLinux(unittest.TestCase):
         with mock.patch.multiple(usb, WINDOWS=False, SYS=root, SERIAL_BY_ID=root + "/by-id", ASOUND_CARDS=root + "/cards"):
             groups = usb.inventory()
         self.assertEqual([(g["kind"], g["name"], g["card"], len(g["ports"])) for g in groups], [("icom", "Icom IC-7300", "CODEC", 1)])
+        self.assertEqual(usb.card_label("CODEC"), "USB Audio CODEC")
+        if sys.platform != "win32":
+            self.assertEqual(usb.short_port(groups[0]["ports"][0][0]), "ttyUSB0")
 
 
 if __name__ == "__main__":

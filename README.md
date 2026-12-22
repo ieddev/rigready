@@ -9,15 +9,16 @@ then shows exactly what to enter in your program. It never changes the menus or 
 
 ![The menus of an FT-991A: one of them must be changed](docs/images/menus.png)
 
-**This is a first test version:** FT8 with WSJT-X, WS or WSJT-Z, with the Icom IC-7300 and IC-9700 and the Yaesu FT-991 and FT-991A.
-Other rigs may be found too, but RigReady cannot check their menus yet. JTDX, Ham Radio Deluxe, packet, CW and phone
+**This is a first test version:** FT8 with WSJT-X, JTDX, MSHV, WS or WSJT-Z, with the Icom IC-7300 and IC-9700 and the Yaesu FT-991 and FT-991A.
+Other rigs may be found too, but RigReady cannot check their menus yet. Ham Radio Deluxe, packet, CW and phone
 come later.
 
 ## Installing
 
 - **Windows 10 and 11:** download `RigReady-setup-….exe` from [Releases](https://github.com/ieddev/rigready/releases) and start it.
   Windows may warn that the publisher is unknown: choose *More info*, *Run anyway*.
-- **Linux (Debian, Ubuntu, Mint):** `bash <(curl -sL https://raw.githubusercontent.com/ieddev/rigready/main/install/linux/install.sh)`
+- **Linux (Debian, Ubuntu, Mint):** download `rigready_…_all.deb` from [Releases](https://github.com/ieddev/rigready/releases) and
+  double-click it, or type `sudo apt install ./rigready_*_all.deb` in the folder where it is. The Windows version does not work in Wine.
 
 The [manual](docs/PROCEDURE.en.md) explains every screen.
 
@@ -33,7 +34,7 @@ The [manual](docs/PROCEDURE.en.md) explains every screen.
 | `common/data/` | Which menus matter per transceiver, see [docs/MENUS.md](docs/MENUS.md) |
 | `app/` | The window, the screens, and per program what to enter |
 | `lang/` | All texts: `nl.json`, `en.json`, `de.json` |
-| `install/` | Windows installer and Linux script |
+| `install/` | Windows installer and Linux package |
 | `docs/` | Manual (Dutch, English, German) and test plan (Dutch) |
 | `tests/` | `python3 -m unittest discover -s tests`, also with simulated transceivers through the real Hamlib |
 

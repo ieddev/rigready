@@ -46,12 +46,23 @@ ICOM_VID = "0c26"     # Icom with its own USB chip (IC-705, IC-905, ID-52, ID-50
 
 _NAMES = {}           # Windows: "COM5" -> name like the ones in /dev/serial/by-id
 _VIDPID = {}          # Windows: "COM5" -> "10c4:ea70"
+_CARD_LABELS = {}     # Linux: sound card id -> readable name
 _WIN_CARDS = {}       # Windows: sound card (text between brackets) -> {"in": full name, "out": full name}
 
 
 def name(port):
     """Recognisable name of a port (Linux: the by-id name; Windows: a made-up by-id name)."""
     return _NAMES.get(port) or os.path.basename(port)
+
+
+def short_port(port):
+    """How the user knows the port: 'COM5', or on Linux 'ttyUSB0' instead of the long by-id name."""
+    return os.path.basename(os.path.realpath(port)) if port.startswith("/") else port
+
+
+def card_label(card):
+    """Readable name of a sound card. On Linux the id can be as vague as 'Device'."""
+    return _CARD_LABELS.get(card) or card
 
 
 def port_letter(n):
@@ -86,6 +97,7 @@ def _linux_cards():
             more = lines[i + 1].strip() if i + 1 < len(lines) else ""
             dev = _usb_device(os.path.join(SYS, "class", "sound", f"card{m.group(1)}", "device"))
             if dev:                                       # USB only (not the built-in sound card)
+                _CARD_LABELS[m.group(2)] = m.group(3).split(" - ", 1)[-1].strip()
                 out.append((m.group(2), (m.group(3).strip() + " " + more).strip(), dev))
     return out
 

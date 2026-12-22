@@ -10,9 +10,10 @@ look around without a transceiver, choose *RigReady (example without a rig)* in 
 
 ## 1 Goal
 
-First choose what you want to do, then with which program. In this version: FT8 or FT4 with WSJT-X, WS (formerly WSJT-X Improved) or
-WSJT-Z. You see which of them are on this computer. The choices marked *later* do not work yet. You can always choose another program:
+First choose what you want to do, then with which program. In this version: FT8 or FT4 with WSJT-X, JTDX, MSHV,
+WS (formerly WSJT-X Improved) or WSJT-Z. You see which of them are on this computer. The choices marked *later* do not work yet. You can always choose another program:
 click *Goal* at the top. WSJT-X and WSJT-Z keep their settings in the same place, so what you enter in one also counts in the other.
+MSHV has no fixed folder. If it says *not found* although you have it, start MSHV for a moment or simply choose it.
 
 ## 2 Connection
 
@@ -27,6 +28,8 @@ speed and the sound card. If there are more transceivers, you choose one.
 
 - **Port is in use:** close the program that is named and click *Search again*.
 - **No transceiver found:** you see what is on USB. Check that the transceiver is on and that the driver is installed.
+- **DigiRig:** RigReady sees the DigiRig, but cannot set up rigs connected to it yet. An FM-only rig is not suitable for FT8 on the
+  usual frequencies.
 - **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.
 
 ## 4 Menus
@@ -52,7 +55,12 @@ You may skip tests. The card then says what has not been tested yet.
 ## 6 Done
 
 The card uses the same words as the program you chose (*File*, *Settings*). Most values are chosen from a list there. *Print or save as PDF* keeps the card. Close RigReady before
-you click *Test CAT* in WSJT-X.
+you click *Test CAT* in your program.
+
+MSHV is different: there you fill in two windows from the menu *Options*, and the order matters. Choose the port last. The cards for JTDX
+and MSHV come from the source code of those programs and have not been tested with a real transceiver yet; the card says so too.
+
+On Linux the port is called `/dev/ttyUSB0`, for example. That number can change when you plug the cable in again, so the card also gives the fixed name.
 
 ## Question or problem
 
@@ -64,4 +72,4 @@ fails you can save the message as a file.
 
 - RigReady works only on your own computer. Other computers in your network cannot reach it.
 - Settings (language, e-mail address) are in `%APPDATA%\RigReady` (Windows) or `~/.local/share/rigready` (Linux).
-- On Linux you must be a member of the group `dialout`; the install script takes care of that.
+- On Linux the package gives whoever sits at the computer access to USB serial devices. You need not join the group `dialout`.

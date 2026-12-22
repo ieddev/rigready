@@ -16,7 +16,8 @@ import time
 import urllib.parse
 import uuid
 
-import program_wsjtx as wsjtx
+import programs
+import rig_usb as usb
 import rr_report as report
 import rr_text
 from rr_wizard import STEPS
@@ -129,7 +130,7 @@ class App:
     @property
     def program(self):
         """Name of the chosen program, as it calls itself."""
-        return wsjtx.PROGRAMS[self.wizard.program]["name"]
+        return programs.PROGRAMS[self.wizard.program]["name"]
 
     def page_goal(self):
         t, w = self.t, self.wizard
@@ -139,15 +140,14 @@ class App:
                  + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
         body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
         if w.goal:
-            here = set(wsjtx.PROGRAMS) if w.backend.demo else wsjtx.installed()
-            programs = "".join(self.button(
+            here = set(programs.PROGRAMS) if w.backend.demo else programs.installed(w.backend.programs())
+            tiles = "".join(self.button(
                 "program", f'<b>{p["name"]}</b><small>{t("goal." + key)}</small>'
                 f'<span class="tag{" good" if key in here else ""}">{t("goal.installed" if key in here else "goal.not_installed")}</span>',
-                "tile" + (" on" if key == w.program else ""), program=key) for key, p in wsjtx.PROGRAMS.items())
-            body += (f'<h2>{t("goal.program")}</h2><p class="sub">{t("goal.program_sub")}</p><div class="tiles four">{programs}'
-                     + self.option("JTDX", "FT8 / FT4", "off", later) + "</div>")
+                "tile" + (" on" if key == w.program else ""), program=key) for key, p in programs.PROGRAMS.items())
+            body += (f'<h2>{t("goal.program")}</h2><p class="sub">{t("goal.program_sub")}</p><div class="tiles three">{tiles}</div>')
             if w.program and w.program not in here:
-                body += self.note("info", f'{t("goal.download", program=self.program)} <a href="{wsjtx.PROGRAMS[w.program]["download"]}" '
+                body += self.note("info", f'{t("goal.download", program=self.program)} <a href="{programs.PROGRAMS[w.program]["download"]}" '
                                   f'data-extern target="_blank" rel="noopener">{t("goal.download_link", program=self.program)}</a>')
         return body + self.foot("", self.next("link") if w.program else f'<button class="primary" disabled>{t("next")}</button>')
 
@@ -173,13 +173,13 @@ class App:
             if ev["code"] == "port_busy":
                 out += self.busy_note(ev["port"], ev["programs"])
             else:
-                out += self.note("warn", t("event." + ev["code"], port=ev.get("port", "")))
+                out += self.note("warn", t("event." + ev["code"], port=usb.short_port(ev.get("port", ""))))
         return out
 
     def busy_note(self, port, programs):
         t = self.t
         who = t("busy.by", who=t.names(programs)) if programs else t("busy.unknown")
-        return self.note("bad", f'<b>{t("busy.title", port=port)}.</b> {who} {t("busy.do")}', "alert")
+        return self.note("bad", f'<b>{t("busy.title", port=usb.short_port(port))}.</b> {who} {t("busy.do")}', "alert")
 
     def page_find(self):
         t, w = self.t, self.wizard
@@ -192,28 +192,32 @@ class App:
         if not w.rig:
             silent = any(g["kind"] in ("icom", "yaesu", "serial") for g in w.result["groups"])
             rows = "".join(f'<tr><td>{e(g["name"]) or t("kind." + g["kind"])}</td>'
-                           f'<td>{e(", ".join(p.split("/")[-1] for p, _ in g["ports"])) or "–"}</td><td>{e(g["card"]) or "–"}</td></tr>'
+                           f'<td>{e(", ".join(usb.short_port(p) for p, _ in g["ports"])) or "–"}</td><td>{e(usb.card_label(g["card"])) or "–"}</td></tr>'
                            for g in w.result["groups"])
             seen = (f'<h2>{t("find.seen")}</h2><table><tr><th>{t("find.part")}</th><th>{t("find.control")}</th>'
                     f'<th>{t("find.sound")}</th></tr>{rows}</table>') if rows else ""
             blocked = any(x["code"] in ("port_busy", "no_hamlib", "no_permission") for x in w.result["events"])
-            why = "" if blocked else f'<p class="sub">{t("find.none_silent" if silent else "find.none_usb")}</p>'
+            digirig = any(g["kind"] == "digirig" for g in w.result["groups"])
+            text = t("find.none_silent" if silent else "find.none_digirig" if digirig else "find.none_usb")
+            if sys.platform == "win32" and not silent and not digirig:
+                text += " " + t("find.none_driver")
+            why = "" if blocked else f'<p class="sub">{text}</p>'
             return (f'<h1>{t("find.none")}</h1>{why}{self.events()}{seen}'
                     + self.foot("link", self.link_ask(t("find.help"), "problem"), self.button("search", t("find.again"))))
         r = w.rig
         choice = ""
         if len(w.result["rigs"]) > 1:
-            tiles = "".join(self.button("choose", f'<b>{e(x["name"])}</b><small>{e(x["port"].split("/")[-1])}</small>',
+            tiles = "".join(self.button("choose", f'<b>{e(x["name"])}</b><small>{e(usb.short_port(x["port"]))}</small>',
                                         "tile" + (" on" if x is r else ""), number=i) for i, x in enumerate(w.result["rigs"]))
             choice = f'<h2>{t("find.which")}</h2><div class="tiles three">{tiles}</div>'
         ok = f'<span class="state good">{CHECK}'
         sound = (f'{ok}{t("find.sound_ok")}</span>' if r["card"] and not r["guessed"] else
                  f'<span class="state warn">{t("find.sound_guess" if r["card"] else "find.sound_none")}</span>')
         table = (f'<table><tr><th>{t("find.part")}</th><th>{t("find.what")}</th><th></th></tr>'
-                 f'<tr><td>{t("find.control")}</td><td>{t("find.baud", port=r["port"], baud=r["baud"])}</td>'
+                 f'<tr><td>{t("find.control")}</td><td>{t("find.baud", port=usb.short_port(r["port"]), baud=r["baud"])}</td>'
                  f'<td>{ok}{t("find.answers")}</span></td></tr>'
                  f'<tr><td>{t("find.ptt")}</td><td>{t("find.via_cat")}</td><td><span class="state">{t("find.test_later")}</span></td></tr>'
-                 f'<tr><td>{t("find.sound")}</td><td>{e(r["card"]) or "–"}</td><td>{sound}</td></tr></table>')
+                 f'<tr><td>{t("find.sound")}</td><td>{e(usb.card_label(r["card"])) or "–"}</td><td>{sound}</td></tr></table>')
         unknown = "" if self.has_profile() else self.note("info", t("find.no_profile"))
         return (f'<h1>{t("find.found", name=r["name"])}</h1><p class="sub">{t("find.found_sub", mhz=t.mhz(r["hz"]))}</p>'
                 f'{choice}{table}{unknown}{self.events()}'
@@ -263,7 +267,7 @@ class App:
     def mode_name(self, mode):
         """How this transceiver itself calls the mode, for the modes that matter here."""
         brand = self.wizard.rig["name"].split()[0]
-        return wsjtx.MODE_NAMES.get(brand, "DATA-USB") if mode == wsjtx.MODE else mode
+        return programs.MODE_NAMES.get(brand, "DATA-USB") if mode == programs.MODE else mode
 
     def page_test(self):
         t, w = self.t, self.wizard
@@ -286,13 +290,13 @@ class App:
         c = tests.get("control")
         if c:
             if c.get("error") == "port_busy":
-                say("control", "warn", f'{t("busy.title", port=w.rig["port"])}. {t("busy.do")}')
+                say("control", "warn", f'{t("busy.title", port=usb.short_port(w.rig["port"]))}. {t("busy.do")}')
             elif "error" in c:
                 say("control", "warn", t("test.no_answer"))
             else:
-                right = c["mode"] == wsjtx.MODE
+                right = c["mode"] == programs.MODE
                 say("control", "good" if right else "warn", t("test.mode_ok" if right else "test.mode_wrong", mhz=t.mhz(c["hz"]),
-                    mode=self.mode_name(c["mode"]), wanted=self.mode_name(wsjtx.MODE)))
+                    mode=self.mode_name(c["mode"]), wanted=self.mode_name(programs.MODE)))
         r = tests.get("receive")
         if r:
             name = r["result"]
@@ -311,10 +315,10 @@ class App:
                     question = f'<div class="ask"><b>{t("test.question")}</b><div>' + "".join(
                         self.button("answer", t("test." + a), "second", answer=a) for a in ("yes", "nopower", "no")) + "</div></div>"
             elif error == "port_busy":
-                say("send", "warn", f'{t("busy.title", port=w.rig["port"])}. {t("busy.do")}')
+                say("send", "warn", f'{t("busy.title", port=usb.short_port(w.rig["port"]))}. {t("busy.do")}')
             else:
                 say("send", "bad" if error == "stuck" else "warn", t(
-                    "test." + error, mode=s.get("mode", ""), wanted=self.mode_name(wsjtx.MODE), mhz=t.mhz(s.get("hz") or 0)))
+                    "test." + error, mode=s.get("mode", ""), wanted=self.mode_name(programs.MODE), mhz=t.mhz(s.get("hz") or 0)))
         warn = "".join(f"<li>{t('test.warn' + n)}</li>" for n in "123")
         send = self.form("send", f'<div class="before"><b>{t("test.warn")}</b><ul>{warn}</ul></div><label class="tick"><input type="checkbox" '
                          f'name="confirmed" value="1" required{off}><span>{t("test.confirm")}</span></label>'
@@ -325,23 +329,31 @@ class App:
         return (f'<h1>{t("test.title")}</h1><p class="sub">{t("test.sub")}</p><div class="tests">{cards}</div>'
                 + self.foot("menus", "" if job else self.next("card")))
 
+    def card_text(self, name, **values):
+        """A text of the card; a program whose windows differ has its own, such as card.sub.mshv."""
+        own = f"card.{name}.{self.wizard.program}"
+        return self.t(own if self.t.has(own) else "card." + name, program=self.program, **values)
+
     def page_card(self):
         t, w = self.t, self.wizard
         parts = ""
-        for tab, fields in wsjtx.settings(w.rig):
+        for tab, fields in programs.settings(w.program, w.rig):
             rows = "".join(f'<tr><td>{e(f)}</td><td><b>{e(v)}</b></td></tr>' for f, v in fields)
-            parts += f'<section><h2>{t("card.tab", tab=tab)}</h2><table class="values">{rows}</table></section>'
+            parts += f'<section><h2>{self.card_text("tab", tab=tab)}</h2><table class="values">{rows}</table></section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo:
             parts += self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
+        if w.rig["port"].startswith("/dev/serial/"):
+            parts += self.note("info", t("card.linux_port", port=usb.short_port(w.rig["port"]), fixed=w.rig["port"]))
         open_ = [t.plain("test." + n) for n, ok in (
             ("control", "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") == "good"),
             ("send", w.tests.get("answer") == "yes")) if not ok]
         notes = self.note("warn", t("card.open_test", what=", ".join(open_).lower() if t.lang != "de" else ", ".join(open_))) if open_ else ""
         if w.menus and any(c["status"] == "change" for c in w.menus["checked"]):
             notes += self.note("warn", t("card.open_menus"))
-        last = "".join(f"<li>{t('card.last' + n, program=self.program)}</li>" for n in "123")
-        return (f'<h1>{t("card.title", program=self.program)}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, FT8. {t("card.sub", program=self.program)}</p>{notes}'
-                f'<div class="sheet">{parts}</div><p class="hint">{t("card.rest")}</p>'
+        source = "" if programs.PROGRAMS[w.program]["tested"] else self.note("info", t("card.from_source", program=self.program))
+        last = "".join(f"<li>{self.card_text('last' + n)}</li>" for n in "123")
+        return (f'<h1>{t("card.title", program=self.program)}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, FT8. {self.card_text("sub")}</p>{notes}'
+                f'<div class="sheet">{parts}</div><p class="hint">{t("card.rest")}</p>{source}'
                 f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
                 + self.foot("test", self.button("restart", t("card.restart"), "second"),
                             f'<button type="button" class="primary" data-print>{t("card.print")}</button>'))
@@ -389,7 +401,7 @@ class App:
             w.go(form["step"])
         elif action == "goal" and form.get("goal") == "FT8" and not w.busy():
             w.goal = "FT8"
-        elif action == "program" and form.get("program") in wsjtx.PROGRAMS and w.goal and not w.busy():
+        elif action == "program" and form.get("program") in programs.PROGRAMS and w.goal and not w.busy():
             w.program = form["program"]
         elif action == "lang" and form.get("lang") in rr_text.LANGUAGES:
             self.t = rr_text.Text(form["lang"])

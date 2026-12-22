@@ -18,6 +18,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "app"), os.path.join(HERE, "..", "commo
 os.environ["RIGREADY_FOLDER"] = tempfile.mkdtemp()
 
 import program_wsjtx as wsjtx  # noqa: E402
+import programs  # noqa: E402
 import rr_backend  # noqa: E402
 import rr_report as report  # noqa: E402
 import rr_text  # noqa: E402
@@ -258,18 +259,20 @@ class TestMessage(Site):
                          ["ask.short", "ask.long", "ask.bad_mail", ""])
 
 
-class TestWsjtx(unittest.TestCase):
-    def test_which_of_the_three(self):
+class TestPrograms(unittest.TestCase):
+    def test_which_program(self):
         for path, key in ((r"C:\WSJT\wsjtx\bin\wsjtx.exe", "wsjtx"), (r"C:\WSJT\wsjtz\bin\wsjtx.exe", "wsjtz"),
-                          (r"C:\WS\3.2.1\bin\ws.exe", "ws"), (r"C:\WS\3.2.1\bin\wsmap.exe", ""), (r"C:\x\news.exe", "")):
-            self.assertEqual(wsjtx.kind(path), key, path)
+                          (r"C:\WS\3.2.1\bin\ws.exe", "ws"), (r"C:\WS\3.2.1\bin\wsmap.exe", ""), (r"C:\x\news.exe", ""),
+                          (r"C:\JTDX64\2.2.159\bin\jtdx.exe", "jtdx"), (r"D:\MSHV\MSHV_WIN64.exe", "mshv"),
+                          (r"D:\MSHV\uninstall.exe", "")):
+            self.assertEqual(programs.kind(path), key, path)
 
     def test_running_ones_get_their_own_name(self):
         system = wsjtx.system
         paths = {1: r"C:\WSJT\wsjtz\bin\wsjtx.exe", 2: r"C:\WSJT\wsjtx\bin\wsjtx.exe"}
         with mock.patch.object(system.sys, "platform", "win32"), mock.patch.object(system, "_win_process_path", paths.get), \
-                mock.patch.object(system, "_win_processes", return_value=[(1, "wsjtx"), (2, "wsjtx"), (3, "ws"), (4, "notepad")]):
-            self.assertEqual(system.running_programs(), ["WSJT-Z", "WSJT-X", "WS"])
+                mock.patch.object(system, "_win_processes", return_value=[(1, "wsjtx"), (2, "wsjtx"), (3, "ws"), (4, "notepad"), (5, "MSHV_WIN64")]):
+            self.assertEqual(system.running_programs(), ["WSJT-Z", "WSJT-X", "WS", "MSHV"])
 
     @unittest.skipUnless(sys.platform == "win32", "reads the registry of Windows")
     def test_looks_in_the_real_registry(self):
@@ -278,10 +281,57 @@ class TestWsjtx(unittest.TestCase):
 
     def test_without_handshake(self):
         rig = {"model": 1035, "port": "COM3", "baud": 38400, "handshake": "none", "card": ""}
-        tabs = dict(wsjtx.settings(rig))
+        tabs = dict(programs.settings("wsjtx", rig))
         radio = dict(tabs["Radio"])
         self.assertEqual((radio["Rig"], radio["Handshake"], radio["Force Control Lines, RTS"]), ("Yaesu FT-991", "None", "High"))
         self.assertNotIn("Audio", tabs)
+        self.assertEqual(dict(dict(programs.settings("jtdx", rig))["Radio"])["Port"], "COM3")
+
+    def test_mshv_order(self):
+        rig = {"model": 1035, "port": "COM3", "baud": 38400, "handshake": "", "card": "USB Audio CODEC"}
+        (_, control), (_, sound) = programs.settings("mshv", rig)
+        self.assertEqual([f for f, _ in control], ["RIG", "RIG Mode", "PTT Method", "Baud Rate", "Enable Read RTS ON", "Port"])
+        self.assertEqual(len(sound), 2)
+        self.assertNotIn("Enable Read RTS ON", dict(programs.settings("mshv", dict(rig, model=3073))[0][1]))
+
+    def test_mshv_next_to_its_uninstaller_or_running(self):
+        folder = tempfile.mkdtemp()
+        for name in ("uninstall.exe", "MSHV_WIN64.exe"):
+            open(os.path.join(folder, name), "w").close()
+        with mock.patch.object(programs.sys, "platform", "win32"), \
+                mock.patch.object(programs.system, "installed_programs", return_value=[os.path.join(folder, "uninstall.exe")]):
+            self.assertIn("mshv", programs.installed())
+        self.assertIn("mshv", programs.installed(["MSHV"]))
+
+
+class TestCards(Site):
+    def test_every_program_has_a_card(self):
+        for key, p in programs.PROGRAMS.items():
+            self.until_test()
+            self.do("program", program=key)
+            self.do("go", step="card")
+            page = self.page()
+            self.assertIn(p["name"], page)
+            self.assertEqual("Interface Control" in page, key == "mshv")
+            self.assertEqual("Test CAT" in page, key != "mshv")
+            self.assertEqual("uit de broncode" in page, not p["tested"])
+            self.wizard.reset()
+
+
+class TestDigirig(Site):
+    def test_says_what_it_sees(self):
+        name = "usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_9855-if00-port0"
+        group = {"card": "Device", "kind": "digirig", "name": "", "guessed": False, "ports": [("/dev/serial/by-id/" + name, "digirig")]}
+        self.wizard.backend.find = lambda *_: {"rigs": [], "groups": [group], "events": []}
+        self.choose()
+        self.do("go", step="link")
+        self.do("go", step="find")
+        self.do("search")
+        self.wait()
+        page = self.page()
+        self.assertIn("We zien je DigiRig", page)
+        self.assertNotIn("geen enkele set", page)
+        self.assertNotIn("Windows", page)
 
 
 if __name__ == "__main__":

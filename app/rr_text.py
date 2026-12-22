@@ -50,6 +50,9 @@ class Text:
                 return _TEXTS[lang][key].format(**values)
         return key
 
+    def has(self, key):
+        return any(key in texts for texts in _TEXTS.values())
+
     def __call__(self, key, **values):
         return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(self.plain(key, **values)))
 

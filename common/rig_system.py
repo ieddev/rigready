@@ -54,6 +54,7 @@ CAT_PROGRAMS = {
     "fldigi": "fldigi", "n1mmlogger.net": "N1MM Logger+", "l4ong": "Log4OM", "log4omcommunicator": "Log4OM",
     "commander": "DXLab Commander", "rms express": "Winlink Express", "vara": "VARA HF", "varafm": "VARA FM",
     "mixw": "MixW", "mixw4": "MixW", "logger32": "Logger32", "swisslog": "Swisslog", "mshv": "MSHV",
+    "mshv_win64": "MSHV", "mshv_win32": "MSHV",
     "ft8call": "FT8Call", "sdrconsole": "SDR Console", "hdsdr": "HDSDR", "direwolf": "Direwolf",
     "ucxlog": "UcxLog", "dxlog": "DXLog", "wintelex": "Wintelex", "chirp": "CHIRP", "rt systems": "RT Systems",
 }
@@ -157,7 +158,8 @@ def running_programs():
 
 
 def installed_programs():
-    """Windows: the main .exe of every installed program that tells it (the icon in the list of installed apps)."""
+    """Windows: an .exe of every installed program that tells one: the icon in the list of installed apps, or else its
+    uninstaller (MSHV). The folder of that uninstaller is then the folder of the program."""
     if sys.platform != "win32":
         return []
     import winreg
@@ -170,13 +172,17 @@ def installed_programs():
                 continue
             with apps:
                 for i in range(winreg.QueryInfoKey(apps)[0]):
-                    try:
-                        with winreg.OpenKey(apps, winreg.EnumKey(apps, i)) as app:
-                            path = str(winreg.QueryValueEx(app, "DisplayIcon")[0]).split(",")[0].strip('" ')
-                    except OSError:                        # this one has no icon
-                        continue
-                    if path.lower().endswith(".exe") and path not in out:
-                        out.append(path)
+                    for value in ("DisplayIcon", "UninstallString"):
+                        try:
+                            with winreg.OpenKey(apps, winreg.EnumKey(apps, i)) as app:
+                                text = str(winreg.QueryValueEx(app, value)[0])
+                        except OSError:                    # this one does not tell
+                            continue
+                        path = re.match(r'"?([^"]+?\.exe)', text, re.I)
+                        if path:
+                            if path.group(1) not in out:
+                                out.append(path.group(1))
+                            break
     return out
 
 

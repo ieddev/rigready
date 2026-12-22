@@ -5,4 +5,4 @@ dist/
 output/
 *.spec
 version.txt
-!install/windows/version.txt
+!install/version.txt

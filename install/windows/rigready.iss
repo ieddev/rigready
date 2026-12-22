@@ -1,4 +1,4 @@
-﻿; RigReady - Windows installer (Inno Setup 6). Built by .github/workflows/windows.yml after PyInstaller.
+﻿; RigReady - Windows installer (Inno Setup 6). Built by .github/workflows/programs.yml after PyInstaller.
 ; Installs per user, without administrator rights: RigReady.exe + _internal\ and hamlib\ (rigctl, LGPL).
 ; Settings are in %APPDATA%\RigReady and stay when updating or removing.
 

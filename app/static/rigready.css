@@ -136,7 +136,7 @@ button:disabled { opacity: .5; cursor: default; }
 .sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 1.2rem; align-items: start; }
 .sheet .note { grid-column: 1 / -1; }
 .values td:first-child { color: var(--soft); }
-.values td:last-child { text-align: right; white-space: nowrap; padding-left: 0; }
+.values td:last-child { text-align: right; padding-left: 0; }
 .sheet + .hint + .card { margin-top: 1.2rem; }
 
 .field { display: block; margin: 1.1rem 0; }

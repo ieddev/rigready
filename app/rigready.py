@@ -46,7 +46,7 @@ def log_to_file():
 
 
 def version():
-    for path in (os.path.join(rr_text.BASE, "version.txt"), os.path.join(HERE, "..", "install", "windows", "version.txt")):
+    for path in (os.path.join(rr_text.BASE, "version.txt"), os.path.join(HERE, "..", "install", "version.txt")):
         try:
             with open(path, encoding="utf-8") as f:
                 return f.read().strip()

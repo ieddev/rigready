@@ -6,8 +6,9 @@ background thread, one job at a time; the page asks for the progress.
 import threading
 import traceback
 
-import program_wsjtx as wsjtx
+import programs
 import rig_cat as cat
+import rig_usb as usb
 
 STEPS = ("goal", "link", "find", "menus", "test", "card")
 
@@ -83,7 +84,7 @@ class Wizard:
             self.tell("find.usb")
             self.programs = self.backend.programs()
             result = self.backend.find(self.attempts, lambda port, model, baud:
-                                       self.tell("find.trying", port=port.split("/")[-1][:40], model=model, baud=baud))
+                                       self.tell("find.trying", port=usb.short_port(port), model=model, baud=baud))
             self.result = result
             if result["rigs"]:
                 self.rig = result["rigs"][0]
@@ -129,7 +130,7 @@ class Wizard:
         if "error" in status:
             return status
         self.tests["control"] = status
-        if status["mode"] != wsjtx.MODE:
+        if status["mode"] != programs.MODE:
             return {"error": "not_mode", "mode": status["mode"]}
         if not cat.in_band(status["hz"]):
             return {"error": "not_band", "hz": status["hz"]}
