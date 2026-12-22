@@ -9,7 +9,7 @@ zien wat je in je programma invult. De menu's en de frequentie van je set past R
 
 ![De menu's van een FT-991A: één ervan moet anders](docs/images/menus.png)
 
-**Dit is een eerste testversie:** FT8 met WSJT-X, JTDX, MSHV, WS of WSJT-Z en SSTV met MMSSTV of YONIQ (Windows) of QSSTV (Linux) en packet met AX25Chat, nieuw en nog deels ongetest, met de Icom IC-7300 en IC-9700 en de Yaesu FT-991 en FT-991A. De FTX-1, FTDX3000 en FT-897 staan erin volgens de handleiding en zoeken nog een tester. Andere sets
+**Dit is een eerste testversie:** FT8 met WSJT-X, JTDX, MSHV, WS of WSJT-Z, JS8 met JS8Call, Hell, PSK en RTTY met Fldigi (ook via flrig), SSTV met MMSSTV of YONIQ (Windows) of QSSTV (Linux) en packet met AX25Chat, nieuw en nog deels ongetest, met de Icom IC-7300 en IC-9700 en de Yaesu FT-991 en FT-991A. De FTX-1, FTDX3000 en FT-897 staan erin volgens de handleiding en zoeken nog een tester. Andere sets
 worden soms ook gevonden, maar hun menu kan RigReady nog niet nakijken. Je programma kan ook via Ham Radio Deluxe lopen
 (nieuw, nog niet met een echte set getest). CW en phone komen later.
 

@@ -19,6 +19,9 @@ click *Goal* at the top. WSJT-X and WSJT-Z keep their settings in the same place
 On Windows, RigReady looks in the usual places and at the shortcuts on your desktop and in the Start menu. If it says *not found* although you
 have the program, start it for a moment or simply choose it: the rest works the same. MSHV has no fixed folder.
 
+For **JS8** you choose JS8Call. For **Hell, PSK and RTTY** (and the other digital modes) you choose Fldigi. Your transceiver is then in USB with
+sound from the computer, as for FT8, so RigReady checks the same menus.
+
 For **SSTV** you choose MMSSTV or YONIQ on Windows, and QSSTV on Linux. YONIQ is usually installed over MMSSTV; RigReady
 then only sees YONIQ. If you choose another goal, the transceiver that was found stays, but you start again at the menus and the tests,
 because those differ per goal.
@@ -37,6 +40,9 @@ On the last page you open HRD.
 
 **AX25Chat** cannot go through HRD: it controls the transceiver itself, with Hamlib. If AX25Chat is still open, RigReady names it. Close it before you
 search.
+
+**JS8Call** can go through HRD too. **Fldigi** cannot, but it can go through **flrig**. Choose that if you already use flrig; otherwise *Only Fldigi* is
+simpler. Keep flrig closed until the last page.
 
 **MMSSTV** can go through HRD too. **YONIQ** cannot: it controls the transceiver through OmniRig, and OmniRig wants the port for itself. So do
 not use OmniRig and HRD at the same time.
@@ -104,6 +110,54 @@ MSHV is different: there you fill in two windows from the menu *Options*, and th
 comes from the source code of that program and has not been tested with a real transceiver yet; the card says so too.
 
 On Linux the port is called `/dev/ttyUSB0`, for example. That number can change when you plug the cable in again, so the card also gives the fixed name.
+
+### JS8Call
+
+Everything is in *File*, *Settings*. The tab *Radio* has two tabs of its own: *CAT Control* for the port and *Rig Options* for transmitting.
+
+- **PTT Method** on CAT makes the transceiver transmit through the USB cable. **Mode** on Data/Pkt puts it in USB-D or DATA-USB. **Split Operation** on
+  Fake It shifts the frequency a little while transmitting, so that the tone always fits the filter.
+- **Modulation Soundcard** on the tab *Audio* is the sound card of your transceiver. Leave the other sound cards on that tab as they are.
+- **Clock:** that of your computer may be off by 2 seconds at most.
+- **Frequencies:** among others 3.578, 7.078, 10.130, 14.078, 28.078, 50.318 and 144.178 MHz.
+- **Transmit level:** the slider at the far right of the main window has no name. JS8Call transmits for long periods, so use half the power at most.
+
+Do not use JS8Call and WSJT-X on the same transceiver at the same time. The card comes from the source code of JS8Call 3.0.3 and has not been tested
+with a real transceiver yet.
+
+### Fldigi: Hell, PSK, RTTY
+
+Everything is in *Configure*, *Config Dialog*. On the left is a list of pages. At the end, click *Save*.
+
+- **Rig** comes first, because Fldigi then fills in values itself. Behind the name it says how well Hamlib knows the transceiver, such as *(Stable)*.
+- **PTT via Hamlib command** makes the transceiver transmit through the USB cable.
+- **RTS/CTS flow control** is on for transceivers that wait for it, such as the FT-991A. If yours only answered without it, the card has *RTS +12* on.
+  For Icom, *RTS +12* and *DTR +12* stay off: if the menu USB SEND is set to RTS or DTR, the transceiver would transmit at once.
+- **Sideband** on Rig mode: Fldigi takes over from the transceiver whether it is USB or LSB.
+- **Use Hamlib** and then *Initialize* makes the connection. If *Initialize* turns grey, it worked. If the tick disappears, it did not.
+- **Capture** and **Playback** are the sound card of your transceiver.
+
+Fldigi does not change the mode of your transceiver. Choose USB-D or DATA-USB yourself, on every band.
+
+**Hell 105** is called *FSK Hell-105* in Fldigi, under *Op Mode*, *Hell*. Both stations must use USB, otherwise the picture is wrong. Look for other
+Hell stations around 14.063 MHz, and also on 3.578 to 3.586, 7.080 to 7.090 and 10.137 to 10.144 MHz. You set the transmit level in dB at the
+bottom right of the main window.
+
+### Fldigi through flrig
+
+flrig is a free program by the same maker. It holds the port of your transceiver, and Fldigi asks flrig for the frequency and to transmit.
+
+- **Rig, port, Baud:** choose the transceiver first. If the port is not in the list, click *Update*. Then click *Init*.
+- **RTS +12 v** and **DTR +12 v:** flrig turns these on itself for the IC-9700 and IC-705, among others. Turn them off: if the menu USB SEND is set to RTS
+  or DTR, the transceiver would transmit at once.
+- **PTT on CAT Serial Port: CAT** (tab *PTT-Generic*) makes the transceiver transmit through the USB cable.
+- **Use Hamlib** in Fldigi must be off, otherwise two programs want the same port.
+- **Addr** and **Port** (127.0.0.1 and 12345) are right already if flrig runs on the same computer.
+
+**flrig changes menus itself.** When it connects, it sets the settings for VOX (transmitting by your voice) to its own values, among others the VOX delay of
+the IC-7300 and menu 142 of the FT-991A. RigReady never does that. If you use VOX, check those settings afterwards.
+
+The cards for Fldigi and flrig were tried with a simulated IC-7300 and FT-991A, not yet with a real transceiver.
 
 ### SSTV with MMSSTV
 

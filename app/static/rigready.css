@@ -64,7 +64,7 @@ svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-widt
 
 main { max-width: 1080px; margin: 0 auto; padding: 1.9rem 1.5rem 2.5rem; }
 .tiles { display: grid; gap: .8rem; }
-.five { grid-template-columns: repeat(5, 1fr); }
+.four { grid-template-columns: repeat(4, 1fr); }
 .three { grid-template-columns: repeat(3, 1fr); }
 .tiles form { display: contents; }
 .tile { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; background: var(--surface); color: var(--text); text-align: left;
@@ -145,7 +145,7 @@ button:disabled { opacity: .5; cursor: default; }
 .sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 1.2rem; align-items: start; }
 .sheet .note { grid-column: 1 / -1; }
 .values td:first-child { color: var(--soft); }
-.values td:last-child { text-align: right; padding-left: 0; }
+.values td:last-child { text-align: right; padding-left: 0; min-width: 5.5rem; }
 .sheet + .hint + .card { margin-top: 1.2rem; }
 
 .field { display: block; margin: 1.1rem 0; }
@@ -176,7 +176,7 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
 .about img { width: 72px; }
 
 @media (max-width: 860px) {
-  .five { grid-template-columns: repeat(2, 1fr); }
+  .four { grid-template-columns: repeat(2, 1fr); }
   .three, .tests { grid-template-columns: 1fr; }
   nav span { display: none; }
   nav .now span { display: inline; }

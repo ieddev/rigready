@@ -19,6 +19,9 @@ bovenaan op *Doel*. WSJT-X en WSJT-Z bewaren hun instellingen op dezelfde plek; 
 Op Windows zoekt RigReady op de gebruikelijke plekken en via de snelkoppelingen op je bureaublad en in het Startmenu. Staat er *niet gevonden*
 terwijl je het programma wel hebt, start het dan even of kies het gewoon: de rest werkt hetzelfde. MSHV heeft geen vaste map.
 
+Voor **JS8** kies je JS8Call. Voor **Hell, PSK en RTTY** (en de andere digitale modes) kies je Fldigi. Je set staat daarvoor net als bij FT8 in
+USB met geluid van de computer, dus RigReady kijkt dezelfde menu's na.
+
 Voor **SSTV** kies je op Windows MMSSTV of YONIQ, en op Linux QSSTV. YONIQ wordt meestal over MMSSTV heen
 geïnstalleerd. RigReady ziet dan alleen YONIQ. Kies je een ander doel, dan blijft de gevonden set staan, maar begin je weer bij de menu's
 en de tests: die zijn per doel anders.
@@ -36,6 +39,9 @@ loopt je FT8-programma via HRD. RigReady doet stap 3 tot en met 5 wel zelf, met 
 laatste pagina open je HRD.
 
 **AX25Chat** kan niet via HRD: het bestuurt de set zelf, met Hamlib. Staat AX25Chat nog open, dan noemt RigReady het. Sluit het voordat je zoekt.
+
+**JS8Call** kan ook via HRD. **Fldigi** niet, maar wel via **flrig**. Kies dat als je flrig al gebruikt; anders is *Alleen Fldigi* eenvoudiger.
+Houd flrig dicht tot de laatste pagina.
 
 **MMSSTV** kan ook via HRD. **YONIQ** niet: dat bestuurt de set via OmniRig, en OmniRig wil de poort voor zichzelf. Gebruik dus niet OmniRig en
 HRD tegelijk.
@@ -103,6 +109,54 @@ MSHV werkt anders: daar vul je twee schermen uit het menu *Options* in, en de vo
 MSHV komt uit de broncode van dat programma en is nog niet met een echte set getest; dat staat er ook bij.
 
 Op Linux heet de poort bijvoorbeeld `/dev/ttyUSB0`. Dat nummer kan veranderen als je de kabel opnieuw aansluit; de kaart noemt daarom ook de vaste naam.
+
+### JS8Call
+
+Alles staat in *File*, *Settings*. Het tabblad *Radio* heeft zelf twee tabbladen: *CAT Control* voor de poort en *Rig Options* voor het zenden.
+
+- **PTT Method** op CAT laat de set zenden via de USB-kabel. **Mode** op Data/Pkt zet de set in USB-D of DATA-USB. **Split Operation** op Fake It
+  verschuift de frequentie iets bij het zenden, zodat de toon altijd goed in het filter valt.
+- **Modulation Soundcard** op het tabblad *Audio* is de geluidskaart van je set. De andere geluidskaarten op dat tabblad laat je staan.
+- **Klok:** die van je computer mag hoogstens 2 seconden afwijken.
+- **Frequenties:** onder meer 3,578, 7,078, 10,130, 14,078, 28,078, 50,318 en 144,178 MHz.
+- **Zendniveau:** de schuif helemaal rechts in het hoofdvenster heeft geen naam. JS8Call zendt lang achter elkaar, dus gebruik hoogstens het
+  halve vermogen.
+
+Gebruik JS8Call en WSJT-X niet tegelijk op dezelfde set. De kaart komt uit de broncode van JS8Call 3.0.3 en is nog niet met een echte set getest.
+
+### Fldigi: Hell, PSK, RTTY
+
+Alles staat in *Configure*, *Config Dialog*. Links staat een lijst met pagina's. Klik aan het eind op *Save*.
+
+- **Rig** kies je als eerste, want Fldigi vult daarna zelf waarden in. Achter de naam staat nog of Hamlib de set goed kent, zoals *(Stable)*.
+- **PTT via Hamlib command** laat de set zenden via de USB-kabel.
+- **RTS/CTS flow control** staat aan bij sets die daarop wachten, zoals de FT-991A. Antwoordde je set alleen zonder, dan staat op de kaart *RTS +12* aan.
+  Bij Icom blijven *RTS +12* en *DTR +12* uit: staat het menu USB SEND op RTS of DTR, dan zou de set anders meteen zenden.
+- **Sideband** op Rig mode: Fldigi neemt van de set over of het USB of LSB is.
+- **Use Hamlib** en daarna *Initialize* maakt de verbinding. Is *Initialize* grijs, dan is het gelukt. Verdwijnt het vinkje, dan niet.
+- **Capture** en **Playback** zijn de geluidskaart van je set.
+
+Fldigi zet de mode van je set niet om. Kies zelf USB-D of DATA-USB, op elke band.
+
+**Hell 105** heet in Fldigi *FSK Hell-105* en staat in *Op Mode*, *Hell*. Beide stations moeten USB gebruiken, anders klopt het beeld niet. Kijk
+voor andere Hell-stations rond 14,063 MHz, en verder op 3,578 tot 3,586, 7,080 tot 7,090 en 10,137 tot 10,144 MHz. Het zendniveau in dB regel je
+rechtsonder in het hoofdvenster.
+
+### Fldigi via flrig
+
+flrig is een gratis programma van dezelfde maker. Het houdt de poort van je set, en Fldigi vraagt flrig om de frequentie en om te zenden.
+
+- **Rig, poort, Baud:** kies eerst de set. Staat de poort er niet bij, klik dan op *Update*. Daarna klik je op *Init*.
+- **RTS +12 v** en **DTR +12 v:** flrig zet die bij onder meer de IC-9700 en IC-705 zelf aan. Zet ze uit: staat het menu USB SEND op RTS of DTR, dan
+  zou de set meteen gaan zenden.
+- **PTT on CAT Serial Port: CAT** (tabblad *PTT-Generic*) laat de set zenden via de USB-kabel.
+- **Use Hamlib** in Fldigi moet uit, anders willen twee programma's dezelfde poort.
+- **Addr** en **Port** (127.0.0.1 en 12345) staan al goed als flrig op dezelfde computer draait.
+
+**flrig verandert zelf menu's.** Bij het verbinden zet het de instellingen voor VOX (zenden op je stem) op zijn eigen waarden, onder meer de VOX-vertraging
+van de IC-7300 en menu 142 van de FT-991A. RigReady doet dat nooit. Gebruik je VOX, kijk die instellingen daarna dan na.
+
+De kaarten voor Fldigi en flrig zijn geprobeerd met een nagebootste IC-7300 en FT-991A, nog niet met een echte set.
 
 ### SSTV met MMSSTV
 

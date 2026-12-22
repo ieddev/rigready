@@ -21,7 +21,7 @@ class Wizard:
         self.programs = []
         self.closing = False
         self.goal = self.program = ""                      # nothing chosen beforehand
-        self.link = "direct"                               # or "hrd": the program goes through Ham Radio Deluxe
+        self.link = "direct"                               # or "hrd" or "flrig": the program goes through that one
         self.reset()
 
     def reset(self):
@@ -41,7 +41,7 @@ class Wizard:
 
     def choose_program(self, program):
         self.program = program
-        if program in programs.NO_HRD:
+        if self.link not in programs.links(program):
             self.link = "direct"
 
     # ------------------------------------------------------------------ steps

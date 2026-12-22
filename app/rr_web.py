@@ -190,15 +190,18 @@ class App:
         """Name of the chosen program, as it calls itself."""
         return programs.PROGRAMS[self.wizard.program]["name"]
 
+    @property
+    def goal(self):
+        """The chosen goal, as the texts call it."""
+        return programs.GOALS[self.wizard.goal]
+
     def page_goal(self):
         t, w = self.t, self.wizard
         later = t("later")
-        ft8 = self.button("goal", f'<b>FT8 / FT4</b><small>{t("goal.ft8")}</small>', "tile" + (" on" if w.goal == "FT8" else ""), goal="FT8")
-        sstv = self.button("goal", f'<b>SSTV</b><small>{t("goal.sstv")}</small>', "tile" + (" on" if w.goal == "SSTV" else ""), goal="SSTV")
-        packet = self.button("goal", f'<b>Packet</b><small>{t("goal.packet")}</small>', "tile" + (" on" if w.goal == "Packet" else ""), goal="Packet")
-        goals = (ft8 + sstv + packet
-                 + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
-        body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles five">{goals}</div>'
+        chosen = "".join(self.button("goal", f'<b>{"FT8 / FT4" if goal == "FT8" else name}</b><small>{t("goal." + goal.lower())}</small>',
+                                     "tile" + (" on" if w.goal == goal else ""), goal=goal) for goal, name in programs.GOALS.items())
+        goals = (chosen + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
+        body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
         if w.goal:
             here = set(programs.PROGRAMS) if w.backend.demo else programs.installed(w.backend.programs())
             tiles = "".join(self.button(
@@ -221,9 +224,10 @@ class App:
         name, sub = "Ham Radio Deluxe", t("link.hrd_sub", program=self.program)
         tiles = (choice("direct", t("link.direct", program=self.program), self.own("link.direct_sub"),
                         f'<span class="tag good">{t("link.advice")}</span>')
-                 + (choice("hrd", name, sub) if self.hrd_possible() else
+                 + (choice("flrig", "flrig", t("link.flrig_sub", program=self.program)) if "flrig" in programs.links(w.program) else
+                    choice("hrd", name, sub) if self.link_possible("hrd") else
                     self.option(name, sub, "off", t("link.hrd_not" if self.on_windows() else "link.hrd_windows", program=self.program)))
-                 + self.option(t("link.other"), t("link.other_sub"), "off", later))
+                 + self.option(t("link.other"), self.own("link.other_sub"), "off", later))
         close = [p for p in w.programs if p != companions.GRIDTRACKER]
         note = self.note("warn", t("link.running", programs=t.names(close))) if close else ""
         if companions.GRIDTRACKER in w.programs:             # may stay open, it usually leaves the port alone
@@ -231,6 +235,8 @@ class App:
         note = note or self.note("good", t("link.free"))
         if w.link == "hrd":
             note = self.note("info", t("link.hrd_how")) + note
+        if w.link == "flrig":
+            note = self.note("info", f'{t("link.flrig_how", program=self.program)} {self.link(programs.fldigi.FLRIG, t("link.flrig_get"))}') + note
         return (f'<h1>{t("link.title")}</h1><p class="sub">{t("link.sub")}</p><div class="tiles three">{tiles}</div>{note}'
                 + self.foot("goal", self.next("find")))
 
@@ -242,18 +248,18 @@ class App:
         """Ham Radio Deluxe only exists for Windows."""
         return sys.platform == "win32" or bool(self.wizard.backend.demo)
 
-    def hrd_possible(self):
-        return self.on_windows() and self.wizard.program not in programs.NO_HRD
+    def link_possible(self, link):
+        return link in programs.links(self.wizard.program) and (link != "hrd" or self.on_windows())
 
     def own(self, key, **values):
         """A text; the program or the goal can have its own version, such as card.sub.mshv or card.sub.sstv."""
         w = self.wizard
         keys = [f"{key}.{w.program}", f"{key}.{w.goal.lower()}", key]
-        if w.link == "hrd":
-            keys = [f"{key}.hrd_{w.program}", f"{key}.hrd_{w.goal.lower()}", f"{key}.hrd"] + keys
+        if w.link != "direct":
+            keys = [f"{key}.{w.link}_{w.program}", f"{key}.{w.link}_{w.goal.lower()}", f"{key}.{w.link}"] + keys
         if self.without_cat():
             keys = [f"{key}.nocat_{w.program}", f"{key}.nocat"] + keys
-        return self.t(next(filter(self.t.has, keys)), program=self.program, goal=w.goal, **values)
+        return self.t(next(filter(self.t.has, keys)), program=self.program, goal=self.goal, **values)
 
     def without_cat(self):
         return bool(self.wizard.rig) and cat.no_cat(self.wizard.rig)
@@ -351,7 +357,7 @@ class App:
         return f'<h2>{t("find.family")}</h2><p class="sub">{t("find.family_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def has_profile(self):
-        return self.without_cat() or bool(rig_menus.profile(self.wizard.rig["model"], self.wizard.goal.lower()))
+        return self.without_cat() or bool(rig_menus.profile(self.wizard.rig["model"], programs.application(self.wizard.goal)))
 
     def link_ask(self, text, kind):
         return f'<a class="quiet" href="/ask?kind={kind}">{text}</a>'
@@ -361,12 +367,12 @@ class App:
         if w.job["name"] == "menus" or not w.menus:
             return self.working(t("menus.busy"))
         m = w.menus
-        head = f'<h1>{t("menus.title", name=w.rig["name"].split(" ", 1)[1])}</h1><p class="sub">{t("menus.sub.nocat", goal=w.goal) if m.get("by_hand") else self.own("menus.sub")}</p>'
+        head = f'<h1>{t("menus.title", name=w.rig["name"].split(" ", 1)[1])}</h1><p class="sub">{t("menus.sub.nocat", goal=self.goal) if m.get("by_hand") else self.own("menus.sub")}</p>'
         again = "" if m.get("by_hand") else self.button("menus", t("menus.again"), "second")
         if m["error"] == "port_busy":
             return head + self.busy_note(w.rig["port"], m["programs"]) + self.foot("find", again, self.next("test"))
         if not m["known"]:
-            return head + self.note("info", t("menus.none", goal=w.goal)) + self.foot("find", self.next("test"))
+            return head + self.note("info", t("menus.none", goal=self.goal)) + self.foot("find", self.next("test"))
         states = [c["status"] for c in m["checked"]]
         change = states.count("change")
         note = (self.note("warn", t("menus.by_hand")) if m.get("by_hand") else
@@ -426,7 +432,7 @@ class App:
             else:
                 right = c["mode"] in programs.modes(w.goal, c["hz"])
                 say("control", "good" if right else "warn", t("test.mode_ok" if right else "test.mode_wrong", mhz=t.mhz(c["hz"]),
-                    mode=self.mode_name(c["mode"]), wanted=self.wanted(c["hz"]), goal=w.goal))
+                    mode=self.mode_name(c["mode"]), wanted=self.wanted(c["hz"]), goal=self.goal))
         r = tests.get("receive")
         if r:
             name = r["result"]
@@ -465,7 +471,7 @@ class App:
         """Only what really worked: the user saw the transceiver transmit. Packet not: AX25Chat reports that itself, after
         real packets. An unknown transceiver without CAT says nothing to others."""
         w = self.wizard
-        return bool(w.tests.get("answer") == "yes" and w.goal in ("FT8", "SSTV")
+        return bool(w.tests.get("answer") == "yes" and programs.application(w.goal) in ("ft8", "sstv")
                     and (not self.without_cat() or any(k["name"] == w.rig["name"] for k in rig_menus.without_cat(w.goal))))
 
     def to_share(self, firmware=""):
@@ -562,7 +568,7 @@ class App:
             if not rig_hrd.same_radio(found, w.rig["name"]):
                 out += self.note("bad", t("hrd.other_radio", name=w.rig["name"]), "alert")
             if not found["data"]:
-                out += self.note("warn", t("hrd.not_data", wanted=wanted, goal=w.goal))
+                out += self.note("warn", t("hrd.not_data", wanted=wanted, goal=self.goal))
             if not found["ptt"]:
                 out += self.note("bad", t("hrd.no_tx", program=self.program), "alert")
             out = (self.note("warn", sees) if out else self.note("good", sees)) + out
@@ -590,20 +596,23 @@ class App:
             ("send", w.tests.get("answer") == "yes")) if not ok]
         notes = self.note("warn", t("card.open_test", what=", ".join(open_).lower() if t.lang != "de" else ", ".join(open_))) if open_ else ""
         if w.menus and any(c["status"] == "change" for c in w.menus["checked"]):
-            notes += self.note("warn", t("card.open_menus", goal=w.goal))
+            notes += self.note("warn", t("card.open_menus", goal=self.goal))
         if w.goal == "SSTV" and not through and w.program == "yoniq" and not self.without_cat():
             notes += self.note("info", f'{t("sstv.omnirig", program=self.program)} {self.link(OMNIRIG, t("sstv.omnirig_get"))}')
         if w.goal == "SSTV" and not through and w.program == "mmsstv" and not self.without_cat() and not programs.sstv.radio_command(w.rig):
             notes += self.note("warn", t("sstv.no_commands", program=self.program, name=w.rig["name"]))
         if w.program == "ax25chat" and not programs.ax25chat.knows(w.rig):
             notes += self.note("warn", t("packet.unknown_rig", program=self.program, name=w.rig["name"]))
+        if w.link == "flrig":
+            notes += self.note("info", t("flrig.menus")) if programs.fldigi.flrig_name(w.rig) else self.note(
+                "warn", t("flrig.unknown_rig", program=self.program, name=w.rig["name"]))
         if type_baud:
             notes += self.note("warn", t("sstv.type_baud", program=self.program, baud=w.rig["baud"]))
         source = (self.note("info", self.own("hrd.untested")) if through else
                   "" if programs.PROGRAMS[w.program]["tested"] in (True, "nocat" if self.without_cat() else "cat") else self.note("info", t("card.from_source", program=self.program)))
         names = {x: self.mode_name(m) for x, m in (("lsb", "PKTLSB"), ("usb", "PKTUSB"), ("fm", "PKTFM"))}
         last = "".join(f"<li>{self.own('card.last' + n, **names)}</li>" for n in "123")
-        return (f'<h1>{self.own("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {w.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'
+        return (f'<h1>{self.own("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {self.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'
                 f'<div class="sheet">{parts}</div><p class="hint">{self.own("card.rest")}</p>{source}'
                 f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
                 + self.share_card() + (self.handy() + self.companions() if w.goal == "FT8" else "")
@@ -665,7 +674,7 @@ class App:
             w.choose_goal(form["goal"])
         elif action == "program" and form.get("program") in self.choices() and not w.busy():
             w.choose_program(form["program"])
-        elif action == "link" and not w.busy() and (form.get("link") == "direct" or form.get("link") == "hrd" and self.hrd_possible()):
+        elif action == "link" and not w.busy() and self.link_possible(form.get("link")):
             w.link = form["link"]
         elif action == "lang" and form.get("lang") in rr_text.LANGUAGES:
             self.t = rr_text.Text(form["lang"])
