@@ -18,6 +18,10 @@ WS (formerly WSJT-X Improved) or WSJT-Z. You see which of them are on this compu
 click *Goal* at the top. WSJT-X and WSJT-Z keep their settings in the same place, so what you enter in one also counts in the other.
 MSHV has no fixed folder. If it says *not found* although you have it, start MSHV for a moment or simply choose it.
 
+For **SSTV** you choose MMSSTV or YONIQ. They only exist for Windows, so SSTV is off on Linux. YONIQ is usually installed over MMSSTV; RigReady
+then only sees YONIQ. If you choose another goal, the transceiver that was found stays, but you start again at the menus and the tests,
+because those differ per goal.
+
 ## 2 Connection
 
 The port of your transceiver can be used by only one program at a time. If a program is running that may occupy the port, such as Ham
@@ -26,6 +30,9 @@ Radio Deluxe, RigReady names it. Close it first. RigReady never closes a program
 **Only your FT8 program** is the simplest choice. If you use **Ham Radio Deluxe** (HRD, Windows only), HRD keeps the port and your FT8
 program goes through HRD. RigReady still does steps 3 to 5 itself, with HRD closed: that way it can read your menus and test safely.
 On the last page you open HRD.
+
+**MMSSTV** can go through HRD too. **YONIQ** cannot: it controls the transceiver through OmniRig, and OmniRig wants the port for itself. So do
+not use OmniRig and HRD at the same time.
 
 ## 3 Find my rig
 
@@ -43,7 +50,7 @@ speed and the sound card. If there are more transceivers, you choose one.
 
 ## 4 Menus
 
-RigReady reads the menus that matter for FT8. What must change is at the top in orange, with the reason. Change it on your transceiver and
+RigReady reads the menus that matter for FT8 or SSTV. What must change is at the top in orange, with the reason. Change it on your transceiver and
 click *Read again*. *From the manual* means: not yet compared with a real transceiver.
 
 RigReady does not change menus itself. There is one exception inside Hamlib, the helper program that is also in WSJT-X: with the FT-991
@@ -52,6 +59,8 @@ and FT-991A it sets menu 032 CAT TOT to 100 ms.
 ## 5 Test
 
 1. **Control** reads the frequency and the mode. For FT8 the transceiver must be on USB-D (Icom) or DATA-USB (Yaesu).
+   For SSTV it depends on the band: LSB-D or DATA-LSB on 80 and 40 metres, USB-D or DATA-USB on the higher HF bands, and from 28 MHz up
+   also FM-D or DATA-FM (usual on 144.500 MHz).
 2. **Receive** listens for 10 seconds. The level is about that of the meter in WSJT-X. From 15 to 70 dB is fine; around 30 dB with only noise
    is best.
 3. **Transmit** makes the transceiver transmit a soft 1500 Hz tone for 2 seconds, on the frequency it is on. This is only possible if you
@@ -70,6 +79,32 @@ MSHV is different: there you fill in two windows from the menu *Options*, and th
 comes from the source code of that program and has not been tested with a real transceiver yet; the card says so too.
 
 On Linux the port is called `/dev/ttyUSB0`, for example. That number can change when you plug the cable in again, so the card also gives the fixed name.
+
+### SSTV with MMSSTV
+
+Everything is in *Option*, *Setup MMSSTV*. On the tab *TX*, leave *Port* on NONE and click *Radio command*. First choose the brand in the list at
+the bottom: MMSSTV then fills in the commands and changes *xx*. Only then enter the rest.
+
+- **xx** (Icom) is the CI-V address. The card shows the factory setting, 94 for the IC-7300 and A2 for the IC-9700. *Scan addr.* does not search that
+  far; leave it off.
+- **Baud:** the list ends at 19200. Simply type a higher speed in the box.
+- **DTR/RTS: PTT** is on for Icom. Otherwise MMSSTV keeps RTS on all the time, and the transceiver may start transmitting if its menu USB SEND is set
+  to RTS. For Yaesu it is off, because the transceiver may need RTS to answer.
+- **VFO polling** is NONE for the FT-991A. MMSSTV misreads the frequency of this transceiver and would show 1.423 MHz instead of 14.230, for example.
+
+You set the mode on the transceiver yourself. MMSSTV does not change it.
+
+### SSTV with YONIQ
+
+Install OmniRig and fill that in first, on the tab *RIG 1*. Then tick *Omni-Rig* on the tab *TX* in YONIQ. The memories M1 to M9 ask for plain LSB,
+USB or FM. Set your transceiver back to the data mode afterwards, or it may transmit the microphone.
+
+These settings come from the source code of MMSSTV, YONIQ and OmniRig and have not been tested with a real transceiver yet.
+
+### MMSSTV through Ham Radio Deluxe
+
+This needs the plug-in [HRDPTT](https://github.com/ja7ude/HRDPTT_vs2026), version 0.60 or newer. Older versions can make HRD 6.10 crash as soon as you
+transmit. Put `HRDPTT.mmr` in the folder of MMSSTV and choose the *Port* HRDPTT in *Radio command*. Its author tested it with MMTTY.
 
 ### Through Ham Radio Deluxe
 

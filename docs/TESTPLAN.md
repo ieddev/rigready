@@ -34,6 +34,13 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T25 | Op Windows in stap 2 *Ham Radio Deluxe* kiezen, met HRD dicht alle stappen doen, daarna HRD openen, verbinden en *Controleer HRD* | Set, frequentie en mode zijn gelijk aan het scherm van de set. De set zendt niet en verandert niet. Stuur daarna een bericht met de gegevens mee: daarin staan de namen van de modes in HRD |
 | T26 | *Controleer HRD* met HRD dicht, en met HRD open zonder verbinding met de set | Twee verschillende meldingen, die kloppen |
 | T27 | De kaart via HRD overnemen in WSJT-X, JTDX of MSHV; *Test CAT* en met een dummyload *Test PTT* | Frequentie klopt; de set blijft in DATA-USB of USB-D, zendt en stopt weer |
+| T28 | In stap 1 *SSTV* kiezen, op Windows en op Linux | Op Windows MMSSTV en YONIQ, met *gevonden* bij wat er staat. Op Linux staat SSTV uit |
+| T29 | MMSSTV of YONIQ open laten en zoeken | RigReady noemt het programma (of OmniRig) dat de poort bezet houdt |
+| T30 | Voor SSTV *Test zenden* op 40 m in USB-D, daarna in LSB-D | In USB-D zendt de set niet en vraagt RigReady om LSB-D; in LSB-D wel |
+| T31 | FT-991A op 144,500 MHz, SSTV, stap 4 | Menu 074, 075 en 077 staan erbij, met dezelfde waarde als op de set |
+| T32 | De kaart overnemen in MMSSTV en met een dummyload een plaatje zenden | Set zendt met vermogen en stopt na het plaatje. Icom: MMSSTV toont de frequentie. Alle namen van velden kloppen |
+| T33 | Hetzelfde met YONIQ via OmniRig | Als T32; YONIQ toont de frequentie. Kijk ook wat de mode doet als je M1 tot en met M9 gebruikt |
+| T34 | MMSSTV via HRD met HRDPTT 0.60 | HRD blijft werken bij het zenden, de set zendt en stopt weer |
 
 ## Met een echte set getest
 
@@ -42,3 +49,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | Icom IC-9700 | Windows | niet genoteerd | 0.1 | T1 tot en met T15 goed (PD3PAM) |
 | 22-12-2026 | Icom IC-7300 | Linux | JTDX | 0.3-test1 | Set gevonden, menu gelezen, alles goed doorlopen (PD3PAM) |
 | 22-12-2026 | Icom IC-7300 | Linux | JTDX met GridTracker2 | 0.3 | T18: GridTracker2 herkend, de tip over Rig Control klopt (PD3PAM) |
+| 22-12-2026 | geen | Windows | geen | 0.4 naar 0.5 | T23: bijwerken vanuit RigReady werkt (PD3PAM) |
