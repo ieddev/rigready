@@ -6,6 +6,8 @@ Names of windows, fields and choices come from their source code (MMSSTV 1.13, Y
 same screens, partly in Spanish. A field that starts with @ is a key in lang/: that field has no name on the screen.
 """
 
+import os
+
 import rig_cat as cat
 import rig_system as system
 import rig_usb as usb
@@ -24,7 +26,13 @@ OMNIRIG = {1035: "FT-991"}          # the name in OmniRig, where it is not simpl
 
 def places(drive, program_files):
     return tuple((*folder, name) for name in ("MMSSTV.exe", "YONIQ.exe") for folder in (
-        (drive, "Ham*", "MMSSTV*"), (drive, "MMSSTV*"), (program_files + "*", "MMSSTV*")))      # * also finds (x86)
+        (drive, "Ham*", "MMSSTV*"), (drive, "MMSSTV*"), (program_files + "*", "MMSSTV*"),      # * also finds (x86)
+        (drive, "Ham*", "*YONIQ*"), (drive, "*YONIQ*"), (program_files + "*", "*YONIQ*")))
+
+
+def next_to(path):
+    """Where they would be if this file, an uninstaller, is in their folder."""
+    return [os.path.join(os.path.dirname(path), name) for name in ("MMSSTV.exe", "YONIQ.exe")]
 
 
 def kind(path):

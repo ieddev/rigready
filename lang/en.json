@@ -220,7 +220,7 @@
  "card.tab.qsstv": "Tab {tab}",
  "card.rest": "Leave the fields that are not listed here as they are.",
  "card.rest.mmsstv": "Leave the fields that are not listed here as they are. Is your port or speed missing from a list? Type it in the box.",
- "card.rest.qsstv": "Leave the fields that are not listed here as they are. In the list at Sound, a description follows the name. If {program} cannot open the sound card, close other programs that use it.",
+ "card.rest.qsstv": "Leave the fields that are not listed here as they are. In the list at Sound, a description follows the name. If {program} cannot open the sound card, close other programs that use it. Also turn on Auto Slant on the tab Receive, or a picture may arrive slanted.",
  "card.from_source": "These details come from the source code of {program} and have not been tested with a real transceiver yet. If something is wrong, please tell us.",
  "card.linux_sound": "On Linux the name may look different in {program}. Choose the one that contains {card} or USB Audio.",
  "card.linux_port": "Does the number of {port} change when you plug the cable in again? Then enter the fixed name: {fixed}",

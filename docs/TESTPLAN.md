@@ -48,6 +48,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T39 | QSSTV open laten na het zenden en in RigReady *Test zenden* | RigReady zegt dat de poort of de geluidskaart bezet is, en zendt niet |
 | T40 | QSSTV met een set met CAT, zoals de IC-7300, volgens de kaart | QSSTV toont de frequentie; de set zendt in USB-D met vermogen en stopt weer |
 | T41 | Een set met CAT en een DigiRig tegelijk aansluiten, SSTV kiezen en zoeken | Je kunt kiezen tussen de gevonden set en de set aan de DigiRig |
+| T42 | YONIQ in een eigen map installeren (zoals `C:\Ham\YONIQ`) en in RigReady *SSTV* kiezen | YONIQ staat op *gevonden* |
 
 ## Met een echte set getest
 
@@ -62,3 +63,5 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | Icom IC-7300 | Windows | MMSSTV 1.13A | 0.6 | T35: 115200 zelf getypt, zenden werkt (PD3PAM) |
 | 22-12-2026 | Yaesu FTM-200D aan DigiRig | Linux | QSSTV 9.5.8 | 0.7-test1 | T38: Martin 1 op 144,500 MHz komt scherp over (PD3PAM) |
 | 22-12-2026 | Icom IC-9700 | Windows | MMSSTV 1.13A | 0.6.1 | T32: plaatje van de FTM-200D op 144,500 MHz scherp ontvangen (PD3PAM) |
+| 22-12-2026 | Icom IC-9700 | Windows | YONIQ 1.13.3 | niet genoteerd | T33: plaatje ontvangen en gezonden (PD3PAM) |
+| 22-12-2026 | Yaesu FTM-200D aan DigiRig | Linux | QSSTV 9.5.8 | 0.7-test1 | Robot 36 van de IC-9700 ontvangen; iets scheef, Auto Slant stond uit (PD3PAM) |

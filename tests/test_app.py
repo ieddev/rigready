@@ -616,6 +616,35 @@ class TestSstv(Site):
             self.do("hrd")
             self.assertIn("geen verbinding met een set", self.page())
 
+    def test_found_in_any_folder(self):
+        folder = tempfile.mkdtemp()
+        start = os.path.join(folder, "Microsoft", "Windows", "Start Menu", "Programs", "YONIQ")
+        os.makedirs(start)
+        system = programs.system
+        target = r"D:\Radio\Yoniq vérsie\YONIQ.exe"
+        for name, data in (("YONIQ.lnk", b"\x00\x01" + target.encode("cp1252") + b"\x00"), ("Other.lnk", rb"C:\x\other.exe"),
+                           ("mmsstv.lnk", b"\x00\x01\x00" + r"E:\MMSSTV\MMSSTV.exe".encode("utf-16-le"))):
+            with open(os.path.join(start, name), "wb") as f:
+                f.write(data)
+        with mock.patch.dict(os.environ, {"APPDATA": folder}, clear=True):
+            self.assertEqual(sorted(system.shortcut_targets(programs.SHORTCUTS)), [target, r"E:\MMSSTV\MMSSTV.exe"])
+        for file in ("unins000.exe", "YONIQ.exe"):
+            open(os.path.join(folder, file), "w").close()
+        with mock.patch.object(programs.sys, "platform", "win32"), mock.patch.object(system, "shortcut_targets", return_value=[]), \
+                mock.patch.object(system, "installed_programs", return_value=[os.path.join(folder, "unins000.exe")]):
+            self.assertIn("yoniq", programs.installed(), "next to its uninstaller")
+
+    def test_yoniq_in_its_own_folder(self):
+        drive = tempfile.mkdtemp()
+        os.makedirs(os.path.join(drive, "Ham", "YONIQ"))
+        for file in ("YONIQ.exe", "MMSSTV.exe"):
+            path = os.path.join(drive, "Ham", "YONIQ", file)
+            open(path, "w").close()
+            with mock.patch.object(programs.sys, "platform", "win32"), mock.patch.object(programs.system, "shortcut_targets", return_value=[]), \
+                    mock.patch.object(programs.system, "installed_programs", return_value=[]), mock.patch.dict(os.environ, {"SystemDrive": drive}):
+                self.assertEqual(programs.installed(), {"yoniq"})
+            os.remove(path)
+
     def test_yoniq_is_installed_over_mmsstv(self):
         folder = tempfile.mkdtemp()
         path = os.path.join(folder, "MMSSTV.exe")

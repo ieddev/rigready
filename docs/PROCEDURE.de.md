@@ -17,7 +17,8 @@ Wähle zuerst, was du machen willst, und dann mit welchem Programm. In dieser Ve
 Improved) oder WSJT-Z. Du siehst, welche davon auf diesem Computer sind. Was mit *später* markiert ist, funktioniert noch nicht. Ein
 anderes Programm kannst du jederzeit wählen: Klicke oben auf *Ziel*. WSJT-X und WSJT-Z speichern ihre Einstellungen am selben Ort;
 was du in einem einträgst, gilt also auch im anderen.
-MSHV hat keinen festen Ordner. Steht dort *nicht gefunden*, obwohl du es hast, starte MSHV kurz oder wähle es einfach.
+Unter Windows sucht RigReady an den üblichen Stellen und über die Verknüpfungen auf dem Desktop und im Startmenü. Steht dort *nicht gefunden*,
+obwohl du das Programm hast, starte es kurz oder wähle es einfach: Der Rest funktioniert genauso. MSHV hat keinen festen Ordner.
 
 Für **SSTV** wählst du unter Windows MMSSTV oder YONIQ und unter Linux QSSTV. YONIQ wird meist über MMSSTV
 installiert; RigReady sieht dann nur YONIQ. Wählst du ein anderes Ziel, bleibt das gefundene Funkgerät stehen, aber du beginnst wieder bei
@@ -106,7 +107,7 @@ Die Betriebsart stellst du selbst am Funkgerät ein. MMSSTV ändert sie nicht.
 Installiere OmniRig und fülle es zuerst aus, auf dem Reiter *RIG 1*. Setze danach in YONIQ auf dem Reiter *TX* das Häkchen bei *Omni-Rig*. Die Speicher
 M1 bis M9 verlangen normales LSB, USB oder FM. Stelle dein Gerät danach zurück auf die Datenbetriebsart, sonst sendet es vielleicht das Mikrofon.
 
-Diese Angaben stammen aus dem Quellcode von YONIQ und OmniRig und wurden noch nicht mit einem echten Funkgerät getestet. MMSSTV wurde getestet, mit Icom.
+Das wurde mit einem IC-9700 und YONIQ 1.13.3 getestet. MMSSTV wurde auch mit Icom getestet, mit Yaesu noch nicht.
 
 ### SSTV mit QSSTV (Linux)
 
@@ -119,6 +120,8 @@ Alles steht unter *Options*, *Configuration*, auf den Reitern *Sound* und *CAT*.
 - **PTT Control via** bleibt auf CAT (Voice port), auch in der Daten-Betriebsart. QSSTV schickt dann den normalen Sendebefehl, denselben wie RigReady
   beim Sendetest.
 - **TX on Delay** ist die Zeit in Sekunden zwischen dem Einschalten des Senders und dem Ton. Mit 0.3 geht der Anfang des Bildes nicht verloren.
+- **Auto Slant** auf dem Reiter *Receive* ist von selbst aus. Schalte es ein: Es richtet ein Bild gerade, wenn die Soundkarten von Sender und
+  Empfänger nicht genau gleich schnell laufen. Ohne das siehst du einen schrägen Rand und verschobene Farben.
 - **Die Frequenzliste** in QSSTV ändert auch die Betriebsart, auf normales LSB, USB oder FM. Stelle dein Gerät danach zurück auf die
   Daten-Betriebsart.
 

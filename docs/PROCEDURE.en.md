@@ -16,7 +16,8 @@ RigReady says so at the top of the screen.
 First choose what you want to do, then with which program. In this version: FT8 or FT4 with WSJT-X, JTDX, MSHV,
 WS (formerly WSJT-X Improved) or WSJT-Z. You see which of them are on this computer. The choices marked *later* do not work yet. You can always choose another program:
 click *Goal* at the top. WSJT-X and WSJT-Z keep their settings in the same place, so what you enter in one also counts in the other.
-MSHV has no fixed folder. If it says *not found* although you have it, start MSHV for a moment or simply choose it.
+On Windows, RigReady looks in the usual places and at the shortcuts on your desktop and in the Start menu. If it says *not found* although you
+have the program, start it for a moment or simply choose it: the rest works the same. MSHV has no fixed folder.
 
 For **SSTV** you choose MMSSTV or YONIQ on Windows, and QSSTV on Linux. YONIQ is usually installed over MMSSTV; RigReady
 then only sees YONIQ. If you choose another goal, the transceiver that was found stays, but you start again at the menus and the tests,
@@ -105,7 +106,7 @@ You set the mode on the transceiver yourself. MMSSTV does not change it.
 Install OmniRig and fill that in first, on the tab *RIG 1*. Then tick *Omni-Rig* on the tab *TX* in YONIQ. The memories M1 to M9 ask for plain LSB,
 USB or FM. Set your transceiver back to the data mode afterwards, or it may transmit the microphone.
 
-These settings come from the source code of YONIQ and OmniRig and have not been tested with a real transceiver yet. MMSSTV has been, with Icom.
+This was tested with an IC-9700 and YONIQ 1.13.3. MMSSTV was tested with Icom too, not yet with Yaesu.
 
 ### SSTV with QSSTV (Linux)
 
@@ -118,6 +119,8 @@ Everything is in *Options*, *Configuration*, on the tabs *Sound* and *CAT*.
 - **PTT Control via** stays on CAT (Voice port), in the data mode too. QSSTV then sends the plain command to transmit, the same one as RigReady uses in
   *Test transmitting*.
 - **TX on Delay** is the time in seconds between keying the transmitter and the sound. With 0.3 the start of the picture is not lost.
+- **Auto Slant** on the tab *Receive* is off by default. Turn it on: it straightens a picture if the sound cards of the sender and the receiver do
+  not run at exactly the same speed. Without it you see a slanted edge and shifted colours.
 - **The list of frequencies** in QSSTV changes the mode too, to ordinary LSB, USB or FM. Set your transceiver back to the data mode afterwards.
 
 This was tested with an FTM-200D on a DigiRig (QSSTV 9.5.8), but not yet with a transceiver with CAT.
