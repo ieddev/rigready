@@ -139,6 +139,7 @@ zoeken niet, vul het dan zelf in bij *Set*, *Handmatig instellen*.
   072 en 073 zijn voor packet op HF.
 - **079 FM PKT MODE** hoort op 1200. Alleen voor 9600 baud, zoals op 438,175 MHz, zet je hem op 9600.
 - **Handshake** laat je op *Standaard van het model*, tenzij de kaart iets anders zegt.
+- **Modem** op *Automatisch* volgt de frequentie. Na *Zoek mijn set* kan er ook 1200 of 300 baud staan, passend bij je set. Dat is ook goed.
 - **TXDELAY** is de tijd in milliseconden tussen het indrukken van de zender en het bericht. 300 is meestal goed; de UV-5R heeft 350 nodig.
 - **Set niet bekend in AX25Chat:** dan staat er alleen het geluid op de kaart, met een melding.
 

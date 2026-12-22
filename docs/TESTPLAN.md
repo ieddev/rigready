@@ -53,7 +53,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T44 | AX25Chat open laten en naar stap 2 gaan, daarna toch zoeken | RigReady noemt AX25Chat, en niet apart Direwolf of rigctld. Na het sluiten van AX25Chat vindt het de set |
 | T45 | FT-991A, Packet, stap 4 | Menu 074, 075, 077 en 079 staan erbij, met dezelfde waarde als op de set, ook als de set op HF staat |
 | T46 | IC-9700 op 144,900 MHz, Packet, *Test zenden* in USB-D en daarna in FM-D (dummyload) | In USB-D zendt de set niet en vraagt RigReady om FM-D; in FM-D wel |
-| T47 | De kaart vergelijken met AX25Chat na *Zoek mijn set* en *Gebruiken en bewaren* | Bij *Handmatig instellen* staat hetzelfde: geluidskaart, set, poort, snelheid. Alle namen van velden kloppen |
+| T47 | De kaart vergelijken met AX25Chat na *Zoek mijn set* en *Gebruiken en bewaren* | Bij *Handmatig instellen* staat hetzelfde: geluidskaart, set, poort, snelheid (bij Modem mag 1200 of 300 staan). Alle namen van velden kloppen |
 | T48 | Packet met de FTM-200D of de UV-5R aan de DigiRig, tot en met een testuitzending in AX25Chat | Je kunt beide sets kiezen; de menu's kloppen met de set. AX25Chat vindt de DigiRig en kent de set bij *Welke set hangt eraan?* |
 | T49 | De kaart voor FT8 bekijken, met en zonder DDAC Exporter en GridTracker2 op de computer | *Handig hierbij* toont *gevonden* of een werkende downloadlink. De contestavonden bij DDAC Exporter kloppen |
 

@@ -142,6 +142,7 @@ kannst. Klappt die Suche nicht, trage es selbst ein unter *Set*, *Handmatig inst
   070, 072 und 073 sind für Packet auf KW.
 - **079 FM PKT MODE** gehört auf 1200. Nur für 9600 Baud stellst du es auf 9600.
 - **Handshake** bleibt auf *Standaard van het model* (Standard des Modells), außer die Karte sagt etwas anderes.
+- **Modem** auf *Automatisch* folgt der Frequenz. Nach *Zoek mijn set* kann dort auch 1200 oder 300 Baud stehen, passend zu deinem Gerät. Auch das ist richtig.
 - **TXDELAY** ist die Zeit in Millisekunden zwischen dem Einschalten des Senders und der Nachricht. 300 passt meistens; das UV-5R braucht 350.
 - **Gerät in AX25Chat unbekannt:** Dann zeigt die Karte nur den Ton, mit einem Hinweis.
 
