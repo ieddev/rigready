@@ -201,7 +201,7 @@ Alles steht unter *Einstellungen*, auf den Reitern *Funkgerät* und *Audio*. KOG
 - **Soundkarte:** In Wine siehst du die Namen aus den Klangeinstellungen von Linux. RigReady sucht sie heraus und schreibt sie auf die Karte.
 - **Die Soundkarte fehlt in der Liste:** Dann bietet Linux sie nicht an. Oft belegt sie ein anderes Programm für dein Funkgerät; RigReady nennt es, wenn es das sieht. Sonst ist ihr Profil aus: Öffne die PulseAudio-Lautstärkeregelung (`pavucontrol`), Reiter *Konfiguration*, und wähle ein Profil mit Ausgabe und Eingabe. Öffne KOGGE Chat danach erneut.
 
-Empfang mit KOGGE Chat in Wine funktioniert; Senden wurde dort noch nicht getestet.
+Empfangen und Senden mit KOGGE Chat in Wine funktioniert; das wurde mit einem IC-7300 getestet.
 
 In der Datei mit den Einstellungen von KOGGE Chat können Passwörter stehen. RigReady öffnet diese Datei nicht; du trägst alles selbst ein. Der Entwickler von
 KOGGE Chat hat es mit dem IC-7300 und dem IC-9700 getestet. Die Karte von RigReady wurde noch nicht mit einem echten Funkgerät getestet.

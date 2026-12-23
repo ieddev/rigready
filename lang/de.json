@@ -246,7 +246,7 @@
  "card.rest.mmsstv": "Lass die Felder, die hier nicht stehen, wie sie sind. Fehlt dein Port oder deine Geschwindigkeit in einer Liste? Tippe sie in das Feld.",
  "card.rest.qsstv": "Lass die Felder, die hier nicht stehen, wie sie sind. In der Liste bei Sound folgt auf den Namen noch eine Beschreibung. Kann {program} die Soundkarte nicht öffnen, schließe andere Programme, die sie benutzen. Schalte auf dem Reiter Receive auch Auto Slant ein, sonst kommt ein Bild vielleicht schief an.",
  "card.from_source": "Diese Angaben stammen aus dem Quellcode von {program} und wurden noch nicht mit einem echten Funkgerät getestet. Stimmt etwas nicht, melde es uns bitte.",
- "card.from_source.koggechat": "{program} ist noch eine Beta. Die Namen der Felder stammen vom Entwickler; diese Karte wurde noch nicht mit einem echten Funkgerät getestet. Der Entwickler hat den IC-7300 und den IC-9700 getestet, die anderen Geräte sind nach Handbuch enthalten. Stimmt etwas nicht, melde es uns bitte.",
+ "card.from_source.koggechat": "{program} ist noch eine Beta. Die Namen der Felder stammen vom Entwickler. Diese Karte wurde mit einem echten Funkgerät getestet: einem IC-7300, unter Linux. Der Entwickler hat den IC-7300 und den IC-9700 getestet, die anderen Geräte sind nach Handbuch enthalten. Stimmt etwas nicht, melde es uns bitte.",
  "card.linux_sound": "Unter Linux kann der Name in {program} anders aussehen. Wähle den Namen, der {card} oder USB Audio enthält.",
  "card.linux_port": "Ändert sich die Nummer von {port}, wenn du das Kabel neu einsteckst? Dann trage den festen Namen ein: {fixed}",
  "card.last": "Die letzten Schritte",

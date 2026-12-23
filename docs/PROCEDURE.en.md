@@ -200,7 +200,7 @@ Everything is in *Settings*, on the tabs *Radio* and *Audio*. KOGGE Chat exists 
 - **Sound card:** in Wine you see the names from the sound settings of Linux. RigReady looks them up and puts them on the card.
 - **The sound card is not in the list:** then Linux does not offer it. Often another program for your transceiver holds it; RigReady names that program if it can see it. Otherwise its profile is off: open PulseAudio Volume Control (`pavucontrol`), tab *Configuration*, and choose a profile with output and input. Then open KOGGE Chat again.
 
-Receiving with KOGGE Chat in Wine works; transmitting has not been tested there yet.
+Receiving and transmitting with KOGGE Chat in Wine works; this was tested with an IC-7300.
 
 The file with the settings of KOGGE Chat may hold passwords. RigReady does not open that file; you enter everything yourself. The maker of KOGGE Chat tested it
 with the IC-7300 and the IC-9700. The card of RigReady has not been tested with a real transceiver yet.
