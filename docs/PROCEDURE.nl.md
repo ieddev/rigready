@@ -202,7 +202,7 @@ Alles staat in *Instellingen*, bij *Transceiver* en *Audio*.
 Ontvangen en zenden met KOGGE Chat in Wine werkt; dat is getest met een IC-7300.
 
 In het bestand met instellingen van KOGGE Chat kunnen wachtwoorden staan. RigReady opent dat bestand niet; je vult alles zelf in. De maker van KOGGE Chat
-heeft het getest met de IC-7300 en de IC-9700. De kaart van RigReady is nog niet met een echte set getest.
+heeft het getest met de IC-7300 en de IC-9700.
 
 ### SSTV met MMSSTV
 

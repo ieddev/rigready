@@ -204,7 +204,7 @@ Alles steht unter *Einstellungen*, auf den Reitern *Funkgerät* und *Audio*. KOG
 Empfangen und Senden mit KOGGE Chat in Wine funktioniert; das wurde mit einem IC-7300 getestet.
 
 In der Datei mit den Einstellungen von KOGGE Chat können Passwörter stehen. RigReady öffnet diese Datei nicht; du trägst alles selbst ein. Der Entwickler von
-KOGGE Chat hat es mit dem IC-7300 und dem IC-9700 getestet. Die Karte von RigReady wurde noch nicht mit einem echten Funkgerät getestet.
+KOGGE Chat hat es mit dem IC-7300 und dem IC-9700 getestet.
 
 ### SSTV mit MMSSTV
 
