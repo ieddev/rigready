@@ -785,6 +785,9 @@ class TestKogge(Site):
             os.symlink(device, os.path.join(folder, "dosdevices", "com33"))
             page = self.page()
             self.assertIn("<td>COM-poort</td><td><b>COM33</b>", page)
+            os.symlink(device, os.path.join(folder, "dosdevices", "com3"))
+            self.assertIn("<td>COM-poort</td><td><b>COM3 / COM33</b>", self.page())
+            self.assertIn("meer dan één nummer", self.page())
             self.assertNotIn("Wine kent", page)
             self.assertIn("In Wine kan de naam van de geluidskaart", page)              # no pactl for this card
 
@@ -835,13 +838,15 @@ class TestKogge(Site):
             os.symlink(to, os.path.join(ports, name))
             os.utime(os.path.join(ports, name), (time.time() - age,) * 2, follow_symlinks=False)
         with mock.patch.dict(os.environ, {"WINEPREFIX": folder}):
-            self.assertEqual(programs.system.wine_port(device), "")
+            self.assertEqual(programs.system.wine_ports(device), [])
             link("com1", 86400)                                                   # left from an earlier start
-            self.assertEqual(programs.system.wine_port(device), "COM1")
+            self.assertEqual(programs.system.wine_ports(device), ["COM1"])
             link("com34", 60)
-            self.assertEqual(programs.system.wine_port(device), "COM34")
+            self.assertEqual(programs.system.wine_ports(device), ["COM34"])
+            link("com2", 60)                                                      # fixed in the registry of Wine, besides its number
+            self.assertEqual(programs.system.wine_ports(device), ["COM2", "COM34"])
             link("com50", 60, fixed)
-            self.assertEqual(programs.system.wine_port(device), "COM50")
+            self.assertEqual(programs.system.wine_ports(device), ["COM50"])
 
     def test_running_in_wine(self):
         self.assertEqual(programs.system._linux_known(1, "KOGGEChat.exe"), "KOGGE Chat")

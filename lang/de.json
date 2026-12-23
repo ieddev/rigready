@@ -298,6 +298,7 @@
  "kogge.audio_in": "Audio-Eingang (vom Funkgerät)",
  "kogge.audio_out": "Audio-Ausgang (zum Funkgerät)",
  "wine.port": "{program} läuft in Wine. Dort heißt {port} **{name}**. Diese Nummer kann sich ändern, wenn du ein USB-Gerät ansteckst oder abziehst, denn Wine zählt die Anschlüsse beim Start. Geht der Port nicht mehr, öffne {program} erneut und sieh hier noch einmal nach.",
+ "wine.ports": "{program} läuft in Wine. Dort hat {port} mehr als eine Nummer: **{name}**. Sie funktionieren alle, wähle eine davon. Eine Nummer kann sich ändern oder zu einem anderen Gerät gehören, wenn du ein USB-Gerät ansteckst oder abziehst. Geht der Port nicht mehr, öffne {program} erneut und sieh hier noch einmal nach.",
  "wine.no_port": "**Wine kennt {port} noch nicht.** Lass das Funkgerät angeschlossen, öffne {program} und schließe es wieder. Klicke dann hier auf Zurück und wieder auf Weiter: Dann steht der COM-Port da. Das geht nur, wenn {program} im Standardordner von Wine (.wine) liegt.",
  "wine.sound": "Die Namen unter Audio kommen aus den Klangeinstellungen von Linux; in Wine zeigt {program} dieselben Namen. Ein langer Name kann abgeschnitten sein. Wähle nicht den Namen, der mit Monitor beginnt.",
  "wine.sound_unknown": "In Wine kann die Soundkarte anders heißen. Wähle die USB-Soundkarte deines Funkgeräts, nicht die des Computers selbst.",

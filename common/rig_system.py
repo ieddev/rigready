@@ -52,15 +52,17 @@ def wine_folder():
     return os.environ.get("WINEPREFIX") or os.path.expanduser("~/.wine")
 
 
-def wine_port(port):
-    """Linux: what Wine calls this port, for example COM33 for /dev/ttyUSB0, or '' if Wine does not know it (yet). Wine
-    numbers the ports when it starts: first the built-in ones (often 32), then USB. It makes the links of that moment anew, but
-    leaves older ones of ports that got another number: so the newest link counts. Of those, one that the user has fixed
-    (to /dev/serial/by-id/...) goes first, because it keeps its number."""
-    links = [(os.lstat(link).st_mtime, link) for link in sorted(glob.glob(os.path.join(glob.escape(wine_folder()), "dosdevices", "com*")))
+def wine_ports(port):
+    """Linux: what Wine calls this port now, for example ['COM33'] for /dev/ttyUSB0, or [] if Wine does not know it (yet).
+    Wine numbers the ports when it starts: first the built-in ones (often 32), then USB. It makes the links of that moment anew,
+    but leaves older ones of ports that got another number: so only the newest links count. Besides its number, a port may have
+    one that the user fixed in the registry; both work. If that one goes to /dev/serial/by-id/..., it always is this port: then
+    only that one."""
+    links = [(os.lstat(link).st_mtime, link) for link in glob.glob(os.path.join(glob.escape(wine_folder()), "dosdevices", "com*"))
              if os.path.exists(link) and os.path.realpath(link) == os.path.realpath(port)]
     now = [link for made, link in links if made > max(links)[0] - 5]                # one start of Wine takes less than that
-    return os.path.basename(min(now, key=lambda link: "/by-id/" not in os.readlink(link))).upper() if now else ""
+    now = [link for link in now if "/by-id/" in os.readlink(link)] or now
+    return sorted((os.path.basename(link).upper() for link in now), key=lambda name: (len(name), name))
 
 
 # ---------------------------------------------------------------------------

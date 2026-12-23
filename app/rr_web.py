@@ -611,9 +611,9 @@ class App:
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo and w.program not in ("qsstv", "ax25chat"):
             parts += self.wine_sound() if self.in_wine() else self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
         if self.in_wine():
-            name, port = programs.system.wine_port(w.rig["port"]), usb.short_port(w.rig["port"])
-            parts += self.note("info", t("wine.port", program=self.program, port=port, name=name)) if name else self.note(
-                "warn", t("wine.no_port", program=self.program, port=port))
+            names, port = programs.system.wine_ports(w.rig["port"]), usb.short_port(w.rig["port"])
+            parts += self.note("info", t("wine.ports" if names[1:] else "wine.port", program=self.program, port=port, name=" / ".join(names))
+                               ) if names else self.note("warn", t("wine.no_port", program=self.program, port=port))
         elif w.rig["port"].startswith("/dev/serial/") and not through and w.program != "ax25chat":
             parts += self.note("info", t("card.linux_port", port=usb.short_port(w.rig["port"]), fixed=w.rig["port"]))
         open_ = [t.plain("test." + n) for n, ok in (
