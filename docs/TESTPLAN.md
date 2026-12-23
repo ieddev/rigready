@@ -98,4 +98,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | Icom IC-7300 | niet genoteerd | JS8Call | 0.10 | Werkt; nog geen JS8-station ontvangen (PD3PAM) |
 | 22-12-2026 | niet genoteerd | Windows en Linux (Wine) | KOGGE Chat | zonder RigReady | Ontvangen werkt; zenden nog niet geprobeerd (PD3PAM) |
 | 23-12-2026 | Icom IC-7300 en IC-9700 | niet genoteerd | niet genoteerd | niet genoteerd | Werkt goed op allebei; of er met KOGGE Chat gezonden is, is niet genoteerd (PD3RAH) |
-| 23-12-2026 | Icom IC-7300 | Linux | KOGGE Chat (Wine) | 0.12 | Set gevonden, kaart geeft COM35. Geluid gaat nog niet: de geluidskaart van de set staat niet in de lijst van KOGGE Chat, want zijn profiel stond in Linux op Uit (PD3PAM) |
+| 23-12-2026 | Icom IC-7300 | Linux | KOGGE Chat (Wine) | 0.12 | Set gevonden, kaart geeft COM35. Ontvangen werkt, nadat het profiel van de geluidskaart in Linux was aangezet (stond op Uit); zenden nog niet geprobeerd (PD3PAM) |
