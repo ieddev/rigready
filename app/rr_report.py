@@ -59,12 +59,14 @@ def attachment(version, lang, wizard):
     if wizard.rig:
         r = wizard.rig
         lines += ["", "== Rig ==", f"{r['name']} (Hamlib {r['model']}) {r['port']} {r['baud']} baud, handshake "
-                  f"{r['handshake'] or 'default'}, card {r['card'] or '-'}, {r['hz']} Hz{', no CAT, PTT by RTS' if cat.no_cat(r) else ''}"]
+                  f"{r['handshake'] or 'default'}, card {r['card'] or '-'}{' (guessed)' if r.get('guessed') else ''}, {r['hz']} Hz{f', CI-V {cat.civ(r):02X}' if cat.civ(r) else ''}{', no CAT, PTT by RTS' if cat.no_cat(r) else ''}"]
         if r.get("unsure"):
             lines.append("Not told yet which of " + ", ".join(cat.FAMILY.values()))
     if wizard.menus:
         lines += ["", f"== Menus == {wizard.menus['error']} {wizard.menus['detail']}".rstrip()]
-        for c in wizard.menus["checked"]:
+        if wizard.menus.get("mode"):
+            lines.append(f"Read in {wizard.menus['mode']}")
+        for c in wizard.menus["checked"] + wizard.menus.get("knobs", []):
             lines.append(f"{c['status']:8}{c['name']} ({c['command']}): {c['value'] or '-'} [{c['raw']}]"
                          + (f", wanted {c['wanted']}" if c["wanted"] else ""))
     if wizard.tests:

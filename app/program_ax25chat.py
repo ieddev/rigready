@@ -10,7 +10,7 @@ import re
 import rig_cat as cat
 import rig_usb as usb
 
-MODELS = {m for m, *_ in cat.MODELS}                     # the transceivers that AX25Chat can control
+MODELS = {m for m, *_ in cat.MODELS} - {cat.G90}                     # the transceivers that AX25Chat can control
 NAMES = {1035: "Yaesu FT-991 / FT-991A"}                 # its name in the list Set, where it differs from brand + model
 TXDELAY = {"Baofeng UV-5R": 350}                         # ms between keying and data; the others do well with 300
 

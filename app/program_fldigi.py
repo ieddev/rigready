@@ -18,7 +18,7 @@ XCVR = "flrig: Config > Setup > Transceiver > Xcvr"
 
 # How flrig calls a transceiver, where that is not simply the model. None: flrig does not know it.
 FLRIG_NAMES = {"FT-818": "FT-818ND", "FT-857": "FT-857D", "FT-897": "FT-897D", "FT-2000D": "FT-2000", "FTDX101MP": "FTdx101MP",
-               "FTDX5000": "FTdx5000", "IC-910": "IC-910H", "TM-D710": "TMD710", "TM-V71": None, "TH-D74": None, "ID-5100": None}
+               "FTDX5000": "FTdx5000", "IC-910": "IC-910H", "TM-D710": "TMD710", "TM-V71": None, "G90": "Xiegu-G90", "TH-D74": None, "ID-5100": None}
 
 
 def places(drive, program_files):
@@ -67,8 +67,8 @@ def settings_flrig(rig):
     first = [("Rig", flrig_name(rig) or "?"), ("@flrig.port", port), ("Baud", str(rig["baud"])),
              ("2 Stop Bits" if sstv.stop_bits(rig["model"]) == "2" else "1 Stop Bit", "✓"),
              ("RTS/CTS", tick(hardware)), ("RTS +12 v", tick(rts)), ("DTR +12 v", "☐")]
-    if rig["model"] in cat.ICOM_ADDRESS:
-        first.append(("CI-V adr", f"{cat.ICOM_ADDRESS[rig['model']]:02X}"))
+    if cat.civ(rig):
+        first.append(("CI-V adr", f"{cat.civ(rig):02X}"))
     return [(XCVR, first), ("flrig: Config > Setup > Transceiver > PTT-Generic", [("PTT on CAT Serial Port: CAT", "✓")]),
             ("Fldigi: Rig Control > Hamlib", [("Use Hamlib", "☐")]),
             ("Fldigi: Rig Control > flrig", [("Enable flrig xcvr control with fldigi as client", "✓"), ("Addr", "127.0.0.1"),

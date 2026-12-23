@@ -24,9 +24,9 @@ class TestWithHamlib(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
-    def start(self, kind):
+    def start(self, kind, *more):
         log = tempfile.TemporaryFile("w+")
-        p = subprocess.Popen([sys.executable, os.path.join(HERE, "fake_rig.py"), kind], stdout=subprocess.PIPE,
+        p = subprocess.Popen([sys.executable, os.path.join(HERE, "fake_rig.py"), kind, *more], stdout=subprocess.PIPE,
                              stderr=log, text=True)
         self.addCleanup(lambda: (p.kill(), p.wait(), p.stdout.close(), log.close()))
         self.fake, self.log = p, log
@@ -36,7 +36,7 @@ class TestWithHamlib(unittest.TestCase):
         self.log.seek(0)
         return self.log.read().splitlines()
 
-    def full_round(self, kind, model, name, port_kind, baud, changes):
+    def full_round(self, kind, model, name, port_kind, baud, changes, knobs=()):
         port = self.start(kind)
         with mock.patch.object(cat.usb, "name", lambda p: "usb-Silicon_Labs_CP2105_X-if00-port0" if port_kind == "yaesu"
                                else "usb-Silicon_Labs_CP2102_" + name.split()[1]):
@@ -50,7 +50,8 @@ class TestWithHamlib(unittest.TestCase):
         result = menus.check(rig)
         self.assertEqual(result["error"], "", result)
         self.assertEqual([c["name"] for c in result["checked"] if c["status"] == "change"], changes)
-        self.assertNotIn("unknown", [c["status"] for c in result["checked"]])
+        self.assertEqual([c["name"] for c in result["knobs"] if c["status"] == "change"], list(knobs))
+        self.assertNotIn("unknown", [c["status"] for c in result["checked"] + result["knobs"]])
         self.assertNotIn("PTT 1", self.lines(), "searching and reading menus must never transmit")
         k = cat.key(rig, 1)
         self.assertEqual((k["ok"], k["off"]), (True, True), k)
@@ -59,7 +60,12 @@ class TestWithHamlib(unittest.TestCase):
         self.assertIsNone(self.fake.poll(), "the simulated transceiver stops when a menu is written")
 
     def test_ft991a(self):
-        self.full_round("ft991a", 1035, "Yaesu FT-991A", "yaesu", 4800, ["070 DATA IN SELECT"])
+        self.full_round("ft991a", 1035, "Yaesu FT-991A", "yaesu", 4800, ["070 DATA IN SELECT"], ["WIDTH", "DNF", "CONTOUR"])
+
+    def test_buttons_only_in_data_mode(self):
+        rig = {"model": 3073, "name": "Icom IC-7300", "port": self.start("ic7300", "usb"), "baud": 115200, "handshake": "", "hz": 14074000}
+        result = menus.check(rig)
+        self.assertEqual((result["error"], result["mode"], result["knobs"]), ("", "USB", []))
 
     def test_other_yaesu_keeps_its_menu_032(self):
         port = self.start("ftdx3000")
@@ -89,10 +95,31 @@ class TestWithHamlib(unittest.TestCase):
         self.assertEqual([x for x in self.lines() if x.startswith("PTT")][-1], "PTT 0")
 
     def test_ic7300(self):
-        self.full_round("ic7300", 3073, "Icom IC-7300", "icom", 115200, [])
+        self.full_round("ic7300", 3073, "Icom IC-7300", "icom", 115200, [], ["FILTER (BW)", "AN (auto notch)"])
 
     def test_ic9700_with_echo(self):
-        self.full_round("ic9700", 3081, "Icom IC-9700", "icom", 115200, ["USB SEND", "CI-V USB Port"])
+        self.full_round("ic9700", 3081, "Icom IC-9700", "icom", 115200, ["USB SEND", "CI-V USB Port"], ["FILTER (BW)", "AN (auto notch)"])
+
+    def g90(self, *more):
+        port = self.start("g90", *more)
+        with mock.patch.object(cat.usb, "name", lambda p: "usb-FTDI_FT232R_USB_UART_A50285BI-if00-port0"):
+            return cat.search([(port, "serial")], [port])[0]
+
+    def test_g90(self):
+        for more, civ, detail in (((), 0x70, "Xiegu ID 0090"), (("other",), 0x88, "Xiegu ID 0090")):
+            rig = self.g90(*more)[0]
+            self.assertEqual((rig["model"], rig["name"], rig["baud"], cat.civ(rig), rig["detail"]), (3088, "Xiegu G90", 19200, civ, detail))
+            self.assertEqual(cat.status(rig), {"hz": 14074000, "mode": "PKTUSB"}, "Hamlib 4.5 itself says USB")
+            self.assertTrue(menus.check(rig)["by_hand"])
+            self.assertNotIn("PTT 1", self.lines())
+            k = cat.key(rig, 1)
+            self.assertEqual((k["ok"], k["off"]), (True, True), k)
+            self.assertEqual(self.lines()[-1], "PTT 0")
+            self.assertIsNone(self.fake.poll(), "it stops when something is written")
+
+    def test_g90_not_ready_to_transmit(self):
+        for more in ("old", "usb"):                       # firmware before 1.80 cannot tell that it is on U-D
+            self.assertEqual(cat.status(self.g90(more)[0]), {"hz": 14074000, "mode": "USB"})
 
     def test_transceiver_gone(self):
         port = self.start("ic7300")

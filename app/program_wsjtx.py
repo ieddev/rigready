@@ -42,7 +42,10 @@ def settings(program, rig):
              ("Handshake", "None" if rig.get("handshake") == "none" else "Default")]
     if rig.get("handshake") == "none":                   # it only answered with RTS on
         radio.append(("Force Control Lines, RTS", "High"))
-    radio += [("PTT Method", "CAT"), ("Mode", "Data/Pkt"), ("Split Operation", "Fake It")]
+    if rig.get("kind") == "digirig":                     # RTS on would key the transceiver all the time
+        radio += [("Force Control Lines, DTR", "Low"), ("Force Control Lines, RTS", "Low")]
+    # Hamlib 4.5, which Linux distributions still have, cannot set the data mode of a G90; so the user does that
+    radio += [("PTT Method", "CAT"), ("Mode", "None" if rig["model"] == cat.G90 else "Data/Pkt"), ("Split Operation", "Fake It")]
     return [("Radio", radio)] + audio(rig)
 
 

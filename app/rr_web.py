@@ -288,12 +288,15 @@ class App:
         """Tiles to tell which transceiver hangs on the DigiRig, or '' if there is none or this goal has nothing for it."""
         t, w = self.t, self.wizard
         known = rig_menus.without_cat(w.goal)
-        if not known or not cat.without_cat(w.result, ""):
+        if not cat.without_cat(w.result, ""):
             return ""
+        g90 = self.button("digirig", f'<b>Xiegu G90</b><small>{t("find.digirig_g90")}</small>', "tile")
+        if not known:
+            return f'<h2>{t("find.digirig")}</h2><div class="tiles three">{g90}</div>'
         now = w.rig["name"] if self.without_cat() else ""
         names = [(k["name"], t("find.digirig_known")) for k in known] + [(t.plain("find.digirig_other"), t("find.digirig_other_sub"))]
         tiles = "".join(self.button("nocat", f"<b>{e(name)}</b><small>{sub}</small>", "tile" + (" on" if name == now else ""), name=name)
-                        for name, sub in names)
+                        for name, sub in names) + g90
         return f'<h2>{t("find.digirig")}</h2><p class="sub">{t("find.digirig_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def working(self, title):
@@ -333,13 +336,13 @@ class App:
                     f'<th>{t("find.sound")}</th></tr>{rows}</table>') if rows else ""
             blocked = any(x["code"] in ("port_busy", "no_hamlib", "no_permission") for x in w.result["events"])
             digirig = any(g["kind"] == "digirig" for g in w.result["groups"])
-            choice = self.on_digirig()
+            choice, suits = self.on_digirig(), bool(rig_menus.without_cat(w.goal))
             text = self.own("find.none_silent" if silent else "find.none_digirig" if digirig else "find.none_usb")
             if sys.platform == "win32" and not silent and not digirig:
                 text += " " + t("find.none_driver")
-            why = "" if blocked or choice else f'<p class="sub">{text}</p>'
+            why = "" if blocked or choice and suits else f'<p class="sub">{text}</p>'
             log = f'<details><summary>{t("find.log")}</summary><pre>{e(self.attachment())}</pre></details>'
-            return (f'<h1>{t("find.none_cat" if choice else "find.none")}</h1>{why}{self.events()}{choice}{seen}{log}'
+            return (f'<h1>{t("find.none_cat" if choice and suits else "find.none")}</h1>{why}{self.events()}{choice}{seen}{log}'
                     + self.foot("link", self.link_ask(t("find.help"), "problem"), self.button("search", t("find.again"))))
         r = w.rig
         choice = ""
@@ -348,9 +351,10 @@ class App:
                                         "tile" + (" on" if x is r else ""), number=i) for i, x in enumerate(w.result["rigs"]))
             choice = f'<h2>{t("find.or_cat" if self.without_cat() else "find.which")}</h2><div class="tiles three">{tiles}</div>'
         ok = f'<span class="state good">{CHECK}'
+        guess = "find.sound_none" if not r["card"] else "find.sound_builtin" if self.builtin(r["card"]) else "find.sound_guess"
         sound = (f'{ok}{t("find.sound_ok")}</span>' if r["card"] and not r["guessed"] else
-                 f'<span class="state warn">{t("find.sound_guess" if r["card"] else "find.sound_none")}</span>')
-        choice += self.which_model() + self.on_digirig()
+                 f'<span class="state warn">{t(guess)}</span>')
+        choice += self.which_model() + self.which_card() + self.on_digirig()
         port, later = usb.short_port(r["port"]), f'<td><span class="state">{t("find.test_later")}</span></td></tr>'
         control = (f'<tr><td>{t("find.control")}</td><td>{t("find.no_cat")}</td><td></td></tr>'
                    f'<tr><td>{t("find.ptt")}</td><td>{t("find.via_rts", port=port)}</td>{later}' if self.without_cat() else
@@ -376,6 +380,20 @@ class App:
                         for m, name in cat.FAMILY.items())
         return f'<h2>{t("find.family")}</h2><p class="sub">{t("find.family_sub")}</p><div class="tiles three">{tiles}</div>'
 
+    def builtin(self, card):
+        """Is this a sound card inside the computer?"""
+        return any(g["card"] == card and g["kind"] == "builtin" for g in self.wizard.result["groups"])
+
+    def which_card(self):
+        """Tiles for the sound cards that may belong to a transceiver on a separate CAT cable, or '' if there is no choice."""
+        t, r = self.t, self.wizard.rig
+        cards = cat.loose_cards(self.wizard.result["groups"]) if r.get("guessed") else []
+        if len(cards) < 2:
+            return ""
+        tiles = "".join(self.button("card", f'<b>{e(usb.card_label(c))}</b><small>{t("find.card_builtin" if self.builtin(c) else "find.card_usb")}</small>',
+                                    "tile" + (" on" if c == r["card"] else ""), card=c) for c in cards)
+        return f'<h2>{t("find.card")}</h2><p class="sub">{t("find.card_sub")}</p><div class="tiles three">{tiles}</div>'
+
     def has_profile(self):
         return self.without_cat() or bool(rig_menus.profile(self.wizard.rig["model"], programs.application(self.wizard.goal)))
 
@@ -393,37 +411,52 @@ class App:
             return head + self.busy_note(w.rig["port"], m["programs"]) + self.foot("find", again, self.next("test"))
         if not m["known"]:
             return head + self.note("info", t("menus.none", goal=self.goal)) + self.foot("find", self.next("test"))
-        states = [c["status"] for c in m["checked"]]
+        knobs = m.get("knobs", [])
+        everything = m["checked"] + knobs
+        states = [c["status"] for c in everything]
         change = states.count("change")
         note = (self.note("warn", t("menus.by_hand")) if m.get("by_hand") else
                 self.note("bad", t("menus.no_answer"), "alert") if m["error"] else
                 self.note("warn", t("menus.change_one") if change == 1 else t("menus.change_more", n=change)) if change else
                 self.note("warn", t("menus.some_unknown")) if "unknown" in states else self.note("good", t("menus.all_good")))
-        rows, manual = "", False
-        for c in sorted(m["checked"], key=lambda c: c["status"] != "change"):
+        buttons = f'<h2>{t("menus.knobs")}</h2><p class="sub">{t("menus.knobs_sub")}</p>{self.table(knobs, t("menus.knob"))}' if knobs else self.knobs_later(m)
+        extra = f'<p class="hint">{t.pick(m["note"])}</p>' if m.get("note") else ""
+        manual = any(not c["verified"] for c in everything)
+        tell = extra + f'<p class="hint">{t("menus.manual_note") if manual else self.own("menus.tested")} <a href="/ask?kind=rig">{t("menus.tell")}</a></p>'
+        top = f'<div class="again">{again}</div>' if again else ""     # also at the bottom; the page is long
+        return head + note + top + self.table(m["checked"], t("menus.menu")) + buttons + tell + self.foot("find", again, self.next("test"))
+
+    def table(self, checked, title):
+        """The settings that were read, what must change first."""
+        t, rows = self.t, ""
+        for c in sorted(checked, key=lambda c: c["status"] != "change"):
             st = c["status"]
             cls = {"good": "good", "change": "warn", "unknown": "warn"}.get(st, "")
             mark = f'<span class="state {cls}">{CHECK if st == "good" else ""}{t("menus." + st)}</span>'
             source = "" if c["verified"] else f' <span class="source">{t("menus.manual")}</span>'
-            manual |= not c["verified"]
             if c.get("firmware"):
                 source += f' <span class="source">{t("menus.firmware", version=c["firmware"])}</span>'
             path = f'<small class="path">{e(c["path"])}</small>' if c["path"] else ""
             rows += (f'<tr class="{st}"><td>{path}<b>{e(c["name"])}</b>{source}<small>{t.pick(c["why"], self.program)}</small></td>'
                      f'<td data-label="{t("menus.wanted")}">{e(c["wanted"]) or t("menus.any")}</td>'
                      f'<td data-label="{t("menus.now")}">{e(c["value"]) or "–"}</td><td>{mark}</td></tr>')
-        table = (f'<table class="menus"><tr><th>{t("menus.menu")}</th><th>{t("menus.wanted")}</th><th>{t("menus.now")}</th>'
-                 f'<th></th></tr>{rows}</table>')
-        extra = f'<p class="hint">{t.pick(m["note"])}</p>' if m.get("note") else ""
-        tell = extra + f'<p class="hint">{t("menus.manual_note") if manual else self.own("menus.tested")} <a href="/ask?kind=rig">{t("menus.tell")}</a></p>'
-        return head + note + table + tell + self.foot("find", again, self.next("test"))
+        return (f'<table class="menus"><tr><th>{title}</th><th>{t("menus.wanted")}</th><th>{t("menus.now")}</th>'
+                f'<th></th></tr>{rows}</table>')
+
+    def knobs_later(self, m):
+        """The buttons were not read because the transceiver is in another mode than this goal needs: ask for that mode."""
+        wanted = programs.modes(self.wizard.goal, m.get("hz") or 0)[0]
+        if not m.get("mode") or m["mode"] in rig_menus.KNOB_MODES or wanted not in rig_menus.KNOB_MODES:
+            return ""
+        return self.note("info", self.t("menus.knobs_mode", mode=self.mode_name(m["mode"]), wanted=self.mode_name(wanted)))
 
     def mode_name(self, mode):
         return programs.mode_name(self.wizard.rig, mode)
 
     def wanted(self, hz):
         """The mode or modes that are right on this frequency, in the words of the transceiver."""
-        return self.t.names([self.mode_name(m) for m in programs.modes(self.wizard.goal, hz)])
+        return self.t.names([self.mode_name(m) for m in programs.modes(self.wizard.goal, hz)
+                             if m != "PKTFM" or self.wizard.rig["model"] != cat.G90])      # that one has no data mode for FM
 
     def page_test(self):
         t, w = self.t, self.wizard
@@ -609,7 +642,7 @@ class App:
         for tab, fields in programs.settings(w.program, w.rig, w.link, w.tests.get("hrd")):
             parts += f'<section><h2>{self.own("card.tab", tab=t.plain(tab[1:]) if tab[0] == "@" else tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo and w.program not in ("qsstv", "ax25chat"):
-            parts += self.wine_sound() if self.in_wine() else self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
+            parts += self.wine_sound() if self.in_wine() else self.note("info", t("card.linux_sound" + (".builtin" if self.builtin(w.rig["card"]) else ""), program=self.program, card=w.rig["card"]))
         if self.in_wine():
             names, port = programs.system.wine_ports(w.rig["port"]), usb.short_port(w.rig["port"])
             parts += self.note("info", t("wine.ports" if names[1:] else "wine.port", program=self.program, port=port, name=" / ".join(names))
@@ -712,6 +745,10 @@ class App:
             names = [k["name"] for k in rig_menus.without_cat(w.goal)]
             if names and form.get("name") in names + [self.t.plain("find.digirig_other")]:
                 w.choose_without_cat(form["name"])
+        elif action == "digirig" and w.step == "find" and self.on_digirig():
+            w.search_digirig()
+        elif action == "card" and w.rig:
+            w.choose_card(form.get("card", ""))
         elif action == "model" and form.get("model", "").isdigit():
             w.choose_model(int(form["model"]))
         elif action == "share" and self.may_share() and not w.tests.get("shared") and not w.busy():

@@ -48,6 +48,7 @@ NO_HRD = {"yoniq", "qsstv", "ax25chat", "fldigi", "koggechat"}     # YONIQ uses 
 # Hamlib's names of the modes with sound from the computer -> what the transceiver calls them
 MODE_NAMES = {"Icom": {"PKTUSB": "USB-D", "PKTLSB": "LSB-D", "PKTFM": "FM-D"},
               "Yaesu": {"PKTUSB": "DATA-USB", "PKTLSB": "DATA-LSB", "PKTFM": "DATA-FM"},
+              "Xiegu": {"PKTUSB": "U-D", "PKTLSB": "L-D", "PKTFM": "NFM"},
               "Kenwood": {"PKTUSB": "USB DATA", "PKTLSB": "LSB DATA", "PKTFM": "FM DATA"}}
 # The FT-817, 818, 857 and 897 have one mode DIG; their menu DIG MODE says what it does, and Hamlib reads that menu too
 FAMILY_NAMES = {"PKTFM": "PKT", "PKTUSB": "DIG (USER-U)", "PKTLSB": "DIG (USER-L)", "RTTY": "DIG (RTTY)", "RTTYR": "DIG (RTTY)"}

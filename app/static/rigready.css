@@ -117,6 +117,7 @@ button, a.quiet { font: inherit; }
 button:disabled { opacity: .5; cursor: default; }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: 1.8rem; }
 .right { display: flex; align-items: center; gap: .7rem 1rem; flex-wrap: wrap; margin-left: auto; }
+.again { margin-bottom: 1.1rem; }
 
 .working { text-align: center; padding: 4.5rem 0; }
 .working .sub { margin: 0 auto; font-variant-numeric: tabular-nums; }

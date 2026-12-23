@@ -1,6 +1,6 @@
 """
 rr_backend.py - everything the wizard asks of the transceiver, in one place: the real one (Backend) and a simulated one
-(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic9700, ft897, digirig, busy, none).
+(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic9700, ft897, g90, digirig, busy, none).
 """
 
 import sys
@@ -23,6 +23,9 @@ class Backend:
 
     def find(self, attempts, progress):
         return cat.find(lambda usb_id: profiles.preferred(usb_id, "windows" if sys.platform == "win32" else "linux"), attempts, progress)
+
+    def find_on_digirig(self, result, attempts, progress):
+        return cat.find_on_digirig(result, attempts, progress)
 
     def menus(self, rig, goal):
         return menus.to_look_at(rig, goal) if cat.no_cat(rig) else menus.check(rig, programs.application(goal))
@@ -54,18 +57,24 @@ class Demo(Backend):
     RIGS = {"ft991a": (1035, "Yaesu FT-991A", "yaesu", 38400, 14074000),
             "ic7300": (3073, "Icom IC-7300", "icom", 115200, 14074000),
             "ic9700": (3081, "Icom IC-9700", "icom", 115200, 144174000),
+            "g90": (3088, "Xiegu G90", "serial", 19200, 14074000),
             "ft897": (1041, "Yaesu FT-818", "yaesu", 38400, 14074000)}       # what the search really says for an FT-897
     # The menu values of the simulated transceivers; EX070 = MIC is wrong until the menu is read for the second time
     VALUES = {1035: {"EX062": 1, "EX070": 0, "EX072": 1, "EX073": 50,
                      "EX074": 1, "EX075": 55, "EX077": 0, "EX079": 0},
               3073: {"1A050067": 3, "1A050078": 0, "1A050065": 128, "1A050060": 128, "1A050074": 1},
               3081: {"1A050116": 3, "1A050120": 4, "1A050113": 128, "1A050106": 115, "1A050129": 1}}
+    # The same for the buttons outside the menu; DNF and AN are on until they are read for the second time
+    KNOBS = {1035: {"SH0": 17, "NA0": 0, "NR0": 0, "BC0": 1, "BP00": 0, "CO00": 0, "PR0": 0, "PR1": 0, "NB0": 0, "ML0": 1,
+                    "VX": 0, "GT0": 4, "PA0": 0, "RA0": 0},
+             **dict.fromkeys((3073, 3081), {"1A03": 34, "1640": 0, "1641": 1, "1648": 0, "1622": 0, "1645": 0,
+                                              "1644": 0, "1646": 0, "1612": 1, "1602": 0, "11": 0})}
     pause = 0.4
     goal = "FT8"
 
     def __init__(self, kind):
         self.demo = kind if kind in (*self.RIGS, "digirig", "busy", "none") else "ft991a"
-        self.values = {m: dict(v) for m, v in self.VALUES.items()}
+        self.values = {m: {**v, **self.KNOBS[m]} for m, v in self.VALUES.items()}
         self.first_search = self.first_menus = True
 
     def programs(self):
@@ -93,19 +102,30 @@ class Demo(Backend):
         return {"rigs": [{"model": model, "name": name, "port": "COM5", "baud": baud, "handshake": "", "hz": hz,
                           "card": "USB Audio CODEC", "guessed": False, "kind": kind, "unsure": model in cat.FAMILY}], "groups": [group], "events": []}
 
+    def find_on_digirig(self, result, attempts, progress):
+        port, card = result["groups"][0]["ports"][0][0], result["groups"][0]["card"]
+        progress(port, "Xiegu G90", 19200)
+        time.sleep(self.pause)
+        result["rigs"].append({"model": cat.G90, "name": "Xiegu G90", "port": port, "baud": 19200, "handshake": "", "hz": 14074000,
+                               "card": card, "guessed": False, "kind": "digirig", "unsure": False})
+        return result["rigs"][-1]
+
     def menus(self, rig, goal):
         self.goal = goal
         time.sleep(self.pause)
         if cat.no_cat(rig):
             return menus.to_look_at(rig, goal)
-        if rig["model"] in cat.FAMILY:      # nothing to read, so the real one does not ask it either
+        if rig["model"] in cat.FAMILY or rig["model"] == cat.G90:      # nothing to read, so the real one does not ask it either
             return menus.check(rig, programs.application(goal))
         p, values = menus.profile(rig["model"], programs.application(goal), rig["hz"]), self.values[rig["model"]]
-        checked = menus.judged(p["checks"], values)
-        for c in p["checks"]:                             # "the user changes the menu"
+        mode = programs.modes(goal, rig["hz"])[0]
+        knobs = menus.knobs(rig["model"]) if mode in menus.KNOB_MODES else []
+        checked, buttons = menus.judged(p["checks"], values), menus.judged(knobs, values)
+        for c in p["checks"] + knobs:                     # "the user changes the menu"
             if menus.judge(c, values.get(c.get("command"))) == "change":
                 values[c["command"]] = c["good"][0]
-        return {"known": True, "checked": checked, "error": "", "programs": [], "detail": "", "note": p.get("note")}
+        return {"known": True, "checked": checked, "knobs": buttons, "mode": mode, "hz": rig["hz"], "error": "", "programs": [],
+                "detail": "", "note": p.get("note")}
 
     def status(self, rig):
         time.sleep(self.pause)

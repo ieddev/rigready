@@ -64,9 +64,11 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
 - **In RigReady selbst ist etwas schiefgegangen:** unser Fehler, nicht dein Funkgerät. Klicke auf *Angaben senden*, dann können wir es beheben.
 - **Welches Funkgerät ist es?** FT-817, 818, 857 und 897 geben dem Computer dieselbe Antwort. Wähle selbst, welches du hast. Sie haben kein eigenes USB;
   du brauchst dafür ein Interface mit CAT und Ton, zum Beispiel ein SCU-17.
+- **Xiegu G90:** hat kein eigenes USB; lies *Xiegu G90* weiter unten, bevor du das Kabel anschließt.
 - **DigiRig:** RigReady sieht den DigiRig, aber nicht, welches Funkgerät daran hängt. Für Packet und SSTV wählst du das Gerät selbst, siehe *Ein Funkgerät ohne
   CAT an einem DigiRig*. Ein Gerät, das nur FM kann, eignet sich nicht für FT8 auf den üblichen Frequenzen.
 - **Wahrscheinlich von diesem Gerät:** Windows hat nicht mitgeteilt, zu welchem Gerät die Soundkarte gehört. Es ist die einzige, also stimmt es fast immer.
+  Hat dein Gerät ein eigenes Kabel für die Steuerung und gibt es mehrere Soundkarten, wählst du selbst die richtige.
 
 ## 4 Menüs
 
@@ -78,6 +80,32 @@ stellt es das Menü 032 CAT TOT auf 100 ms.
 
 Manche Menüs kann der Computer nicht auslesen, zum Beispiel beim FT-817, 818, 857 und 897. Dann steht dort *selbst prüfen*. Prüfe sie am Gerät, bevor du testest.
 Beim Test der Steuerung siehst du aber, ob DIG MODE (Menü 038 des FT-897) stimmt: Dort muss *DIG (USER-U)* stehen, nicht *DIG (RTTY)*.
+
+### Tasten außerhalb des Menüs
+
+Auch Tasten auf dem Bildschirm oder an der Front deines Geräts zählen. RigReady liest sie beim FT-991, FT-991A, FTDX3000, IC-7300 und IC-9700 aus, und nur wenn das Gerät auf
+DATA-USB, DATA-LSB, USB-D oder LSB-D steht. Steht es anders, bittet RigReady dich, das zuerst zu ändern. RigReady verstellt sie nicht.
+Für FM werden sie nicht ausgelesen. Antwortet dein Gerät bei einer Taste nicht, dann steht dort *selbst prüfen*.
+
+| Yaesu | Icom | Empfehlung | Warum |
+|---|---|---|---|
+| WIDTH | FILTER (BW) | 3000 Hz (Icom: oder breiter, FTDX3000: 2400 Hz) | Schmaler lässt Stationen weg. Kurz in Ordnung, wenn eine starke Station stört |
+| NAR | | OFF | Schaltet ein schmales Filter ein |
+| DNR | NR | OFF | Rauschunterdrückung für Sprache verzerrt digitale Signale |
+| DNF | AN (auto notch) | OFF | Hält ein digitales Signal für einen Pfeifton und entfernt es |
+| NOTCH | MN (manual notch) | OFF | Schneidet ein Stück aus dem Empfang |
+| CONTOUR | | OFF | Formt den Klang für Sprache |
+| PROC | COMP | OFF | Macht dein Signal breit und verzerrt |
+| VOX | VOX | OFF | Sonst kann das Funkgerät bei jedem Ton von selbst senden |
+| MIC EQ | | OFF | Equalizer für das Mikrofon |
+| NB | NB | frei, am besten aus | Hilft nur bei tickenden Störungen |
+| AGC | AGC | frei, am besten FAST | Nach einer starken Station hörst du die schwachen schnell wieder |
+| IPO | P.AMP | frei | Vorverstärker: unten auf KW meist nicht nötig, weiter oben und auf VHF/UHF kann er helfen |
+| ATT | ATT | frei, normalerweise aus | Nur an, wenn starke Stationen den Empfänger übersteuern |
+| MONI | MONI | frei | Ein: du hörst selbst, was du sendest |
+
+Wo du sie findest, steht in RigReady klein darüber. Beim FT-991(A) sind sie hinter *F(M-LIST)*. Beim IC-7300 und IC-9700 haben NB, NR und NOTCH eine eigene Taste (NOTCH wechselt
+zwischen AN, MN und aus). Der Rest ist hinter *FUNCTION*. Für die Filterbreite berührst du das Filtersymbol (FIL) eine Sekunde und wählst *BW*.
 
 ### Daten von ied.nl
 
@@ -276,6 +304,30 @@ kannst. Klappt die Suche nicht, trage es selbst ein unter *Set*, *Handmatig inst
 - **Gerät in AX25Chat unbekannt:** Dann zeigt die Karte nur den Ton, mit einem Hinweis.
 
 Menüs und Steuerung wurden mit AX25Chat an echten Geräten getestet. Die Karte von RigReady noch nicht.
+
+### Xiegu G90
+
+Neu und noch nicht mit einem echten G90 getestet; das Folgende stammt aus der Anleitung des Geräts und dem Quellcode von Hamlib. Der G90 hat selbst kein USB. Für
+Steuerung (CAT) und Ton brauchst du also Kabel oder ein Interface:
+
+- **DE-19 von Xiegu:** Ton und Steuerung über ein USB-Kabel. RigReady findet beides.
+- **Das blaue USB-Kabel des Geräts, mit einer eigenen USB-Soundkarte:** Das Kabel übernimmt nur die Steuerung. RigReady kann nicht sehen, welche Soundkarte zum
+  Gerät gehört. Gibt es eine einzelne, nimmt RigReady diese (*wahrscheinlich von diesem Gerät*); gibt es mehrere, wählst du.
+- **Das blaue USB-Kabel, mit dem Ton an den Buchsen des Computers selbst:** Unter Linux kannst du diese Soundkarte wählen (*Im Computer*). Hängt dein Gerät nicht
+  daran, hört der Empfangstest vielleicht das Mikrofon deines Laptops; wähle dann die richtige. Unter Windows kennt RigReady die eingebaute Soundkarte nicht: Dort
+  kannst du die Steuerung testen, aber nicht Empfangen und Senden.
+- **DigiRig:** Wähle in Schritt 3 selbst *Xiegu G90*. RigReady sucht dort nicht von allein, denn beim Öffnen des Ports kann ein DigiRig das Gerät ganz kurz senden lassen.
+
+Das Kabel für die Steuerung gehört in die Buchse an der Seite des Bedienteils. **Stecke das blaue Kabel erst in das Gerät, wenn es eingeschaltet ist, und ziehe es
+ab, bevor du das Gerät wieder einschaltest.** Sonst denkt es vielleicht, dass neue Firmware kommt, und startet nicht mehr normal. Mit einem DE-19 passiert das nicht.
+
+- **Menüs:** Der Computer kann sie nicht auslesen. RigReady nennt, was wichtig ist; prüfe es selbst am Gerät.
+- **U-D:** Stelle das Gerät selbst auf U-D (oder L-D). RigReady sieht das ab Firmware 1.80. Mit älterer Firmware meldet der Test USB, und dann sendet RigReady nicht.
+  Die Version steht im Systemmenü, Punkt 10.
+- **Mode auf None:** In WSJT-X und verwandten Programmen steht *Mode* beim G90 auf *None*. Ältere Versionen von Hamlib können U-D nicht wählen.
+- **Force Control Lines auf Low:** nur mit einem DigiRig. Mit RTS auf High würde das Gerät dauernd senden.
+- **flrig** kennt den G90 zweimal. RigReady nennt *Xiegu-G90*. Wähle *Xiegu-G90v4*, wenn du in flrig auch U-D und L-D sehen willst; das ist noch nicht getestet.
+- **AX25Chat** kennt den G90 noch nicht.
 
 ### Ein Funkgerät ohne CAT an einem DigiRig
 

@@ -64,9 +64,11 @@ speed and the sound card. If there are more transceivers, you choose one.
 - **Something went wrong in RigReady itself:** our mistake, not your transceiver. Click *Send the details* so we can fix it.
 - **Which transceiver is it?** The FT-817, 818, 857 and 897 give the computer the same answer. Choose the one you have. They have no USB of their own;
   you need an interface with CAT and sound for them, such as an SCU-17.
+- **Xiegu G90:** has no USB of its own; read *Xiegu G90* below before you connect the cable.
 - **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For packet and SSTV you choose the transceiver yourself, see *A transceiver without
   CAT on a DigiRig*. A transceiver that only does FM is not suitable for FT8 on the usual frequencies.
 - **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.
+  If your transceiver has a separate cable for control and there are more sound cards, you can choose the right one yourself.
 
 ## 4 Menus
 
@@ -78,6 +80,32 @@ and FT-991A it sets menu 032 CAT TOT to 100 ms.
 
 Some menus cannot be read by the computer, for example on the FT-817, 818, 857 and 897. Then it says *check yourself*. Check them on the transceiver before you test.
 *Test control* does show whether DIG MODE (menu 038 of the FT-897) is right: it should say *DIG (USER-U)*, not *DIG (RTTY)*.
+
+### Buttons outside the menu
+
+Buttons on the screen or the front of your transceiver matter too. RigReady reads them on the FT-991, FT-991A, FTDX3000, IC-7300 and IC-9700, and only if the transceiver is in
+DATA-USB, DATA-LSB, USB-D or LSB-D. In another mode RigReady asks you to set that first. RigReady does not change them.
+They are not read for FM. If your transceiver does not answer for a button, it says *check yourself*.
+
+| Yaesu | Icom | Advice | Why |
+|---|---|---|---|
+| WIDTH | FILTER (BW) | 3000 Hz (Icom: or wider, FTDX3000: 2400 Hz) | Narrower leaves out stations. Fine for a moment, if one strong station bothers you |
+| NAR | | OFF | Switches to a narrow filter |
+| DNR | NR | OFF | Noise reduction for speech distorts digital signals |
+| DNF | AN (auto notch) | OFF | Takes a digital signal for a whistle and removes it |
+| NOTCH | MN (manual notch) | OFF | Cuts a piece out of the reception |
+| CONTOUR | | OFF | Shapes the sound for speech |
+| PROC | COMP | OFF | Makes your signal wide and distorted |
+| VOX | VOX | OFF | Otherwise the transceiver may start transmitting at any sound |
+| MIC EQ | | OFF | Equalizer for the microphone |
+| NB | NB | your choice, preferably off | Only helps against ticking interference |
+| AGC | AGC | your choice, preferably FAST | After a strong station you soon hear the weak ones again |
+| IPO | P.AMP | your choice | Preamplifier: usually not needed low on HF; higher up and on VHF/UHF it can help |
+| ATT | ATT | your choice, normally off | Only on if strong stations overload the receiver |
+| MONI | MONI | your choice | On: you hear what you transmit |
+
+RigReady shows in small print above each one where to find it. On the FT-991(A) they are behind *F(M-LIST)*. On the IC-7300 and IC-9700 NB, NR and NOTCH have their own key (NOTCH goes
+through AN, MN and off). The rest is behind *FUNCTION*. For the filter width, touch the filter icon (FIL) for a second and choose *BW*.
 
 ### Data from ied.nl
 
@@ -274,6 +302,30 @@ search fails, enter it yourself at *Set*, *Handmatig instellen*.
 - **Transceiver unknown to AX25Chat:** then the card shows only the sound, with a message.
 
 The menus and the control were tested with AX25Chat on real transceivers. The card of RigReady was not yet.
+
+### Xiegu G90
+
+New, and not tested with a real G90 yet; what follows comes from the manual of the transceiver and the source code of Hamlib. The G90 has no USB of its own. So
+you need cables or an interface for control (CAT) and sound:
+
+- **DE-19 by Xiegu:** sound and control through one USB cable. RigReady finds both.
+- **The blue USB cable of the transceiver, with a separate USB sound card:** the cable only does control. RigReady cannot see which sound card belongs to the
+  transceiver. If there is one loose card, RigReady takes it (*probably of this rig*); if there are more, you choose.
+- **The blue USB cable, with the sound on the jacks of the computer itself:** on Linux you can choose that sound card (*Inside the computer*). If your transceiver is
+  not connected to it, the receive test may hear the microphone of your laptop; then choose the right one. On Windows, RigReady does not know the sound card inside the
+  computer: there you can test control, but not receiving and transmitting.
+- **DigiRig:** choose *Xiegu G90* yourself in step 3. RigReady does not search there on its own, because opening the port may make a DigiRig key the transceiver very briefly.
+
+The control cable goes into the jack on the side of the control head. **Plug the blue cable into the transceiver only when it is on, and unplug it before you
+switch the transceiver on again.** Otherwise it may think that new firmware is coming and no longer start normally. This does not happen with a DE-19.
+
+- **Menus:** the computer cannot read them. RigReady lists what matters; check it on the transceiver yourself.
+- **U-D:** put the transceiver in U-D (or L-D) yourself. RigReady can see that from firmware 1.80. With older firmware the test says USB, and then RigReady does not transmit.
+  The version is in the system menu, item 10.
+- **Mode on None:** in WSJT-X and related programs, *Mode* is *None* for the G90. Older versions of Hamlib cannot choose U-D.
+- **Force Control Lines on Low:** only with a DigiRig. With RTS high the transceiver would keep transmitting.
+- **flrig** knows the G90 twice. RigReady names *Xiegu-G90*. Choose *Xiegu-G90v4* if you also want to see U-D and L-D in flrig; that has not been tested yet.
+- **AX25Chat** does not know the G90 yet.
 
 ### A transceiver without CAT on a DigiRig
 

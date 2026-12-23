@@ -101,9 +101,13 @@ class TestLinux(unittest.TestCase):
         os.symlink(root + "/ttyUSB0", root + "/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_IC-7300_0123456-if00-port0")
         with open(root + "/cards", "w") as f:
             f.write(" 0 [PCH            ]: HDA-Intel - HDA Intel PCH\n                      HDA Intel PCH at 0xf7\n"
-                    " 1 [CODEC          ]: USB-Audio - USB Audio CODEC\n                      Burr-Brown from TI USB Audio CODEC\n")
+                    " 1 [CODEC          ]: USB-Audio - USB Audio CODEC\n                      Burr-Brown from TI USB Audio CODEC\n"
+                    " 2 [HDMI           ]: HDA-Intel - HDA ATI HDMI\n                      HDA ATI HDMI at 0xf8\n")
+        for folder in ("card0/pcm0c", "card0/pcm0p", "card1/pcm0c", "card1/pcm0p", "card2/pcm3p"):
+            os.makedirs(os.path.join(root, folder))
         with mock.patch.multiple(usb, WINDOWS=False, SYS=root, SERIAL_BY_ID=root + "/by-id", ASOUND_CARDS=root + "/cards"):
-            groups = usb.inventory()
+            groups, inside = usb.inventory(), usb.builtin_groups()
+        self.assertEqual([(g["kind"], g["card"], g["ports"]) for g in inside], [("builtin", "PCH", [])], "not USB, not HDMI")
         self.assertEqual([(g["kind"], g["name"], g["card"], len(g["ports"])) for g in groups], [("icom", "Icom IC-7300", "CODEC", 1)])
         self.assertEqual(usb.card_label("CODEC"), "USB Audio CODEC")
         if sys.platform != "win32":

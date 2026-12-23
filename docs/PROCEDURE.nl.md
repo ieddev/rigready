@@ -63,9 +63,11 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Er ging iets mis in RigReady zelf:** een fout van ons, niet van je set. Klik op *Stuur de gegevens*; dan kunnen we het oplossen.
 - **Welke set is het?** De FT-817, 818, 857 en 897 geven de computer hetzelfde antwoord. Kies zelf welke je hebt. Zulke sets hebben geen eigen
   USB; je hebt er een interface met CAT en geluid voor nodig, zoals een SCU-17.
+- **Xiegu G90:** heeft geen eigen USB; lees *Xiegu G90* verderop voordat je de kabel aansluit.
 - **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
   DigiRig*. Een set die alleen FM doet, is niet geschikt voor FT8 op de gebruikelijke frequenties.
 - **Waarschijnlijk van deze set:** Windows vertelde niet bij welke set de geluidskaart hoort. Het is de enige, dus het klopt bijna altijd.
+  Heeft je set een losse kabel voor de besturing, dan kun je bij meer geluidskaarten zelf de goede kiezen.
 
 ## 4 Menu's
 
@@ -77,6 +79,32 @@ FT-991A zet dat menu 032 CAT TOT op 100 ms.
 
 Sommige menu's kan de computer niet uitlezen, zoals bij de FT-817, 818, 857 en 897. Dan staat er *zelf nakijken*. Kijk ze na op de set voordat je test.
 Bij *Test besturing* zie je wel of DIG MODE (menu 038 van de FT-897) goed staat: er hoort *DIG (USER-U)* te staan, niet *DIG (RTTY)*.
+
+### Knoppen buiten het menu
+
+Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, IC-7300 en IC-9700, en alleen als de set op
+DATA-USB, DATA-LSB, USB-D of LSB-D staat. Staat hij anders, dan vraagt RigReady om dat eerst te doen. RigReady verandert ze niet.
+Voor FM worden ze niet uitgelezen. Geeft je set op een knop geen antwoord, dan staat er *zelf nakijken*.
+
+| Yaesu | Icom | Advies | Waarom |
+|---|---|---|---|
+| WIDTH | FILTER (BW) | 3000 Hz (Icom: of breder, FTDX3000: 2400 Hz) | Smaller laat stations weg. Mag even, als één sterk station je stoort |
+| NAR | | OFF | Zet een smal filter aan |
+| DNR | NR | OFF | Ruisonderdrukking voor spraak vervormt digitale signalen |
+| DNF | AN (auto notch) | OFF | Ziet een digitaal signaal als fluittoon en haalt het weg |
+| NOTCH | MN (manual notch) | OFF | Haalt een stukje uit de ontvangst |
+| CONTOUR | | OFF | Kleurt het geluid voor spraak |
+| PROC | COMP | OFF | Maakt je signaal breed en vervormd |
+| VOX | VOX | OFF | Anders kan de set vanzelf gaan zenden bij elk geluid |
+| MIC EQ | | OFF | Toonregeling voor de microfoon |
+| NB | NB | vrij, liefst uit | Helpt alleen bij tikkende storing |
+| AGC | AGC | vrij, liefst FAST | Na een sterk station hoor je de zwakke snel weer |
+| IPO | P.AMP | vrij | Voorversterker: laag op HF meestal niet nodig, hoger en op VHF/UHF kan hij helpen |
+| ATT | ATT | vrij, normaal uit | Alleen aan als sterke stations de ontvanger oversturen |
+| MONI | MONI | vrij | Aan: je hoort zelf wat je uitzendt |
+
+Waar je ze vindt, staat er in RigReady klein boven. Op de FT-991(A) zitten ze achter *F(M-LIST)*. Op de IC-7300 en IC-9700 hebben NB, NR en NOTCH een eigen toets (NOTCH wisselt
+tussen AN, MN en uit). De rest zit achter *FUNCTION*. Voor de filterbreedte houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
 
 ### Gegevens van ied.nl
 
@@ -272,6 +300,30 @@ zoeken niet, vul het dan zelf in bij *Set*, *Handmatig instellen*.
 - **Set niet bekend in AX25Chat:** dan staat er alleen het geluid op de kaart, met een melding.
 
 De menu's en de besturing zijn met AX25Chat op echte sets getest. De kaart van RigReady nog niet.
+
+### Xiegu G90
+
+Nieuw en nog niet met een echte G90 getest; wat hier staat, komt uit de handleiding van de set en de broncode van Hamlib. De G90 heeft zelf geen USB. Voor de
+besturing (CAT) en het geluid heb je dus kabels of een interface nodig:
+
+- **DE-19 van Xiegu:** geluid en besturing over één USB-kabel. RigReady vindt allebei.
+- **De blauwe USB-kabel van de set, met een aparte USB-geluidskaart:** de kabel doet alleen de besturing. RigReady kan niet zien welke geluidskaart bij de set
+  hoort. Is er één losse, dan kiest RigReady die (*waarschijnlijk van deze set*); zijn er meer, dan kies jij.
+- **De blauwe USB-kabel, met het geluid op de aansluitingen van de computer zelf:** op Linux kun je die geluidskaart kiezen (*In de computer*). Hangt je set daar niet
+  aan, dan hoort *Test ontvangen* misschien de microfoon van je laptop; kies dan de goede. Op Windows kent RigReady de ingebouwde geluidskaart niet: daar kun je de
+  besturing testen, maar niet ontvangen en zenden.
+- **DigiRig:** kies in stap 3 zelf *Xiegu G90*. RigReady zoekt daar niet vanzelf, want bij het openen van de poort kan een DigiRig de set heel even laten zenden.
+
+De kabel voor de besturing hoort in de aansluiting aan de zijkant van het bedieningsdeel. **Stop de blauwe kabel pas in de set als die aanstaat, en haal hem eruit
+voordat je de set weer aanzet.** Anders kan de set denken dat er nieuwe firmware komt en start hij niet meer gewoon op. Met een DE-19 speelt dit niet.
+
+- **Menu's:** de computer kan ze niet uitlezen. RigReady noemt wat ertoe doet; kijk het zelf na op de set.
+- **U-D:** zet de set zelf in U-D (of L-D). RigReady ziet dat vanaf firmware 1.80. Met oudere firmware meldt de test USB, en dan zendt RigReady niet.
+  De versie staat in het systeemmenu, punt 10.
+- **Mode op None:** in WSJT-X en verwante programma's staat *Mode* voor de G90 op *None*. Oudere versies van Hamlib kunnen U-D niet kiezen.
+- **Force Control Lines op Low:** alleen met een DigiRig. Met RTS hoog zou de set blijven zenden.
+- **flrig** kent de G90 twee keer. RigReady noemt *Xiegu-G90*. Kies *Xiegu-G90v4* als je in flrig ook U-D en L-D wilt zien; dat is nog niet getest.
+- **AX25Chat** kent de G90 nog niet.
 
 ### Een set zonder CAT aan een DigiRig
 

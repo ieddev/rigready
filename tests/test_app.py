@@ -109,6 +109,30 @@ class Site(unittest.TestCase):
         self.do("go", step="test")
 
 
+class TestKnobs(Site):
+    """The buttons outside the menu are only read in the mode that the goal needs."""
+    def shown(self, goal, **found):
+        self.wizard.goal, self.wizard.rig = goal, {"model": 1035, "name": "Yaesu FT-991A", "hz": found["hz"]}
+        self.wizard.menus = {"known": True, "checked": [], "knobs": [], "error": "", "programs": [], "detail": "", **found}
+        self.wizard.program, self.wizard.step, self.wizard.furthest = "wsjtx", "menus", 3
+        return self.page()
+
+    def test_other_mode(self):
+        page = self.shown("FT8", mode="USB", hz=14074000)
+        self.assertIn("nog niet uitgelezen", page)
+        self.assertIn("Zet hem op DATA-USB", page)
+
+    def test_not_for_fm_or_without_answer(self):
+        self.assertNotIn("nog niet uitgelezen", self.shown("Packet", mode="PKTFM", hz=144925000))
+        self.assertNotIn("nog niet uitgelezen", self.shown("FT8", mode="", hz=0))
+
+    def test_not_shared(self):
+        self.until_test()
+        self.assertTrue(self.wizard.menus["knobs"])
+        self.assertIn("DNF (BC0)", self.app.attachment())
+        self.assertNotIn("BC0", self.app.to_share()["menus"], "the server only takes menus")
+
+
 class TestWizard(Site):
     def test_whole_round(self):
         page = self.page()
@@ -130,7 +154,8 @@ class TestWizard(Site):
         self.assertIn("Gevonden: Yaesu FT-991A", self.page())
         self.do("go", step="menus")
         page = self.page()
-        self.assertIn("1 menu staat anders", page)
+        self.assertIn("2 instellingen staan anders", page)
+        self.assertLess(page.index("DNF"), page.index("WIDTH"), "also for the buttons")
         self.assertLess(page.index("070 DATA IN SELECT"), page.index("062 DATA MODE"), "what must change comes first")
         self.do("menus")
         self.assertIn("Alles staat goed", self.page())
@@ -1019,6 +1044,49 @@ class TestSstv(Site):
             self.assertEqual(dict(programs.settings("qsstv", self.rig(1035, handshake=handshake))[0][1])["Handshake"], wanted)
 
 
+class TestG90(Site):
+    demo = "g90"
+
+    def test_choose_the_sound_card(self):
+        self.choose("wsjtx")
+        for step in ("link", "find"):
+            self.do("go", step=step)
+        self.do("search")
+        self.wait()
+        self.assertNotIn("Welke geluidskaart", self.page())
+        rig = self.wizard.rig
+        rig.update(card="A", guessed=True)
+        self.wizard.result["groups"] = [{"card": c, "kind": "sound", "name": "", "guessed": False, "ports": []} for c in "AB"] + [
+            {"card": "C", "kind": "icom", "name": "", "guessed": False, "ports": [("COM8", "icom")]}]
+        self.assertIn("Welke geluidskaart", self.page())
+        self.do("card", card="B")
+        self.assertEqual(rig["card"], "B")
+        for wrong in ("C", "x", ""):
+            self.do("card", card=wrong)
+            self.assertEqual(rig["card"], "B")
+
+        self.wizard.result["groups"][1]["kind"] = "builtin"
+        self.assertIn("geluidskaart van de computer zelf", self.page())
+        self.assertIn("In de computer", self.page())
+
+    def test_no_data_mode_for_fm(self):
+        self.choose("qsstv")
+        self.wizard.rig = {"model": 3088, "name": "Xiegu G90"}
+        self.assertEqual((self.app.wanted(28680000), self.app.wanted(7165000)), ("U-D", "L-D"))
+
+    def test_cards(self):
+        rig = {"model": 3088, "name": "Xiegu G90", "port": "COM5", "baud": 19200, "handshake": "", "card": "", "kind": "serial", "civ": 0x88}
+        self.assertNotIn("Force Control Lines, RTS", dict(programs.settings("wsjtx", rig)[0][1]))
+        mshv = dict(programs.settings("mshv", rig)[0][1])
+        self.assertEqual((mshv["RIG"], mshv["RIG Mode"]), ("Xiegu G90", "None"))
+        flrig = dict(programs.settings("fldigi", rig, "flrig")[0][1])
+        self.assertEqual((flrig["Rig"], flrig["CI-V adr"], flrig["1 Stop Bit"]), ("Xiegu-G90", "88", "✓"))
+        self.assertEqual(dict(sstv.radio_command(rig))["xx="], "88")
+        self.assertEqual(dict(sstv.omnirig(rig))["Rig type"], "Xiegu-G90")
+        self.assertFalse(programs.ax25chat.knows(rig))
+        self.assertEqual((programs.mode_name(rig, "PKTUSB"), programs.mode_name(rig, "PKTLSB"), programs.mode_name(rig, "USB")), ("U-D", "L-D", "USB"))
+
+
 class TestWithoutCat(Site):
     demo = "digirig"
 
@@ -1095,6 +1163,35 @@ class TestWithoutCat(Site):
         with mock.patch.object(rr_backend.system, "port_busy", return_value=["QSSTV"]), mock.patch.object(rr_backend.cat, "key") as key:
             self.assertEqual(rr_backend.Backend().send(rig), {"error": "port_busy", "programs": ["QSSTV"]})
         self.assertFalse(key.called)
+
+    def test_g90_on_the_digirig(self):
+        page = self.search("wsjtx")
+        self.assertIn("<b>Xiegu G90</b>", page)
+        self.do("digirig")
+        self.wait()
+        page = self.page()
+        self.assertIn("Gevonden: Xiegu G90", page)
+        self.assertNotIn("DigiRig?", page)
+        self.do("go", step="menus")
+        self.assertIn("5 AUX IN Volum", self.page())
+        for step in ("test", "card"):
+            self.do("go", step=step)
+        radio = dict(programs.settings("wsjtx", self.wizard.rig)[0][1])
+        self.assertEqual([radio[x] for x in ("Rig", "Baud Rate", "Force Control Lines, RTS", "PTT Method", "Mode")], ["Xiegu G90", "19200", "Low", "CAT", "None"])
+        self.assertIn("Force Control Lines, RTS", self.page())
+
+    def test_no_g90_on_the_digirig(self):
+        self.search("wsjtx")
+
+        def nothing(result, attempts, progress):
+            result["events"] = [{"code": "digirig_silent", "port": "/dev/ttyUSB0"}]
+        with mock.patch.object(self.wizard.backend, "find_on_digirig", nothing):
+            self.do("digirig")
+            self.wait()
+        self.assertIsNone(self.wizard.rig)
+        page = self.page()
+        self.assertIn("ttyUSB0 antwoordt geen Xiegu G90", page)
+        self.assertIn("<b>Xiegu G90</b>", page, "try again")
 
     def test_next_to_a_transceiver_with_cat(self):
         self.wizard.backend.demo = "ic7300"

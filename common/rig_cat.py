@@ -42,6 +42,7 @@ MODELS = [
     (2035, "Kenwood", "TM-V71", [57600, 9600]),
     (2042, "Kenwood", "TH-D74", [9600, 57600]),
     (2007, "Kenwood", "TS-790", [4800, 9600]),
+    (3088, "Xiegu", "G90", [19200]),                                   # fixed speed, separate cable or interface
 ]
 # Only tried if the USB name tells that it is this one (an Icom), or recognised by the answer to ID; (a Yaesu)
 BY_NAME = [
@@ -87,7 +88,13 @@ SUBSTITUTE = {1051: 1035, 1049: 1035}
 # These answer the same way, so whichever is tried first seems to be found: the user has to tell which one it is.
 FAMILY = {1020: "Yaesu FT-817", 1041: "Yaesu FT-818", 1022: "Yaesu FT-857", 1023: "Yaesu FT-897", 1043: "Yaesu FT-897D"}
 ICOM_ADDRESS = {3081: 0xA2, 3073: 0x94, 3085: 0xA4, 3070: 0x88, 3068: 0x7C, 3044: 0x60, 3071: 0x8C,
-                3078: 0x98, 3063: 0x7A, 3067: 0x80, 3061: 0x76}                                    # default CI-V
+                3078: 0x98, 3063: 0x7A, 3067: 0x80, 3061: 0x76, 3088: 0x70}                        # default CI-V
+
+# The Xiegu G90 speaks the CI-V of Icom, but has no USB of its own. It listens to more than one address: 0x70 according to its
+# manual, 0x88 (that of an IC-7100) according to others. Hamlib uses another one per version, so we always tell it which.
+G90 = 3088
+G90_OTHER_ADDRESS = 0x88
+G90_ID = "0090"            # its answer to 1D 19, from firmware 1.80
 
 # Amateur bands (Hz), the widest limits of the three ITU regions. Outside these RigReady never keys a transceiver.
 BANDS = [(1800000, 2000000), (3500000, 4000000), (5250000, 5450000), (7000000, 7300000), (10100000, 10150000),
@@ -155,7 +162,12 @@ def rigctl_cmd(rig, *commands, timeout=500):
     if no_cat(rig):
         return [RIGCTL, "-m", "1", "-p", port, "-P", "RTS", *commands]
     return [RIGCTL, "-m", str(hamlib_model(rig["model"])), "-r", port, "-s", str(rig["baud"]),
-            "-C", _conf(rig["model"], rig.get("handshake", ""), timeout), *commands]
+            "-C", _conf(rig["model"], rig.get("handshake", ""), timeout), *(["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 else []), *commands]
+
+
+def civ(rig):
+    """The CI-V address of this transceiver, or 0 if it has none."""
+    return rig.get("civ") or ICOM_ADDRESS.get(rig["model"], 0)
 
 
 def last_line(text):
@@ -183,11 +195,31 @@ def candidates(port_name, kind=""):
     return list(dict.fromkeys(YAESU_SEARCH if m in YAESU_NEWCAT else m for m, *_ in MODELS))
 
 
-def probe(model, port, baud, handshake="", timeout=4):
+def _g90_ask(rig, question, data_bytes, timeout=4):
+    """The data in the answer of a G90 to a CI-V question (hex), as hex; "" if it does not know the question. This goes around
+    Hamlib's own functions: version 4.5 cannot see the data mode U-D of a G90, and rejects its mode with older firmware."""
+    frame = bytes([0xFE, 0xFE, civ(rig), 0xE0]) + bytes.fromhex(question) + b"\xFD"
+    n = 4 + len(question) // 2 + data_bytes + 1
+    r = system.run(rigctl_cmd(rig, "W", "".join(f"\\0x{x:02X}" for x in frame), str(n)), timeout=timeout, errors="replace")
+    answer = bytes(int(x, 16) for x in re.findall(r"\\0x([0-9A-Fa-f]{2})", r.stdout)).hex()
+    start = f"fefee0{civ(rig):02x}{question.lower()}"
+    return answer[len(start):-2] if answer.startswith(start) and answer.endswith("fd") and len(answer) == 2 * n else ""
+
+
+def _g90_mode(rig):
+    """Hamlib's name of the mode of a G90. Before firmware 1.80 it only tells USB, also if it is on U-D."""
+    data = _g90_ask(rig, "2600", 3)
+    mode, digital = (data[:2], data[2:4] != "00") if data else (_g90_ask(rig, "04", 2)[:2], False)
+    if digital and mode in ("00", "01"):
+        return {"00": "PKTLSB", "01": "PKTUSB"}[mode]
+    return {"00": "LSB", "01": "USB", "02": "AM", "03": "CW", "05": "FM", "07": "CWR"}.get(mode, "")
+
+
+def probe(model, port, baud, handshake="", timeout=4, address=0):
     """One attempt. Returns {model, port, baud, handshake, hz, name, result, detail}: hz None = not found.
     result: 'found', 'no_answer', 'error', 'bad_answer' or 'no_hamlib'; detail: what rigctl said (for the log)."""
     out = {"model": model, "port": port, "baud": baud, "handshake": handshake, "hz": None,
-           "name": MODEL_NAME.get(model, str(model)), "result": "", "detail": ""}
+           "name": MODEL_NAME.get(model, str(model)), "result": "", "detail": "", **({"civ": address} if address else {})}
     cmd = rigctl_cmd(out, "f", *(["_"] if model in YAESU_NEWCAT else []))   # _ : newcat answers with ID0670
     try:
         r = system.run(cmd, timeout=timeout, errors="replace")
@@ -204,6 +236,14 @@ def probe(model, port, baud, handshake="", timeout=4):
         return dict(out, result="bad_answer", detail=last_line(r.stdout))
     if not 1000000 <= hz <= 10000000000:
         return dict(out, result="bad_answer", detail=f"{hz} Hz")
+    if model == G90:
+        try:
+            number = _g90_ask(out, "1D19", 2)
+        except (OSError, subprocess.SubprocessError):
+            number = ""
+        if number != G90_ID and address == G90_OTHER_ADDRESS:          # could be an IC-7100
+            return dict(out, result="bad_answer", detail=f"no G90: {number or 'no ID'}")
+        out["detail"] = f"Xiegu ID {number}" if number else "no Xiegu ID (firmware before 1.80?)"
     out.update(hz=hz, result="found")
     m = re.search(r"ID(\d{4})", " ".join(lines[1:]))
     if m and model in YAESU_NEWCAT:
@@ -222,7 +262,14 @@ def _same_rig(port1, port2):
     return port1 != port2 and core(port1) == core(port2) and "-if0" in usb.name(port1)
 
 
-def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_seconds=SEARCH_SECONDS):
+def _rounds(models, known):
+    """[(model, baud, handshake, CI-V address)] to try, in order. As usual first; models with RTS/CTS handshake then once more
+    without. The latter only on a port that is recognised as Yaesu/Icom: on an unknown serial device it only costs time."""
+    return [(m, b, h, a) for m in models for h in (("", "none") if m in HANDSHAKE_HW and known else ("",))
+            for b in SPEEDS[m] for a in ((ICOM_ADDRESS[G90], G90_OTHER_ADDRESS) if m == G90 else (0,))]
+
+
+def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_seconds=SEARCH_SECONDS, together=()):
     """Look for transceivers on ports [(port, kind)]. Returns (found, events).
 
     found:     [result of probe()], at most one per port
@@ -231,19 +278,30 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
                transceiver was found already
     preferred: function(usb id) -> [(model, baud, handshake)] to try first (settings that worked for other users)
     attempts:  list that receives every attempt, for the log
-    progress:  function(port, model name, baud), called before each attempt"""
+    progress:  function(port, model name, baud), called before each attempt
+    together:  [[port, ...]]: ports on one hub, so of one transceiver or interface
+
+    On ports that do not tell what they are, a G90 is asked for first: that takes a few seconds, and all the others together
+    can take up all the time. An interface with two ports (DE-19) would otherwise never get to its second one."""
     found, events, begin = [], [], time.time()
     attempts = [] if attempts is None else attempts
-    loose = set(loose)
+    loose, closed = set(loose), set()
 
     def skip(port, why, **more):
         attempts.append({"port": port, "model": 0, "baud": 0, "hz": None, "result": why, "detail": "", "seconds": 0,
                          **more})
 
-    for port, kind in sorted(ports, key=lambda x: x[0] in loose):
+    work = []
+    for late in (False, True):
+        some = [(p, k) for p, k in ports if (p in loose) == late]
+        work += [(p, k, True) for p, k in some if k == "serial" and len(candidates(usb.name(p), k)) > 1] + [(p, k, False) for p, k in some]
+    for port, kind, only_g90 in work:
+        if port in closed or kind == "serial" and any(f["port"] in t and port in t for t in together for f in found):
+            continue
         if kind == "icom" and any(_same_rig(port, f["port"]) for f in found):
             continue           # IC-705/IC-9700: CAT found on port A already
         if port in loose and found:
+            closed.add(port)
             skip(port, "skipped_loose")
             continue
         models = candidates(usb.name(port), kind)
@@ -252,40 +310,41 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
             continue
         busy = system.port_busy(port)
         if busy is not None:
+            closed.add(port)
             skip(port, "busy", detail=", ".join(busy))
             events.append({"code": "port_busy", "port": port, "programs": busy})
             continue
-        # First as usual; models with RTS/CTS handshake then once more without. The latter only on a port that is
-        # recognised as Yaesu/Icom: on an unknown serial device it only costs time.
-        known = kind in ("yaesu", "icom") or len(models) == 1
-        rounds = [(m, b, h) for m in models for h in (("", "none") if m in HANDSHAKE_HW and known else ("",))
-                  for b in SPEEDS[m]]
+        rounds = _rounds([G90] if only_g90 else [m for m in models if m != G90 or kind != "serial" or len(models) == 1],
+                         kind in ("yaesu", "icom") or len(models) == 1)
         # If the port tells which transceiver it is, only settings for that one; otherwise also for models outside our list
-        first = [x for x in (preferred(usb.usb_id(port)) if preferred else [])
-                 if x[0] in models or (x[0] in MODEL_NAME and len(models) > 1)]
-        for model, baud, handshake in first + [x for x in rounds if x not in first]:
+        first = [(*x, 0) for x in (preferred(usb.usb_id(port)) if preferred and not only_g90 else [])
+                 if (x[0] in models or (x[0] in MODEL_NAME and len(models) > 1)) and x[0] != G90]
+        for model, baud, handshake, address in first + [x for x in rounds if x not in first]:
             if time.time() - begin > max_seconds:
                 events.append({"code": "time_up"})
                 return found, events
             if progress:
                 progress(port, "Yaesu" if model == YAESU_SEARCH else MODEL_NAME[model], baud)
             t = time.time()
-            result = probe(model, port, baud, handshake)
+            result = probe(model, port, baud, handshake, address=address)
             attempts.append(dict(result, seconds=round(time.time() - t, 1)))
             if result["result"] == "no_hamlib":
                 events.append({"code": "no_hamlib"})
                 return found, events
             if result["hz"]:
                 found.append(result)
+                closed.add(port)
                 break
             if re.search(r"denied|permission|busy", result["detail"], re.I):
                 busy = system.port_busy(port)             # opened by another program while searching
                 if busy is None and re.search(r"resource busy", result["detail"], re.I):
                     busy = []                             # Linux: by a program of another user, so we cannot see which
                 if busy is not None:
+                    closed.add(port)
                     events.append({"code": "port_busy", "port": port, "programs": busy})
                     break
                 if re.search(r"permission", result["detail"], re.I) and not usb.WINDOWS:
+                    closed.add(port)
                     events.append({"code": "no_permission", "port": port})     # Linux: not in the group dialout
                     break
     return found, events
@@ -293,16 +352,52 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
 
 def find(preferred=None, attempts=None, progress=None):
     """Everything at once: look at USB, search via CAT and combine. Returns {rigs, groups, events}.
-    A rig: the result of probe() plus {card, guessed, kind, unsure}; unsure: one of FAMILY, ask which. groups: the USB groups, also those without CAT answer."""
+    A rig: the result of probe() plus {card, guessed, kind, unsure}; unsure: one of FAMILY, ask which. groups: the USB groups, also those without CAT answer;
+    for a transceiver on a separate cable also the sound cards inside the computer (kind 'builtin')."""
     groups = usb.inventory()
     ports = [p for g in groups for p in g["ports"]]
     loose = [p for g in groups if g["kind"] == "serial" and not g["card"] for p, _ in g["ports"]]
-    found, events = search(ports, loose, preferred, attempts, progress)
-    rigs = []
-    for f in found:
-        g = next(g for g in groups if f["port"] in [p for p, _ in g["ports"]])
-        rigs.append(dict(f, card=g["card"], guessed=g["guessed"], kind=g["kind"], unsure=f["model"] in FAMILY))
-    return {"rigs": rigs, "groups": groups, "events": events}
+    found, events = search(ports, loose, preferred, attempts, progress, together=[[p for p, _ in g["ports"]] for g in groups])
+    if any(f["port"] in [p for p, _ in g["ports"]] and not g["card"] for f in found for g in groups):
+        groups += usb.builtin_groups()                    # last, so that a USB sound card is the first guess
+    return {"rigs": [_with_sound(f, groups) for f in found], "groups": groups, "events": events}
+
+
+def loose_cards(groups):
+    """The sound cards that do not hang together with any port: on USB, and on Linux also those inside the computer."""
+    return [g["card"] for g in groups if g["card"] and not g["ports"]]
+
+
+def _with_sound(f, groups):
+    """The rig for a result of probe(). With a separate CAT cable nothing tells which sound card belongs to it: then the first
+    of the loose ones, marked as guessed; the user can choose another."""
+    g = next(g for g in groups if f["port"] in [p for p, _ in g["ports"]])
+    guess = "" if g["card"] else next(iter(loose_cards(groups)), "")
+    return dict(f, card=g["card"] or guess, guessed=g["guessed"] or bool(guess), kind=g["kind"], unsure=f["model"] in FAMILY)
+
+
+def find_on_digirig(result, attempts=None, progress=None):
+    """Look for a G90 on the DigiRigs in the result of find(), and add it there. Only if the user says that it is there: opening
+    the port may switch RTS on for a moment, and that is how a DigiRig keys a transceiver. Returns the rig or None."""
+    attempts = [] if attempts is None else attempts
+    result["events"] = []
+    for g in result["groups"]:
+        for port in [p for p, k in g["ports"] if k == "digirig" and p not in [r["port"] for r in result["rigs"]]]:
+            busy = system.port_busy(port)
+            if busy is not None:
+                result["events"].append({"code": "port_busy", "port": port, "programs": busy})
+                continue
+            for model, baud, handshake, address in _rounds([G90], True):
+                if progress:
+                    progress(port, MODEL_NAME[model], baud)
+                t = time.time()
+                f = probe(model, port, baud, handshake, address=address)
+                attempts.append(dict(f, seconds=round(time.time() - t, 1)))
+                if f["hz"]:
+                    result["rigs"].append(_with_sound(f, result["groups"]))
+                    return result["rigs"][-1]
+            result["events"].append({"code": "digirig_silent", "port": port})
+    return None
 
 
 def without_cat(result, name):
@@ -327,8 +422,11 @@ def status(rig):
     if busy is not None:
         return {"error": "port_busy", "programs": busy, "detail": ""}
     try:
-        r = system.run(rigctl_cmd(rig, "f", "m"), timeout=6, errors="replace")
+        g90 = rig["model"] == G90
+        r = system.run(rigctl_cmd(rig, "f", *([] if g90 else ["m"])), timeout=6, errors="replace")
         lines = r.stdout.split()
+        if g90 and r.returncode == 0:
+            lines = [*lines[:1], *filter(None, [_g90_mode(rig)])]
         if r.returncode == 0:
             return {"hz": int(float(lines[0])), "mode": lines[1]}
         return {"error": "no_answer", "detail": last_line(r.stderr)}
