@@ -78,6 +78,9 @@ class TestWithHamlib(unittest.TestCase):
     def test_ftx1(self):
         self.full_round("ftx1", 1051, "Yaesu FTX-1", "yaesu", 4800, ["RPTT SELECT"])
 
+    def test_ft710(self):
+        self.full_round("ft710", 1049, "Yaesu FT-710", "yaesu", 4800, ["RPTT SELECT"], ["WIDTH"])
+
     def test_ft897(self):
         """Seems to be an FT-818, because that is asked first; its mode DIG is what programs need."""
         port = self.start("ft897")

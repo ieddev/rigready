@@ -8,7 +8,7 @@ read via CAT.
 | `hamlib_model` | Model number in Hamlib (`rigctl -l`); must also be in `MODELS` in `common/rig_cat.py` |
 | `command` | Yaesu: `EX070`. Icom: the CI-V command in hex, `1A050067` |
 | `name` | Exactly as on the screen of the transceiver, with the menu number if it has one. Never translated |
-| `path` | Icom: where to find it, for example `MENU > SET > Connectors` |
+| `path` | Where to find it if the menus have no number, for example `MENU > SET > Connectors` |
 | `values` | Name per value: `{"0": "MIC", "1": "REAR"}`. Without `values` it is a level (Icom 0-255, shown as a percentage) |
 | `good` | Values that are right; the first one is what we advise |
 | `range` | For levels: lowest and highest good value (Icom in percent) |
@@ -44,3 +44,4 @@ itself throws away a command from the server that is not a plain question for th
 processor off. So there is no general rule for what is safe; `test_buttons_only_ask` lists what is allowed.
 
 The Yaesu manuals say that `PR0` and `PR1` answer 1 for OFF and 2 for ON. According to the source of Hamlib (`newcat.c`) that is an error, and it is 0 and 1. We follow Hamlib until it is seen on a real one.
+For the FT-710 they are left out: its manual says the same, and its processor only works in USB and LSB anyway.

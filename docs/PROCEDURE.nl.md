@@ -63,6 +63,7 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Er ging iets mis in RigReady zelf:** een fout van ons, niet van je set. Klik op *Stuur de gegevens*; dan kunnen we het oplossen.
 - **Welke set is het?** De FT-817, 818, 857 en 897 geven de computer hetzelfde antwoord. Kies zelf welke je hebt. Zulke sets hebben geen eigen
   USB; je hebt er een interface met CAT en geluid voor nodig, zoals een SCU-17.
+- **Yaesu FT-710:** aansluiten en instellen staat bij *Yaesu FT-710* verderop.
 - **Xiegu G90:** heeft geen eigen USB; lees *Xiegu G90* verderop voordat je de kabel aansluit.
 - **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
   DigiRig*. Een set die alleen FM doet, is niet geschikt voor FT8 op de gebruikelijke frequenties.
@@ -82,13 +83,13 @@ Bij *Test besturing* zie je wel of DIG MODE (menu 038 van de FT-897) goed staat:
 
 ### Knoppen buiten het menu
 
-Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, IC-7300 en IC-9700, en alleen als de set op
+Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, FT-710, IC-7300 en IC-9700, en alleen als de set op
 DATA-USB, DATA-LSB, USB-D of LSB-D staat. Staat hij anders, dan vraagt RigReady om dat eerst te doen. RigReady verandert ze niet.
 Voor FM worden ze niet uitgelezen. Geeft je set op een knop geen antwoord, dan staat er *zelf nakijken*.
 
 | Yaesu | Icom | Advies | Waarom |
 |---|---|---|---|
-| WIDTH | FILTER (BW) | 3000 Hz (Icom: of breder, FTDX3000: 2400 Hz) | Smaller laat stations weg. Mag even, als één sterk station je stoort |
+| WIDTH | FILTER (BW) | 3000 Hz (Icom en FT-710: of breder, FTDX3000: 2400 Hz) | Smaller laat stations weg. Mag even, als één sterk station je stoort |
 | NAR | | OFF | Zet een smal filter aan |
 | DNR | NR | OFF | Ruisonderdrukking voor spraak vervormt digitale signalen |
 | DNF | AN (auto notch) | OFF | Ziet een digitaal signaal als fluittoon en haalt het weg |
@@ -104,7 +105,8 @@ Voor FM worden ze niet uitgelezen. Geeft je set op een knop geen antwoord, dan s
 | MONI | MONI | vrij | Aan: je hoort zelf wat je uitzendt |
 
 Waar je ze vindt, staat er in RigReady klein boven. Op de FT-991(A) zitten ze achter *F(M-LIST)*. Op de IC-7300 en IC-9700 hebben NB, NR en NOTCH een eigen toets (NOTCH wisselt
-tussen AN, MN en uit). De rest zit achter *FUNCTION*. Voor de filterbreedte houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
+tussen AN, MN en uit). De rest zit achter *FUNCTION*. Op de FT-710 hebben DNR, NAR, NB en VOX een eigen
+toets; DNF, AGC, IPO en ATT staan onderaan op het scherm. Voor de filterbreedte op de Icom houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
 
 ### Gegevens van ied.nl
 
@@ -300,6 +302,23 @@ zoeken niet, vul het dan zelf in bij *Set*, *Handmatig instellen*.
 - **Set niet bekend in AX25Chat:** dan staat er alleen het geluid op de kaart, met een melding.
 
 De menu's en de besturing zijn met AX25Chat op echte sets getest. De kaart van RigReady nog niet.
+
+### Yaesu FT-710
+
+Nieuw en nog niet met een echte FT-710 getest; wat hier staat, komt uit de handleiding van Yaesu, de broncode van Hamlib en een gids van andere amateurs.
+
+- **Aansluiten:** installeer op Windows eerst de USB-driver van Yaesu. Gebruik de vierkante USB-aansluiting achterop; geluid en besturing gaan over die ene
+  kabel. De platte aansluiting is voor een muis of toetsenbord.
+- **Poort:** je ziet er twee. RigReady gebruikt de *Enhanced COM Port* (CAT-1). De snelheid staat bij *CAT-1 RATE*, af fabriek 38400.
+- **Menu's:** druk op *FUNC* en kies *RADIO SETTING*, *MODE PSK/DATA*. MOD SOURCE hoort op USB of AUTO, RPTT SELECT op OFF. Bij AUTO komt het geluid van
+  de computer zodra je programma de set laat zenden, en van de microfoon als je die zelf indrukt.
+- **WIDTH:** voor DATA staat die af fabriek op 600 Hz. Dan hoor je maar een klein deel van de FT8-stations. Zet hem op 3000 Hz of breder.
+- **PRESET:** deze knop bij de modes is bedoeld voor FT8 en heeft eigen standen. Houd hem even ingedrukt en kijk ze na: RPTT SELECT staat er af fabriek op RTS
+  en hoort op OFF. Of RigReady de standen van PRESET ziet, is nog niet getest.
+- **PROC en MIC EQ:** die leest RigReady bij deze set niet uit. PROC werkt volgens de handleiding alleen in USB en LSB.
+- **SSTV in FM op 10 en 6 meter:** daarvoor tellen dezelfde menu's bij *MODE FM*. RigReady toont ze als de set boven 28 MHz staat.
+- **Namen in andere programma's:** of de FT-710 in MSHV, OmniRig en flrig precies zo heet, is nog niet nagekeken.
+- **AX25Chat** kent de FT-710 nog niet.
 
 ### Xiegu G90
 

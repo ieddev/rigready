@@ -164,7 +164,7 @@ def rigctl_cmd(rig, *commands, timeout=500):
     if no_cat(rig):
         return [RIGCTL, "-m", "1", "-p", port, "-P", "RTS", *commands]
     return [RIGCTL, "-m", str(hamlib_model(rig["model"])), "-r", port, "-s", str(rig["baud"]),
-            "-C", _conf(rig["model"], rig.get("handshake", ""), timeout), *(["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 else []), *commands]
+            "-C", _conf(hamlib_model(rig["model"]), rig.get("handshake", ""), timeout), *(["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 else []), *commands]
 
 
 def civ(rig):

@@ -84,7 +84,7 @@
     {"command": "1648", "name": "MN (manual notch)", "path": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
     {"command": "1646", "name": "VOX", "path": "FUNCTION > VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
     {"command": "1644", "name": "COMP", "path": "FUNCTION > COMP", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "proc"},
-    {"command": "1622", "name": "NB", "path": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
+    {"command": "1622", "name": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
     {"command": "1612", "name": "AGC", "path": "FUNCTION > AGC", "values": {"0": "OFF", "1": "FAST", "2": "MID", "3": "SLOW"}, "verified": false, "why": "agc"},
     {"command": "1602", "name": "P.AMP", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "1": "P.AMP1", "2": "P.AMP2"}, "verified": false, "why": "preamp"},
     {"command": "11", "name": "ATT", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "20": "20 dB"}, "verified": false, "why": "att"},
@@ -101,7 +101,7 @@
     {"command": "1648", "name": "MN (manual notch)", "path": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
     {"command": "1646", "name": "VOX", "path": "FUNCTION > VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
     {"command": "1644", "name": "COMP", "path": "FUNCTION > COMP", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": true, "why": "proc"},
-    {"command": "1622", "name": "NB", "path": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
+    {"command": "1622", "name": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
     {"command": "1612", "name": "AGC", "path": "FUNCTION > AGC", "values": {"0": "OFF", "1": "FAST", "2": "MID", "3": "SLOW"}, "verified": false, "why": "agc"},
     {"command": "1602", "name": "P.AMP", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "1": "ON", "2": "EXT", "3": "ON + EXT"}, "verified": false, "why": "preamp"},
     {"command": "11", "name": "ATT", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "10": "10 dB"}, "verified": false, "why": "att"},
@@ -146,6 +146,24 @@
     {"command": "PA0", "name": "IPO", "values": {"0": "IPO", "1": "AMP1", "2": "AMP2"}, "verified": false, "why": "preamp"},
     {"command": "RA0", "name": "ATT", "values": {"0": "OFF", "1": "6 dB", "2": "12 dB", "3": "18 dB"}, "verified": false, "why": "att"},
     {"command": "ML0", "name": "MONI", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
+   ]
+  },
+  {
+   "hamlib_model": 1049,
+   "name": "Yaesu FT-710",
+   "knobs": [
+    {"command": "SH0", "name": "WIDTH", "path": "STEP/MCH > WIDTH", "values": {"0": "600 Hz (NAR: 300 Hz)", "1": "50 Hz", "2": "100 Hz", "3": "150 Hz", "4": "200 Hz", "5": "250 Hz", "6": "300 Hz", "7": "350 Hz", "8": "400 Hz", "9": "450 Hz", "10": "500 Hz", "11": "600 Hz", "12": "800 Hz", "13": "1200 Hz", "14": "1400 Hz", "15": "1700 Hz", "16": "2000 Hz", "17": "2400 Hz", "18": "3000 Hz", "19": "3200 Hz", "20": "3500 Hz", "21": "4000 Hz"}, "good": [18, 19, 20, 21], "verified": false, "why": "width"},
+    {"command": "NA0", "name": "NAR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "narrow"},
+    {"command": "NR0", "name": "DNR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
+    {"command": "BC0", "name": "DNF", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
+    {"command": "BP00", "name": "NOTCH", "path": "STEP/MCH > NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
+    {"command": "CO00", "name": "CONTOUR", "path": "STEP/MCH > CONTOUR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "contour"},
+    {"command": "VX", "name": "VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
+    {"command": "NB0", "name": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
+    {"command": "GT0", "name": "AGC", "values": {"0": "OFF", "1": "FAST", "2": "MID", "3": "SLOW", "4": "AUTO (FAST)", "5": "AUTO (MID)", "6": "AUTO (SLOW)"}, "verified": false, "why": "agc"},
+    {"command": "PA0", "name": "IPO", "values": {"0": "IPO", "1": "AMP1", "2": "AMP2"}, "verified": false, "why": "preamp"},
+    {"command": "RA0", "name": "ATT", "values": {"0": "OFF", "1": "6 dB", "2": "12 dB", "3": "18 dB"}, "verified": false, "why": "att"},
+    {"command": "ML0", "name": "MONI", "path": "FUNC > MONI LEVEL", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
    ]
   }
  ]

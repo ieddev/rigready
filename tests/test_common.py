@@ -94,6 +94,13 @@ class TestSearch(unittest.TestCase):
         self.assertEqual(found[0]["name"], "Yaesu (ID0999)")
         self.assertNotIn(["-m", "1035"], [c[1:3] for c in self.calls], "as FT-991 Hamlib writes to menu 032")
 
+    def test_lines_of_the_model_that_hamlib_gets(self):
+        """An FTX-1 goes to an older Hamlib as FT-991, and that one refuses rts_state=OFF."""
+        rig = {"model": 1051, "port": "COM5", "baud": 38400, "handshake": ""}
+        for known, refused in (({1035, 1051}, False), ({1035}, True)):
+            with mock.patch.object(cat, "hamlib_knows", known.__contains__):
+                self.assertEqual("rts_state=OFF" not in " ".join(cat.rigctl_cmd(rig, "f")), refused)
+
     def test_names_and_speeds_of_all_models(self):
         for model, name in cat.YAESU_ID.values():
             self.assertIn(model, cat.MODEL_NAME, name)
@@ -196,7 +203,7 @@ class TestKey(unittest.TestCase):
 
 class TestMenus(unittest.TestCase):
     def test_data(self):
-        for model in (1035, 1037, 1051, 3073, 3081):
+        for model in (1035, 1037, 1049, 1051, 3073, 3081):
             p = menus.profile(model)
             for c in p["checks"]:
                 self.assertTrue(profiles.reads_only(c["command"], model), c["name"])
