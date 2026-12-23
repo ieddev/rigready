@@ -297,7 +297,7 @@
  "kogge.audio": "Settings > Audio",
  "kogge.audio_in": "Audio input (from radio)",
  "kogge.audio_out": "Audio output (to radio)",
- "wine.port": "{program} runs in Wine. There {port} is called **{name}**. Wine gives out the numbers when it starts. If you plug the cable into another port, close {program}, open it again and look here once more.",
+ "wine.port": "{program} runs in Wine. There {port} is called **{name}**. That number may change when you plug in or unplug a USB device, because Wine counts the ports when it starts. If the port stops working, open {program} again and look here once more.",
  "wine.no_port": "**Wine does not know {port} yet.** Leave the transceiver connected, open {program} and close it again. Then click Back here and Continue again: the COM port will be there. This only works if {program} is in the standard folder of Wine (.wine).",
  "wine.sound": "The names under Audio come from the sound settings of Linux; in Wine {program} shows the same names. A long name may be cut off. Do not choose the name that starts with Monitor.",
  "wine.sound_unknown": "In Wine the sound card may have another name. Choose the USB sound card of your transceiver, not that of the computer itself.",

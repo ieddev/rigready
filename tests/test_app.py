@@ -820,6 +820,29 @@ class TestKogge(Site):
             self.assertEqual(page.count("<b>PCM2901 Analog Stereo</b>"), 2)
             self.assertIn("geluidsinstellingen van Linux", page)
 
+    @unittest.skipIf(sys.platform == "win32", "links like Wine makes them")
+    def test_old_numbers_of_wine(self):
+        folder = tempfile.mkdtemp()
+        device, ports = os.path.join(folder, "ttyUSB0"), os.path.join(folder, "dosdevices")
+        open(device, "w").close()
+        os.makedirs(ports)
+
+        os.makedirs(os.path.join(folder, "by-id"))
+        fixed = os.path.join(folder, "by-id", "usb-Silicon_Labs")
+        os.symlink(device, fixed)
+
+        def link(name, age, to=device):
+            os.symlink(to, os.path.join(ports, name))
+            os.utime(os.path.join(ports, name), (time.time() - age,) * 2, follow_symlinks=False)
+        with mock.patch.dict(os.environ, {"WINEPREFIX": folder}):
+            self.assertEqual(programs.system.wine_port(device), "")
+            link("com1", 86400)                                                   # left from an earlier start
+            self.assertEqual(programs.system.wine_port(device), "COM1")
+            link("com34", 60)
+            self.assertEqual(programs.system.wine_port(device), "COM34")
+            link("com50", 60, fixed)
+            self.assertEqual(programs.system.wine_port(device), "COM50")
+
     def test_running_in_wine(self):
         self.assertEqual(programs.system._linux_known(1, "KOGGEChat.exe"), "KOGGE Chat")
         users = [(-1, "KOGGEChat.exe"), (-2, "wineserver64")]

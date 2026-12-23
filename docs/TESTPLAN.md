@@ -78,6 +78,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T69 | Daarna met KOGGE Chat in Wine zenden met een dummyload | De set zendt in USB-D en stopt weer |
 | T70 | KOGGE Chat in Wine open laten en in RigReady zoeken | RigReady noemt KOGGE Chat als programma dat de poort bezet houdt |
 | T71 | Op Linux de kaart van KOGGE Chat bekijken terwijl een ander programma het geluid van de set gebruikt, en nog eens nadat dat gesloten is | Eerst: *ziet de geluidskaart van je set nu niet*, met zo mogelijk de naam van dat programma. Daarna staat bij Audio dezelfde naam als in KOGGE Chat |
+| T72 | Op Linux een tweede USB-apparaat met een poort (DigiRig) loshalen, KOGGE Chat opnieuw openen en de kaart bekijken; daarna weer aansluiten en herhalen | Het COM-nummer mag wisselen, maar staat steeds in de lijst van KOGGE Chat en geeft verbinding met de set |
 
 ## Met een echte set getest
 
@@ -99,3 +100,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | niet genoteerd | Windows en Linux (Wine) | KOGGE Chat | zonder RigReady | Ontvangen werkt; zenden nog niet geprobeerd (PD3PAM) |
 | 23-12-2026 | Icom IC-7300 en IC-9700 | niet genoteerd | niet genoteerd | niet genoteerd | Werkt goed op allebei; of er met KOGGE Chat gezonden is, is niet genoteerd (PD3RAH) |
 | 23-12-2026 | Icom IC-7300 | Linux | KOGGE Chat (Wine) | 0.12 | Set gevonden, kaart geeft COM35. Ontvangen en zenden werken, nadat het profiel van de geluidskaart in Linux was aangezet (stond op Uit). ACC/USB AF Output Level 75% geeft -21 dB (PD3PAM) |
+| 23-12-2026 | Icom IC-7300 | Linux | KOGGE Chat (Wine) | 0.13 | Naam van de geluidskaart klopt. COM-poort klopte niet: de kaart gaf COM1, KOGGE Chat werkt op COM34; aangepast in 0.14 (PD3PAM) |

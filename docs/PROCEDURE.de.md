@@ -197,6 +197,14 @@ Alles steht unter *Einstellungen*, auf den Reitern *Funkgerät* und *Audio*. KOG
 
 - **COM-Port:** Wine gibt den Anschlüssen eigene Nummern. `/dev/ttyUSB0` heißt dort zum Beispiel COM33 oder COM2. RigReady liest diese Nummer bei Wine und schreibt sie auf die Karte.
 - **Wine kennt den Port noch nicht:** Wine vergibt die Nummern nur beim Start. Schließe das Funkgerät an, öffne KOGGE Chat, schließe es wieder und klicke in RigReady auf Zurück und wieder auf Weiter.
+- **Die Nummer wechselt:** Wine zählt die Anschlüsse beim Start. Steckst du zum Beispiel ein DigiRig an oder ab, kann dein Funkgerät eine andere
+  Nummer bekommen. Sieh dann noch einmal auf die Karte.
+- **Die Nummer festlegen** geht auch, wenn du möchtest. Suche mit `ls /dev/serial/by-id/` den Namen deines Funkgeräts und gib ihm eine feste Nummer,
+  die noch frei ist, zum Beispiel COM50. Setze diesen Namen anstelle von `usb-...` ein. Schließe zuerst alle Programme in Wine.
+  ```
+  wine reg add 'HKLM\Software\Wine\Ports' /v COM50 /d /dev/serial/by-id/usb-... /f
+  ```
+  Öffne KOGGE Chat und wähle COM50. RigReady schreibt diese Nummer dann auch auf die Karte. Mit `wine reg delete 'HKLM\Software\Wine\Ports' /v COM50 /f` machst du es rückgängig.
 - **Anderer Ordner:** RigReady sucht in `~/.wine` oder im Ordner von `WINEPREFIX`. Benutzt du einen anderen Ordner, sieh die Nummer selbst nach mit `ls -l <Ordner>/dosdevices`.
 - **Soundkarte:** In Wine siehst du die Namen aus den Klangeinstellungen von Linux. RigReady sucht sie heraus und schreibt sie auf die Karte.
 - **Die Soundkarte fehlt in der Liste:** Dann bietet Linux sie nicht an. Oft belegt sie ein anderes Programm für dein Funkgerät; RigReady nennt es, wenn es das sieht. Sonst ist ihr Profil aus: Öffne die PulseAudio-Lautstärkeregelung (`pavucontrol`), Reiter *Konfiguration*, und wähle ein Profil mit Ausgabe und Eingabe. Öffne KOGGE Chat danach erneut.
