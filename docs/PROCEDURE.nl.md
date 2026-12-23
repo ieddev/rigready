@@ -22,7 +22,7 @@ terwijl je het programma wel hebt, start het dan even of kies het gewoon: de res
 Voor **JS8** kies je JS8Call. Voor **Hell, PSK en RTTY** (en de andere digitale modes) kies je Fldigi. Je set staat daarvoor net als bij FT8 in
 USB met geluid van de computer, dus RigReady kijkt dezelfde menu's na.
 
-Voor **KOGGE** kies je KOGGE Chat, een programma om met vrije tekst te chatten. Het bestaat alleen voor Windows en is nog een bèta. Ook hiervoor kijkt
+Voor **KOGGE** kies je KOGGE Chat, een programma om met vrije tekst te chatten. Het is een Windows-programma en nog een bèta. Op Linux draait het in Wine. Ook hiervoor kijkt
 RigReady dezelfde menu's na als voor FT8. Het versienummer in de naam van het bestand verandert, daarom gaat de link naar de downloadpagina.
 
 Voor **SSTV** kies je op Windows MMSSTV of YONIQ, en op Linux QSSTV. YONIQ wordt meestal over MMSSTV heen
@@ -190,6 +190,15 @@ Alles staat in *Instellingen*, bij *Transceiver* en *Audio*.
 - **Data-mode (USB-D / DATA-U)** hoort aan te staan. Je set staat op USB-D of DATA-USB, op alle banden, ook op 2 m en 70 cm.
 - **Frequenties:** onder meer 3,581, 7,051, 10,133, 14,083, 28,083, 50,320, 144,180 en 432,070 MHz. Je zendt 1000 tot 1480 Hz daarboven.
 - **Vermogen:** begin met 5 tot 10 watt.
+
+**Op Linux** draait KOGGE Chat in Wine. RigReady zelf gebruik je daar gewoon als Linux-programma, niet in Wine.
+
+- **COM-poort:** Wine geeft de poorten eigen nummers. `/dev/ttyUSB0` heet daar bijvoorbeeld COM33 of COM2. RigReady leest dat nummer bij Wine en zet het op de kaart.
+- **Wine kent de poort nog niet:** Wine deelt de nummers alleen uit als het start. Sluit de set aan, open KOGGE Chat, sluit het weer en klik in RigReady op Terug en weer op Verder.
+- **Andere map:** RigReady kijkt in `~/.wine`, of in de map van `WINEPREFIX`. Gebruik je een andere map, zoek het nummer dan zelf op met `ls -l <map>/dosdevices`.
+- **Geluidskaart:** de naam kan anders zijn, zoals PCM2901. Kies de USB-geluidskaart.
+
+Ontvangen met KOGGE Chat in Wine werkt; zenden is daar nog niet getest.
 
 In het bestand met instellingen van KOGGE Chat kunnen wachtwoorden staan. RigReady opent dat bestand niet; je vult alles zelf in. De maker van KOGGE Chat
 heeft het getest met de IC-7300 en de IC-9700. De kaart van RigReady is nog niet met een echte set getest.

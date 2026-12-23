@@ -23,7 +23,7 @@ obwohl du das Programm hast, starte es kurz oder wähle es einfach: Der Rest fun
 Für **JS8** wählst du JS8Call. Für **Hell, PSK und RTTY** (und die anderen digitalen Betriebsarten) wählst du Fldigi. Dein Funkgerät steht dafür wie
 bei FT8 in USB mit Ton vom Computer, also prüft RigReady dieselben Menüs.
 
-Für **KOGGE** wählst du KOGGE Chat, ein Programm zum Chatten mit freiem Text. Es gibt es nur für Windows, und es ist noch eine Beta. Auch dafür prüft RigReady
+Für **KOGGE** wählst du KOGGE Chat, ein Programm zum Chatten mit freiem Text. Es ist ein Windows-Programm und noch eine Beta. Unter Linux läuft es in Wine. Auch dafür prüft RigReady
 dieselben Menüs wie für FT8. Die Versionsnummer im Namen der Datei ändert sich, deshalb führt der Link zur Downloadseite.
 
 Für **SSTV** wählst du unter Windows MMSSTV oder YONIQ und unter Linux QSSTV. YONIQ wird meist über MMSSTV
@@ -192,6 +192,15 @@ Alles steht unter *Einstellungen*, auf den Reitern *Funkgerät* und *Audio*. KOG
 - **Datenmodus (USB-D / DATA-U)** soll eingeschaltet sein. Dein Funkgerät steht auf USB-D oder DATA-USB, auf allen Bändern, auch auf 2 m und 70 cm.
 - **Frequenzen:** unter anderem 3,581, 7,051, 10,133, 14,083, 28,083, 50,320, 144,180 und 432,070 MHz. Du sendest 1000 bis 1480 Hz darüber.
 - **Leistung:** Beginne mit 5 bis 10 Watt.
+
+**Unter Linux** läuft KOGGE Chat in Wine. RigReady selbst benutzt du dort als normales Linux-Programm, nicht in Wine.
+
+- **COM-Port:** Wine gibt den Anschlüssen eigene Nummern. `/dev/ttyUSB0` heißt dort zum Beispiel COM33 oder COM2. RigReady liest diese Nummer bei Wine und schreibt sie auf die Karte.
+- **Wine kennt den Port noch nicht:** Wine vergibt die Nummern nur beim Start. Schließe das Funkgerät an, öffne KOGGE Chat, schließe es wieder und klicke in RigReady auf Zurück und wieder auf Weiter.
+- **Anderer Ordner:** RigReady sucht in `~/.wine` oder im Ordner von `WINEPREFIX`. Benutzt du einen anderen Ordner, sieh die Nummer selbst nach mit `ls -l <Ordner>/dosdevices`.
+- **Soundkarte:** Der Name kann anders sein, etwa PCM2901. Wähle die USB-Soundkarte.
+
+Empfang mit KOGGE Chat in Wine funktioniert; Senden wurde dort noch nicht getestet.
 
 In der Datei mit den Einstellungen von KOGGE Chat können Passwörter stehen. RigReady öffnet diese Datei nicht; du trägst alles selbst ein. Der Entwickler von
 KOGGE Chat hat es mit dem IC-7300 und dem IC-9700 getestet. Die Karte von RigReady wurde noch nicht mit einem echten Funkgerät getestet.

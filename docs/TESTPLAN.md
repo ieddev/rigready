@@ -70,10 +70,13 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T61 | Stap 2 *flrig*, met flrig nog open naar stap 3 gaan; daarna flrig sluiten en zoeken | RigReady noemt flrig als programma dat open is; daarna vindt het de set |
 | T62 | De kaart overnemen in flrig en Fldigi, met een IC-9700 of FT-991A | *Connected* gaat branden, de set zendt niet bij het openen. Fldigi toont de frequentie en laat de set zenden en stoppen |
 | T63 | Vóór en na het openen van flrig de VOX-menu's bekijken (IC-7300: VOX DELAY, FT-991A: menu 142) | Noteer welke waarde flrig ervan maakt |
-| T64 | In stap 1 *KOGGE* kiezen, op Windows met en zonder KOGGE Chat, en op Linux | Windows: *gevonden*, of een link naar de downloadpagina (geen bestand). Linux: *alleen op Windows* |
+| T64 | In stap 1 *KOGGE* kiezen, op Windows met en zonder KOGGE Chat, en op Linux | *gevonden*, of een link naar de downloadpagina (geen bestand). Op Linux staat erbij dat het in Wine draait |
 | T65 | KOGGE Chat open laten met de set ingesteld, naar stap 2 gaan en toch zoeken | RigReady noemt KOGGE Chat; na het sluiten vindt het de set |
 | T66 | IC-7300 of IC-9700: de kaart overnemen in KOGGE Chat en met een dummyload zenden | Alle namen van velden kloppen, ook als KOGGE Chat en RigReady op Engels of Duits staan. PTT-methode staat op CAT-commando. KOGGE Chat toont de frequentie; de set zendt in USB-D en stopt weer |
 | T67 | Op Windows 11 Audioverbeteringen aanzetten bij de microfoon van de set, *Test ontvangen*, daarna uitzetten volgens de handleiding | De plek en de namen in Windows kloppen; het niveau is daarna goed |
+| T68 | Op Linux met KOGGE Chat in Wine: de kaart bekijken met de set aangesloten, en overnemen | Het COM-nummer op de kaart staat ook in de lijst van KOGGE Chat en geeft verbinding met de set. Noteer hoe de geluidskaart daar heet |
+| T69 | Daarna met KOGGE Chat in Wine zenden met een dummyload | De set zendt in USB-D en stopt weer |
+| T70 | KOGGE Chat in Wine open laten en in RigReady zoeken | RigReady noemt KOGGE Chat als programma dat de poort bezet houdt |
 
 ## Met een echte set getest
 
@@ -92,4 +95,5 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | Yaesu FTM-200D aan DigiRig | Linux | QSSTV 9.5.8 | 0.7-test1 | Robot 36 van de IC-9700 ontvangen; eerst iets scheef, met Auto Slant aan recht (PD3PAM) |
 | 22-12-2026 | Icom IC-7300 | Windows | Fldigi | 0.10 | T59 en T60: werkt, Hell 105 gezonden; ontvangen nog te testen, geen signalen op de band. Met of zonder flrig niet genoteerd (PD3PAM) |
 | 22-12-2026 | Icom IC-7300 | niet genoteerd | JS8Call | 0.10 | Werkt; nog geen JS8-station ontvangen (PD3PAM) |
-| 22-12-2026 | niet genoteerd | Windows | KOGGE Chat | zonder RigReady | Ontvangen werkt; zenden nog niet geprobeerd (PD3PAM) |
+| 22-12-2026 | niet genoteerd | Windows en Linux (Wine) | KOGGE Chat | zonder RigReady | Ontvangen werkt; zenden nog niet geprobeerd (PD3PAM) |
+| 23-12-2026 | Icom IC-7300 en IC-9700 | niet genoteerd | niet genoteerd | niet genoteerd | Werkt goed op allebei; of er met KOGGE Chat gezonden is, is niet genoteerd (PD3RAH) |
