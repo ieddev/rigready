@@ -104,6 +104,8 @@ def icom(cmd, data, menu):
         return bytes([0x1A, 3]) + bytes.fromhex(ICOM_KNOBS["03"])
     if cmd == 0x16 and data[:1] == b"\x5a":               # satellite mode: Hamlib asks an IC-9700 when it opens it
         return b"\xfb"
+    if cmd == 0x16 and data == b"\x59":                   # dual watch: Hamlib 4.6 and later asks an IC-9700
+        return b"\x16\x59\x00"
     if cmd == 0x16:
         if len(data) != 1:
             raise SystemExit("write to button: " + data.hex())
