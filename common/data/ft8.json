@@ -489,6 +489,57 @@
      }
     }
    ]
+  },
+  {
+   "hamlib_model": 3088,
+   "name": "Xiegu G90",
+   "checks": [
+    {
+     "name": "MODE",
+     "wanted": "U-D",
+     "verified": false,
+     "why": {
+      "nl": "In U-D komt het geluid van de computer via de ACC-aansluiting en staat de microfoon uit. De set heeft U-D vanaf firmware 1.79b02. Vanaf 1.80 kan de computer zien dat hij aanstaat; met oudere firmware meldt de test van RigReady USB en zendt hij niet.",
+      "en": "In U-D the sound from the computer comes in through the ACC jack and the microphone is off. The transceiver has U-D from firmware 1.79b02. From 1.80 the computer can see that it is on; with older firmware the test of RigReady says USB and does not transmit.",
+      "de": "In U-D kommt der Ton vom Computer über die ACC-Buchse und das Mikrofon ist aus. Das Gerät hat U-D ab Firmware 1.79b02. Ab 1.80 kann der Computer sehen, dass es eingeschaltet ist; mit älterer Firmware meldet der Test von RigReady USB und sendet nicht."
+     }
+    },
+    {
+     "name": "5 AUX IN Volum",
+     "wanted": "8",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat. Begin op 8 en regel daarna het volume op de computer, tot de ALC bij het zenden tussen 30 en 85 staat. Lager is beter.",
+      "en": "How loud the sound from the computer enters the transceiver. Start at 8 and then adjust the volume on the computer, until ALC is between 30 and 85 while transmitting. Lower is better.",
+      "de": "Wie laut der Ton vom Computer in das Gerät geht. Beginne mit 8 und stelle dann die Lautstärke am Computer ein, bis ALC beim Senden zwischen 30 und 85 liegt. Niedriger ist besser."
+     }
+    },
+    {
+     "name": "6 AUX OUT Volum",
+     "wanted": "15",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard de ontvangst naar de computer gaat. 15 is de fabrieksstand. Zegt de ontvangsttest dat het te hard is, zet het dan lager.",
+      "en": "How loud the received sound goes to the computer. 15 is the factory setting. If the receive test says it is too loud, turn it down.",
+      "de": "Wie laut der Empfang zum Computer geht. 15 ist die Werkseinstellung. Sagt der Empfangstest, dass es zu laut ist, stelle es niedriger."
+     }
+    },
+    {
+     "name": "VOX",
+     "wanted": "OFF",
+     "verified": false,
+     "why": {
+      "nl": "{program} laat de set zenden via CAT. Met VOX aan kan hij blijven zenden op het geluid van de computer.",
+      "en": "{program} makes the transceiver transmit via CAT. With VOX on it may keep transmitting on the sound from the computer.",
+      "de": "{program} schaltet das Gerät über CAT auf Senden. Mit VOX kann es durch den Ton vom Computer weitersenden."
+     }
+    }
+   ],
+   "note": {
+    "nl": "Stop de losse USB-kabel pas in de set als die aanstaat, en haal hem eruit voordat je de set weer aanzet. Anders kan de set denken dat er nieuwe firmware komt en start hij niet meer gewoon op. Met een DE-19 speelt dit niet. Zet het vermogen voor digitale modes op ongeveer 10 W, zodat de set niet te warm wordt.",
+    "en": "Plug the separate USB cable into the transceiver only when it is on, and unplug it before you switch the transceiver on again. Otherwise it may think that new firmware is coming and no longer start normally. This does not happen with a DE-19. Set the power to about 10 W for digital modes, so that the transceiver does not get too hot.",
+    "de": "Stecke das einzelne USB-Kabel erst in das Gerät, wenn es eingeschaltet ist, und ziehe es ab, bevor du das Gerät wieder einschaltest. Sonst denkt es vielleicht, dass neue Firmware kommt, und startet nicht mehr normal. Mit einem DE-19 passiert das nicht. Stelle die Leistung für digitale Betriebsarten auf etwa 10 W, damit das Gerät nicht zu heiß wird."
+   }
   }
  ]
 }

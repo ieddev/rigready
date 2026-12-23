@@ -288,12 +288,15 @@ class App:
         """Tiles to tell which transceiver hangs on the DigiRig, or '' if there is none or this goal has nothing for it."""
         t, w = self.t, self.wizard
         known = rig_menus.without_cat(w.goal)
-        if not known or not cat.without_cat(w.result, ""):
+        if not cat.without_cat(w.result, ""):
             return ""
+        g90 = self.button("digirig", f'<b>Xiegu G90</b><small>{t("find.digirig_g90")}</small>', "tile")
+        if not known:
+            return f'<h2>{t("find.digirig")}</h2><div class="tiles three">{g90}</div>'
         now = w.rig["name"] if self.without_cat() else ""
         names = [(k["name"], t("find.digirig_known")) for k in known] + [(t.plain("find.digirig_other"), t("find.digirig_other_sub"))]
         tiles = "".join(self.button("nocat", f"<b>{e(name)}</b><small>{sub}</small>", "tile" + (" on" if name == now else ""), name=name)
-                        for name, sub in names)
+                        for name, sub in names) + g90
         return f'<h2>{t("find.digirig")}</h2><p class="sub">{t("find.digirig_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def working(self, title):
@@ -333,13 +336,13 @@ class App:
                     f'<th>{t("find.sound")}</th></tr>{rows}</table>') if rows else ""
             blocked = any(x["code"] in ("port_busy", "no_hamlib", "no_permission") for x in w.result["events"])
             digirig = any(g["kind"] == "digirig" for g in w.result["groups"])
-            choice = self.on_digirig()
+            choice, suits = self.on_digirig(), bool(rig_menus.without_cat(w.goal))
             text = self.own("find.none_silent" if silent else "find.none_digirig" if digirig else "find.none_usb")
             if sys.platform == "win32" and not silent and not digirig:
                 text += " " + t("find.none_driver")
-            why = "" if blocked or choice else f'<p class="sub">{text}</p>'
+            why = "" if blocked or choice and suits else f'<p class="sub">{text}</p>'
             log = f'<details><summary>{t("find.log")}</summary><pre>{e(self.attachment())}</pre></details>'
-            return (f'<h1>{t("find.none_cat" if choice else "find.none")}</h1>{why}{self.events()}{choice}{seen}{log}'
+            return (f'<h1>{t("find.none_cat" if choice and suits else "find.none")}</h1>{why}{self.events()}{choice}{seen}{log}'
                     + self.foot("link", self.link_ask(t("find.help"), "problem"), self.button("search", t("find.again"))))
         r = w.rig
         choice = ""
@@ -350,7 +353,7 @@ class App:
         ok = f'<span class="state good">{CHECK}'
         sound = (f'{ok}{t("find.sound_ok")}</span>' if r["card"] and not r["guessed"] else
                  f'<span class="state warn">{t("find.sound_guess" if r["card"] else "find.sound_none")}</span>')
-        choice += self.which_model() + self.on_digirig()
+        choice += self.which_model() + self.which_card() + self.on_digirig()
         port, later = usb.short_port(r["port"]), f'<td><span class="state">{t("find.test_later")}</span></td></tr>'
         control = (f'<tr><td>{t("find.control")}</td><td>{t("find.no_cat")}</td><td></td></tr>'
                    f'<tr><td>{t("find.ptt")}</td><td>{t("find.via_rts", port=port)}</td>{later}' if self.without_cat() else
@@ -375,6 +378,15 @@ class App:
         tiles = "".join(self.button("model", f"<b>{e(name)}</b>", "tile" + (" on" if m == r["model"] and not r.get("unsure") else ""), model=m)
                         for m, name in cat.FAMILY.items())
         return f'<h2>{t("find.family")}</h2><p class="sub">{t("find.family_sub")}</p><div class="tiles three">{tiles}</div>'
+
+    def which_card(self):
+        """Tiles for the sound cards that may belong to a transceiver on a separate CAT cable, or '' if there is no choice."""
+        t, r = self.t, self.wizard.rig
+        cards = cat.loose_cards(self.wizard.result["groups"]) if r.get("guessed") else []
+        if len(cards) < 2:
+            return ""
+        tiles = "".join(self.button("card", f"<b>{e(usb.card_label(c))}</b>", "tile" + (" on" if c == r["card"] else ""), card=c) for c in cards)
+        return f'<h2>{t("find.card")}</h2><p class="sub">{t("find.card_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def has_profile(self):
         return self.without_cat() or bool(rig_menus.profile(self.wizard.rig["model"], programs.application(self.wizard.goal)))
@@ -437,7 +449,8 @@ class App:
 
     def wanted(self, hz):
         """The mode or modes that are right on this frequency, in the words of the transceiver."""
-        return self.t.names([self.mode_name(m) for m in programs.modes(self.wizard.goal, hz)])
+        return self.t.names([self.mode_name(m) for m in programs.modes(self.wizard.goal, hz)
+                             if m != "PKTFM" or self.wizard.rig["model"] != cat.G90])      # that one has no data mode for FM
 
     def page_test(self):
         t, w = self.t, self.wizard
@@ -726,6 +739,10 @@ class App:
             names = [k["name"] for k in rig_menus.without_cat(w.goal)]
             if names and form.get("name") in names + [self.t.plain("find.digirig_other")]:
                 w.choose_without_cat(form["name"])
+        elif action == "digirig" and w.step == "find" and self.on_digirig():
+            w.search_digirig()
+        elif action == "card" and w.rig:
+            w.choose_card(form.get("card", ""))
         elif action == "model" and form.get("model", "").isdigit():
             w.choose_model(int(form["model"]))
         elif action == "share" and self.may_share() and not w.tests.get("shared") and not w.busy():

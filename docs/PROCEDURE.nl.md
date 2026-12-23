@@ -63,9 +63,11 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Er ging iets mis in RigReady zelf:** een fout van ons, niet van je set. Klik op *Stuur de gegevens*; dan kunnen we het oplossen.
 - **Welke set is het?** De FT-817, 818, 857 en 897 geven de computer hetzelfde antwoord. Kies zelf welke je hebt. Zulke sets hebben geen eigen
   USB; je hebt er een interface met CAT en geluid voor nodig, zoals een SCU-17.
+- **Xiegu G90:** heeft geen eigen USB; lees *Xiegu G90* verderop voordat je de kabel aansluit.
 - **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
   DigiRig*. Een set die alleen FM doet, is niet geschikt voor FT8 op de gebruikelijke frequenties.
 - **Waarschijnlijk van deze set:** Windows vertelde niet bij welke set de geluidskaart hoort. Het is de enige, dus het klopt bijna altijd.
+  Heeft je set een losse kabel voor de besturing, dan kun je bij meer geluidskaarten zelf de goede kiezen.
 
 ## 4 Menu's
 
@@ -298,6 +300,27 @@ zoeken niet, vul het dan zelf in bij *Set*, *Handmatig instellen*.
 - **Set niet bekend in AX25Chat:** dan staat er alleen het geluid op de kaart, met een melding.
 
 De menu's en de besturing zijn met AX25Chat op echte sets getest. De kaart van RigReady nog niet.
+
+### Xiegu G90
+
+Nieuw en nog niet met een echte G90 getest; wat hier staat, komt uit de handleiding van de set en de broncode van Hamlib. De G90 heeft zelf geen USB. Voor de
+besturing (CAT) en het geluid heb je dus kabels of een interface nodig:
+
+- **DE-19 van Xiegu:** geluid en besturing over één USB-kabel. RigReady vindt allebei.
+- **De blauwe USB-kabel van de set, met een aparte USB-geluidskaart:** de kabel doet alleen de besturing. RigReady kan niet zien welke geluidskaart bij de set
+  hoort. Is er één losse, dan kiest RigReady die (*waarschijnlijk van deze set*); zijn er meer, dan kies jij. Een ingebouwde geluidskaart van de computer kent
+  RigReady niet: dan kun je de besturing testen, maar niet ontvangen en zenden.
+- **DigiRig:** kies in stap 3 zelf *Xiegu G90*. RigReady zoekt daar niet vanzelf, want bij het openen van de poort kan een DigiRig de set heel even laten zenden.
+
+De kabel voor de besturing hoort in de aansluiting aan de zijkant van het bedieningsdeel. **Stop de blauwe kabel pas in de set als die aanstaat, en haal hem eruit
+voordat je de set weer aanzet.** Anders kan de set denken dat er nieuwe firmware komt en start hij niet meer gewoon op. Met een DE-19 speelt dit niet.
+
+- **Menu's:** de computer kan ze niet uitlezen. RigReady noemt wat ertoe doet; kijk het zelf na op de set.
+- **U-D:** zet de set zelf in U-D (of L-D). RigReady ziet dat vanaf firmware 1.80. Met oudere firmware meldt de test USB, en dan zendt RigReady niet.
+  De versie staat in het systeemmenu, punt 10.
+- **Mode op None:** in WSJT-X en verwante programma's staat *Mode* voor de G90 op *None*. Oudere versies van Hamlib kunnen U-D niet kiezen.
+- **Force Control Lines op Low:** alleen met een DigiRig. Met RTS hoog zou de set blijven zenden.
+- **AX25Chat** kent de G90 nog niet.
 
 ### Een set zonder CAT aan een DigiRig
 

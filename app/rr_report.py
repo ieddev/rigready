@@ -59,7 +59,7 @@ def attachment(version, lang, wizard):
     if wizard.rig:
         r = wizard.rig
         lines += ["", "== Rig ==", f"{r['name']} (Hamlib {r['model']}) {r['port']} {r['baud']} baud, handshake "
-                  f"{r['handshake'] or 'default'}, card {r['card'] or '-'}, {r['hz']} Hz{', no CAT, PTT by RTS' if cat.no_cat(r) else ''}"]
+                  f"{r['handshake'] or 'default'}, card {r['card'] or '-'}{' (guessed)' if r.get('guessed') else ''}, {r['hz']} Hz{f', CI-V {cat.civ(r):02X}' if cat.civ(r) else ''}{', no CAT, PTT by RTS' if cat.no_cat(r) else ''}"]
         if r.get("unsure"):
             lines.append("Not told yet which of " + ", ".join(cat.FAMILY.values()))
     if wizard.menus:

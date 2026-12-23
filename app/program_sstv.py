@@ -21,7 +21,7 @@ YAESU_NEW, YAESU_OLD = "YAESU FT-9000, 2000, 950, 450", "YAESU FT-736, 817, 847,
 POLLING = {1037: "FT-2000", 1034: "FT-2000", 1032: "FT-2000", 1029: "FT-2000", 1028: "FT-950", 1027: "FT-450"}
 LAST_BAUD = 19200                   # the list Baud of MMSSTV ends here, on every Windows; it accepts a higher speed that is typed
 KENWOOD = {2014, 2007}              # the Kenwoods with the commands of MMSSTV; the FM ones are different
-OMNIRIG = {1035: "FT-991"}          # the name in OmniRig, where it is not simply the model
+OMNIRIG = {1035: "FT-991", cat.G90: "Xiegu-G90"}          # the name in OmniRig, where it is not simply the model
 
 
 def places(drive, program_files):
@@ -53,12 +53,16 @@ def settings(program, rig):
             + [(SETUP + "TX > PTT > Radio command", fields) for fields in [radio_command(rig)] if fields] + sound(rig))
 
 
+def speaks_civ(rig):
+    return cat.MODEL_NAME[rig["model"]].startswith(("Icom", "Xiegu"))
+
+
 def radio_command(rig):
     """The window Radio command, or [] for a transceiver whose commands MMSSTV does not have."""
     model = rig["model"]
-    icom = cat.MODEL_NAME[model].startswith("Icom")
+    icom = speaks_civ(rig)
     if icom:
-        rows = [(LIST, ICOM), ("xx=", f"{cat.ICOM_ADDRESS[model]:02X}"), ("VFO polling", "ICOM CI-V")]
+        rows = [(LIST, ICOM), ("xx=", f"{cat.civ(rig):02X}"), ("VFO polling", "ICOM CI-V")]
     elif model in cat.YAESU_NEWCAT:
         rows = [(LIST, YAESU_NEW), ("VFO polling", POLLING.get(model, "NONE"))]
     elif cat.MODEL_NAME[model].startswith("Yaesu"):
@@ -89,7 +93,7 @@ def omnirig(rig):
     name = cat.MODEL_NAME[model]
     return [("Rig type", OMNIRIG.get(model) or name.split(" ", 1)[1]), ("Port", rig["port"].replace("COM", "COM ")),
             ("Baud rate", str(rig["baud"])), ("Data bits", "8"), ("Parity", "None"), ("Stop bits", stop_bits(model)),
-            ("RTS", "Low" if name.startswith("Icom") else "High"), ("DTR", "Low")]
+            ("RTS", "Low" if speaks_civ(rig) else "High"), ("DTR", "Low")]
 
 
 def settings_hrd(rig, data):

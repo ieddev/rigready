@@ -1,7 +1,8 @@
 """
 A simulated transceiver on a pty, for tests with the real rigctl of Hamlib.
 
-    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft897 | ic7300 | ic9700  [usb]
+    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft897 | ic7300 | ic9700 | g90  [usb]
+    python3 tests/fake_rig.py g90 old | other                      firmware before 1.80 | only listens to address 88
 
 Prints the name of the pty on the first line. Every change of PTT and every menu that is read goes to stderr.
 """
@@ -121,6 +122,29 @@ def icom(cmd, data, menu):
     return b"\xfb"
 
 
+def g90(cmd, data, old):
+    """A Xiegu G90 as its manual (V4.34) describes it. It has no 1A at all, and firmware before 1.80 has no 1D, 25 and 26."""
+    if cmd == 0x1C and data[:1] == b"\x00" and len(data) == 2:
+        state["ptt"] = data[1]
+        log(f"PTT {data[1]}")
+        return b"\x1c\x00" + data[1:]                       # not FB, according to the source of Hamlib
+    if cmd == 0x03 or cmd == 0x25 and data == b"\x00" and not old:
+        return bytes([cmd]) + data + bcd(state["freq"])
+    if cmd == 0x04:
+        return bytes([4, state["mode"], 1])
+    if cmd == 0x26 and data == b"\x00" and not old:
+        return bytes([0x26, 0, state["mode"], state["data"], 1])
+    if cmd == 0x19:
+        return b"\x19\x00\x70"
+    if cmd == 0x1C and data == b"\x00":
+        return bytes([0x1C, 0, state["ptt"]])
+    if cmd == 0x1D and not old:
+        return b"\x1d\x19\x00\x90"
+    if cmd in (0x05, 0x06, 0x25, 0x26) and len(data) > 1 or cmd in (0x14, 0x16) and len(data) > 1:
+        raise SystemExit("write: " + bytes([cmd]).hex() + data.hex())
+    return b"\xfa"
+
+
 def main():
     global ADDRESS
     kind = sys.argv[1]
@@ -149,7 +173,7 @@ def main():
             while len(buf) >= 5:
                 cmd, buf = buf[:5], buf[5:]
                 os.write(master, ft897(cmd))
-    ADDRESS, menu = ICOM[kind]
+    ADDRESS, menu = ICOM[kind] if kind != "g90" else (0x88 if sys.argv[2:] == ["other"] else 0x70, None)
     while True:
         buf += os.read(master, 256)
         while b"\xfd" in buf:
@@ -160,7 +184,7 @@ def main():
             if echo:
                 os.write(master, frame + b"\xfd")
             if frame[2] == ADDRESS:
-                answer = icom(frame[4], frame[5:], menu)
+                answer = icom(frame[4], frame[5:], menu) if menu else g90(frame[4], frame[5:], sys.argv[2:] == ["old"])
                 os.write(master, bytes([0xFE, 0xFE, frame[3], ADDRESS]) + answer + b"\xfd")
 
 

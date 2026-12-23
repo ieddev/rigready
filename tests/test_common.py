@@ -114,6 +114,50 @@ class TestSearch(unittest.TestCase):
         self.assertIn("\\\\.\\COM12", cat.rigctl_cmd({"model": 3073, "port": "COM12", "baud": 19200}, "f"))
 
 
+def found_g90(port):
+    """rigctl with a G90 on this port and nothing on the others."""
+    def run(cmd, **_):
+        if "3088" in cmd and port in cmd:
+            return Result("\\0xFE\\0xFE\\0xE0\\0x70\\0x1D\\0x19\\0x00\\0x90\\0xFD 9\n" if "W" in cmd else "14074000\n")
+        return Result(returncode=2, stderr="rig_open: error = Communication timed out")
+    return run
+
+
+class TestG90(unittest.TestCase):
+    def find(self, groups, port):
+        self.attempts = []
+        names = {"COM5": "usb-USB_Enhanced_SERIAL_A_CH342-if00-port0", "COM6": "usb-USB_Enhanced_SERIAL_B_CH342-if00-port0"}
+        with mock.patch.object(cat.usb, "inventory", return_value=[dict({"hub": "", "card": "", "card_text": "", "guessed": False, "name": ""}, **g) for g in groups]), \
+                mock.patch.object(cat.usb, "name", lambda p: names.get(p, "usb-FTDI_FT232R-if00-port0")), \
+                mock.patch.object(cat.system, "port_busy", return_value=None), mock.patch.object(cat.system, "run", found_g90(port)):
+            result = cat.find(attempts=self.attempts)
+            return result, (cat.find_on_digirig(result, self.attempts) if port == "COM9" else None)
+
+    def test_interface_with_two_ports(self):
+        for port in ("COM5", "COM6"):                     # a DE-19; which of the two it is does not matter
+            result, _ = self.find([{"kind": "serial", "card": "USB Audio Device", "ports": [("COM5", "serial"), ("COM6", "serial")]}], port)
+            self.assertEqual([(r["name"], r["port"], r["card"], r["guessed"]) for r in result["rigs"]], [("Xiegu G90", port, "USB Audio Device", False)])
+            self.assertLessEqual(len(self.attempts), 3, "not first all other transceivers on the silent port, nor afterwards")
+
+    def test_separate_cable_and_sound_card(self):
+        sound = [{"kind": "sound", "card": c, "ports": []} for c in ("USB Audio Device", "USB PnP Sound Device")]
+        for n in (0, 1, 2):
+            result, _ = self.find([{"kind": "serial", "ports": [("COM7", "serial")]}, *sound[:n]], "COM7")
+            self.assertEqual((result["rigs"][0]["card"], result["rigs"][0]["guessed"]), ("USB Audio Device", True) if n else ("", False))
+            self.assertEqual(len(cat.loose_cards(result["groups"])), n)
+
+    def test_digirig_only_if_the_user_says_so(self):
+        digirig = {"kind": "digirig", "card": "USB Audio Device", "ports": [("COM9", "digirig")]}
+        result, rig = self.find([digirig], "COM9")
+        self.assertEqual([a["result"] for a in self.attempts], ["skipped_no_cat", "found"], "a search must not open its port")
+        self.assertEqual((rig["name"], rig["card"], rig["kind"], result["rigs"]), ("Xiegu G90", "USB Audio Device", "digirig", [rig]))
+
+    def test_an_icom_on_the_same_address_is_no_g90(self):
+        with mock.patch.object(cat.system, "run", lambda cmd, **_: Result("" if "W" in cmd else "14074000\n")):
+            self.assertIsNone(cat.probe(3088, "COM5", 19200, address=0x88)["hz"])
+            self.assertEqual(cat.probe(3088, "COM5", 19200, address=0x70)["hz"], 14074000, "older firmware has no ID")
+
+
 class TestKey(unittest.TestCase):
     RIG = {"model": 3073, "port": "COM3", "baud": 115200, "handshake": ""}
 

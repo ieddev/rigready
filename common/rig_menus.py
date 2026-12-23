@@ -152,7 +152,7 @@ def read_values(rig, checks):
     if not icom:
         text, error = _rigctl(rig, commands(unique, 0, False))
         return text_values(text, unique), error
-    address = cat.ICOM_ADDRESS.get(rig["model"], 0)
+    address = cat.civ(rig)
     values, error, todo = {}, "", unique
     # First without CI-V echo (the default). With 'CI-V USB Echo Back' on, our own command comes back too and the
     # number of bytes is wrong: then once more with the echo counted, after an ordinary command to empty the buffer.

@@ -33,8 +33,8 @@ def settings(program, rig):
     make, model = rig["name"].split(" ", 1)
     port = (" / ".join(system.wine_ports(rig["port"])) or "@kogge.see_below") if "/" in rig["port"] else rig["port"]
     fields = [("@kogge.make", make), ("@kogge.model", model), ("@kogge.port", port), ("@kogge.baud", str(rig["baud"]))]
-    if rig["model"] in cat.ICOM_ADDRESS:
-        fields.append(("@kogge.address", f"{cat.ICOM_ADDRESS[rig['model']]:02X}"))
+    if cat.civ(rig):
+        fields.append(("@kogge.address", f"{cat.civ(rig):02X}"))
     names = usb.sound_names(rig["card"])
     if "/" in rig["port"]:                                                     # Linux, so it runs in Wine
         names = {way: name[:WINE_NAME].rstrip() or "@kogge.see_below" for way, name in (usb.desktop_sound(rig["card"]) or names).items()}
