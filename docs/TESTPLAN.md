@@ -93,6 +93,12 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T84 | G90 op U-D met een dummyload: *Test zenden*; daarna op USB | In U-D zendt de set 2 seconden met vermogen en stopt. Op USB zendt RigReady niet |
 | T85 | G90: de kaart overnemen in WSJT-X en zenden met een dummyload | Verbinding, frequentie en PTT werken. De set blijft in U-D, ook na het wisselen van band |
 | T86 | Linux (Debian 13): G90 met de blauwe USB-kabel, het geluid via een aparte audio-interface | Een USB-geluidskaart wordt vanzelf gekozen; zit de interface op de aansluitingen van de computer, kies dan *In de computer*. *Test ontvangen* hoort de set, niet de microfoon. Noteer welke interface het is |
+| T87 | FT-710 met FT8, zoeken (Windows en Linux) | Gevonden als *Yaesu FT-710* op de Enhanced COM Port, geluidskaart *hoort bij deze set*. Tijdens het zoeken zendt de set niet |
+| T88 | FT-710, stap 4 op DATA-U, met PRESET uit: elk menu en elke knop vergelijken, WIDTH ook op de fabrieksstand | MOD SOURCE, RPTT SELECT, USB MOD GAIN en USB OUT LEVEL zijn gelijk aan het scherm; de knoppen ook. De plek erboven klopt |
+| T89 | FT-710: PRESET aan, RPTT SELECT daar anders zetten dan in het gewone menu, en *Opnieuw uitlezen* | Noteer welke van de twee standen RigReady toont |
+| T90 | FT-710 met een dummyload: *Test zenden*, daarna de kaart overnemen in WSJT-X en zenden | De set zendt met vermogen en stopt weer. Noteer of het ook met MOD SOURCE op AUTO werkt |
+| T91 | FT-710: de naam van de set opzoeken in MSHV, OmniRig (YONIQ) en flrig | De naam is gelijk aan die op de kaart; noteer hem als hij anders is |
+| T92 | FTX-1 op Ubuntu 24.04 (Hamlib 4.5) en Debian 13 (Hamlib 4.6): *Test besturing* en stap 4 | De set geeft antwoord; in 0.16 lukte dat niet |
 
 ## Met een echte set getest
 
@@ -119,3 +125,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 23-12-2026 | Yaesu FT-991A | Windows | WSJT-X | 0.14 | Eerste melding via *Delen*: gevonden op 38400 baud, zenden met vermogen werkt. Menu 062, 070 en 072 staan zoals RigReady adviseert, 073 op 50. Niet gemeld: ontvangen, en of de waarden gelijk zijn aan het scherm |
 | 23-12-2026 | Icom IC-9700 | niet genoteerd | niet genoteerd | 0.15 (testversie) | T73 en T74: knoppen wijzigen en opnieuw uitlezen werkt goed, ook MONI en COMP (PD3PAM) |
 | 23-12-2026 | Icom IC-7300 | niet genoteerd | niet genoteerd | 0.15 (testversie) | Knoppen buiten het menu uitlezen werkt goed; welke knoppen er gewijzigd zijn, is niet genoteerd (PD3PAM) |
+| 23-12-2026 | Yaesu FT-991A | Windows | MMSSTV | 0.15 | Eerste SSTV-melding via *Delen*: gevonden op 38400 baud, zenden met vermogen werkt via CAT in DATA-USB. Menu 062, 070, 072 en 077 staan zoals RigReady adviseert; 074 staat op MIC, dat telt alleen bij FM. 073 op 100, 075 op 50. Niet gemeld: ontvangen, en SSTV in FM |

@@ -85,7 +85,7 @@ def type_baud(program, rig):
 
 
 def stop_bits(model):
-    return "2" if cat.MODEL_NAME[model].startswith("Yaesu") else "1"
+    return "2" if cat.MODEL_NAME[model].startswith("Yaesu") and model != 1049 else "1"         # the FT-710 has 1 (Hamlib and its menu)
 
 
 def omnirig(rig):

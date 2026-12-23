@@ -85,6 +85,8 @@ YAESU_SEARCH = 1040
 SPEEDS[YAESU_SEARCH] = [4800, 38400, 9600, 19200]
 # Models that only exist in a new Hamlib, with an older one that speaks (nearly) the same CAT protocol.
 SUBSTITUTE = {1051: 1035, 1049: 1035}
+# Hamlib 4.6 (Debian 13) has another transceiver, the Guohe Q900, under the number that is the FTX-1 from 4.7 on.
+RENUMBERED = {1051: "FTX-1"}
 # These answer the same way, so whichever is tried first seems to be found: the user has to tell which one it is.
 FAMILY = {1020: "Yaesu FT-817", 1041: "Yaesu FT-818", 1022: "Yaesu FT-857", 1023: "Yaesu FT-897", 1043: "Yaesu FT-897D"}
 ICOM_ADDRESS = {3081: 0xA2, 3073: 0x94, 3085: 0xA4, 3070: 0x88, 3068: 0x7C, 3044: 0x60, 3071: 0x8C,
@@ -130,7 +132,7 @@ def hamlib_knows(model):
     if "models" not in _HAMLIB:
         try:
             out = system.run([RIGCTL, "-l"]).stdout or ""
-            _HAMLIB["models"] = {int(m) for m in re.findall(r"^\s*(\d{1,6})\s", out, re.M)}
+            _HAMLIB["models"] = {int(m) for m, line in re.findall(r"^\s*(\d{1,6})\s(.*)", out, re.M) if RENUMBERED.get(int(m), "") in line}
         except (OSError, subprocess.SubprocessError):
             return True
     return not _HAMLIB["models"] or int(model) in _HAMLIB["models"]
@@ -162,7 +164,7 @@ def rigctl_cmd(rig, *commands, timeout=500):
     if no_cat(rig):
         return [RIGCTL, "-m", "1", "-p", port, "-P", "RTS", *commands]
     return [RIGCTL, "-m", str(hamlib_model(rig["model"])), "-r", port, "-s", str(rig["baud"]),
-            "-C", _conf(rig["model"], rig.get("handshake", ""), timeout), *(["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 else []), *commands]
+            "-C", _conf(hamlib_model(rig["model"]), rig.get("handshake", ""), timeout), *(["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 else []), *commands]
 
 
 def civ(rig):

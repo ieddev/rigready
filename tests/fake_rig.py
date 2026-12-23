@@ -1,7 +1,7 @@
 """
 A simulated transceiver on a pty, for tests with the real rigctl of Hamlib.
 
-    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft897 | ic7300 | ic9700 | g90  [usb]
+    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft710 | ft897 | ic7300 | ic9700 | g90  [usb]
     python3 tests/fake_rig.py g90 old | other                      firmware before 1.80 | only listens to address 88
 
 Prints the name of the pty on the first line. Every change of PTT and every menu that is read goes to stderr.
@@ -24,6 +24,8 @@ YAESU_KNOBS = {"SH0": "16", "NA0": "0", "NR0": "0", "BC0": "1", "BP00": "000", "
 ICOM_KNOBS = {"03": "33", "1640": "00", "1641": "01", "1648": "00", "1622": "00", "1645": "01",
               "1644": "00", "1646": "00", "1612": "01", "1602": "00", "11": "00"}
 FTX1_MENU = {"010411": "050", "010413": "3", "010414": "050", "010415": "1"}
+FT710_MENU = {"010411": "050", "010414": "3", "010415": "050", "010417": "1"}
+FT710_KNOBS = {"SH0": "000", "CO00": "0000", "BC0": "0", "ML0": "000", "RA0": "1"}      # WIDTH as it leaves the factory
 
 
 def log(text):
@@ -59,6 +61,8 @@ def yaesu(cmd):
         raise SystemExit("write to button: " + cmd)
     if cmd[:2] == "EX":
         raise SystemExit("write to menu: " + cmd)        # RigReady must never do that
+    if state["id"] == "0800" and cmd in ("IF", "FB", "ST"):   # without these Hamlib keeps asking, longer than a search waits
+        return {"IF": f"IF001{state['freq']:09d}+000000C00000;", "FB": f"FB{state['freq']:09d};", "ST": "ST0;"}[cmd]
     return {"AI": "AI0;", "VS": "VS0;", "FT": "FT0;", "PS": "PS1;"}.get(
         cmd, "" if cmd in ("AI0",) else "?;")
 
@@ -104,6 +108,8 @@ def icom(cmd, data, menu):
         return bytes([0x1A, 3]) + bytes.fromhex(ICOM_KNOBS["03"])
     if cmd == 0x16 and data[:1] == b"\x5a":               # satellite mode: Hamlib asks an IC-9700 when it opens it
         return b"\xfb"
+    if cmd == 0x16 and data == b"\x59":                   # dual watch: Hamlib 4.6 and later asks an IC-9700
+        return b"\x16\x59\x00"
     if cmd == 0x16:
         if len(data) != 1:
             raise SystemExit("write to button: " + data.hex())
@@ -155,11 +161,16 @@ def main():
     tty.setraw(slave)
     print(os.ttyname(slave), flush=True)
     buf = b""
-    if kind in ("ft991a", "ftdx3000", "ftx1"):
-        state["id"] = {"ft991a": "0670", "ftdx3000": "0462", "ftx1": "0840"}[kind]
+    if kind in ("ft991a", "ftdx3000", "ftx1", "ft710"):
+        state["id"] = {"ft991a": "0670", "ftdx3000": "0462", "ftx1": "0840", "ft710": "0800"}[kind]
         if kind == "ftx1":
             YAESU_MENU.clear()
             YAESU_MENU.update(FTX1_MENU)
+        if kind == "ft710":
+            YAESU_MENU.clear()
+            YAESU_MENU.update(FT710_MENU)
+            YAESU_KNOBS.update(FT710_KNOBS)
+            del YAESU_KNOBS["PR0"], YAESU_KNOBS["PR1"]             # not asked, see docs/MENUS.md
         while True:
             buf += os.read(master, 256)
             while b";" in buf:
