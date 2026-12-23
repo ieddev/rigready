@@ -124,10 +124,11 @@ def found_g90(port):
 
 
 class TestG90(unittest.TestCase):
-    def find(self, groups, port):
+    def find(self, groups, port, inside=()):
         self.attempts = []
         names = {"COM5": "usb-USB_Enhanced_SERIAL_A_CH342-if00-port0", "COM6": "usb-USB_Enhanced_SERIAL_B_CH342-if00-port0"}
         with mock.patch.object(cat.usb, "inventory", return_value=[dict({"hub": "", "card": "", "card_text": "", "guessed": False, "name": ""}, **g) for g in groups]), \
+                mock.patch.object(cat.usb, "builtin_groups", return_value=[{"card": c, "kind": "builtin", "ports": [], "guessed": False} for c in inside]), \
                 mock.patch.object(cat.usb, "name", lambda p: names.get(p, "usb-FTDI_FT232R-if00-port0")), \
                 mock.patch.object(cat.system, "port_busy", return_value=None), mock.patch.object(cat.system, "run", found_g90(port)):
             result = cat.find(attempts=self.attempts)
@@ -145,6 +146,14 @@ class TestG90(unittest.TestCase):
             result, _ = self.find([{"kind": "serial", "ports": [("COM7", "serial")]}, *sound[:n]], "COM7")
             self.assertEqual((result["rigs"][0]["card"], result["rigs"][0]["guessed"]), ("USB Audio Device", True) if n else ("", False))
             self.assertEqual(len(cat.loose_cards(result["groups"])), n)
+
+    def test_sound_card_inside_the_computer(self):
+        cable, sound = {"kind": "serial", "ports": [("COM7", "serial")]}, {"kind": "sound", "card": "Device", "ports": []}
+        for groups, cards in (([cable], ["PCH"]), ([cable, sound], ["Device", "PCH"])):      # USB is the first guess
+            result, _ = self.find(groups, "COM7", ["PCH"])
+            self.assertEqual((result["rigs"][0]["card"], result["rigs"][0]["guessed"], cat.loose_cards(result["groups"])), (cards[0], True, cards))
+        result, _ = self.find([{"kind": "serial", "card": "Device", "ports": [("COM5", "serial")]}], "COM5", ["PCH"])
+        self.assertEqual(len(result["groups"]), 1, "the interface has its own sound card")
 
     def test_digirig_only_if_the_user_says_so(self):
         digirig = {"kind": "digirig", "card": "USB Audio Device", "ports": [("COM9", "digirig")]}

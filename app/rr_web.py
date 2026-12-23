@@ -351,8 +351,9 @@ class App:
                                         "tile" + (" on" if x is r else ""), number=i) for i, x in enumerate(w.result["rigs"]))
             choice = f'<h2>{t("find.or_cat" if self.without_cat() else "find.which")}</h2><div class="tiles three">{tiles}</div>'
         ok = f'<span class="state good">{CHECK}'
+        guess = "find.sound_none" if not r["card"] else "find.sound_builtin" if self.builtin(r["card"]) else "find.sound_guess"
         sound = (f'{ok}{t("find.sound_ok")}</span>' if r["card"] and not r["guessed"] else
-                 f'<span class="state warn">{t("find.sound_guess" if r["card"] else "find.sound_none")}</span>')
+                 f'<span class="state warn">{t(guess)}</span>')
         choice += self.which_model() + self.which_card() + self.on_digirig()
         port, later = usb.short_port(r["port"]), f'<td><span class="state">{t("find.test_later")}</span></td></tr>'
         control = (f'<tr><td>{t("find.control")}</td><td>{t("find.no_cat")}</td><td></td></tr>'
@@ -379,13 +380,18 @@ class App:
                         for m, name in cat.FAMILY.items())
         return f'<h2>{t("find.family")}</h2><p class="sub">{t("find.family_sub")}</p><div class="tiles three">{tiles}</div>'
 
+    def builtin(self, card):
+        """Is this a sound card inside the computer?"""
+        return any(g["card"] == card and g["kind"] == "builtin" for g in self.wizard.result["groups"])
+
     def which_card(self):
         """Tiles for the sound cards that may belong to a transceiver on a separate CAT cable, or '' if there is no choice."""
         t, r = self.t, self.wizard.rig
         cards = cat.loose_cards(self.wizard.result["groups"]) if r.get("guessed") else []
         if len(cards) < 2:
             return ""
-        tiles = "".join(self.button("card", f"<b>{e(usb.card_label(c))}</b>", "tile" + (" on" if c == r["card"] else ""), card=c) for c in cards)
+        tiles = "".join(self.button("card", f'<b>{e(usb.card_label(c))}</b><small>{t("find.card_builtin" if self.builtin(c) else "find.card_usb")}</small>',
+                                    "tile" + (" on" if c == r["card"] else ""), card=c) for c in cards)
         return f'<h2>{t("find.card")}</h2><p class="sub">{t("find.card_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def has_profile(self):
@@ -636,7 +642,7 @@ class App:
         for tab, fields in programs.settings(w.program, w.rig, w.link, w.tests.get("hrd")):
             parts += f'<section><h2>{self.own("card.tab", tab=t.plain(tab[1:]) if tab[0] == "@" else tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo and w.program not in ("qsstv", "ax25chat"):
-            parts += self.wine_sound() if self.in_wine() else self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
+            parts += self.wine_sound() if self.in_wine() else self.note("info", t("card.linux_sound" + (".builtin" if self.builtin(w.rig["card"]) else ""), program=self.program, card=w.rig["card"]))
         if self.in_wine():
             names, port = programs.system.wine_ports(w.rig["port"]), usb.short_port(w.rig["port"])
             parts += self.note("info", t("wine.ports" if names[1:] else "wine.port", program=self.program, port=port, name=" / ".join(names))

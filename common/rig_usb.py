@@ -102,6 +102,20 @@ def _linux_cards():
     return out
 
 
+def builtin_groups():
+    """Linux: the sound cards inside the computer that can record and play, as groups like those of inventory(). A transceiver
+    with a separate cable for control may hang on the jacks of the computer. An HDMI output cannot record."""
+    groups, folder = [], os.path.dirname(ASOUND_CARDS)
+    for m in re.finditer(r"^\s*(\d+)\s+\[(\S+)\s*\]:\s*(.*)$", "" if WINDOWS else _read(*os.path.split(ASOUND_CARDS)), re.M):
+        number, cid, text = m.groups()
+        if (_usb_device(os.path.join(SYS, "class", "sound", f"card{number}", "device")) or cid in ("Loopback", "Dummy")
+                or not all(glob.glob(os.path.join(folder, f"card{number}", f"pcm*{way}")) for way in "cp")):
+            continue
+        _CARD_LABELS[cid] = text.split(" - ", 1)[-1].strip()
+        groups.append({"hub": "", "card": cid, "card_text": text, "guessed": False, "ports": [], "kind": "builtin", "name": ""})
+    return groups
+
+
 def _usb_device(sysfs_path):
     """The USB device ('1-1.3') this sysfs path belongs to, or ''."""
     for part in reversed(os.path.realpath(sysfs_path).split(os.sep)):

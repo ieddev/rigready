@@ -308,8 +308,10 @@ besturing (CAT) en het geluid heb je dus kabels of een interface nodig:
 
 - **DE-19 van Xiegu:** geluid en besturing over één USB-kabel. RigReady vindt allebei.
 - **De blauwe USB-kabel van de set, met een aparte USB-geluidskaart:** de kabel doet alleen de besturing. RigReady kan niet zien welke geluidskaart bij de set
-  hoort. Is er één losse, dan kiest RigReady die (*waarschijnlijk van deze set*); zijn er meer, dan kies jij. Een ingebouwde geluidskaart van de computer kent
-  RigReady niet: dan kun je de besturing testen, maar niet ontvangen en zenden.
+  hoort. Is er één losse, dan kiest RigReady die (*waarschijnlijk van deze set*); zijn er meer, dan kies jij.
+- **De blauwe USB-kabel, met het geluid op de aansluitingen van de computer zelf:** op Linux kun je die geluidskaart kiezen (*In de computer*). Hangt je set daar niet
+  aan, dan hoort *Test ontvangen* misschien de microfoon van je laptop; kies dan de goede. Op Windows kent RigReady de ingebouwde geluidskaart niet: daar kun je de
+  besturing testen, maar niet ontvangen en zenden.
 - **DigiRig:** kies in stap 3 zelf *Xiegu G90*. RigReady zoekt daar niet vanzelf, want bij het openen van de poort kan een DigiRig de set heel even laten zenden.
 
 De kabel voor de besturing hoort in de aansluiting aan de zijkant van het bedieningsdeel. **Stop de blauwe kabel pas in de set als die aanstaat, en haal hem eruit
@@ -320,6 +322,7 @@ voordat je de set weer aanzet.** Anders kan de set denken dat er nieuwe firmware
   De versie staat in het systeemmenu, punt 10.
 - **Mode op None:** in WSJT-X en verwante programma's staat *Mode* voor de G90 op *None*. Oudere versies van Hamlib kunnen U-D niet kiezen.
 - **Force Control Lines op Low:** alleen met een DigiRig. Met RTS hoog zou de set blijven zenden.
+- **flrig** kent de G90 twee keer. RigReady noemt *Xiegu-G90*. Kies *Xiegu-G90v4* als je in flrig ook U-D en L-D wilt zien; dat is nog niet getest.
 - **AX25Chat** kent de G90 nog niet.
 
 ### Een set zonder CAT aan een DigiRig

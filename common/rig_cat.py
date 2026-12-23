@@ -352,16 +352,19 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
 
 def find(preferred=None, attempts=None, progress=None):
     """Everything at once: look at USB, search via CAT and combine. Returns {rigs, groups, events}.
-    A rig: the result of probe() plus {card, guessed, kind, unsure}; unsure: one of FAMILY, ask which. groups: the USB groups, also those without CAT answer."""
+    A rig: the result of probe() plus {card, guessed, kind, unsure}; unsure: one of FAMILY, ask which. groups: the USB groups, also those without CAT answer;
+    for a transceiver on a separate cable also the sound cards inside the computer (kind 'builtin')."""
     groups = usb.inventory()
     ports = [p for g in groups for p in g["ports"]]
     loose = [p for g in groups if g["kind"] == "serial" and not g["card"] for p, _ in g["ports"]]
     found, events = search(ports, loose, preferred, attempts, progress, together=[[p for p, _ in g["ports"]] for g in groups])
+    if any(f["port"] in [p for p, _ in g["ports"]] and not g["card"] for f in found for g in groups):
+        groups += usb.builtin_groups()                    # last, so that a USB sound card is the first guess
     return {"rigs": [_with_sound(f, groups) for f in found], "groups": groups, "events": events}
 
 
 def loose_cards(groups):
-    """The USB sound cards that do not hang together with any port."""
+    """The sound cards that do not hang together with any port: on USB, and on Linux also those inside the computer."""
     return [g["card"] for g in groups if g["card"] and not g["ports"]]
 
 

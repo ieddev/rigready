@@ -312,8 +312,10 @@ Steuerung (CAT) und Ton brauchst du also Kabel oder ein Interface:
 
 - **DE-19 von Xiegu:** Ton und Steuerung über ein USB-Kabel. RigReady findet beides.
 - **Das blaue USB-Kabel des Geräts, mit einer eigenen USB-Soundkarte:** Das Kabel übernimmt nur die Steuerung. RigReady kann nicht sehen, welche Soundkarte zum
-  Gerät gehört. Gibt es eine einzelne, nimmt RigReady diese (*wahrscheinlich von diesem Gerät*); gibt es mehrere, wählst du. Eine eingebaute Soundkarte des
-  Computers kennt RigReady nicht: Dann kannst du die Steuerung testen, aber nicht Empfangen und Senden.
+  Gerät gehört. Gibt es eine einzelne, nimmt RigReady diese (*wahrscheinlich von diesem Gerät*); gibt es mehrere, wählst du.
+- **Das blaue USB-Kabel, mit dem Ton an den Buchsen des Computers selbst:** Unter Linux kannst du diese Soundkarte wählen (*Im Computer*). Hängt dein Gerät nicht
+  daran, hört der Empfangstest vielleicht das Mikrofon deines Laptops; wähle dann die richtige. Unter Windows kennt RigReady die eingebaute Soundkarte nicht: Dort
+  kannst du die Steuerung testen, aber nicht Empfangen und Senden.
 - **DigiRig:** Wähle in Schritt 3 selbst *Xiegu G90*. RigReady sucht dort nicht von allein, denn beim Öffnen des Ports kann ein DigiRig das Gerät ganz kurz senden lassen.
 
 Das Kabel für die Steuerung gehört in die Buchse an der Seite des Bedienteils. **Stecke das blaue Kabel erst in das Gerät, wenn es eingeschaltet ist, und ziehe es
@@ -324,6 +326,7 @@ ab, bevor du das Gerät wieder einschaltest.** Sonst denkt es vielleicht, dass n
   Die Version steht im Systemmenü, Punkt 10.
 - **Mode auf None:** In WSJT-X und verwandten Programmen steht *Mode* beim G90 auf *None*. Ältere Versionen von Hamlib können U-D nicht wählen.
 - **Force Control Lines auf Low:** nur mit einem DigiRig. Mit RTS auf High würde das Gerät dauernd senden.
+- **flrig** kennt den G90 zweimal. RigReady nennt *Xiegu-G90*. Wähle *Xiegu-G90v4*, wenn du in flrig auch U-D und L-D sehen willst; das ist noch nicht getestet.
 - **AX25Chat** kennt den G90 noch nicht.
 
 ### Ein Funkgerät ohne CAT an einem DigiRig

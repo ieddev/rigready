@@ -1065,6 +1065,10 @@ class TestG90(Site):
             self.do("card", card=wrong)
             self.assertEqual(rig["card"], "B")
 
+        self.wizard.result["groups"][1]["kind"] = "builtin"
+        self.assertIn("geluidskaart van de computer zelf", self.page())
+        self.assertIn("In de computer", self.page())
+
     def test_no_data_mode_for_fm(self):
         self.choose("qsstv")
         self.wizard.rig = {"model": 3088, "name": "Xiegu G90"}

@@ -92,6 +92,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T83 | G90, stap 4 en *Test besturing*, in U-D, L-D en USB | Namen en standen van de menu's kloppen met de set. RigReady toont U-D, L-D en USB; met firmware ouder dan 1.80 steeds USB of LSB |
 | T84 | G90 op U-D met een dummyload: *Test zenden*; daarna op USB | In U-D zendt de set 2 seconden met vermogen en stopt. Op USB zendt RigReady niet |
 | T85 | G90: de kaart overnemen in WSJT-X en zenden met een dummyload | Verbinding, frequentie en PTT werken. De set blijft in U-D, ook na het wisselen van band |
+| T86 | Linux (Debian 13): G90 met de blauwe USB-kabel, het geluid via een aparte audio-interface | Een USB-geluidskaart wordt vanzelf gekozen; zit de interface op de aansluitingen van de computer, kies dan *In de computer*. *Test ontvangen* hoort de set, niet de microfoon. Noteer welke interface het is |
 
 ## Met een echte set getest
 
