@@ -799,7 +799,7 @@ class TestKogge(Site):
                     " 2 [CODEC          ]: USB-Audio - USB Audio CODEC\n                      Burr-Brown\n")
         dig = 'Description: USB Audio Device Pro\n\tMonitor of Sink: n/a\n\tProperties:\n\t\talsa.card = "1"\n'
         monitor = 'Description: Monitor of PCM2901\n\tMonitor of Sink: icom\n\tProperties:\n\t\talsa.card = "2"\n'
-        icom = 'Description: PCM2901 Analog Stereo\n\tMonitor of Sink: n/a\n\tProperties:\n\t\tapi.alsa.pcm.card = "2"\n'
+        icom = 'Description: PCM2901 Audio Codec Analog Stereo\n\tMonitor of Sink: n/a\n\tProperties:\n\t\tapi.alsa.pcm.card = "2"\n'
         answer = {"text": f"Source #1\n\t{dig}\nSource #2\n\t{monitor}",
                   "cards": 'Card #47\n\tProperties:\n\t\talsa.card = "2"\n\t\tdevice.description = "PCM2901 Audio Codec"\n\tActive Profile: off\n'
                            'Card #48\n\tProperties:\n\t\talsa.card = "0"\n\t\tdevice.description = "Compress-Offload"\n\tActive Profile: pro-audio\n'}
@@ -820,7 +820,7 @@ class TestKogge(Site):
                 self.assertIn("bezet door AX25Chat", self.page())
             answer["text"] += f"\nSource #3\n\t{icom}"
             page = self.page()
-            self.assertEqual(page.count("<b>PCM2901 Analog Stereo</b>"), 2)
+            self.assertEqual(page.count("<b>PCM2901 Audio Codec Analog Ster</b>"), 2)
             self.assertIn("geluidsinstellingen van Linux", page)
 
     @unittest.skipIf(sys.platform == "win32", "links like Wine makes them")

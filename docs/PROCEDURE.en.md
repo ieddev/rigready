@@ -208,6 +208,7 @@ Everything is in *Settings*, on the tabs *Radio* and *Audio*. KOGGE Chat exists 
 - **Another folder:** RigReady looks in `~/.wine`, or in the folder of `WINEPREFIX`. If you use another folder, look up the number yourself with `ls -l <folder>/dosdevices`.
 - **Sound card:** in Wine you see the names from the sound settings of Linux. RigReady looks them up and puts them on the card.
   Choose that name, not the Windows default or *PulseAudio*: those follow the default of Linux, which may change when you plug in a DigiRig, for example.
+  Do not choose the name that starts with *Monitor* either: that is the sound the computer itself sends to that card. Check the choice after plugging in or unplugging a sound card.
 - **The sound card is not in the list:** then Linux does not offer it. Often another program for your transceiver holds it; RigReady names that program if it can see it. Otherwise its profile is off: open PulseAudio Volume Control (`pavucontrol`), tab *Configuration*, and choose a profile with output and input. Then open KOGGE Chat again.
 
 Receiving and transmitting with KOGGE Chat in Wine works; this was tested with an IC-7300.

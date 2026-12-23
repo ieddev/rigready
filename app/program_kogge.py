@@ -12,6 +12,7 @@ import rig_system as system
 import rig_usb as usb
 
 EXE = "KOGGEChat.exe"
+WINE_NAME = 31        # its list of sound cards shows no more than this of a name (seen in Wine, 23-12-2026)
 
 
 def places(drive, program_files):
@@ -36,6 +37,6 @@ def settings(program, rig):
         fields.append(("@kogge.address", f"{cat.ICOM_ADDRESS[rig['model']]:02X}"))
     names = usb.sound_names(rig["card"])
     if "/" in rig["port"]:                                                     # Linux, so it runs in Wine
-        names = {way: name or "@kogge.see_below" for way, name in (usb.desktop_sound(rig["card"]) or names).items()}
+        names = {way: name[:WINE_NAME].rstrip() or "@kogge.see_below" for way, name in (usb.desktop_sound(rig["card"]) or names).items()}
     return [("@kogge.radio", fields + [("@kogge.ptt", "@kogge.ptt_cat")])] + (
         [("@kogge.audio", [("@kogge.audio_in", names["in"]), ("@kogge.audio_out", names["out"])])] if rig["card"] else [])

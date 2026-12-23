@@ -209,6 +209,7 @@ Alles steht unter *Einstellungen*, auf den Reitern *Funkgerät* und *Audio*. KOG
 - **Anderer Ordner:** RigReady sucht in `~/.wine` oder im Ordner von `WINEPREFIX`. Benutzt du einen anderen Ordner, sieh die Nummer selbst nach mit `ls -l <Ordner>/dosdevices`.
 - **Soundkarte:** In Wine siehst du die Namen aus den Klangeinstellungen von Linux. RigReady sucht sie heraus und schreibt sie auf die Karte.
   Wähle diesen Namen, nicht den Windows-Standard oder *PulseAudio*: Die folgen dem Standard von Linux, und der kann sich ändern, wenn du zum Beispiel ein DigiRig ansteckst.
+  Wähle auch nicht den Namen mit *Monitor* davor: Das ist der Ton, den der Computer selbst an diese Karte schickt. Prüfe die Auswahl, wenn du eine Soundkarte angesteckt oder abgezogen hast.
 - **Die Soundkarte fehlt in der Liste:** Dann bietet Linux sie nicht an. Oft belegt sie ein anderes Programm für dein Funkgerät; RigReady nennt es, wenn es das sieht. Sonst ist ihr Profil aus: Öffne die PulseAudio-Lautstärkeregelung (`pavucontrol`), Reiter *Konfiguration*, und wähle ein Profil mit Ausgabe und Eingabe. Öffne KOGGE Chat danach erneut.
 
 Empfangen und Senden mit KOGGE Chat in Wine funktioniert; das wurde mit einem IC-7300 getestet.
