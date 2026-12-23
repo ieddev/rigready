@@ -23,7 +23,7 @@ import rig_system as system
 
 # Key -> goal, name, where to get it, the file that knows it, and whether its card was tried with a real transceiver:
 # True, False, or only with ("cat") or without ("nocat") control of the transceiver.
-# only: the one system it exists for.
+# only: the one system it exists for. wine: a Windows program that also runs on Linux, in Wine.
 # WS was called WSJT-X Improved until version 3.2.
 PROGRAMS = {
     "wsjtx": {"goal": "FT8", "name": "WSJT-X", "download": "https://wsjt.sourceforge.io/wsjtx.html", "family": wsjtx, "tested": True},
@@ -33,7 +33,7 @@ PROGRAMS = {
     "wsjtz": {"goal": "FT8", "name": "WSJT-Z", "download": "https://github.com/sq9fve/wsjt-z/releases", "family": wsjtx, "tested": True},
     "js8call": {"goal": "JS8", "name": "JS8Call", "download": "https://js8call.com/downloads.html", "family": js8call, "tested": False},
     "fldigi": {"goal": "Digi", "name": "Fldigi", "download": "https://sourceforge.net/projects/fldigi/files/fldigi/", "family": fldigi, "tested": False},
-    "koggechat": {"goal": "Kogge", "name": "KOGGE Chat", "download": "https://www.koggemode.org/chat.html", "family": kogge, "only": "win32", "tested": False},
+    "koggechat": {"goal": "Kogge", "name": "KOGGE Chat", "download": "https://www.koggemode.org/chat.html", "family": kogge, "wine": True, "tested": False},
     "mmsstv": {"goal": "SSTV", "name": "MMSSTV", "download": "https://hamsoft.ca/pages/mmsstv.php", "family": sstv, "only": "win32", "tested": "cat"},
     "yoniq": {"goal": "SSTV", "name": "YONIQ", "download": "https://hamsoft.ca/pages/mmsstv-yoniq.php", "family": sstv, "only": "win32", "tested": "cat"},
     "qsstv": {"goal": "SSTV", "name": "QSSTV", "download": "https://github.com/ON4QZ/QSSTV", "family": qsstv, "only": "linux", "tested": "nocat"},
@@ -101,7 +101,9 @@ def installed(running=()):
     """The keys of PROGRAMS that are on this computer. running: names of programs that are open now."""
     found = {key for key, p in PROGRAMS.items() if p["name"] in running}
     if sys.platform != "win32":
-        return found | {key for key, commands in COMMANDS.items() if all(map(command, commands))}
+        found |= {key for key, commands in COMMANDS.items() if all(map(command, commands))}
+        return found | {key for key, p in PROGRAMS.items() if p.get("wine") for pattern in p["family"].places(
+            "", os.path.join(glob.escape(system.wine_folder()), "drive_c", "Program Files")) if glob.glob(os.path.join(*pattern))}
     drive, program_files = os.environ.get("SystemDrive", "C:") + os.sep, os.environ.get("ProgramFiles", "?")
     paths = windows_programs()
     for path in list(paths):                             # most list their uninstaller; the program is next to it

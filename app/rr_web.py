@@ -199,8 +199,7 @@ class App:
         t, w = self.t, self.wizard
         later = t("later")
         chosen = "".join(self.button("goal", f'<b>{"FT8 / FT4" if goal == "FT8" else name}</b><small>{t("goal." + goal.lower())}</small>',
-                                     "tile" + (" on" if w.goal == goal else ""), goal=goal) if programs.of_goal(goal, bool(w.backend.demo)) else
-                         self.option(name, t("goal." + goal.lower()), "off", t("link.hrd_windows")) for goal, name in programs.GOALS.items())
+                                     "tile" + (" on" if w.goal == goal else ""), goal=goal) for goal, name in programs.GOALS.items())
         goals = (chosen + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
         body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
         if w.goal:
@@ -213,6 +212,8 @@ class App:
             if w.program and w.program not in here:
                 body += self.note("info", f'{t("goal.download", program=self.program)} <a href="{programs.PROGRAMS[w.program]["download"]}" '
                                   f'data-extern target="_blank" rel="noopener">{t("goal.download_link", program=self.program)}</a>')
+            if self.in_wine():
+                body += self.note("info", t("goal.wine", program=self.program))
         return body + self.foot("", self.next("link") if w.program else f'<button class="primary" disabled>{t("next")}</button>')
 
     def page_link(self):
@@ -248,6 +249,10 @@ class App:
     def on_windows(self):
         """Ham Radio Deluxe only exists for Windows."""
         return sys.platform == "win32" or bool(self.wizard.backend.demo)
+
+    def in_wine(self):
+        """Linux, with a program for Windows that runs in Wine there."""
+        return not self.on_windows() and bool(programs.PROGRAMS.get(self.wizard.program, {}).get("wine"))
 
     def link_possible(self, link):
         return link in programs.links(self.wizard.program) and (link != "hrd" or self.on_windows())
@@ -590,8 +595,12 @@ class App:
         for tab, fields in programs.settings(w.program, w.rig, w.link, w.tests.get("hrd")):
             parts += f'<section><h2>{self.own("card.tab", tab=t.plain(tab[1:]) if tab[0] == "@" else tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo and w.program not in ("qsstv", "ax25chat"):
-            parts += self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
-        if w.rig["port"].startswith("/dev/serial/") and not through and w.program != "ax25chat":
+            parts += self.note("info", self.own("card.linux_sound", card=w.rig["card"]))
+        if self.in_wine():
+            name, port = programs.system.wine_port(w.rig["port"]), usb.short_port(w.rig["port"])
+            parts += self.note("info", t("wine.port", program=self.program, port=port, name=name)) if name else self.note(
+                "warn", t("wine.no_port", program=self.program, port=port))
+        elif w.rig["port"].startswith("/dev/serial/") and not through and w.program != "ax25chat":
             parts += self.note("info", t("card.linux_port", port=usb.short_port(w.rig["port"]), fixed=w.rig["port"]))
         open_ = [t.plain("test." + n) for n, ok in (
             ("control", self.without_cat() or "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") == "good"),
@@ -672,7 +681,7 @@ class App:
         w, action = self.wizard, form.get("action", "")
         if action == "go" and form.get("step") in STEPS:
             w.go(form["step"])
-        elif action == "goal" and form.get("goal") in programs.GOALS and programs.of_goal(form["goal"], bool(w.backend.demo)) and not w.busy():
+        elif action == "goal" and form.get("goal") in programs.GOALS and not w.busy():
             w.choose_goal(form["goal"])
         elif action == "program" and form.get("program") in self.choices() and not w.busy():
             w.choose_program(form["program"])

@@ -764,15 +764,35 @@ class TestKogge(Site):
         self.do("go", step="card")
         self.assertIn("is nog een bèta", self.page())
 
-    def test_only_on_windows(self):
-        self.wizard.backend.demo = ""
-        with mock.patch.object(programs.sys, "platform", "linux"):
-            self.assertIn("alleen op Windows", self.page())
+    @unittest.skipIf(sys.platform == "win32", "links like Wine makes them")
+    def test_in_wine(self):
+        self.wizard.backend.demo, folder = "", tempfile.mkdtemp()
+        device = os.path.join(folder, "ttyUSB0")
+        open(device, "w").close()
+        os.makedirs(os.path.join(folder, "dosdevices"))
+        os.makedirs(os.path.join(folder, "drive_c", "Program Files", "KOGGE Chat"))
+        rig = dict(self.RIG, port=device, card="CODEC")
+        with mock.patch.object(programs.sys, "platform", "linux"), mock.patch.dict(os.environ, {"WINEPREFIX": folder}):
+            self.assertNotIn("koggechat", programs.installed())
+            open(os.path.join(folder, "drive_c", "Program Files", "KOGGE Chat", "KOGGEChat.exe"), "w").close()
+            self.assertIn("koggechat", programs.installed())
             self.do("goal", goal="Kogge")
-            self.assertNotEqual(self.wizard.goal, "Kogge")
-        with mock.patch.object(programs.sys, "platform", "win32"):
-            self.do("goal", goal="Kogge")
-        self.assertEqual(self.wizard.goal, "Kogge")
+            self.do("program", program="koggechat")
+            self.assertIn("draait het in Wine", self.page())
+            self.wizard.rig, self.wizard.step, self.wizard.furthest = rig, "card", 5
+            self.assertIn("Wine kent", self.page())
+            os.symlink("/dev/gone", os.path.join(folder, "dosdevices", "com1"))
+            os.symlink(device, os.path.join(folder, "dosdevices", "com33"))
+            page = self.page()
+            self.assertIn("<td>COM-poort</td><td><b>COM33</b>", page)
+            self.assertNotIn("Wine kent", page)
+            self.assertIn("In Wine kan de naam van de geluidskaart", page)
+
+    def test_running_in_wine(self):
+        self.assertEqual(programs.system._linux_known(1, "KOGGEChat.exe"), "KOGGE Chat")
+        users = [(-1, "KOGGEChat.exe"), (-2, "wineserver64")]
+        with mock.patch.object(programs.system.sys, "platform", "linux"), mock.patch.object(programs.system, "_linux_users", return_value=users):
+            self.assertEqual(programs.system.port_busy("/dev/ttyUSB0"), ["KOGGE Chat"])
 
     def test_its_settings_are_never_opened(self):
         app = os.path.join(os.path.dirname(__file__), "..", "app")

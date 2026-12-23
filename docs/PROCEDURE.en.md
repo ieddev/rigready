@@ -22,7 +22,7 @@ have the program, start it for a moment or simply choose it: the rest works the 
 For **JS8** you choose JS8Call. For **Hell, PSK and RTTY** (and the other digital modes) you choose Fldigi. Your transceiver is then in USB with
 sound from the computer, as for FT8, so RigReady checks the same menus.
 
-For **KOGGE** you choose KOGGE Chat, a program to chat in free text. It only exists for Windows and is still a beta. RigReady checks the same menus for it as
+For **KOGGE** you choose KOGGE Chat, a program to chat in free text. It is a Windows program and still a beta. On Linux it runs in Wine. RigReady checks the same menus for it as
 for FT8. The version number in the name of the file changes, so the link goes to the download page.
 
 For **SSTV** you choose MMSSTV or YONIQ on Windows, and QSSTV on Linux. YONIQ is usually installed over MMSSTV; RigReady
@@ -191,6 +191,15 @@ Everything is in *Settings*, on the tabs *Radio* and *Audio*. KOGGE Chat exists 
 - **Data mode (USB-D / DATA-U)** should be on. Your transceiver is in USB-D or DATA-USB on every band, also on 2 m and 70 cm.
 - **Frequencies:** among others 3.581, 7.051, 10.133, 14.083, 28.083, 50.320, 144.180 and 432.070 MHz. You transmit 1000 to 1480 Hz above that.
 - **Power:** start with 5 to 10 watts.
+
+**On Linux** KOGGE Chat runs in Wine. RigReady itself is used there as a normal Linux program, not in Wine.
+
+- **COM port:** Wine gives the ports numbers of its own. `/dev/ttyUSB0` is called COM33 or COM2 there, for example. RigReady reads that number from Wine and puts it on the card.
+- **Wine does not know the port yet:** Wine only gives out the numbers when it starts. Connect the transceiver, open KOGGE Chat, close it again and click Back and then Continue in RigReady.
+- **Another folder:** RigReady looks in `~/.wine`, or in the folder of `WINEPREFIX`. If you use another folder, look up the number yourself with `ls -l <folder>/dosdevices`.
+- **Sound card:** the name may differ, such as PCM2901. Choose the USB sound card.
+
+Receiving with KOGGE Chat in Wine works; transmitting has not been tested there yet.
 
 The file with the settings of KOGGE Chat may hold passwords. RigReady does not open that file; you enter everything yourself. The maker of KOGGE Chat tested it
 with the IC-7300 and the IC-9700. The card of RigReady has not been tested with a real transceiver yet.

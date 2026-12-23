@@ -1,5 +1,5 @@
 """
-program_kogge.py - KOGGE Chat by PD3RAH (beta, only for Windows): where is it, and what does the user enter in it?
+program_kogge.py - KOGGE Chat by PD3RAH (beta, for Windows; on Linux it runs in Wine): where is it, and what does the user enter in it?
 
 It has a Dutch, an English and a German screen, so everything here that starts with @ is a key in lang/. The names of the fields
 come from its maker. Its config.json may hold passwords of the user, so RigReady never opens that file.
@@ -8,6 +8,7 @@ come from its maker. Its config.json may hold passwords of the user, so RigReady
 import os
 
 import rig_cat as cat
+import rig_system as system
 import rig_usb as usb
 
 EXE = "KOGGEChat.exe"
@@ -29,7 +30,8 @@ def kind(path):
 def settings(program, rig):
     """[(tab, [(field, value)])]. Make and model come first, because choosing them fills in the rest."""
     make, model = rig["name"].split(" ", 1)
-    fields = [("@kogge.make", make), ("@kogge.model", model), ("@kogge.port", rig["port"]), ("@kogge.baud", str(rig["baud"]))]
+    port = (system.wine_port(rig["port"]) or "@kogge.port_unknown") if "/" in rig["port"] else rig["port"]
+    fields = [("@kogge.make", make), ("@kogge.model", model), ("@kogge.port", port), ("@kogge.baud", str(rig["baud"]))]
     if rig["model"] in cat.ICOM_ADDRESS:
         fields.append(("@kogge.address", f"{cat.ICOM_ADDRESS[rig['model']]:02X}"))
     names = usb.sound_names(rig["card"])

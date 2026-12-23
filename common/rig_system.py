@@ -47,6 +47,20 @@ def in_wine():
     return hasattr(ctypes.WinDLL("ntdll"), "wine_get_version")      # only the ntdll of Wine has this function
 
 
+def wine_folder():
+    """Linux: the folder where Wine keeps its Windows (its 'prefix')."""
+    return os.environ.get("WINEPREFIX") or os.path.expanduser("~/.wine")
+
+
+def wine_port(port):
+    """Linux: what Wine calls this port, for example COM33 for /dev/ttyUSB0, or '' if Wine does not know it (yet). Wine
+    numbers the ports when it starts: first the built-in ones (often 32), then USB."""
+    for link in sorted(glob.glob(os.path.join(glob.escape(wine_folder()), "dosdevices", "com*"))):
+        if os.path.exists(link) and os.path.realpath(link) == os.path.realpath(port):
+            return os.path.basename(link).upper()
+    return ""
+
+
 # ---------------------------------------------------------------------------
 # Who is using a serial port? (Ham Radio Deluxe, WSJT-X, flrig ...)
 # ---------------------------------------------------------------------------
@@ -176,7 +190,7 @@ def _linux_known(pid, name):
                 return "AX25Chat"
         except OSError:
             pass
-    return CAT_PROGRAMS.get(name.lower())
+    return CAT_PROGRAMS.get(re.sub(r"\.exe$", "", name.lower()))      # .exe: a Windows program in Wine
 
 
 def _linux_users(port):
@@ -283,4 +297,6 @@ def port_busy(port):
             return None
         return running_programs()                          # Windows does not tell who: the known ones running now
     users = [(pid, name) for pid, name in _linux_users(port) if pid != os.getpid() and pid not in OWN_PIDS]
+    # Wine's own server holds the port together with the Windows program: name only the program.
+    users = [user for user in users if not user[1].startswith("wineserver")] or users
     return list(dict.fromkeys(_linux_known(pid, name) or name for pid, name in users)) or None
