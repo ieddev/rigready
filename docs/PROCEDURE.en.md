@@ -204,7 +204,7 @@ Everything is in *Settings*, on the tabs *Radio* and *Audio*. KOGGE Chat exists 
   ```
   wine reg add 'HKLM\Software\Wine\Ports' /v COM50 /d /dev/serial/by-id/usb-... /f
   ```
-  Do not use `/dev/ttyUSB0` here: that name may belong to another device later, for example your DigiRig. Open KOGGE Chat and choose COM50. RigReady then puts that number on the card too. Undo it with `wine reg delete 'HKLM\Software\Wine\Ports' /v COM50 /f`.
+  Do not use `/dev/ttyUSB0` here: that name may belong to another device later, for example your DigiRig. Then wait a few seconds, so that Wine itself stops too. Open KOGGE Chat and choose COM50. RigReady then puts that number on the card too. Undo it with `wine reg delete 'HKLM\Software\Wine\Ports' /v COM50 /f`.
 - **Another folder:** RigReady looks in `~/.wine`, or in the folder of `WINEPREFIX`. If you use another folder, look up the number yourself with `ls -l <folder>/dosdevices`.
 - **Sound card:** in Wine you see the names from the sound settings of Linux. RigReady looks them up and puts them on the card.
 - **The sound card is not in the list:** then Linux does not offer it. Often another program for your transceiver holds it; RigReady names that program if it can see it. Otherwise its profile is off: open PulseAudio Volume Control (`pavucontrol`), tab *Configuration*, and choose a profile with output and input. Then open KOGGE Chat again.
