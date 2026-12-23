@@ -196,8 +196,19 @@ Everything is in *Settings*, on the tabs *Radio* and *Audio*. KOGGE Chat exists 
 
 - **COM port:** Wine gives the ports numbers of its own. `/dev/ttyUSB0` is called COM33 or COM2 there, for example. RigReady reads that number from Wine and puts it on the card.
 - **Wine does not know the port yet:** Wine only gives out the numbers when it starts. Connect the transceiver, open KOGGE Chat, close it again and click Back and then Continue in RigReady.
+- **The number changes:** Wine counts the ports when it starts. If you connect or remove a DigiRig, for example, your transceiver may get another
+  number. Then look at the card again.
+- **Two numbers on the card** (COM1 / COM34): then a number has been fixed in Wine already. Both work, choose one.
+- **Fixing the number** is possible too, if you like. Find the name of your transceiver with `ls /dev/serial/by-id/` and give it a fixed number that
+  is still free, for example COM50. Put that name in place of `usb-...`. First close all programs in Wine.
+  ```
+  wine reg add 'HKLM\Software\Wine\Ports' /v COM50 /d /dev/serial/by-id/usb-... /f
+  ```
+  Do not use `/dev/ttyUSB0` here: that name may belong to another device later, for example your DigiRig. Then wait a few seconds, so that Wine itself stops too. Open KOGGE Chat and choose COM50. RigReady then puts that number on the card too. Undo it with `wine reg delete 'HKLM\Software\Wine\Ports' /v COM50 /f`.
 - **Another folder:** RigReady looks in `~/.wine`, or in the folder of `WINEPREFIX`. If you use another folder, look up the number yourself with `ls -l <folder>/dosdevices`.
 - **Sound card:** in Wine you see the names from the sound settings of Linux. RigReady looks them up and puts them on the card.
+  Choose that name, not the Windows default or *PulseAudio*: those follow the default of Linux, which may change when you plug in a DigiRig, for example.
+  Do not choose the name that starts with *Monitor* either: that is the sound the computer itself sends to that card. Check the choice after plugging in or unplugging a sound card.
 - **The sound card is not in the list:** then Linux does not offer it. Often another program for your transceiver holds it; RigReady names that program if it can see it. Otherwise its profile is off: open PulseAudio Volume Control (`pavucontrol`), tab *Configuration*, and choose a profile with output and input. Then open KOGGE Chat again.
 
 Receiving and transmitting with KOGGE Chat in Wine works; this was tested with an IC-7300.
