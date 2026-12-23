@@ -120,6 +120,23 @@ class Wizard:
             self.menus, self.tests = None, {}
             self.furthest = STEPS.index("find")
 
+    def choose_card(self, card):
+        """The user tells which sound card belongs to a transceiver on a separate CAT cable."""
+        if self.rig and self.rig.get("guessed") and card in cat.loose_cards(self.result["groups"]) and not self.busy():
+            self.rig["card"] = card
+            for test in ("receive", "send", "answer"):
+                self.tests.pop(test, None)
+
+    def search_digirig(self):
+        """The user tells that a Xiegu G90 hangs on the DigiRig: look for it there."""
+        def work():
+            self.programs = self.backend.programs()
+            rig = self.backend.find_on_digirig(self.result, self.attempts, lambda port, model, baud:
+                                               self.tell("find.trying", port=usb.short_port(port), model=model, baud=baud))
+            if rig:
+                self.rig, self.menus, self.tests, self.furthest = rig, None, {}, STEPS.index("find")
+        return bool(self.result) and self.start("find", work)
+
     def choose_without_cat(self, name):
         """The user tells which transceiver hangs on the DigiRig."""
         rig = cat.without_cat(self.result, name) if self.result and not self.busy() else None

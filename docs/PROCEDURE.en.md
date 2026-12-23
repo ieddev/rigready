@@ -64,9 +64,11 @@ speed and the sound card. If there are more transceivers, you choose one.
 - **Something went wrong in RigReady itself:** our mistake, not your transceiver. Click *Send the details* so we can fix it.
 - **Which transceiver is it?** The FT-817, 818, 857 and 897 give the computer the same answer. Choose the one you have. They have no USB of their own;
   you need an interface with CAT and sound for them, such as an SCU-17.
+- **Xiegu G90:** has no USB of its own; read *Xiegu G90* below before you connect the cable.
 - **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For packet and SSTV you choose the transceiver yourself, see *A transceiver without
   CAT on a DigiRig*. A transceiver that only does FM is not suitable for FT8 on the usual frequencies.
 - **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.
+  If your transceiver has a separate cable for control and there are more sound cards, you can choose the right one yourself.
 
 ## 4 Menus
 
@@ -300,6 +302,30 @@ search fails, enter it yourself at *Set*, *Handmatig instellen*.
 - **Transceiver unknown to AX25Chat:** then the card shows only the sound, with a message.
 
 The menus and the control were tested with AX25Chat on real transceivers. The card of RigReady was not yet.
+
+### Xiegu G90
+
+New, and not tested with a real G90 yet; what follows comes from the manual of the transceiver and the source code of Hamlib. The G90 has no USB of its own. So
+you need cables or an interface for control (CAT) and sound:
+
+- **DE-19 by Xiegu:** sound and control through one USB cable. RigReady finds both.
+- **The blue USB cable of the transceiver, with a separate USB sound card:** the cable only does control. RigReady cannot see which sound card belongs to the
+  transceiver. If there is one loose card, RigReady takes it (*probably of this rig*); if there are more, you choose.
+- **The blue USB cable, with the sound on the jacks of the computer itself:** on Linux you can choose that sound card (*Inside the computer*). If your transceiver is
+  not connected to it, the receive test may hear the microphone of your laptop; then choose the right one. On Windows, RigReady does not know the sound card inside the
+  computer: there you can test control, but not receiving and transmitting.
+- **DigiRig:** choose *Xiegu G90* yourself in step 3. RigReady does not search there on its own, because opening the port may make a DigiRig key the transceiver very briefly.
+
+The control cable goes into the jack on the side of the control head. **Plug the blue cable into the transceiver only when it is on, and unplug it before you
+switch the transceiver on again.** Otherwise it may think that new firmware is coming and no longer start normally. This does not happen with a DE-19.
+
+- **Menus:** the computer cannot read them. RigReady lists what matters; check it on the transceiver yourself.
+- **U-D:** put the transceiver in U-D (or L-D) yourself. RigReady can see that from firmware 1.80. With older firmware the test says USB, and then RigReady does not transmit.
+  The version is in the system menu, item 10.
+- **Mode on None:** in WSJT-X and related programs, *Mode* is *None* for the G90. Older versions of Hamlib cannot choose U-D.
+- **Force Control Lines on Low:** only with a DigiRig. With RTS high the transceiver would keep transmitting.
+- **flrig** knows the G90 twice. RigReady names *Xiegu-G90*. Choose *Xiegu-G90v4* if you also want to see U-D and L-D in flrig; that has not been tested yet.
+- **AX25Chat** does not know the G90 yet.
 
 ### A transceiver without CAT on a DigiRig
 

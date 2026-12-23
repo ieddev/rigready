@@ -86,6 +86,13 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T77 | FT-991A op DATA-USB, stap 4: WIDTH, NAR, DNR, DNF, NOTCH, CONTOUR, PROC, MIC EQ, VOX, NB, AGC, IPO, ATT en MONI vergelijken, elk aan en uit | De stand is gelijk aan het scherm van de set. Let vooral op PROC en MIC EQ: daar spreken de handleiding en Hamlib elkaar tegen. Noteer waar *zelf nakijken* staat |
 | T78 | FTDX3000 op DATA-USB, hetzelfde als T77 | De stand is gelijk aan het scherm van de set |
 | T79 | Boven elke knop staat waar je hem vindt; loop dat na op de set (IC-7300, IC-9700, FT-991A) | De plek en de namen kloppen |
+| T80 | Xiegu G90 aan een DE-19, FT8, zoeken | G90 gevonden op 19200 baud, geluidskaart *hoort bij deze set*. Noteer de firmware en het adres bij *CI-V* uit de gegevens die RigReady meestuurt |
+| T81 | G90 met de blauwe USB-kabel en een aparte USB-geluidskaart; daarna met een tweede USB-geluidskaart erbij | Eerst *waarschijnlijk van deze set*; daarna kun je kiezen welke geluidskaart het is |
+| T82 | G90 aan een DigiRig met een dummyload: zoeken, daarna zelf *Xiegu G90* kiezen | Bij het gewone zoeken blijft de poort van de DigiRig dicht. Na het kiezen wordt de set gevonden. Noteer of hij daarbij even zendt |
+| T83 | G90, stap 4 en *Test besturing*, in U-D, L-D en USB | Namen en standen van de menu's kloppen met de set. RigReady toont U-D, L-D en USB; met firmware ouder dan 1.80 steeds USB of LSB |
+| T84 | G90 op U-D met een dummyload: *Test zenden*; daarna op USB | In U-D zendt de set 2 seconden met vermogen en stopt. Op USB zendt RigReady niet |
+| T85 | G90: de kaart overnemen in WSJT-X en zenden met een dummyload | Verbinding, frequentie en PTT werken. De set blijft in U-D, ook na het wisselen van band |
+| T86 | Linux (Debian 13): G90 met de blauwe USB-kabel, het geluid via een aparte audio-interface | Een USB-geluidskaart wordt vanzelf gekozen; zit de interface op de aansluitingen van de computer, kies dan *In de computer*. *Test ontvangen* hoort de set, niet de microfoon. Noteer welke interface het is |
 
 ## Met een echte set getest
 
