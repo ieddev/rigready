@@ -307,7 +307,7 @@ The menus and the control were tested with AX25Chat on real transceivers. The ca
 
 ### Yaesu FT-710
 
-New, and not tested with a real FT-710 yet; what follows comes from the Yaesu manual, the source code of Hamlib and a guide by other amateurs.
+A first FT-710 was found, and transmitted with JTDX on Windows. The menus and buttons have not been compared with a real one yet; what follows comes from the Yaesu manual, the source code of Hamlib and a guide by other amateurs.
 
 - **Connecting:** on Windows, install the USB driver from Yaesu first. Use the square USB connector at the back; sound and control share that one cable. The flat
   connector is for a mouse or keyboard.

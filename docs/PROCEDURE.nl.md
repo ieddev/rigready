@@ -305,7 +305,7 @@ De menu's en de besturing zijn met AX25Chat op echte sets getest. De kaart van R
 
 ### Yaesu FT-710
 
-Nieuw en nog niet met een echte FT-710 getest; wat hier staat, komt uit de handleiding van Yaesu, de broncode van Hamlib en een gids van andere amateurs.
+Een eerste FT-710 is gevonden en zond met JTDX op Windows. De menu's en knoppen zijn nog niet met een echte set vergeleken; wat hier staat, komt uit de handleiding van Yaesu, de broncode van Hamlib en een gids van andere amateurs.
 
 - **Aansluiten:** installeer op Windows eerst de USB-driver van Yaesu. Gebruik de vierkante USB-aansluiting achterop; geluid en besturing gaan over die ene
   kabel. De platte aansluiting is voor een muis of toetsenbord.

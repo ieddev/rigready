@@ -309,7 +309,7 @@ Menüs und Steuerung wurden mit AX25Chat an echten Geräten getestet. Die Karte 
 
 ### Yaesu FT-710
 
-Neu und noch nicht mit einem echten FT-710 getestet; das Folgende stammt aus der Anleitung von Yaesu, dem Quellcode von Hamlib und einem Leitfaden anderer
+Ein erster FT-710 wurde gefunden und sendete mit JTDX unter Windows. Menüs und Tasten sind noch nicht mit einem echten Gerät verglichen; das Folgende stammt aus der Anleitung von Yaesu, dem Quellcode von Hamlib und einem Leitfaden anderer
 Funkamateure.
 
 - **Anschließen:** Installiere unter Windows zuerst den USB-Treiber von Yaesu. Benutze die quadratische USB-Buchse auf der Rückseite; Ton und Steuerung laufen über
