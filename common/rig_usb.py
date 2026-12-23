@@ -270,22 +270,40 @@ def _card_number(card):
     return m.group(1) if m else ""
 
 
+def _pactl(card, kind):
+    """Linux: what PulseAudio or PipeWire tells about this card, [text per card, source or sink]. None = impossible to tell."""
+    number = _card_number(card)
+    try:
+        r = system.run(["pactl", "list", kind], timeout=3, env=dict(os.environ, LC_ALL="C"))
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if r.returncode or not number:
+        return None
+    return [block for block in re.split(r"^(?=(?:Card|Source|Sink) #)", r.stdout, flags=re.M)
+            if re.search(rf'^\s*(?:api\.)?alsa\.(?:pcm\.)?card = "{number}"', block, re.M)]
+
+
+def desktop_card(card):
+    """Linux: (name, off) of this card in the sound settings: its name there, and whether its profile is off."""
+    for block in _pactl(card, "cards") or []:
+        name = re.search(r'^\s*device\.description = "(.+)"', block, re.M)
+        return name.group(1) if name else card_label(card), bool(re.search(r"^\s*Active Profile: off\s*$", block, re.M))
+    return card_label(card), False
+
+
 def desktop_sound(card):
     """Linux: {'in': name, 'out': name} of this card in PulseAudio or PipeWire. Wine shows exactly these names. '' = the desktop
     does not offer it now: another program holds it, or its profile is off. None = impossible to tell."""
-    number, names = _card_number(card), {}
+    names = {}
     for direction, kind in (("in", "sources"), ("out", "sinks")):
-        try:
-            r = system.run(["pactl", "list", kind], timeout=3, env=dict(os.environ, LC_ALL="C"))
-        except (OSError, subprocess.SubprocessError):
-            return None
-        if r.returncode or not number:
+        blocks = _pactl(card, kind)
+        if blocks is None:
             return None
         names[direction] = ""
-        for block in re.split(r"^(?=(?:Source|Sink) #)", r.stdout, flags=re.M):
+        for block in blocks:
             name = re.search(r"^\s*Description: (.+)$", block, re.M)
             monitor = re.search(r"^\s*Monitor of Sink: (?!n/a)", block, re.M)      # what the computer itself plays
-            if name and not monitor and re.search(rf'^\s*(?:api\.)?alsa\.(?:pcm\.)?card = "{number}"', block, re.M):
+            if name and not monitor:
                 names[direction] = names[direction] or name.group(1).strip()
     return names
 

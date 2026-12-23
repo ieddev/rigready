@@ -302,6 +302,7 @@
  "wine.sound": "The names under Audio come from the sound settings of Linux; in Wine {program} shows the same names. A long name may be cut off. Do not choose the name that starts with Monitor.",
  "wine.sound_unknown": "In Wine the sound card may have another name. Choose the USB sound card of your transceiver, not that of the computer itself.",
  "wine.sound_busy": "**{program} cannot see the sound card of your transceiver now.** This card is in use by {users}. Close that, open {program} again and click Back here and Continue again.",
+ "wine.sound_off": "**{program} cannot see the sound card of your transceiver now.** It is off in the sound settings of Linux. Open PulseAudio Volume Control (pavucontrol), tab Configuration, and choose a profile with output and input for **{card}**. Then open {program} again and click Back here and Continue again.",
  "wine.no_sound": "**{program} cannot see the sound card of your transceiver now.** Linux does not fully offer {card}. Close other programs for your transceiver. If that does not help, open PulseAudio Volume Control (pavucontrol), tab Configuration, and choose a profile with output and input for this card. Then open {program} again and click Back here and Continue again.",
  "flrig.port": "Port (field next to Update)",
  "flrig.menus": "Note: when it connects, flrig itself sets a few menus for VOX (transmitting by your voice) to its own values. RigReady does not do that. If you use VOX, check those menus on your transceiver afterwards.",

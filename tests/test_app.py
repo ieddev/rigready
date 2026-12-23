@@ -797,14 +797,21 @@ class TestKogge(Site):
         dig = 'Description: USB Audio Device Pro\n\tMonitor of Sink: n/a\n\tProperties:\n\t\talsa.card = "1"\n'
         monitor = 'Description: Monitor of PCM2901\n\tMonitor of Sink: icom\n\tProperties:\n\t\talsa.card = "2"\n'
         icom = 'Description: PCM2901 Analog Stereo\n\tMonitor of Sink: n/a\n\tProperties:\n\t\tapi.alsa.pcm.card = "2"\n'
-        answer = {"text": f"Source #1\n\t{dig}\nSource #2\n\t{monitor}"}
+        answer = {"text": f"Source #1\n\t{dig}\nSource #2\n\t{monitor}",
+                  "cards": 'Card #47\n\tProperties:\n\t\talsa.card = "2"\n\t\tdevice.description = "PCM2901 Audio Codec"\n\tActive Profile: off\n'
+                           'Card #48\n\tProperties:\n\t\talsa.card = "0"\n\t\tdevice.description = "Compress-Offload"\n\tActive Profile: pro-audio\n'}
         self.do("goal", goal="Kogge")
         self.do("program", program="koggechat")
         self.wizard.rig, self.wizard.step, self.wizard.furthest = dict(self.RIG, port="/dev/ttyUSB1", card="CODEC"), "card", 5
         usb = programs.kogge.usb
         with mock.patch.object(programs.sys, "platform", "linux"), mock.patch.object(usb, "ASOUND_CARDS", os.path.join(folder, "cards")), \
-                mock.patch.object(usb.system, "run", side_effect=lambda cmd, **_: subprocess.CompletedProcess(cmd, 0, answer["text"], "")):
+                mock.patch.object(usb.system, "run", side_effect=lambda cmd, **_: subprocess.CompletedProcess(
+                    cmd, 0, answer["cards" if cmd[-1] == "cards" else "text"], "")):
             self.assertEqual(usb.desktop_sound("CODEC"), {"in": "", "out": ""})
+            page = self.page()                                                     # as on the computer of PD3PAM, 23-12-2026
+            self.assertIn("Hij staat uit in de geluidsinstellingen", page)
+            self.assertIn("<b>PCM2901 Audio Codec</b>", page)
+            answer["cards"] = answer["cards"].replace("Profile: off", "Profile: input:analog-stereo")
             self.assertIn("tabblad Configuratie", self.page())
             with mock.patch.object(usb, "sound_users", return_value=["AX25Chat"]):
                 self.assertIn("bezet door AX25Chat", self.page())

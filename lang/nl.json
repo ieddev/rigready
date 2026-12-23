@@ -302,6 +302,7 @@
  "wine.sound": "De namen bij Audio komen uit de geluidsinstellingen van Linux; in Wine laat {program} diezelfde namen zien. Een lange naam kan afgekapt zijn. Kies niet de naam met Monitor ervoor.",
  "wine.sound_unknown": "In Wine kan de naam van de geluidskaart er anders uitzien. Kies de USB-geluidskaart van je set, niet die van de computer zelf.",
  "wine.sound_busy": "**{program} ziet de geluidskaart van je set nu niet.** Deze kaart is bezet door {users}. Sluit dat, open {program} opnieuw en klik hier op Terug en weer op Verder.",
+ "wine.sound_off": "**{program} ziet de geluidskaart van je set nu niet.** Hij staat uit in de geluidsinstellingen van Linux. Open PulseAudio-volumeregeling (pavucontrol), tabblad Configuratie, en kies bij **{card}** een profiel met uitvoer én invoer. Open {program} daarna opnieuw en klik hier op Terug en weer op Verder.",
  "wine.no_sound": "**{program} ziet de geluidskaart van je set nu niet.** Linux biedt {card} niet volledig aan. Sluit andere programma's voor je set. Helpt dat niet, open dan PulseAudio-volumeregeling (pavucontrol), tabblad Configuratie, en kies bij deze kaart een profiel met uitvoer én invoer. Open {program} daarna opnieuw en klik hier op Terug en weer op Verder.",
  "flrig.port": "Poort (veld naast Update)",
  "flrig.menus": "Let op: bij het verbinden zet flrig zelf een paar menu's voor VOX (zenden op je stem) op zijn eigen waarden. Dat doet RigReady niet. Gebruik je VOX, kijk die menu's daarna dan na op je set.",

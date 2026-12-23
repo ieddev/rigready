@@ -262,9 +262,11 @@ class App:
             return self.note("info", self.t("wine.sound_unknown", program=self.program))
         if all(names.values()):
             return self.note("info", self.t("wine.sound", program=self.program))
-        users = usb.sound_users(card)
-        return self.note("warn", self.t("wine.sound_busy", program=self.program, users=", ".join(users)) if users else
-                         self.t("wine.no_sound", program=self.program, card=usb.card_label(card)))
+        name, off = usb.desktop_card(card)
+        users = [] if off else usb.sound_users(card)
+        if users:
+            return self.note("warn", self.t("wine.sound_busy", program=self.program, users=", ".join(users)))
+        return self.note("warn", self.t("wine.sound_off" if off else "wine.no_sound", program=self.program, card=name))
 
     def link_possible(self, link):
         return link in programs.links(self.wizard.program) and (link != "hrd" or self.on_windows())
