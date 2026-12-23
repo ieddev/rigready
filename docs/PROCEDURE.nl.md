@@ -196,7 +196,8 @@ Alles staat in *Instellingen*, bij *Transceiver* en *Audio*.
 - **COM-poort:** Wine geeft de poorten eigen nummers. `/dev/ttyUSB0` heet daar bijvoorbeeld COM33 of COM2. RigReady leest dat nummer bij Wine en zet het op de kaart.
 - **Wine kent de poort nog niet:** Wine deelt de nummers alleen uit als het start. Sluit de set aan, open KOGGE Chat, sluit het weer en klik in RigReady op Terug en weer op Verder.
 - **Andere map:** RigReady kijkt in `~/.wine`, of in de map van `WINEPREFIX`. Gebruik je een andere map, zoek het nummer dan zelf op met `ls -l <map>/dosdevices`.
-- **Geluidskaart:** de naam kan anders zijn, zoals PCM2901. Kies de USB-geluidskaart.
+- **Geluidskaart:** in Wine zie je de namen uit de geluidsinstellingen van Linux. RigReady zoekt die op en zet ze op de kaart.
+- **Geluidskaart staat er niet bij:** dan biedt Linux hem niet aan. Vaak houdt een ander programma voor je set hem bezet; RigReady noemt dat als het dat ziet. Anders staat zijn profiel uit: open PulseAudio-volumeregeling (`pavucontrol`), tabblad *Configuratie*, en kies een profiel met uitvoer én invoer. Open KOGGE Chat daarna opnieuw.
 
 Ontvangen met KOGGE Chat in Wine werkt; zenden is daar nog niet getest.
 

@@ -197,7 +197,8 @@ Everything is in *Settings*, on the tabs *Radio* and *Audio*. KOGGE Chat exists 
 - **COM port:** Wine gives the ports numbers of its own. `/dev/ttyUSB0` is called COM33 or COM2 there, for example. RigReady reads that number from Wine and puts it on the card.
 - **Wine does not know the port yet:** Wine only gives out the numbers when it starts. Connect the transceiver, open KOGGE Chat, close it again and click Back and then Continue in RigReady.
 - **Another folder:** RigReady looks in `~/.wine`, or in the folder of `WINEPREFIX`. If you use another folder, look up the number yourself with `ls -l <folder>/dosdevices`.
-- **Sound card:** the name may differ, such as PCM2901. Choose the USB sound card.
+- **Sound card:** in Wine you see the names from the sound settings of Linux. RigReady looks them up and puts them on the card.
+- **The sound card is not in the list:** then Linux does not offer it. Often another program for your transceiver holds it; RigReady names that program if it can see it. Otherwise its profile is off: open PulseAudio Volume Control (`pavucontrol`), tab *Configuration*, and choose a profile with output and input. Then open KOGGE Chat again.
 
 Receiving with KOGGE Chat in Wine works; transmitting has not been tested there yet.
 

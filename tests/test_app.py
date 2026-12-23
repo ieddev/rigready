@@ -786,7 +786,32 @@ class TestKogge(Site):
             page = self.page()
             self.assertIn("<td>COM-poort</td><td><b>COM33</b>", page)
             self.assertNotIn("Wine kent", page)
-            self.assertIn("In Wine kan de naam van de geluidskaart", page)
+            self.assertIn("In Wine kan de naam van de geluidskaart", page)              # no pactl for this card
+
+    @unittest.skipIf(sys.platform == "win32", "PulseAudio and PipeWire")
+    def test_sound_in_wine(self):
+        self.wizard.backend.demo, folder = "", tempfile.mkdtemp()
+        with open(os.path.join(folder, "cards"), "w") as f:
+            f.write(" 1 [Device         ]: USB-Audio - USB Audio Device\n                      C-Media\n"
+                    " 2 [CODEC          ]: USB-Audio - USB Audio CODEC\n                      Burr-Brown\n")
+        dig = 'Description: USB Audio Device Pro\n\tMonitor of Sink: n/a\n\tProperties:\n\t\talsa.card = "1"\n'
+        monitor = 'Description: Monitor of PCM2901\n\tMonitor of Sink: icom\n\tProperties:\n\t\talsa.card = "2"\n'
+        icom = 'Description: PCM2901 Analog Stereo\n\tMonitor of Sink: n/a\n\tProperties:\n\t\tapi.alsa.pcm.card = "2"\n'
+        answer = {"text": f"Source #1\n\t{dig}\nSource #2\n\t{monitor}"}
+        self.do("goal", goal="Kogge")
+        self.do("program", program="koggechat")
+        self.wizard.rig, self.wizard.step, self.wizard.furthest = dict(self.RIG, port="/dev/ttyUSB1", card="CODEC"), "card", 5
+        usb = programs.kogge.usb
+        with mock.patch.object(programs.sys, "platform", "linux"), mock.patch.object(usb, "ASOUND_CARDS", os.path.join(folder, "cards")), \
+                mock.patch.object(usb.system, "run", side_effect=lambda cmd, **_: subprocess.CompletedProcess(cmd, 0, answer["text"], "")):
+            self.assertEqual(usb.desktop_sound("CODEC"), {"in": "", "out": ""})
+            self.assertIn("tabblad Configuratie", self.page())
+            with mock.patch.object(usb, "sound_users", return_value=["AX25Chat"]):
+                self.assertIn("bezet door AX25Chat", self.page())
+            answer["text"] += f"\nSource #3\n\t{icom}"
+            page = self.page()
+            self.assertEqual(page.count("<b>PCM2901 Analog Stereo</b>"), 2)
+            self.assertIn("geluidsinstellingen van Linux", page)
 
     def test_running_in_wine(self):
         self.assertEqual(programs.system._linux_known(1, "KOGGEChat.exe"), "KOGGE Chat")
