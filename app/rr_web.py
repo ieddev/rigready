@@ -393,30 +393,43 @@ class App:
             return head + self.busy_note(w.rig["port"], m["programs"]) + self.foot("find", again, self.next("test"))
         if not m["known"]:
             return head + self.note("info", t("menus.none", goal=self.goal)) + self.foot("find", self.next("test"))
-        states = [c["status"] for c in m["checked"]]
+        knobs = m.get("knobs", [])
+        everything = m["checked"] + knobs
+        states = [c["status"] for c in everything]
         change = states.count("change")
         note = (self.note("warn", t("menus.by_hand")) if m.get("by_hand") else
                 self.note("bad", t("menus.no_answer"), "alert") if m["error"] else
                 self.note("warn", t("menus.change_one") if change == 1 else t("menus.change_more", n=change)) if change else
                 self.note("warn", t("menus.some_unknown")) if "unknown" in states else self.note("good", t("menus.all_good")))
-        rows, manual = "", False
-        for c in sorted(m["checked"], key=lambda c: c["status"] != "change"):
+        buttons = f'<h2>{t("menus.knobs")}</h2><p class="sub">{t("menus.knobs_sub")}</p>{self.table(knobs, t("menus.knob"))}' if knobs else self.knobs_later(m)
+        extra = f'<p class="hint">{t.pick(m["note"])}</p>' if m.get("note") else ""
+        manual = any(not c["verified"] for c in everything)
+        tell = extra + f'<p class="hint">{t("menus.manual_note") if manual else self.own("menus.tested")} <a href="/ask?kind=rig">{t("menus.tell")}</a></p>'
+        return head + note + self.table(m["checked"], t("menus.menu")) + buttons + tell + self.foot("find", again, self.next("test"))
+
+    def table(self, checked, title):
+        """The settings that were read, what must change first."""
+        t, rows = self.t, ""
+        for c in sorted(checked, key=lambda c: c["status"] != "change"):
             st = c["status"]
             cls = {"good": "good", "change": "warn", "unknown": "warn"}.get(st, "")
             mark = f'<span class="state {cls}">{CHECK if st == "good" else ""}{t("menus." + st)}</span>'
             source = "" if c["verified"] else f' <span class="source">{t("menus.manual")}</span>'
-            manual |= not c["verified"]
             if c.get("firmware"):
                 source += f' <span class="source">{t("menus.firmware", version=c["firmware"])}</span>'
             path = f'<small class="path">{e(c["path"])}</small>' if c["path"] else ""
             rows += (f'<tr class="{st}"><td>{path}<b>{e(c["name"])}</b>{source}<small>{t.pick(c["why"], self.program)}</small></td>'
                      f'<td data-label="{t("menus.wanted")}">{e(c["wanted"]) or t("menus.any")}</td>'
                      f'<td data-label="{t("menus.now")}">{e(c["value"]) or "–"}</td><td>{mark}</td></tr>')
-        table = (f'<table class="menus"><tr><th>{t("menus.menu")}</th><th>{t("menus.wanted")}</th><th>{t("menus.now")}</th>'
-                 f'<th></th></tr>{rows}</table>')
-        extra = f'<p class="hint">{t.pick(m["note"])}</p>' if m.get("note") else ""
-        tell = extra + f'<p class="hint">{t("menus.manual_note") if manual else self.own("menus.tested")} <a href="/ask?kind=rig">{t("menus.tell")}</a></p>'
-        return head + note + table + tell + self.foot("find", again, self.next("test"))
+        return (f'<table class="menus"><tr><th>{title}</th><th>{t("menus.wanted")}</th><th>{t("menus.now")}</th>'
+                f'<th></th></tr>{rows}</table>')
+
+    def knobs_later(self, m):
+        """The buttons were not read because the transceiver is in another mode than this goal needs: ask for that mode."""
+        wanted = programs.modes(self.wizard.goal, m.get("hz") or 0)[0]
+        if not m.get("mode") or m["mode"] in rig_menus.KNOB_MODES or wanted not in rig_menus.KNOB_MODES:
+            return ""
+        return self.note("info", self.t("menus.knobs_mode", mode=self.mode_name(m["mode"]), wanted=self.mode_name(wanted)))
 
     def mode_name(self, mode):
         return programs.mode_name(self.wizard.rig, mode)

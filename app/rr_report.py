@@ -64,7 +64,9 @@ def attachment(version, lang, wizard):
             lines.append("Not told yet which of " + ", ".join(cat.FAMILY.values()))
     if wizard.menus:
         lines += ["", f"== Menus == {wizard.menus['error']} {wizard.menus['detail']}".rstrip()]
-        for c in wizard.menus["checked"]:
+        if wizard.menus.get("mode"):
+            lines.append(f"Read in {wizard.menus['mode']}")
+        for c in wizard.menus["checked"] + wizard.menus.get("knobs", []):
             lines.append(f"{c['status']:8}{c['name']} ({c['command']}): {c['value'] or '-'} [{c['raw']}]"
                          + (f", wanted {c['wanted']}" if c["wanted"] else ""))
     if wizard.tests:

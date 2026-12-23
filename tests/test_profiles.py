@@ -71,6 +71,18 @@ class TestProfiles(unittest.TestCase):
                         self.assertTrue(profiles.reads_only(c["command"], t["hamlib_model"]) if "command" in c else c["wanted"], c["name"])
                         self.assertEqual(set(c["why"]), set(menus.LANGUAGES))
 
+    def test_buttons_only_ask(self):
+        """One digit more would push the button, and which question is safe differs per model: so list them here in full."""
+        yaesu = {"SH0", "NA0", "NR0", "BC0", "BP00", "CO00", "PR0", "PR1", "NB0", "ML0"}
+        icom = {"1A03", "1640", "1641", "1648", "1644", "1622", "1645"}
+        for model, commands in ((1035, yaesu), (1037, yaesu), (3073, icom), (3081, icom)):
+            knobs = menus.knobs(model)
+            self.assertEqual({c["command"] for c in knobs}, commands)
+            for c in knobs:
+                self.assertEqual(set(c["why"]), set(menus.LANGUAGES))
+                self.assertTrue(all(str(g) in c["values"] for g in c.get("good", [])), c["name"])
+        self.assertEqual(menus.knobs(1051), [], "its commands are not known yet")
+
     def test_server_replaces_built_in(self):
         before = menus.profile(3073)
         self.assertTrue(profiles.use(DATA))

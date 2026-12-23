@@ -2,7 +2,7 @@
 rig_menus.py - read the menu settings of a transceiver via CAT and compare them with what an application needs.
 
 Reading only: nothing in the transceiver is changed. Works for transceivers that let their menu be read via CAT
-(Yaesu with EX commands, Icom with CI-V 1A 05).
+(Yaesu with EX commands, Icom with CI-V 1A 05). Also reads the buttons and touch keys outside the menu (data/knobs.json).
 
 What is checked is data, not code: data/ft8.json, one entry per transceiver and per application (see docs/MENUS.md).
 The same data comes from ied.nl (rig_profiles.py) and then replaces the entry here. The commands go to the transceiver through Hamlib
@@ -20,6 +20,7 @@ import rig_system as system
 
 DATA = os.path.join(system.CODE, "data")
 LANGUAGES = ("nl", "en", "de")
+KNOB_MODES = ("PKTUSB", "PKTLSB")                            # Hamlib's names; the width has other values in other modes
 
 
 def profile(model, application="ft8", hz=0):
@@ -36,6 +37,18 @@ def profile(model, application="ft8", hz=0):
         return base
     checks = (base or {}).get("checks", []) + [c for c in own["checks"] if hz >= c.get("from_hz", 0)]
     return {**(base or {}), **own, "checks": checks}
+
+
+def knobs(model):
+    """The checks for buttons and touch keys outside the menu (notch, noise reduction, processor...), or []. The same for
+    every application, and only useful in KNOB_MODES. Only from data/knobs.json: the server does not have them."""
+    try:
+        with open(os.path.join(DATA, "knobs.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        own = next((t["knobs"] for t in data["transceivers"] if t["hamlib_model"] == model), [])
+        return [{**c, "why": data["texts"][c["why"]]} for c in own]
+    except (OSError, ValueError, KeyError):
+        return []
 
 
 def without_cat(goal):
@@ -187,13 +200,15 @@ def judge(check, value):
 
 
 def check(rig, application="ft8"):
-    """Reads and judges the menus of a rig. Returns {known, checked: [...], error, programs, detail}.
+    """Reads and judges the menus of a rig. Returns {known, checked: [...], knobs: [...], mode, hz, error, programs, detail}.
+    knobs: like checked, for the buttons outside the menu; empty if the transceiver is not in one of KNOB_MODES.
+    mode, hz: what the transceiver was on, if we know its knobs; otherwise "" and 0.
     known False: there is no profile for this transceiver yet. error: '', 'port_busy' or 'no_answer'.
     checked: per menu {name, command, path, value, raw, wanted, status, verified, firmware, why: {nl, en, de}}. A menu without
     a command cannot be read; if that goes for all of them, by_hand is True and nothing is asked.
     note: something to know about this transceiver, {nl, en, de} or None."""
     p = profile(rig["model"], application, rig.get("hz") or 0)
-    out = {"known": bool(p), "checked": [], "error": "", "programs": [], "detail": "",
+    out = {"known": bool(p), "checked": [], "knobs": [], "mode": "", "hz": 0, "error": "", "programs": [], "detail": "",
            "note": (p or {}).get("note")}
     if not p:
         return out
@@ -203,8 +218,14 @@ def check(rig, application="ft8"):
     busy = system.port_busy(rig["port"])
     if busy is not None:
         return dict(out, error="port_busy", programs=busy)
-    values, out["detail"] = read_values(rig, readable)
-    out["checked"] = judged(p["checks"], values)
+    buttons = knobs(rig["model"])
+    if buttons:
+        status = cat.status(rig)
+        out.update(mode=status.get("mode", ""), hz=status.get("hz", 0))
+        if out["mode"] not in KNOB_MODES:
+            buttons = []
+    values, out["detail"] = read_values(rig, readable + buttons)
+    out["checked"], out["knobs"] = judged(p["checks"], values), judged(buttons, values)
     if not values:
         out["error"] = "no_answer"
     return out

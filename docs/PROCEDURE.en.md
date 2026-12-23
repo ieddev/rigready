@@ -79,6 +79,25 @@ and FT-991A it sets menu 032 CAT TOT to 100 ms.
 Some menus cannot be read by the computer, for example on the FT-817, 818, 857 and 897. Then it says *check yourself*. Check them on the transceiver before you test.
 *Test control* does show whether DIG MODE (menu 038 of the FT-897) is right: it should say *DIG (USER-U)*, not *DIG (RTTY)*.
 
+### Buttons outside the menu
+
+Buttons on the screen or the front of your transceiver matter too. RigReady reads them on the FT-991, FT-991A, FTDX3000, IC-7300 and IC-9700, and only if the transceiver is in
+DATA-USB, DATA-LSB, USB-D or LSB-D. In another mode RigReady asks you to set that first. RigReady does not change them.
+They are not read for FM. If your transceiver does not answer for a button, it says *check yourself*.
+
+| Yaesu | Icom | Advice | Why |
+|---|---|---|---|
+| WIDTH | FILTER (BW) | 3000 Hz (Icom: or wider, FTDX3000: 2400 Hz) | Narrower leaves out stations. Fine for a moment, if one strong station bothers you |
+| NAR | | OFF | Switches to a narrow filter |
+| DNR | NR | OFF | Noise reduction for speech distorts digital signals |
+| DNF | AN (auto notch) | OFF | Takes a digital signal for a whistle and removes it |
+| NOTCH | MN (manual notch) | OFF | Cuts a piece out of the reception |
+| CONTOUR | | OFF | Shapes the sound for speech |
+| PROC | COMP | OFF | Makes your signal wide and distorted |
+| MIC EQ | | OFF | Equalizer for the microphone |
+| NB | NB | your choice, preferably off | Only helps against ticking interference |
+| MONI | MONI | your choice | On: you hear what you transmit |
+
 ### Data from ied.nl
 
 Which menus matter, and at which speed a transceiver worked for others, RigReady gets from ied.nl when it starts and then every day. So a transceiver or menu can be added

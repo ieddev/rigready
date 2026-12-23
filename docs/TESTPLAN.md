@@ -79,6 +79,12 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T70 | KOGGE Chat in Wine open laten en in RigReady zoeken | RigReady noemt KOGGE Chat als programma dat de poort bezet houdt |
 | T71 | Op Linux de kaart van KOGGE Chat bekijken terwijl een ander programma het geluid van de set gebruikt, en nog eens nadat dat gesloten is | Eerst: *ziet de geluidskaart van je set nu niet*, met zo mogelijk de naam van dat programma. Daarna staat bij Audio dezelfde naam als in KOGGE Chat |
 | T72 | Op Linux een tweede USB-apparaat met een poort (DigiRig) loshalen, KOGGE Chat opnieuw openen en de kaart bekijken; daarna weer aansluiten en herhalen | Het COM-nummer mag wisselen, maar staat steeds in de lijst van KOGGE Chat en geeft verbinding met de set |
+| T73 | IC-7300 en IC-9700 op USB-D, FT8, stap 4 | Onder *Knoppen buiten het menu* staan FILTER (BW), NR, AN, MN, COMP, NB en MONI, met dezelfde stand als op de set |
+| T74 | Daarna één voor één NR, AN, MN, NB, MONI en het filter wijzigen op de set, en steeds *Opnieuw uitlezen* | RigReady volgt elke wijziging. De set zelf verandert niet door het uitlezen |
+| T75 | Op de Icom COMP aanzetten in USB, dan naar USB-D en uitlezen | Noteer wat RigReady bij COMP toont, en of COMP in USB-D nog iets doet |
+| T76 | De set op USB zetten (zonder D) en uitlezen; daarna op USB-D en *Opnieuw uitlezen* | Eerst vraagt RigReady om USB-D, zonder lijst met knoppen; daarna staat de lijst er |
+| T77 | FT-991A op DATA-USB, stap 4: WIDTH, NAR, DNR, DNF, NOTCH, CONTOUR, PROC, MIC EQ, NB en MONI vergelijken, elk aan en uit | De stand is gelijk aan het scherm van de set. Let vooral op PROC en MIC EQ: daar spreken de handleiding en Hamlib elkaar tegen. Noteer waar *zelf nakijken* staat |
+| T78 | FTDX3000 op DATA-USB, hetzelfde als T77 | De stand is gelijk aan het scherm van de set |
 
 ## Met een echte set getest
 
