@@ -79,6 +79,13 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T70 | KOGGE Chat in Wine open laten en in RigReady zoeken | RigReady noemt KOGGE Chat als programma dat de poort bezet houdt |
 | T71 | Op Linux de kaart van KOGGE Chat bekijken terwijl een ander programma het geluid van de set gebruikt, en nog eens nadat dat gesloten is | Eerst: *ziet de geluidskaart van je set nu niet*, met zo mogelijk de naam van dat programma. Daarna staat bij Audio dezelfde naam als in KOGGE Chat |
 | T72 | Op Linux een tweede USB-apparaat met een poort (DigiRig) loshalen, KOGGE Chat opnieuw openen en de kaart bekijken; daarna weer aansluiten en herhalen | Het COM-nummer mag wisselen, maar staat steeds in de lijst van KOGGE Chat en geeft verbinding met de set |
+| T73 | IC-7300 en IC-9700 op USB-D, FT8, stap 4 | Onder *Knoppen buiten het menu* staan FILTER (BW), NR, AN, MN, VOX, COMP, NB, AGC, P.AMP, ATT en MONI, met dezelfde stand als op de set |
+| T74 | Daarna één voor één elke knop wijzigen op de set, en steeds *Opnieuw uitlezen* | RigReady volgt elke wijziging. De set zelf verandert niet door het uitlezen |
+| T75 | Op de Icom in USB-D met een dummyload zenden, met COMP uit en aan, en op de COMP-meter kijken | Noteer of COMP in USB-D iets doet; de handleiding noemt alleen SSB |
+| T76 | De set op USB zetten (zonder D) en uitlezen; daarna op USB-D en *Opnieuw uitlezen* | Eerst vraagt RigReady om USB-D, zonder lijst met knoppen; daarna staat de lijst er |
+| T77 | FT-991A op DATA-USB, stap 4: WIDTH, NAR, DNR, DNF, NOTCH, CONTOUR, PROC, MIC EQ, VOX, NB, AGC, IPO, ATT en MONI vergelijken, elk aan en uit | De stand is gelijk aan het scherm van de set. Let vooral op PROC en MIC EQ: daar spreken de handleiding en Hamlib elkaar tegen. Noteer waar *zelf nakijken* staat |
+| T78 | FTDX3000 op DATA-USB, hetzelfde als T77 | De stand is gelijk aan het scherm van de set |
+| T79 | Boven elke knop staat waar je hem vindt; loop dat na op de set (IC-7300, IC-9700, FT-991A) | De plek en de namen kloppen |
 
 ## Met een echte set getest
 
@@ -102,3 +109,6 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 23-12-2026 | Icom IC-7300 | Linux | KOGGE Chat (Wine) | 0.12 | Set gevonden, kaart geeft COM35. Ontvangen en zenden werken, nadat het profiel van de geluidskaart in Linux was aangezet (stond op Uit). ACC/USB AF Output Level 75% geeft -21 dB (PD3PAM) |
 | 23-12-2026 | Icom IC-7300 | Linux | KOGGE Chat (Wine) | 0.13 | Naam van de geluidskaart klopt. De kaart gaf COM1; KOGGE Chat werkt op COM1 en op COM34. COM1 was in Wine vastgezet, allebei wijzen ze naar dezelfde poort; 0.14 noemt ze allebei (PD3PAM) |
 | 23-12-2026 | Icom IC-7300, met een DigiRig ernaast | Linux | KOGGE Chat (Wine) | 0.13 | Ontvangen en Tune werken op een COM1 die in Wine is vastgezet op de naam van de set (by-id). Na het aansluiten van de DigiRig moest de geluidskaart in KOGGE Chat opnieuw gekozen worden (PD3PAM) |
+| 23-12-2026 | Yaesu FT-991A | Windows | WSJT-X | 0.14 | Eerste melding via *Delen*: gevonden op 38400 baud, zenden met vermogen werkt. Menu 062, 070 en 072 staan zoals RigReady adviseert, 073 op 50. Niet gemeld: ontvangen, en of de waarden gelijk zijn aan het scherm |
+| 23-12-2026 | Icom IC-9700 | niet genoteerd | niet genoteerd | 0.15 (testversie) | T73 en T74: knoppen wijzigen en opnieuw uitlezen werkt goed, ook MONI en COMP (PD3PAM) |
+| 23-12-2026 | Icom IC-7300 | niet genoteerd | niet genoteerd | 0.15 (testversie) | Knoppen buiten het menu uitlezen werkt goed; welke knoppen er gewijzigd zijn, is niet genoteerd (PD3PAM) |

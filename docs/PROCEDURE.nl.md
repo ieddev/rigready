@@ -78,6 +78,32 @@ FT-991A zet dat menu 032 CAT TOT op 100 ms.
 Sommige menu's kan de computer niet uitlezen, zoals bij de FT-817, 818, 857 en 897. Dan staat er *zelf nakijken*. Kijk ze na op de set voordat je test.
 Bij *Test besturing* zie je wel of DIG MODE (menu 038 van de FT-897) goed staat: er hoort *DIG (USER-U)* te staan, niet *DIG (RTTY)*.
 
+### Knoppen buiten het menu
+
+Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, IC-7300 en IC-9700, en alleen als de set op
+DATA-USB, DATA-LSB, USB-D of LSB-D staat. Staat hij anders, dan vraagt RigReady om dat eerst te doen. RigReady verandert ze niet.
+Voor FM worden ze niet uitgelezen. Geeft je set op een knop geen antwoord, dan staat er *zelf nakijken*.
+
+| Yaesu | Icom | Advies | Waarom |
+|---|---|---|---|
+| WIDTH | FILTER (BW) | 3000 Hz (Icom: of breder, FTDX3000: 2400 Hz) | Smaller laat stations weg. Mag even, als één sterk station je stoort |
+| NAR | | OFF | Zet een smal filter aan |
+| DNR | NR | OFF | Ruisonderdrukking voor spraak vervormt digitale signalen |
+| DNF | AN (auto notch) | OFF | Ziet een digitaal signaal als fluittoon en haalt het weg |
+| NOTCH | MN (manual notch) | OFF | Haalt een stukje uit de ontvangst |
+| CONTOUR | | OFF | Kleurt het geluid voor spraak |
+| PROC | COMP | OFF | Maakt je signaal breed en vervormd |
+| VOX | VOX | OFF | Anders kan de set vanzelf gaan zenden bij elk geluid |
+| MIC EQ | | OFF | Toonregeling voor de microfoon |
+| NB | NB | vrij, liefst uit | Helpt alleen bij tikkende storing |
+| AGC | AGC | vrij, liefst FAST | Na een sterk station hoor je de zwakke snel weer |
+| IPO | P.AMP | vrij | Voorversterker: laag op HF meestal niet nodig, hoger en op VHF/UHF kan hij helpen |
+| ATT | ATT | vrij, normaal uit | Alleen aan als sterke stations de ontvanger oversturen |
+| MONI | MONI | vrij | Aan: je hoort zelf wat je uitzendt |
+
+Waar je ze vindt, staat er in RigReady klein boven. Op de FT-991(A) zitten ze achter *F(M-LIST)*. Op de IC-7300 en IC-9700 hebben NB, NR en NOTCH een eigen toets (NOTCH wisselt
+tussen AN, MN en uit). De rest zit achter *FUNCTION*. Voor de filterbreedte houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
+
 ### Gegevens van ied.nl
 
 Welke menu's tellen en met welke snelheid een set bij anderen werkte, haalt RigReady bij het starten en daarna elke dag op van ied.nl. Zo kan er een

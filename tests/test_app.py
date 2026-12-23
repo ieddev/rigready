@@ -109,6 +109,30 @@ class Site(unittest.TestCase):
         self.do("go", step="test")
 
 
+class TestKnobs(Site):
+    """The buttons outside the menu are only read in the mode that the goal needs."""
+    def shown(self, goal, **found):
+        self.wizard.goal, self.wizard.rig = goal, {"model": 1035, "name": "Yaesu FT-991A", "hz": found["hz"]}
+        self.wizard.menus = {"known": True, "checked": [], "knobs": [], "error": "", "programs": [], "detail": "", **found}
+        self.wizard.program, self.wizard.step, self.wizard.furthest = "wsjtx", "menus", 3
+        return self.page()
+
+    def test_other_mode(self):
+        page = self.shown("FT8", mode="USB", hz=14074000)
+        self.assertIn("nog niet uitgelezen", page)
+        self.assertIn("Zet hem op DATA-USB", page)
+
+    def test_not_for_fm_or_without_answer(self):
+        self.assertNotIn("nog niet uitgelezen", self.shown("Packet", mode="PKTFM", hz=144925000))
+        self.assertNotIn("nog niet uitgelezen", self.shown("FT8", mode="", hz=0))
+
+    def test_not_shared(self):
+        self.until_test()
+        self.assertTrue(self.wizard.menus["knobs"])
+        self.assertIn("DNF (BC0)", self.app.attachment())
+        self.assertNotIn("BC0", self.app.to_share()["menus"], "the server only takes menus")
+
+
 class TestWizard(Site):
     def test_whole_round(self):
         page = self.page()
@@ -130,7 +154,8 @@ class TestWizard(Site):
         self.assertIn("Gevonden: Yaesu FT-991A", self.page())
         self.do("go", step="menus")
         page = self.page()
-        self.assertIn("1 menu staat anders", page)
+        self.assertIn("2 instellingen staan anders", page)
+        self.assertLess(page.index("DNF"), page.index("WIDTH"), "also for the buttons")
         self.assertLess(page.index("070 DATA IN SELECT"), page.index("062 DATA MODE"), "what must change comes first")
         self.do("menus")
         self.assertIn("Alles staat goed", self.page())

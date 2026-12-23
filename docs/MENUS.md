@@ -34,3 +34,13 @@ Without `good` and `range` the value is only shown. Commands only read. Never ad
 RigReady
 itself throws away a command from the server that is not a plain question for that model (`reads_only`), for example because it has one digit too many.
 `firmware` (from ied.nl only) is shown next to the menu: from which firmware the transceiver has it.
+
+## Buttons outside the menu
+
+`common/data/knobs.json` lists the buttons and touch keys that matter in DATA-USB (USB-D), per transceiver and the same for every application: `knobs` has the fields of a check, with
+`why` as a key of `texts`. They are read only if the transceiver is in one of `KNOB_MODES`, because the width has other values in other modes. The server does not have them, and they are not shared.
+
+`command` is the question without the closing `;`, or the CI-V command in hex. Take care: `PR0` asks an FT-991A for its processor, but on an FT-950, FT-2000 or FTDX5000 it switches the
+processor off. So there is no general rule for what is safe; `test_buttons_only_ask` lists what is allowed.
+
+The Yaesu manuals say that `PR0` and `PR1` answer 1 for OFF and 2 for ON. According to the source of Hamlib (`newcat.c`) that is an error, and it is 0 and 1. We follow Hamlib until it is seen on a real one.

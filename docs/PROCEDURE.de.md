@@ -79,6 +79,32 @@ stellt es das Menü 032 CAT TOT auf 100 ms.
 Manche Menüs kann der Computer nicht auslesen, zum Beispiel beim FT-817, 818, 857 und 897. Dann steht dort *selbst prüfen*. Prüfe sie am Gerät, bevor du testest.
 Beim Test der Steuerung siehst du aber, ob DIG MODE (Menü 038 des FT-897) stimmt: Dort muss *DIG (USER-U)* stehen, nicht *DIG (RTTY)*.
 
+### Tasten außerhalb des Menüs
+
+Auch Tasten auf dem Bildschirm oder an der Front deines Geräts zählen. RigReady liest sie beim FT-991, FT-991A, FTDX3000, IC-7300 und IC-9700 aus, und nur wenn das Gerät auf
+DATA-USB, DATA-LSB, USB-D oder LSB-D steht. Steht es anders, bittet RigReady dich, das zuerst zu ändern. RigReady verstellt sie nicht.
+Für FM werden sie nicht ausgelesen. Antwortet dein Gerät bei einer Taste nicht, dann steht dort *selbst prüfen*.
+
+| Yaesu | Icom | Empfehlung | Warum |
+|---|---|---|---|
+| WIDTH | FILTER (BW) | 3000 Hz (Icom: oder breiter, FTDX3000: 2400 Hz) | Schmaler lässt Stationen weg. Kurz in Ordnung, wenn eine starke Station stört |
+| NAR | | OFF | Schaltet ein schmales Filter ein |
+| DNR | NR | OFF | Rauschunterdrückung für Sprache verzerrt digitale Signale |
+| DNF | AN (auto notch) | OFF | Hält ein digitales Signal für einen Pfeifton und entfernt es |
+| NOTCH | MN (manual notch) | OFF | Schneidet ein Stück aus dem Empfang |
+| CONTOUR | | OFF | Formt den Klang für Sprache |
+| PROC | COMP | OFF | Macht dein Signal breit und verzerrt |
+| VOX | VOX | OFF | Sonst kann das Funkgerät bei jedem Ton von selbst senden |
+| MIC EQ | | OFF | Equalizer für das Mikrofon |
+| NB | NB | frei, am besten aus | Hilft nur bei tickenden Störungen |
+| AGC | AGC | frei, am besten FAST | Nach einer starken Station hörst du die schwachen schnell wieder |
+| IPO | P.AMP | frei | Vorverstärker: unten auf KW meist nicht nötig, weiter oben und auf VHF/UHF kann er helfen |
+| ATT | ATT | frei, normalerweise aus | Nur an, wenn starke Stationen den Empfänger übersteuern |
+| MONI | MONI | frei | Ein: du hörst selbst, was du sendest |
+
+Wo du sie findest, steht in RigReady klein darüber. Beim FT-991(A) sind sie hinter *F(M-LIST)*. Beim IC-7300 und IC-9700 haben NB, NR und NOTCH eine eigene Taste (NOTCH wechselt
+zwischen AN, MN und aus). Der Rest ist hinter *FUNCTION*. Für die Filterbreite berührst du das Filtersymbol (FIL) eine Sekunde und wählst *BW*.
+
 ### Daten von ied.nl
 
 Welche Menüs wichtig sind und mit welcher Geschwindigkeit ein Gerät bei anderen funktionierte, holt RigReady beim Start und danach jeden Tag von ied.nl. So kann ein Gerät oder

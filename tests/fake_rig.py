@@ -1,7 +1,7 @@
 """
 A simulated transceiver on a pty, for tests with the real rigctl of Hamlib.
 
-    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft897 | ic7300 | ic9700
+    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft897 | ic7300 | ic9700  [usb]
 
 Prints the name of the pty on the first line. Every change of PTT and every menu that is read goes to stderr.
 """
@@ -18,6 +18,10 @@ ICOM = {
     "ic9700": (0xA2, {"0116": "03", "0120": "04", "0113": "0128", "0106": "0100", "0129": "00"}),
 }
 YAESU_MENU = {"032": "0", "062": "1", "070": "0", "072": "1", "073": "050"}
+YAESU_KNOBS = {"SH0": "16", "NA0": "0", "NR0": "0", "BC0": "1", "BP00": "000", "CO00": "0001", "PR0": "0", "PR1": "0", "NB0": "0", "ML0": "001",
+               "VX": "0", "GT0": "4", "PA0": "0", "RA0": "0"}
+ICOM_KNOBS = {"03": "33", "1640": "00", "1641": "01", "1648": "00", "1622": "00", "1645": "01",
+              "1644": "00", "1646": "00", "1612": "01", "1602": "00", "11": "00"}
 FTX1_MENU = {"010411": "050", "010413": "3", "010414": "050", "010415": "1"}
 
 
@@ -48,9 +52,13 @@ def yaesu(cmd):
         YAESU_MENU["032"] = cmd[5]
         log("CAT TOT " + cmd[5])
         return ""
+    if cmd in YAESU_KNOBS:
+        return cmd + YAESU_KNOBS[cmd] + ";"
+    if cmd[:2] in ("SH", "NA", "NR", "BC", "BP", "CO", "PR", "NB", "ML", "VX", "GT", "PA", "RA") and len(cmd) > 2:
+        raise SystemExit("write to button: " + cmd)
     if cmd[:2] == "EX":
         raise SystemExit("write to menu: " + cmd)        # RigReady must never do that
-    return {"AI": "AI0;", "VS": "VS0;", "FT": "FT0;", "NA0": "NA00;", "SH0": "SH016;", "PS": "PS1;"}.get(
+    return {"AI": "AI0;", "VS": "VS0;", "FT": "FT0;", "PS": "PS1;"}.get(
         cmd, "" if cmd in ("AI0",) else "?;")
 
 
@@ -91,6 +99,18 @@ def icom(cmd, data, menu):
             raise SystemExit("write to menu: " + data.hex())
         log("menu " + data[1:].hex())
         return bytes([0x1A]) + data + bytes.fromhex(menu[data[1:].hex()]) if data[1:].hex() in menu else b"\xfa"
+    if cmd == 0x1A and data == b"\x03":
+        return bytes([0x1A, 3]) + bytes.fromhex(ICOM_KNOBS["03"])
+    if cmd == 0x16 and data[:1] == b"\x5a":               # satellite mode: Hamlib asks an IC-9700 when it opens it
+        return b"\xfb"
+    if cmd == 0x16:
+        if len(data) != 1:
+            raise SystemExit("write to button: " + data.hex())
+        return bytes([0x16]) + data + bytes.fromhex(ICOM_KNOBS["16" + data.hex()])
+    if cmd == 0x11:
+        if data:
+            raise SystemExit("write to attenuator: " + data.hex())
+        return b"\x11" + bytes.fromhex(ICOM_KNOBS["11"])
     if cmd == 0x19:
         return bytes([0x19, 0, ADDRESS])
     if cmd == 0x1C and data == b"\x00":
@@ -104,6 +124,8 @@ def icom(cmd, data, menu):
 def main():
     global ADDRESS
     kind = sys.argv[1]
+    if sys.argv[2:] == ["usb"]:                           # USB instead of USB-D
+        state["data"] = 0
     echo = kind == "ic9700"                               # one of the two has 'CI-V USB Echo Back' on
     master, slave = pty.openpty()
     tty.setraw(slave)
