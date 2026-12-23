@@ -198,12 +198,13 @@ Alles steht unter *Einstellungen*, auf den Reitern *Funkgerät* und *Audio*. KOG
 - **COM-Port:** Wine gibt den Anschlüssen eigene Nummern. `/dev/ttyUSB0` heißt dort zum Beispiel COM33 oder COM2. RigReady liest diese Nummer bei Wine und schreibt sie auf die Karte.
 - **Wine kennt den Port noch nicht:** Wine vergibt die Nummern nur beim Start. Schließe das Funkgerät an, öffne KOGGE Chat, schließe es wieder und klicke in RigReady auf Zurück und wieder auf Weiter.
 - **Anderer Ordner:** RigReady sucht in `~/.wine` oder im Ordner von `WINEPREFIX`. Benutzt du einen anderen Ordner, sieh die Nummer selbst nach mit `ls -l <Ordner>/dosdevices`.
-- **Soundkarte:** Der Name kann anders sein, etwa PCM2901. Wähle die USB-Soundkarte.
+- **Soundkarte:** In Wine siehst du die Namen aus den Klangeinstellungen von Linux. RigReady sucht sie heraus und schreibt sie auf die Karte.
+- **Die Soundkarte fehlt in der Liste:** Dann bietet Linux sie nicht an. Oft belegt sie ein anderes Programm für dein Funkgerät; RigReady nennt es, wenn es das sieht. Sonst ist ihr Profil aus: Öffne die PulseAudio-Lautstärkeregelung (`pavucontrol`), Reiter *Konfiguration*, und wähle ein Profil mit Ausgabe und Eingabe. Öffne KOGGE Chat danach erneut.
 
-Empfang mit KOGGE Chat in Wine funktioniert; Senden wurde dort noch nicht getestet.
+Empfangen und Senden mit KOGGE Chat in Wine funktioniert; das wurde mit einem IC-7300 getestet.
 
 In der Datei mit den Einstellungen von KOGGE Chat können Passwörter stehen. RigReady öffnet diese Datei nicht; du trägst alles selbst ein. Der Entwickler von
-KOGGE Chat hat es mit dem IC-7300 und dem IC-9700 getestet. Die Karte von RigReady wurde noch nicht mit einem echten Funkgerät getestet.
+KOGGE Chat hat es mit dem IC-7300 und dem IC-9700 getestet.
 
 ### SSTV mit MMSSTV
 

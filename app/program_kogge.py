@@ -30,10 +30,12 @@ def kind(path):
 def settings(program, rig):
     """[(tab, [(field, value)])]. Make and model come first, because choosing them fills in the rest."""
     make, model = rig["name"].split(" ", 1)
-    port = (system.wine_port(rig["port"]) or "@kogge.port_unknown") if "/" in rig["port"] else rig["port"]
+    port = (system.wine_port(rig["port"]) or "@kogge.see_below") if "/" in rig["port"] else rig["port"]
     fields = [("@kogge.make", make), ("@kogge.model", model), ("@kogge.port", port), ("@kogge.baud", str(rig["baud"]))]
     if rig["model"] in cat.ICOM_ADDRESS:
         fields.append(("@kogge.address", f"{cat.ICOM_ADDRESS[rig['model']]:02X}"))
     names = usb.sound_names(rig["card"])
+    if "/" in rig["port"]:                                                     # Linux, so it runs in Wine
+        names = {way: name or "@kogge.see_below" for way, name in (usb.desktop_sound(rig["card"]) or names).items()}
     return [("@kogge.radio", fields + [("@kogge.ptt", "@kogge.ptt_cat")])] + (
         [("@kogge.audio", [("@kogge.audio_in", names["in"]), ("@kogge.audio_out", names["out"])])] if rig["card"] else [])

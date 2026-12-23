@@ -254,6 +254,20 @@ class App:
         """Linux, with a program for Windows that runs in Wine there."""
         return not self.on_windows() and bool(programs.PROGRAMS.get(self.wizard.program, {}).get("wine"))
 
+    def wine_sound(self):
+        """A program in Wine shows the names of PulseAudio or PipeWire, and only the cards that those offer."""
+        card = self.wizard.rig["card"]
+        names = usb.desktop_sound(card)
+        if names is None:
+            return self.note("info", self.t("wine.sound_unknown", program=self.program))
+        if all(names.values()):
+            return self.note("info", self.t("wine.sound", program=self.program))
+        name, off = usb.desktop_card(card)
+        users = [] if off else usb.sound_users(card)
+        if users:
+            return self.note("warn", self.t("wine.sound_busy", program=self.program, users=", ".join(users)))
+        return self.note("warn", self.t("wine.sound_off" if off else "wine.no_sound", program=self.program, card=name))
+
     def link_possible(self, link):
         return link in programs.links(self.wizard.program) and (link != "hrd" or self.on_windows())
 
@@ -595,7 +609,7 @@ class App:
         for tab, fields in programs.settings(w.program, w.rig, w.link, w.tests.get("hrd")):
             parts += f'<section><h2>{self.own("card.tab", tab=t.plain(tab[1:]) if tab[0] == "@" else tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo and w.program not in ("qsstv", "ax25chat"):
-            parts += self.note("info", self.own("card.linux_sound", card=w.rig["card"]))
+            parts += self.wine_sound() if self.in_wine() else self.note("info", t("card.linux_sound", program=self.program, card=w.rig["card"]))
         if self.in_wine():
             name, port = programs.system.wine_port(w.rig["port"]), usb.short_port(w.rig["port"])
             parts += self.note("info", t("wine.port", program=self.program, port=port, name=name)) if name else self.note(
