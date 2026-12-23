@@ -206,6 +206,7 @@ Alles staat in *Instellingen*, bij *Transceiver* en *Audio*.
   Gebruik hier niet `/dev/ttyUSB0`: die naam kan later van een ander apparaat zijn, bijvoorbeeld je DigiRig. Wacht dan een paar tellen, zodat Wine zelf ook stopt. Open KOGGE Chat en kies COM50. RigReady zet dat nummer dan ook op de kaart. Met `wine reg delete 'HKLM\Software\Wine\Ports' /v COM50 /f` maak je het ongedaan.
 - **Andere map:** RigReady kijkt in `~/.wine`, of in de map van `WINEPREFIX`. Gebruik je een andere map, zoek het nummer dan zelf op met `ls -l <map>/dosdevices`.
 - **Geluidskaart:** in Wine zie je de namen uit de geluidsinstellingen van Linux. RigReady zoekt die op en zet ze op de kaart.
+  Kies die naam, niet *Windows-standaard* of *PulseAudio*: die volgen de standaard van Linux, en die kan veranderen als je bijvoorbeeld een DigiRig aansluit.
 - **Geluidskaart staat er niet bij:** dan biedt Linux hem niet aan. Vaak houdt een ander programma voor je set hem bezet; RigReady noemt dat als het dat ziet. Anders staat zijn profiel uit: open PulseAudio-volumeregeling (`pavucontrol`), tabblad *Configuratie*, en kies een profiel met uitvoer én invoer. Open KOGGE Chat daarna opnieuw.
 
 Ontvangen en zenden met KOGGE Chat in Wine werkt; dat is getest met een IC-7300.
