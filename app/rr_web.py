@@ -405,7 +405,8 @@ class App:
         extra = f'<p class="hint">{t.pick(m["note"])}</p>' if m.get("note") else ""
         manual = any(not c["verified"] for c in everything)
         tell = extra + f'<p class="hint">{t("menus.manual_note") if manual else self.own("menus.tested")} <a href="/ask?kind=rig">{t("menus.tell")}</a></p>'
-        return head + note + self.table(m["checked"], t("menus.menu")) + buttons + tell + self.foot("find", again, self.next("test"))
+        top = f'<div class="again">{again}</div>' if again else ""     # also at the bottom; the page is long
+        return head + note + top + self.table(m["checked"], t("menus.menu")) + buttons + tell + self.foot("find", again, self.next("test"))
 
     def table(self, checked, title):
         """The settings that were read, what must change first."""

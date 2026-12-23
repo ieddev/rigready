@@ -42,6 +42,26 @@
    "en": "The equalizer is for your microphone. With digital signals the sound should pass unchanged.",
    "de": "Der Equalizer ist für dein Mikrofon. Bei digitalen Signalen soll der Ton unverändert durchgehen."
   },
+  "vox": {
+   "nl": "Anders kan de set vanzelf gaan zenden bij elk geluid. {program} regelt het zenden zelf.",
+   "en": "Otherwise the transceiver may start transmitting at any sound. {program} controls transmitting itself.",
+   "de": "Sonst kann das Funkgerät bei jedem Ton von selbst senden. {program} steuert das Senden selbst."
+  },
+  "agc": {
+   "nl": "FAST werkt meestal het best: na een sterk station hoor je de zwakke dan snel weer.",
+   "en": "FAST usually works best: after a strong station you soon hear the weak ones again.",
+   "de": "FAST ist meist am besten: Nach einer starken Station hörst du die schwachen schnell wieder."
+  },
+  "preamp": {
+   "nl": "Op de lage banden is de voorversterker meestal niet nodig. Op de hoge banden en VHF/UHF kan hij helpen.",
+   "en": "On the low bands the preamplifier is usually not needed. On the high bands and VHF/UHF it can help.",
+   "de": "Auf den tiefen Bändern ist der Vorverstärker meist nicht nötig. Auf den hohen Bändern und VHF/UHF kann er helfen."
+  },
+  "att": {
+   "nl": "Verzwakt alles wat je ontvangt. Normaal uit; alleen aan als sterke stations de ontvanger oversturen.",
+   "en": "Weakens everything you receive. Normally off; only on if strong stations overload the receiver.",
+   "de": "Schwächt alles, was du empfängst. Normalerweise aus; nur an, wenn starke Stationen den Empfänger übersteuern."
+  },
   "nb": {
    "nl": "Liefst uit. Alleen bij tikkende storing, zoals van schrikdraad, kan het helpen.",
    "en": "Preferably off. It can only help against ticking interference, such as from an electric fence.",
@@ -58,42 +78,54 @@
    "hamlib_model": 3073,
    "name": "Icom IC-7300",
    "knobs": [
-    {"command": "1A03", "name": "FILTER (BW)", "values": {"0": "50 Hz", "1": "100 Hz", "2": "150 Hz", "3": "200 Hz", "4": "250 Hz", "5": "300 Hz", "6": "350 Hz", "7": "400 Hz", "8": "450 Hz", "9": "500 Hz", "10": "600 Hz", "11": "700 Hz", "12": "800 Hz", "13": "900 Hz", "14": "1000 Hz", "15": "1100 Hz", "16": "1200 Hz", "17": "1300 Hz", "18": "1400 Hz", "19": "1500 Hz", "20": "1600 Hz", "21": "1700 Hz", "22": "1800 Hz", "23": "1900 Hz", "24": "2000 Hz", "25": "2100 Hz", "26": "2200 Hz", "27": "2300 Hz", "28": "2400 Hz", "29": "2500 Hz", "30": "2600 Hz", "31": "2700 Hz", "32": "2800 Hz", "33": "2900 Hz", "34": "3000 Hz", "35": "3100 Hz", "36": "3200 Hz", "37": "3300 Hz", "38": "3400 Hz", "39": "3500 Hz", "40": "3600 Hz"}, "good": [34, 35, 36, 37, 38, 39, 40], "verified": false, "why": "width"},
-    {"command": "1640", "name": "NR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
-    {"command": "1641", "name": "AN (auto notch)", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
-    {"command": "1648", "name": "MN (manual notch)", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
-    {"command": "1644", "name": "COMP", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "proc"},
-    {"command": "1622", "name": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
-    {"command": "1645", "name": "MONI", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
+    {"command": "1A03", "name": "FILTER (BW)", "path": "FIL (1 s) > BW", "values": {"0": "50 Hz", "1": "100 Hz", "2": "150 Hz", "3": "200 Hz", "4": "250 Hz", "5": "300 Hz", "6": "350 Hz", "7": "400 Hz", "8": "450 Hz", "9": "500 Hz", "10": "600 Hz", "11": "700 Hz", "12": "800 Hz", "13": "900 Hz", "14": "1000 Hz", "15": "1100 Hz", "16": "1200 Hz", "17": "1300 Hz", "18": "1400 Hz", "19": "1500 Hz", "20": "1600 Hz", "21": "1700 Hz", "22": "1800 Hz", "23": "1900 Hz", "24": "2000 Hz", "25": "2100 Hz", "26": "2200 Hz", "27": "2300 Hz", "28": "2400 Hz", "29": "2500 Hz", "30": "2600 Hz", "31": "2700 Hz", "32": "2800 Hz", "33": "2900 Hz", "34": "3000 Hz", "35": "3100 Hz", "36": "3200 Hz", "37": "3300 Hz", "38": "3400 Hz", "39": "3500 Hz", "40": "3600 Hz"}, "good": [34, 35, 36, 37, 38, 39, 40], "verified": false, "why": "width"},
+    {"command": "1640", "name": "NR", "path": "NR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
+    {"command": "1641", "name": "AN (auto notch)", "path": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
+    {"command": "1648", "name": "MN (manual notch)", "path": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
+    {"command": "1646", "name": "VOX", "path": "FUNCTION > VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
+    {"command": "1644", "name": "COMP", "path": "FUNCTION > COMP", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "proc"},
+    {"command": "1622", "name": "NB", "path": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
+    {"command": "1612", "name": "AGC", "path": "FUNCTION > AGC", "values": {"0": "OFF", "1": "FAST", "2": "MID", "3": "SLOW"}, "verified": false, "why": "agc"},
+    {"command": "1602", "name": "P.AMP", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "1": "P.AMP1", "2": "P.AMP2"}, "verified": false, "why": "preamp"},
+    {"command": "11", "name": "ATT", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "20": "20 dB"}, "verified": false, "why": "att"},
+    {"command": "1645", "name": "MONI", "path": "FUNCTION > MONI", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
    ]
   },
   {
    "hamlib_model": 3081,
    "name": "Icom IC-9700",
    "knobs": [
-    {"command": "1A03", "name": "FILTER (BW)", "values": {"0": "50 Hz", "1": "100 Hz", "2": "150 Hz", "3": "200 Hz", "4": "250 Hz", "5": "300 Hz", "6": "350 Hz", "7": "400 Hz", "8": "450 Hz", "9": "500 Hz", "10": "600 Hz", "11": "700 Hz", "12": "800 Hz", "13": "900 Hz", "14": "1000 Hz", "15": "1100 Hz", "16": "1200 Hz", "17": "1300 Hz", "18": "1400 Hz", "19": "1500 Hz", "20": "1600 Hz", "21": "1700 Hz", "22": "1800 Hz", "23": "1900 Hz", "24": "2000 Hz", "25": "2100 Hz", "26": "2200 Hz", "27": "2300 Hz", "28": "2400 Hz", "29": "2500 Hz", "30": "2600 Hz", "31": "2700 Hz", "32": "2800 Hz", "33": "2900 Hz", "34": "3000 Hz", "35": "3100 Hz", "36": "3200 Hz", "37": "3300 Hz", "38": "3400 Hz", "39": "3500 Hz", "40": "3600 Hz"}, "good": [34, 35, 36, 37, 38, 39, 40], "verified": false, "why": "width"},
-    {"command": "1640", "name": "NR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
-    {"command": "1641", "name": "AN (auto notch)", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
-    {"command": "1648", "name": "MN (manual notch)", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
-    {"command": "1644", "name": "COMP", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "proc"},
-    {"command": "1622", "name": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
-    {"command": "1645", "name": "MONI", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
+    {"command": "1A03", "name": "FILTER (BW)", "path": "FIL (1 s) > BW", "values": {"0": "50 Hz", "1": "100 Hz", "2": "150 Hz", "3": "200 Hz", "4": "250 Hz", "5": "300 Hz", "6": "350 Hz", "7": "400 Hz", "8": "450 Hz", "9": "500 Hz", "10": "600 Hz", "11": "700 Hz", "12": "800 Hz", "13": "900 Hz", "14": "1000 Hz", "15": "1100 Hz", "16": "1200 Hz", "17": "1300 Hz", "18": "1400 Hz", "19": "1500 Hz", "20": "1600 Hz", "21": "1700 Hz", "22": "1800 Hz", "23": "1900 Hz", "24": "2000 Hz", "25": "2100 Hz", "26": "2200 Hz", "27": "2300 Hz", "28": "2400 Hz", "29": "2500 Hz", "30": "2600 Hz", "31": "2700 Hz", "32": "2800 Hz", "33": "2900 Hz", "34": "3000 Hz", "35": "3100 Hz", "36": "3200 Hz", "37": "3300 Hz", "38": "3400 Hz", "39": "3500 Hz", "40": "3600 Hz"}, "good": [34, 35, 36, 37, 38, 39, 40], "verified": false, "why": "width"},
+    {"command": "1640", "name": "NR", "path": "NR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
+    {"command": "1641", "name": "AN (auto notch)", "path": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
+    {"command": "1648", "name": "MN (manual notch)", "path": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
+    {"command": "1646", "name": "VOX", "path": "FUNCTION > VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
+    {"command": "1644", "name": "COMP", "path": "FUNCTION > COMP", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": true, "why": "proc"},
+    {"command": "1622", "name": "NB", "path": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
+    {"command": "1612", "name": "AGC", "path": "FUNCTION > AGC", "values": {"0": "OFF", "1": "FAST", "2": "MID", "3": "SLOW"}, "verified": false, "why": "agc"},
+    {"command": "1602", "name": "P.AMP", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "1": "ON", "2": "EXT", "3": "ON + EXT"}, "verified": false, "why": "preamp"},
+    {"command": "11", "name": "ATT", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "10": "10 dB"}, "verified": false, "why": "att"},
+    {"command": "1645", "name": "MONI", "path": "FUNCTION > MONI", "values": {"0": "OFF", "1": "ON"}, "verified": true, "why": "moni"}
    ]
   },
   {
    "hamlib_model": 1035,
    "name": "Yaesu FT-991 / FT-991A",
    "knobs": [
-    {"command": "SH0", "name": "WIDTH", "values": {"0": "500 Hz (NAR: 300 Hz)", "1": "50 Hz", "2": "100 Hz", "3": "150 Hz", "4": "200 Hz", "5": "250 Hz", "6": "300 Hz", "7": "350 Hz", "8": "400 Hz", "9": "450 Hz", "10": "500 Hz", "11": "800 Hz", "12": "1200 Hz", "13": "1400 Hz", "14": "1700 Hz", "15": "2000 Hz", "16": "2400 Hz", "17": "3000 Hz"}, "good": [17], "verified": false, "why": "width"},
-    {"command": "NA0", "name": "NAR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "narrow"},
-    {"command": "NR0", "name": "DNR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
-    {"command": "BC0", "name": "DNF", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
-    {"command": "BP00", "name": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
-    {"command": "CO00", "name": "CONTOUR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "contour"},
-    {"command": "PR0", "name": "PROC", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "proc"},
-    {"command": "PR1", "name": "MIC EQ", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "miceq"},
-    {"command": "NB0", "name": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
-    {"command": "ML0", "name": "MONI", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
+    {"command": "SH0", "name": "WIDTH", "path": "F(M-LIST) > WIDTH", "values": {"0": "500 Hz (NAR: 300 Hz)", "1": "50 Hz", "2": "100 Hz", "3": "150 Hz", "4": "200 Hz", "5": "250 Hz", "6": "300 Hz", "7": "350 Hz", "8": "400 Hz", "9": "450 Hz", "10": "500 Hz", "11": "800 Hz", "12": "1200 Hz", "13": "1400 Hz", "14": "1700 Hz", "15": "2000 Hz", "16": "2400 Hz", "17": "3000 Hz"}, "good": [17], "verified": false, "why": "width"},
+    {"command": "NA0", "name": "NAR", "path": "F(M-LIST) > NAR/WIDE", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "narrow"},
+    {"command": "NR0", "name": "DNR", "path": "F(M-LIST) > DNR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
+    {"command": "BC0", "name": "DNF", "path": "F(M-LIST) > DNF", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
+    {"command": "BP00", "name": "NOTCH", "path": "F(M-LIST) > NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
+    {"command": "CO00", "name": "CONTOUR", "path": "F(M-LIST) > CONT", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "contour"},
+    {"command": "PR0", "name": "PROC", "path": "F(M-LIST) > PROC", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "proc"},
+    {"command": "PR1", "name": "MIC EQ", "path": "F(M-LIST) > MIC-EQ", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "miceq"},
+    {"command": "VX", "name": "VOX", "path": "F(M-LIST) > VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
+    {"command": "NB0", "name": "NB", "path": "F(M-LIST) > NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
+    {"command": "GT0", "name": "AGC", "path": "F(M-LIST) > AGC", "values": {"0": "OFF", "1": "FAST", "2": "MID", "3": "SLOW", "4": "AUTO (FAST)", "5": "AUTO (MID)", "6": "AUTO (SLOW)"}, "verified": false, "why": "agc"},
+    {"command": "PA0", "name": "IPO", "path": "F(M-LIST) > IPO", "values": {"0": "IPO", "1": "AMP1", "2": "AMP2"}, "verified": false, "why": "preamp"},
+    {"command": "RA0", "name": "ATT", "path": "F(M-LIST) > ATT", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "att"},
+    {"command": "ML0", "name": "MONI", "path": "F(M-LIST) > MONI", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
    ]
   },
   {
@@ -108,7 +140,11 @@
     {"command": "CO00", "name": "CONTOUR", "values": {"0": "OFF", "1": "ON", "2": "APF"}, "good": [0], "verified": false, "why": "contour"},
     {"command": "PR0", "name": "PROC", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "proc"},
     {"command": "PR1", "name": "MIC EQ", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "miceq"},
+    {"command": "VX", "name": "VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
     {"command": "NB0", "name": "NB", "values": {"0": "OFF", "1": "ON", "2": "ON (wide)"}, "verified": false, "why": "nb"},
+    {"command": "GT0", "name": "AGC", "values": {"0": "OFF", "1": "FAST", "2": "MID", "3": "SLOW", "4": "AUTO (FAST)", "5": "AUTO (MID)", "6": "AUTO (SLOW)"}, "verified": false, "why": "agc"},
+    {"command": "PA0", "name": "IPO", "values": {"0": "IPO", "1": "AMP1", "2": "AMP2"}, "verified": false, "why": "preamp"},
+    {"command": "RA0", "name": "ATT", "values": {"0": "OFF", "1": "6 dB", "2": "12 dB", "3": "18 dB"}, "verified": false, "why": "att"},
     {"command": "ML0", "name": "MONI", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
    ]
   }

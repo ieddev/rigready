@@ -93,9 +93,16 @@ Voor FM worden ze niet uitgelezen. Geeft je set op een knop geen antwoord, dan s
 | NOTCH | MN (manual notch) | OFF | Haalt een stukje uit de ontvangst |
 | CONTOUR | | OFF | Kleurt het geluid voor spraak |
 | PROC | COMP | OFF | Maakt je signaal breed en vervormd |
+| VOX | VOX | OFF | Anders kan de set vanzelf gaan zenden bij elk geluid |
 | MIC EQ | | OFF | Toonregeling voor de microfoon |
 | NB | NB | vrij, liefst uit | Helpt alleen bij tikkende storing |
+| AGC | AGC | vrij, liefst FAST | Na een sterk station hoor je de zwakke snel weer |
+| IPO | P.AMP | vrij | Voorversterker: laag op HF meestal niet nodig, hoger en op VHF/UHF kan hij helpen |
+| ATT | ATT | vrij, normaal uit | Alleen aan als sterke stations de ontvanger oversturen |
 | MONI | MONI | vrij | Aan: je hoort zelf wat je uitzendt |
+
+Waar je ze vindt, staat er in RigReady klein boven. Op de FT-991(A) zitten ze achter *F(M-LIST)*. Op de IC-7300 en IC-9700 hebben NB, NR en NOTCH een eigen toets (NOTCH wisselt
+tussen AN, MN en uit). De rest zit achter *FUNCTION*. Voor de filterbreedte houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
 
 ### Gegevens van ied.nl
 

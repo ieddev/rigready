@@ -18,8 +18,10 @@ ICOM = {
     "ic9700": (0xA2, {"0116": "03", "0120": "04", "0113": "0128", "0106": "0100", "0129": "00"}),
 }
 YAESU_MENU = {"032": "0", "062": "1", "070": "0", "072": "1", "073": "050"}
-YAESU_KNOBS = {"SH0": "16", "NA0": "0", "NR0": "0", "BC0": "1", "BP00": "000", "CO00": "0001", "PR0": "0", "PR1": "0", "NB0": "0", "ML0": "001"}
-ICOM_KNOBS = {"03": "33", "1640": "00", "1641": "01", "1648": "00", "1644": "00", "1622": "00", "1645": "01"}
+YAESU_KNOBS = {"SH0": "16", "NA0": "0", "NR0": "0", "BC0": "1", "BP00": "000", "CO00": "0001", "PR0": "0", "PR1": "0", "NB0": "0", "ML0": "001",
+               "VX": "0", "GT0": "4", "PA0": "0", "RA0": "0"}
+ICOM_KNOBS = {"03": "33", "1640": "00", "1641": "01", "1648": "00", "1622": "00", "1645": "01",
+              "1644": "00", "1646": "00", "1612": "01", "1602": "00", "11": "00"}
 FTX1_MENU = {"010411": "050", "010413": "3", "010414": "050", "010415": "1"}
 
 
@@ -52,7 +54,7 @@ def yaesu(cmd):
         return ""
     if cmd in YAESU_KNOBS:
         return cmd + YAESU_KNOBS[cmd] + ";"
-    if cmd[:2] in ("SH", "NA", "NR", "BC", "BP", "CO", "PR", "NB", "ML") and len(cmd) > 2:
+    if cmd[:2] in ("SH", "NA", "NR", "BC", "BP", "CO", "PR", "NB", "ML", "VX", "GT", "PA", "RA") and len(cmd) > 2:
         raise SystemExit("write to button: " + cmd)
     if cmd[:2] == "EX":
         raise SystemExit("write to menu: " + cmd)        # RigReady must never do that
@@ -105,6 +107,10 @@ def icom(cmd, data, menu):
         if len(data) != 1:
             raise SystemExit("write to button: " + data.hex())
         return bytes([0x16]) + data + bytes.fromhex(ICOM_KNOBS["16" + data.hex()])
+    if cmd == 0x11:
+        if data:
+            raise SystemExit("write to attenuator: " + data.hex())
+        return b"\x11" + bytes.fromhex(ICOM_KNOBS["11"])
     if cmd == 0x19:
         return bytes([0x19, 0, ADDRESS])
     if cmd == 0x1C and data == b"\x00":

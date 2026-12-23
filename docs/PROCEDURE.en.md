@@ -94,9 +94,16 @@ They are not read for FM. If your transceiver does not answer for a button, it s
 | NOTCH | MN (manual notch) | OFF | Cuts a piece out of the reception |
 | CONTOUR | | OFF | Shapes the sound for speech |
 | PROC | COMP | OFF | Makes your signal wide and distorted |
+| VOX | VOX | OFF | Otherwise the transceiver may start transmitting at any sound |
 | MIC EQ | | OFF | Equalizer for the microphone |
 | NB | NB | your choice, preferably off | Only helps against ticking interference |
+| AGC | AGC | your choice, preferably FAST | After a strong station you soon hear the weak ones again |
+| IPO | P.AMP | your choice | Preamplifier: usually not needed low on HF; higher up and on VHF/UHF it can help |
+| ATT | ATT | your choice, normally off | Only on if strong stations overload the receiver |
 | MONI | MONI | your choice | On: you hear what you transmit |
+
+RigReady shows in small print above each one where to find it. On the FT-991(A) they are behind *F(M-LIST)*. On the IC-7300 and IC-9700 NB, NR and NOTCH have their own key (NOTCH goes
+through AN, MN and off). The rest is behind *FUNCTION*. For the filter width, touch the filter icon (FIL) for a second and choose *BW*.
 
 ### Data from ied.nl
 

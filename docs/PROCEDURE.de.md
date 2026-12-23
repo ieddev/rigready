@@ -94,9 +94,16 @@ Für FM werden sie nicht ausgelesen. Antwortet dein Gerät bei einer Taste nicht
 | NOTCH | MN (manual notch) | OFF | Schneidet ein Stück aus dem Empfang |
 | CONTOUR | | OFF | Formt den Klang für Sprache |
 | PROC | COMP | OFF | Macht dein Signal breit und verzerrt |
+| VOX | VOX | OFF | Sonst kann das Funkgerät bei jedem Ton von selbst senden |
 | MIC EQ | | OFF | Equalizer für das Mikrofon |
 | NB | NB | frei, am besten aus | Hilft nur bei tickenden Störungen |
+| AGC | AGC | frei, am besten FAST | Nach einer starken Station hörst du die schwachen schnell wieder |
+| IPO | P.AMP | frei | Vorverstärker: unten auf KW meist nicht nötig, weiter oben und auf VHF/UHF kann er helfen |
+| ATT | ATT | frei, normalerweise aus | Nur an, wenn starke Stationen den Empfänger übersteuern |
 | MONI | MONI | frei | Ein: du hörst selbst, was du sendest |
+
+Wo du sie findest, steht in RigReady klein darüber. Beim FT-991(A) sind sie hinter *F(M-LIST)*. Beim IC-7300 und IC-9700 haben NB, NR und NOTCH eine eigene Taste (NOTCH wechselt
+zwischen AN, MN und aus). Der Rest ist hinter *FUNCTION*. Für die Filterbreite berührst du das Filtersymbol (FIL) eine Sekunde und wählst *BW*.
 
 ### Daten von ied.nl
 
