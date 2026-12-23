@@ -102,3 +102,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 23-12-2026 | Icom IC-7300 | Linux | KOGGE Chat (Wine) | 0.12 | Set gevonden, kaart geeft COM35. Ontvangen en zenden werken, nadat het profiel van de geluidskaart in Linux was aangezet (stond op Uit). ACC/USB AF Output Level 75% geeft -21 dB (PD3PAM) |
 | 23-12-2026 | Icom IC-7300 | Linux | KOGGE Chat (Wine) | 0.13 | Naam van de geluidskaart klopt. De kaart gaf COM1; KOGGE Chat werkt op COM1 en op COM34. COM1 was in Wine vastgezet, allebei wijzen ze naar dezelfde poort; 0.14 noemt ze allebei (PD3PAM) |
 | 23-12-2026 | Icom IC-7300, met een DigiRig ernaast | Linux | KOGGE Chat (Wine) | 0.13 | Ontvangen en Tune werken op een COM1 die in Wine is vastgezet op de naam van de set (by-id). Na het aansluiten van de DigiRig moest de geluidskaart in KOGGE Chat opnieuw gekozen worden (PD3PAM) |
+| 23-12-2026 | niet genoteerd | Windows | KOGGE Chat | niet genoteerd | Zenden werkt ook (PD3PAM) |
