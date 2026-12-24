@@ -67,6 +67,11 @@
    "en": "Preferably off. It can only help against ticking interference, such as from an electric fence.",
    "de": "Am besten aus. Nur bei tickenden Störungen, etwa von einem Weidezaun, kann es helfen."
   },
+  "roofing": {
+   "nl": "Dit filter zit vóór WIDTH. Staat het smaller dan 3 kHz, dan helpt een brede WIDTH niet en mis je een groot deel van de stations.",
+   "en": "This filter comes before WIDTH. If it is narrower than 3 kHz, a wide WIDTH does not help and you miss a large part of the stations.",
+   "de": "Dieses Filter kommt vor WIDTH. Ist es schmaler als 3 kHz, hilft eine große WIDTH nicht und du verpasst einen großen Teil der Stationen."
+  },
   "moni": {
    "nl": "Met de monitor aan hoor je zelf wat je uitzendt. Handig om te controleren, maar niet nodig.",
    "en": "With the monitor on you hear what you transmit. Handy for checking, but not needed.",
@@ -164,6 +169,44 @@
     {"command": "PA0", "name": "IPO", "values": {"0": "IPO", "1": "AMP1", "2": "AMP2"}, "verified": false, "why": "preamp"},
     {"command": "RA0", "name": "ATT", "values": {"0": "OFF", "1": "6 dB", "2": "12 dB", "3": "18 dB"}, "verified": false, "why": "att"},
     {"command": "ML0", "name": "MONI", "path": "FUNC > MONI LEVEL", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
+   ]
+  },
+  {
+   "hamlib_model": 1040,
+   "name": "Yaesu FTDX101D",
+   "knobs": [
+    {"command": "SH0", "name": "WIDTH", "path": "SHIFT/WIDTH", "values": {"0": "500 Hz", "1": "50 Hz", "2": "100 Hz", "3": "150 Hz", "4": "200 Hz", "5": "250 Hz", "6": "300 Hz", "7": "350 Hz", "8": "400 Hz", "9": "450 Hz", "10": "500 Hz", "11": "600 Hz", "12": "800 Hz", "13": "1200 Hz", "14": "1400 Hz", "15": "1700 Hz", "16": "2000 Hz", "17": "2400 Hz", "18": "3000 Hz"}, "good": [18], "verified": false, "why": "width"},
+    {"command": "RF0", "name": "R.FIL", "values": {"6": "12 kHz", "7": "3 kHz", "8": "1.2 kHz", "9": "600 Hz", "10": "300 Hz"}, "good": [7, 6], "verified": false, "why": "roofing"},
+    {"command": "NA0", "name": "NAR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "narrow"},
+    {"command": "NR0", "name": "DNR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
+    {"command": "BC0", "name": "DNF", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
+    {"command": "BP00", "name": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
+    {"command": "CO00", "name": "CONTOUR", "path": "CONT/APF", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "contour"},
+    {"command": "VX", "name": "VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
+    {"command": "NB0", "name": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
+    {"command": "GT0", "name": "AGC", "values": {"0": "OFF", "1": "FAST", "2": "MID", "3": "SLOW", "4": "AUTO (FAST)", "5": "AUTO (MID)", "6": "AUTO (SLOW)"}, "verified": false, "why": "agc"},
+    {"command": "PA0", "name": "IPO", "values": {"0": "IPO", "1": "AMP1", "2": "AMP2"}, "verified": false, "why": "preamp"},
+    {"command": "RA0", "name": "ATT", "values": {"0": "OFF", "1": "6 dB", "2": "12 dB", "3": "18 dB"}, "verified": false, "why": "att"},
+    {"command": "ML0", "name": "MONI", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
+   ]
+  },
+  {
+   "hamlib_model": 1044,
+   "name": "Yaesu FTDX101MP",
+   "knobs": [
+    {"command": "SH0", "name": "WIDTH", "path": "SHIFT/WIDTH", "values": {"0": "500 Hz", "1": "50 Hz", "2": "100 Hz", "3": "150 Hz", "4": "200 Hz", "5": "250 Hz", "6": "300 Hz", "7": "350 Hz", "8": "400 Hz", "9": "450 Hz", "10": "500 Hz", "11": "600 Hz", "12": "800 Hz", "13": "1200 Hz", "14": "1400 Hz", "15": "1700 Hz", "16": "2000 Hz", "17": "2400 Hz", "18": "3000 Hz"}, "good": [18], "verified": false, "why": "width"},
+    {"command": "RF0", "name": "R.FIL", "values": {"6": "12 kHz", "7": "3 kHz", "8": "1.2 kHz", "9": "600 Hz", "10": "300 Hz"}, "good": [7, 6], "verified": false, "why": "roofing"},
+    {"command": "NA0", "name": "NAR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "narrow"},
+    {"command": "NR0", "name": "DNR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
+    {"command": "BC0", "name": "DNF", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
+    {"command": "BP00", "name": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
+    {"command": "CO00", "name": "CONTOUR", "path": "CONT/APF", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "contour"},
+    {"command": "VX", "name": "VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
+    {"command": "NB0", "name": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
+    {"command": "GT0", "name": "AGC", "values": {"0": "OFF", "1": "FAST", "2": "MID", "3": "SLOW", "4": "AUTO (FAST)", "5": "AUTO (MID)", "6": "AUTO (SLOW)"}, "verified": false, "why": "agc"},
+    {"command": "PA0", "name": "IPO", "values": {"0": "IPO", "1": "AMP1", "2": "AMP2"}, "verified": false, "why": "preamp"},
+    {"command": "RA0", "name": "ATT", "values": {"0": "OFF", "1": "6 dB", "2": "12 dB", "3": "18 dB"}, "verified": false, "why": "att"},
+    {"command": "ML0", "name": "MONI", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
    ]
   }
  ]

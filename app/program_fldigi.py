@@ -17,7 +17,7 @@ FLRIG = "https://sourceforge.net/projects/fldigi/files/flrig/"
 XCVR = "flrig: Config > Setup > Transceiver > Xcvr"
 
 # How flrig calls a transceiver, where that is not simply the model. None: flrig does not know it.
-FLRIG_NAMES = {"FT-818": "FT-818ND", "FT-857": "FT-857D", "FT-897": "FT-897D", "FT-2000D": "FT-2000", "FTDX101MP": "FTdx101MP",
+FLRIG_NAMES = {"FT-818": "FT-818ND", "FT-857": "FT-857D", "FT-897": "FT-897D", "FT-2000D": "FT-2000", "FTDX101D": "FTdx101D", "FTDX101MP": "FTdx101MP",
                "FTDX5000": "FTdx5000", "IC-910": "IC-910H", "TM-D710": "TMD710", "TM-V71": None, "G90": "Xiegu-G90", "TH-D74": None, "ID-5100": None}
 
 

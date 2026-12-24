@@ -1,7 +1,7 @@
 """
 A simulated transceiver on a pty, for tests with the real rigctl of Hamlib.
 
-    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft710 | ft897 | ic7300 | ic9700 | g90  [usb]
+    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft710 | ftdx101 | ft897 | ic7300 | ic9700 | g90  [usb]
     python3 tests/fake_rig.py g90 old | other                      firmware before 1.80 | only listens to address 88
 
 Prints the name of the pty on the first line. Every change of PTT and every menu that is read goes to stderr.
@@ -26,6 +26,9 @@ ICOM_KNOBS = {"03": "33", "1640": "00", "1641": "01", "1648": "00", "1622": "00"
 FTX1_MENU = {"010411": "050", "010413": "3", "010414": "050", "010415": "1"}
 FT710_MENU = {"010411": "050", "010414": "3", "010415": "050", "010417": "1"}
 FT710_KNOBS = {"SH0": "000", "CO00": "0000", "BC0": "0", "ML0": "000", "RA0": "1"}      # WIDTH as it leaves the factory
+
+FTDX101_MENU = {"010410": "0", "010411": "050", "010413": "1", "010414": "0", "010415": "050", "010416": "0"}      # as it leaves the factory
+FTDX101_KNOBS = {"SH0": "000", "RF0": "A", "CO00": "0000", "BC0": "0", "ML0": "000"}
 
 
 def log(text):
@@ -61,7 +64,7 @@ def yaesu(cmd):
         raise SystemExit("write to button: " + cmd)
     if cmd[:2] == "EX":
         raise SystemExit("write to menu: " + cmd)        # RigReady must never do that
-    if state["id"] == "0800" and cmd in ("IF", "FB", "ST"):   # without these Hamlib keeps asking, longer than a search waits
+    if state["id"] in ("0800", "0682") and cmd in ("IF", "FB", "ST"):   # without these Hamlib keeps asking, longer than a search waits
         return {"IF": f"IF001{state['freq']:09d}+000000C00000;", "FB": f"FB{state['freq']:09d};", "ST": "ST0;"}[cmd]
     return {"AI": "AI0;", "VS": "VS0;", "FT": "FT0;", "PS": "PS1;"}.get(
         cmd, "" if cmd in ("AI0",) else "?;")
@@ -161,15 +164,15 @@ def main():
     tty.setraw(slave)
     print(os.ttyname(slave), flush=True)
     buf = b""
-    if kind in ("ft991a", "ftdx3000", "ftx1", "ft710"):
-        state["id"] = {"ft991a": "0670", "ftdx3000": "0462", "ftx1": "0840", "ft710": "0800"}[kind]
+    if kind in ("ft991a", "ftdx3000", "ftx1", "ft710", "ftdx101"):
+        state["id"] = {"ft991a": "0670", "ftdx3000": "0462", "ftx1": "0840", "ft710": "0800", "ftdx101": "0682"}[kind]
         if kind == "ftx1":
             YAESU_MENU.clear()
             YAESU_MENU.update(FTX1_MENU)
-        if kind == "ft710":
+        if kind in ("ft710", "ftdx101"):
             YAESU_MENU.clear()
-            YAESU_MENU.update(FT710_MENU)
-            YAESU_KNOBS.update(FT710_KNOBS)
+            YAESU_MENU.update(FT710_MENU if kind == "ft710" else FTDX101_MENU)
+            YAESU_KNOBS.update(FT710_KNOBS if kind == "ft710" else FTDX101_KNOBS)
             del YAESU_KNOBS["PR0"], YAESU_KNOBS["PR1"]             # not asked, see docs/MENUS.md
         while True:
             buf += os.read(master, 256)

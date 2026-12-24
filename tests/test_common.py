@@ -92,6 +92,12 @@ class TestSearch(unittest.TestCase):
         self.assertEqual((found[0]["model"], found[0]["name"]), (1049, "Yaesu FT-710"))
         found, _ = self.search(lambda cmd: Result("7074000\nID0999\n"))
         self.assertEqual(found[0]["name"], "Yaesu (ID0999)")
+        for answer, unidentified in (("7074000\nID0999\n", True), ("7074000\n", True), ("7074000\nID0681\n", False), ("7074000\nID0670\n", False)):
+            rig = self.search(lambda cmd: Result(answer))[0][0]
+            self.assertEqual(rig.get("unidentified", False), unidentified, answer)
+            if unidentified:
+                with mock.patch.object(menus, "read_values", side_effect=AssertionError("it must not be asked anything")):
+                    self.assertFalse(menus.check(rig)["known"])
         self.assertNotIn(["-m", "1035"], [c[1:3] for c in self.calls], "as FT-991 Hamlib writes to menu 032")
 
     def test_lines_of_the_model_that_hamlib_gets(self):
@@ -203,7 +209,7 @@ class TestKey(unittest.TestCase):
 
 class TestMenus(unittest.TestCase):
     def test_data(self):
-        for model in (1035, 1037, 1049, 1051, 3073, 3081):
+        for model in (1035, 1037, 1040, 1044, 1049, 1051, 3073, 3081):
             p = menus.profile(model)
             for c in p["checks"]:
                 self.assertTrue(profiles.reads_only(c["command"], model), c["name"])
@@ -219,6 +225,17 @@ class TestMenus(unittest.TestCase):
         self.assertTrue(all(c["why"].get(x) for c in menus.profile(1035, "sstv", 144500000)["checks"] for x in menus.LANGUAGES))
         self.assertEqual(menus.profile(3073, "sstv", 14230000), menus.profile(3073))
         self.assertIsNone(menus.profile(1, "sstv"))
+
+    def test_ftdx101(self):
+        """The D and the MP have the same menus and buttons. Its answer for the 300 Hz roofing filter is a letter."""
+        for application, hz in (("ft8", 14074000), ("sstv", 28680000)):
+            self.assertEqual(menus.profile(1040, application, hz)["checks"], menus.profile(1044, application, hz)["checks"])
+        self.assertEqual(len(menus.profile(1044, "sstv", 28680000)["checks"]), 12)
+        self.assertEqual(menus.knobs(1040), menus.knobs(1044))
+        c = next(c for c in menus.knobs(1044) if c["command"] == "RF0")
+        for answer, value, text, status in (("RF0A;", 10, "300 Hz", "change"), ("RF07;", 7, "3 kHz", "good"), ("RF06;", 6, "12 kHz", "good")):
+            self.assertEqual(menus.text_values(answer, [c]), {"RF0": value})
+            self.assertEqual((menus.value_text(c, value), menus.judge(c, value)), (text, status))
 
     def test_icom_with_and_without_echo(self):
         c = menus.profile(3081)["checks"]

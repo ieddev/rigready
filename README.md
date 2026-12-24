@@ -10,7 +10,7 @@ then shows exactly what to enter in your program. It never changes the menus or 
 ![The menus of an FT-991A: one of them must be changed](docs/images/menus.png)
 
 **This is a first test version:** FT8 with WSJT-X, JTDX, MSHV, WS or WSJT-Z, JS8 with JS8Call, Hell, PSK and RTTY with Fldigi (also through flrig), KOGGE with KOGGE Chat (beta, on Linux in Wine), SSTV with MMSSTV or YONIQ (Windows) or QSSTV (Linux) and packet with AX25Chat, new and partly untested, with the Icom IC-7300 and IC-9700 and the Yaesu FT-991 and FT-991A.
-The FTX-1, FT-710, FTDX3000, FT-897 and Xiegu G90 are in it from their manuals and still need a tester. Other rigs may be found too, but RigReady cannot check their menus yet. Your program can also run through Ham Radio Deluxe (new, not tested with a real rig yet).
+The FTX-1, FT-710, FTDX101D/MP, FTDX3000, FT-897 and Xiegu G90 are in it from their manuals and still need a tester. Other rigs may be found too, but RigReady cannot check their menus yet. Your program can also run through Ham Radio Deluxe (new, not tested with a real rig yet).
 CW and phone come later.
 
 ## Installing
@@ -24,7 +24,7 @@ The [manual](docs/PROCEDURE.en.md) explains every screen.
 
 ## Without a transceiver
 
-`python3 app/rigready.py --demo` shows all screens with a simulated FT-991A (also: `ic7300`, `ic9700`, `ft897`, `ft710`, `g90`, `digirig`, `busy`, `none`).
+`python3 app/rigready.py --demo` shows all screens with a simulated FT-991A (also: `ic7300`, `ic9700`, `ft897`, `ft710`, `ftdx101`, `g90`, `digirig`, `busy`, `none`).
 
 ## Contents
 

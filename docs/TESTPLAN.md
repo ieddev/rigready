@@ -99,6 +99,11 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T90 | FT-710 met een dummyload: *Test zenden*, daarna de kaart overnemen in WSJT-X en zenden | De set zendt met vermogen en stopt weer. Noteer of het ook met MOD SOURCE op AUTO werkt |
 | T91 | FT-710: de naam van de set opzoeken in MSHV, OmniRig (YONIQ) en flrig | De naam is gelijk aan die op de kaart; noteer hem als hij anders is |
 | T92 | FTX-1 op Ubuntu 24.04 (Hamlib 4.5) en Debian 13 (Hamlib 4.6): *Test besturing* en stap 4 | De set geeft antwoord; in 0.16 lukte dat niet |
+| T93 | FTDX101D of FTDX101MP met FT8, zoeken (Windows en Linux) | Gevonden onder de juiste naam (D of MP) op de Enhanced COM Port, geluidskaart *hoort bij deze set*. Tijdens het zoeken zendt de set niet |
+| T94 | FTDX101, stap 4 op DATA-U: elk menu en elke knop vergelijken, WIDTH ook op de fabrieksstand en R.FIL op elk filter dat erin zit | DATA MOD SOURCE, REAR SELECT, RPTT SELECT, DATA OUT SELECT, RPORT GAIN en DATA OUT LEVEL zijn gelijk aan het scherm; de knoppen ook. De plek erboven klopt |
+| T95 | FTDX101: PRESET aanzetten en *Opnieuw uitlezen* | Noteer op welke mode de set dan staat (USB of DATA-U) en welke standen RigReady toont |
+| T96 | FTDX101 met een dummyload en laag vermogen: *Test zenden*, daarna de kaart overnemen in WSJT-X en zenden | De set zendt met vermogen en stopt weer. Met REAR SELECT op DATA komt er geen vermogen |
+| T97 | FTDX101: de naam van de set opzoeken in MSHV, OmniRig (YONIQ) en flrig | De naam is gelijk aan die op de kaart; noteer hem als hij anders is |
 
 ## Met een echte set getest
 
@@ -128,3 +133,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 23-12-2026 | Yaesu FT-991A | Windows | MMSSTV | 0.15 | Eerste SSTV-melding via *Delen*: gevonden op 38400 baud, zenden met vermogen werkt via CAT in DATA-USB. Menu 062, 070, 072 en 077 staan zoals RigReady adviseert; 074 staat op MIC, dat telt alleen bij FM. 073 op 100, 075 op 50. Niet gemeld: ontvangen, en SSTV in FM |
 | 23-12-2026 | Yaesu FT-710 | Windows | JTDX | 0.16 | Eerste melding van een FT-710 via *Delen*: gevonden op de CP2105 (ID0800) op 38400 baud met Hamlib 4.7.2, zenden met vermogen werkt via CAT in DATA-USB. De geluidskaart heet *USB Audio Device*. 0.16 las de menu's van deze set nog niet, dus T87 tot en met T91 blijven open. Niet gemeld: ontvangen |
 | 23-12-2026 | Yaesu FT-710 | Windows | JTDX | 0.17 | Tweede melding via *Delen*, nu met uitgelezen menu's: MOD SOURCE = USB (EX010414 = 1), RPTT SELECT = OFF (EX010417 = 0), USB MOD GAIN = 50 (EX010415) en USB OUT LEVEL = 50 (EX010411). Het uitlezen werkt dus en de standen passen bij het advies. Ze zijn niet met het scherm van de set vergeleken, dus de menu's blijven *uit de handleiding* en T88 blijft open |
+| 24-12-2026 | Yaesu FTDX101MP | Windows | WSJT-X | niet genoteerd | Eerste melding van een FTDX101MP via *Delen* (Hamlib-model 1044): gevonden op 38400 baud, zenden met vermogen werkt via CAT in DATA-USB. De geluidskaart heet *2- USB AUDIO CODEC*. RigReady kende de menu's van deze set nog niet, dus T93 tot en met T97 blijven open. Niet gemeld: ontvangen |

@@ -219,7 +219,8 @@ def _g90_mode(rig):
 
 def probe(model, port, baud, handshake="", timeout=4, address=0):
     """One attempt. Returns {model, port, baud, handshake, hz, name, result, detail}: hz None = not found.
-    result: 'found', 'no_answer', 'error', 'bad_answer' or 'no_hamlib'; detail: what rigctl said (for the log)."""
+    result: 'found', 'no_answer', 'error', 'bad_answer' or 'no_hamlib'; detail: what rigctl said (for the log).
+    unidentified True: a Yaesu whose ID we do not know, so model is only the one it was looked for with."""
     out = {"model": model, "port": port, "baud": baud, "handshake": handshake, "hz": None,
            "name": MODEL_NAME.get(model, str(model)), "result": "", "detail": "", **({"civ": address} if address else {})}
     cmd = rigctl_cmd(out, "f", *(["_"] if model in YAESU_NEWCAT else []))   # _ : newcat answers with ID0670
@@ -254,6 +255,8 @@ def probe(model, port, baud, handshake="", timeout=4, address=0):
         if handshake and hamlib_model(real) not in HANDSHAKE_HW:
             out["handshake"] = ""                         # e.g. FTX-1: Hamlib opens that one without handshake anyway
         out.update(model=real, name=name)
+    if model in YAESU_NEWCAT and not (m and m.group(1) in YAESU_ID):
+        out["unidentified"] = True                        # rig_menus asks it nothing: see check()
     return out
 
 

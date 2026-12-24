@@ -65,6 +65,7 @@ speed and the sound card. If there are more transceivers, you choose one.
 - **Which transceiver is it?** The FT-817, 818, 857 and 897 give the computer the same answer. Choose the one you have. They have no USB of their own;
   you need an interface with CAT and sound for them, such as an SCU-17.
 - **Yaesu FT-710:** see *Yaesu FT-710* below for connecting it and its settings.
+- **Yaesu FTDX101D and FTDX101MP:** see *Yaesu FTDX101D and FTDX101MP* below for connecting them and their settings.
 - **Xiegu G90:** has no USB of its own; read *Xiegu G90* below before you connect the cable.
 - **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For packet and SSTV you choose the transceiver yourself, see *A transceiver without
   CAT on a DigiRig*. A transceiver that only does FM is not suitable for FT8 on the usual frequencies.
@@ -84,13 +85,14 @@ Some menus cannot be read by the computer, for example on the FT-817, 818, 857 a
 
 ### Buttons outside the menu
 
-Buttons on the screen or the front of your transceiver matter too. RigReady reads them on the FT-991, FT-991A, FTDX3000, FT-710, IC-7300 and IC-9700, and only if the transceiver is in
+Buttons on the screen or the front of your transceiver matter too. RigReady reads them on the FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300 and IC-9700, and only if the transceiver is in
 DATA-USB, DATA-LSB, USB-D or LSB-D. In another mode RigReady asks you to set that first. RigReady does not change them.
 They are not read for FM. If your transceiver does not answer for a button, it says *check yourself*.
 
 | Yaesu | Icom | Advice | Why |
 |---|---|---|---|
 | WIDTH | FILTER (BW) | 3000 Hz (Icom and FT-710: or wider, FTDX3000: 2400 Hz) | Narrower leaves out stations. Fine for a moment, if one strong station bothers you |
+| R.FIL (FTDX101) | | 3 kHz or 12 kHz | Comes before WIDTH; narrower leaves out stations |
 | NAR | | OFF | Switches to a narrow filter |
 | DNR | NR | OFF | Noise reduction for speech distorts digital signals |
 | DNF | AN (auto notch) | OFF | Takes a digital signal for a whistle and removes it |
@@ -107,7 +109,8 @@ They are not read for FM. If your transceiver does not answer for a button, it s
 
 RigReady shows in small print above each one where to find it. On the FT-991(A) they are behind *F(M-LIST)*. On the IC-7300 and IC-9700 NB, NR and NOTCH have their own key (NOTCH goes
 through AN, MN and off). The rest is behind *FUNCTION*. On the FT-710, DNR, NAR, NB and VOX have
-their own key; DNF, AGC, IPO and ATT are at the bottom of the screen. For the filter width on the Icom, touch the filter icon (FIL) for a second and choose *BW*.
+their own key; DNF, AGC, IPO and ATT are at the bottom of the screen. On the FTDX101, WIDTH, NOTCH and CONTOUR are knobs,
+DNR, DNF, NB, MONI and VOX have their own key, and ATT, IPO, R.FIL and AGC are at the bottom of the screen. For the filter width on the Icom, touch the filter icon (FIL) for a second and choose *BW*.
 
 ### Data from ied.nl
 
@@ -321,6 +324,25 @@ A first FT-710 was found, and transmitted with JTDX on Windows. The menus and bu
 - **SSTV in FM on 10 and 6 metres:** the same menus under *MODE FM* matter for that. RigReady shows them if the transceiver is above 28 MHz.
 - **Names in other programs:** whether MSHV, OmniRig and flrig call the FT-710 exactly that has not been checked yet.
 - **AX25Chat** does not know the FT-710 yet.
+
+### Yaesu FTDX101D and FTDX101MP
+
+A first FTDX101MP was found, and transmitted with WSJT-X on Windows. The menus and buttons have not been compared with a real one yet; what follows comes from
+the Yaesu manuals, the source code of Hamlib and guides by other amateurs. The D and the MP have the same menus; the MP transmits with 200 watts, the D with 100.
+
+- **Connecting:** on Windows, install the USB driver from Yaesu first. Sound and control share one cable, on the USB connector for the computer at the back.
+- **Port:** you see two. RigReady uses the *Enhanced COM Port*. Its speed is set by *CAT RATE*, 4800 from the factory; 38400 is quicker.
+- **Menus:** press *FUNC* and choose *RADIO SETTING*, *MODE PSK/DATA*. DATA MOD SOURCE should be REAR, REAR SELECT should be USB and RPTT SELECT should be DAKY.
+  Mind REAR SELECT in particular: it is DATA from the factory, and then the sound from the computer does not reach the transceiver.
+- **DATA OUT SELECT:** the transceiver has two receivers. On MAIN the computer hears the main one, which is the one your program works with.
+- **WIDTH and R.FIL:** for DATA, WIDTH is 500 Hz from the factory. Then you hear only a small part of the FT8 stations. Set it to 3000 Hz. The filter R.FIL
+  comes before that: set it to 3 kHz or 12 kHz.
+- **PRESET:** is meant for FT8, but according to other amateurs it puts the transceiver in USB instead of DATA-U. RigReady assumes DATA-U: then do not use PRESET.
+- **PROC and MIC EQ:** RigReady does not read these on this transceiver. According to the manual, PROC only works in USB and LSB.
+- **Power:** FT8 transmits at full power for long periods. Turn the power down, especially on the MP.
+- **SSTV in FM on 10 and 6 metres:** the same menus under *MODE FM* matter for that. RigReady shows them if the transceiver is above 28 MHz.
+- **Names in other programs:** flrig calls it *FTdx101D* or *FTdx101MP*. Whether MSHV and OmniRig call it exactly that has not been checked yet.
+- **AX25Chat** does not know the FTDX101 yet.
 
 ### Xiegu G90
 
