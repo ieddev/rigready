@@ -195,6 +195,8 @@
  "test.sending": "Je set zendt zo 2 seconden. Bij sommige sets duurt het een paar tellen voor hij begint. Kijk of hij vermogen geeft; daarna vragen we dat hier.",
  "test.mode_ok": "{mhz}, {mode}",
  "test.mode_wrong": "{mhz}, {mode}. Zet je set voor {goal} op {wanted}.",
+ "test.mode_unknown": "onbekende mode",
+ "test.pkt_9600": "PKT RATE staat op 9600. Dat is alleen voor packet op 9600 baud; voor SSTV en gewoon packet zet je hem op 1200 (menu 40 op de FT-817 en 818).",
  "test.pkt_is_fm": "PKT is op deze set FM met het geluid van de computer; in gewoon FM zendt hij de microfoon uit.",
  "test.pkt_is_fm.sstv": "PKT is op deze set FM met het geluid van de computer; in gewoon FM zendt hij de microfoon uit. DIG (USER-U) is USB; een set op FM hoort daar niets van. Op 144,500 MHz is FM gebruikelijk, dus kies daar PKT.",
  "test.no_answer": "Je set antwoordt niet. Staat hij nog aan?",

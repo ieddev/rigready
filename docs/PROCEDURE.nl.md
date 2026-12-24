@@ -328,7 +328,7 @@ Deze sets hebben zelf geen USB. RigReady is getest met een FT-818 aan een SCU-17
 
 PKT is op deze set FM met het geluid van de computer; in gewoon FM zendt hij de microfoon uit. Gebruik dus PKT voor SSTV op 144,500 MHz en voor packet.
 
-Zet PKT RATE alleen op 9600 als je echt met 9600 baud werkt: het geluid loopt dan anders door de set. De nummers van de FT-817 komen uit de
+*Test besturing* waarschuwt als PKT RATE op 9600 staat. Zet PKT RATE alleen op 9600 als je echt met 9600 baud werkt: het geluid loopt dan anders door de set. De nummers van de FT-817 komen uit de
 handleiding. De FT-857 heeft andere nummers; daarvan kent RigReady de menu's nog niet.
 
 Na de klik op *Test zenden* duurt het een paar tellen voor de set zendt. Zo lang wacht Hamlib bij deze sets bij het openen van de poort.

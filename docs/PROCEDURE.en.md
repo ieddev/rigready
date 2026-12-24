@@ -330,7 +330,7 @@ These transceivers have no USB of their own. RigReady was tested with an FT-818 
 
 On these transceivers PKT is FM with the sound from the computer; in ordinary FM they transmit the microphone. So use PKT for SSTV on 144.500 MHz and for packet.
 
-Only set PKT RATE to 9600 if you really work with 9600 baud: the sound then takes another way through the transceiver. The numbers of the FT-817 come from
+*Test control* warns if PKT RATE is on 9600. Only set PKT RATE to 9600 if you really work with 9600 baud: the sound then takes another way through the transceiver. The numbers of the FT-817 come from
 the manual. The FT-857 has other numbers; RigReady does not know its menus yet.
 
 After you click *Test transmit* it takes a few seconds before the transceiver transmits. That is how long Hamlib waits with these transceivers when it opens the port.

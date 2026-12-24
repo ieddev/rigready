@@ -195,6 +195,8 @@
  "test.sending": "Your transceiver is about to transmit for 2 seconds. Some take a few seconds to start. Watch whether it gives power; after that we ask you here.",
  "test.mode_ok": "{mhz}, {mode}",
  "test.mode_wrong": "{mhz}, {mode}. For {goal} set your transceiver to {wanted}.",
+ "test.mode_unknown": "unknown mode",
+ "test.pkt_9600": "PKT RATE is on 9600. That is only for packet at 9600 baud; for SSTV and normal packet set it to 1200 (menu 40 on the FT-817 and 818).",
  "test.pkt_is_fm": "On this transceiver PKT is FM with the sound from the computer; in ordinary FM it transmits the microphone.",
  "test.pkt_is_fm.sstv": "On this transceiver PKT is FM with the sound from the computer; in ordinary FM it transmits the microphone. DIG (USER-U) is USB; a transceiver on FM does not hear it. On 144.500 MHz FM is usual, so choose PKT there.",
  "test.no_answer": "Your transceiver does not answer. Is it still on?",
