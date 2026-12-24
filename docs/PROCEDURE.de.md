@@ -298,10 +298,18 @@ Alles steht unter *Options*, *Configuration*, auf den Reitern *Sound* und *CAT*.
 - **TX on Delay** ist die Zeit in Sekunden zwischen dem Einschalten des Senders und dem Ton. Mit 0.3 geht der Anfang des Bildes nicht verloren.
 - **Auto Slant** auf dem Reiter *Receive* ist von selbst aus. Schalte es ein: Es richtet ein Bild gerade, wenn die Soundkarten von Sender und
   Empfänger nicht genau gleich schnell laufen. Ohne das siehst du einen schrägen Rand und verschobene Farben.
-- **Die Frequenzliste** in QSSTV ändert auch die Betriebsart, auf normales LSB, USB oder FM. Stelle dein Gerät danach zurück auf die
-  Daten-Betriebsart.
+- **Die Frequenzliste** in QSSTV ändert auch die Betriebsart. Welche, wählst du auf dem Reiter *Frequencies* bei *Modulation*: nimm PKTLSB, PKTUSB oder PKTFM. Mit
+  normalem LSB, USB oder FM sendet dein Gerät vielleicht das Mikrofon. PKTFM stellt einen FT-818 auf PKT.
+- **Swap left and right channel** vertauscht beim Senden links und rechts. QSSTV gibt nur links Ton aus. Ein FT-818 an einem SCU-17 sendete dadurch nur einen
+  Träger, und mit diesem Häkchen ging es. RigReady nennt es deshalb bei einem FT-817, 818, 857 oder 897 an einem SCU-17. Sendet ein anderes Gerät auch ohne
+  Ton, probiere es dort ebenfalls.
+- **Ist die Soundkarte belegt?** Oft hält PipeWire oder PulseAudio, der Ton von Linux selbst, sie fest. Das siehst du mit `fuser -v /dev/snd/*`. Schalte das Profil
+  der Karte in `pavucontrol`, Reiter *Konfiguration*, aus, oder mit `pactl list short cards` und danach `pactl set-card-profile <Karte> off`. Programme in
+  Wine, wie KOGGE Chat, brauchen das Profil wieder eingeschaltet.
+- **Der CAT-Port** kann eine andere Nummer bekommen, wenn du das Kabel neu einsteckst, zum Beispiel ttyUSB0 statt ttyUSB1. Trage dann den festen Namen ein,
+  den RigReady unter der Karte nennt.
 
-Mit einem FTM-200D an einem DigiRig wurde das getestet (QSSTV 9.5.8), mit einem Funkgerät mit CAT noch nicht.
+Getestet mit QSSTV 9.5.8: ein FTM-200D an einem DigiRig und ein FT-818 mit CAT an einem SCU-17.
 
 ### Packet mit AX25Chat
 

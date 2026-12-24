@@ -28,4 +28,8 @@ def settings(program, rig):
     # standard sound card of the computer: QSSTV cannot choose another one there.
     device = f"hw:CARD={rig['card']},DEV=0"
     sound = [("Sound", [("Audio Interface", "ALSA"), ("Input Audio Device", device), ("Output Audio Device", device)])]
+    # It only puts sound on the left channel (dsp/synthes.cpp). An FT-818 on a Yaesu SCU-17 then transmits a bare carrier; with
+    # the channels swapped it works. These transceivers have no USB, so with a CP2105 it is that interface.
+    if rig["model"] in cat.FAMILY and "cp2105" in rig["port"].lower():
+        sound[0][1].append(("Swap left and right channel", "✓"))
     return (sound if rig["card"] else []) + [("CAT", control)]

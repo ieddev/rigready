@@ -36,7 +36,7 @@ PROGRAMS = {
     "koggechat": {"goal": "Kogge", "name": "KOGGE Chat", "download": "https://www.koggemode.org/chat.html", "family": kogge, "wine": True, "tested": False},
     "mmsstv": {"goal": "SSTV", "name": "MMSSTV", "download": "https://hamsoft.ca/pages/mmsstv.php", "family": sstv, "only": "win32", "tested": "cat"},
     "yoniq": {"goal": "SSTV", "name": "YONIQ", "download": "https://hamsoft.ca/pages/mmsstv-yoniq.php", "family": sstv, "only": "win32", "tested": "cat"},
-    "qsstv": {"goal": "SSTV", "name": "QSSTV", "download": "https://github.com/ON4QZ/QSSTV", "family": qsstv, "only": "linux", "tested": "nocat",
+    "qsstv": {"goal": "SSTV", "name": "QSSTV", "download": "https://github.com/ON4QZ/QSSTV", "family": qsstv, "only": "linux", "tested": True,
               "flatpak": ("net.qsl.QSSTV", "be.telenet.user.QSSTV")},
     "ax25chat": {"goal": "Packet", "name": "AX25Chat", "download": "https://ied.nl/ax25chat/downloads-ax/", "family": ax25chat, "tested": False},
 }

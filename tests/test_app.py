@@ -1182,6 +1182,12 @@ class TestSstv(Site):
             self.assertEqual(system.running_programs(), ["MMSSTV", "OmniRig"])
 
 
+    def test_qsstv_on_an_scu17(self):
+        cp2105 = "/dev/serial/by-id/usb-Silicon_Labs_CP2105_Dual_USB_to_UART_Bridge_Controller_01-if00-port0"
+        for model, port, wanted in ((1041, cp2105, "✓"), (1041, "/dev/ttyS0", None), (1035, cp2105, None)):
+            sound = dict(programs.settings("qsstv", self.rig(model, card="CODEC", port=port))[0][1])
+            self.assertEqual(sound.get("Swap left and right channel"), wanted, (model, port))
+
     def test_qsstv_with_cat(self):
         sound, control = (dict(fields) for _, fields in programs.settings("qsstv", self.rig(3073, card="CODEC")))
         self.assertEqual(sound["Input Audio Device"], "hw:CARD=CODEC,DEV=0")
