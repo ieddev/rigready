@@ -196,7 +196,7 @@
  "test.mode_ok": "{mhz}, {mode}",
  "test.mode_wrong": "{mhz}, {mode}. Stelle dein Gerät für {goal} auf {wanted}.",
  "test.pkt_is_fm": "PKT ist bei diesem Gerät FM mit dem Ton vom Computer; in normalem FM sendet es das Mikrofon.",
- "test.pkt_is_fm.sstv": "PKT ist bei diesem Gerät FM mit dem Ton vom Computer; in normalem FM sendet es das Mikrofon. DIG (USER-U) ist USB. Auf 144,500 MHz ist FM üblich, wähle dort also PKT.",
+ "test.pkt_is_fm.sstv": "PKT ist bei diesem Gerät FM mit dem Ton vom Computer; in normalem FM sendet es das Mikrofon. DIG (USER-U) ist USB; ein Gerät auf FM hört davon nichts. Auf 144,500 MHz ist FM üblich, wähle dort also PKT.",
  "test.no_answer": "Dein Funkgerät antwortet nicht. Ist es noch eingeschaltet?",
  "test.level": "Pegel: {db} dB",
  "test.good": "Der Ton kommt gut an",

@@ -196,7 +196,7 @@
  "test.mode_ok": "{mhz}, {mode}",
  "test.mode_wrong": "{mhz}, {mode}. Zet je set voor {goal} op {wanted}.",
  "test.pkt_is_fm": "PKT is op deze set FM met het geluid van de computer; in gewoon FM zendt hij de microfoon uit.",
- "test.pkt_is_fm.sstv": "PKT is op deze set FM met het geluid van de computer; in gewoon FM zendt hij de microfoon uit. DIG (USER-U) is USB. Op 144,500 MHz is FM gebruikelijk, dus kies daar PKT.",
+ "test.pkt_is_fm.sstv": "PKT is op deze set FM met het geluid van de computer; in gewoon FM zendt hij de microfoon uit. DIG (USER-U) is USB; een set op FM hoort daar niets van. Op 144,500 MHz is FM gebruikelijk, dus kies daar PKT.",
  "test.no_answer": "Je set antwoordt niet. Staat hij nog aan?",
  "test.level": "Niveau: {db} dB",
  "test.good": "Het geluid komt goed binnen",

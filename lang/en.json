@@ -196,7 +196,7 @@
  "test.mode_ok": "{mhz}, {mode}",
  "test.mode_wrong": "{mhz}, {mode}. For {goal} set your transceiver to {wanted}.",
  "test.pkt_is_fm": "On this transceiver PKT is FM with the sound from the computer; in ordinary FM it transmits the microphone.",
- "test.pkt_is_fm.sstv": "On this transceiver PKT is FM with the sound from the computer; in ordinary FM it transmits the microphone. DIG (USER-U) is USB. On 144.500 MHz FM is usual, so choose PKT there.",
+ "test.pkt_is_fm.sstv": "On this transceiver PKT is FM with the sound from the computer; in ordinary FM it transmits the microphone. DIG (USER-U) is USB; a transceiver on FM does not hear it. On 144.500 MHz FM is usual, so choose PKT there.",
  "test.no_answer": "Your transceiver does not answer. Is it still on?",
  "test.level": "Level: {db} dB",
  "test.good": "The sound comes in well",
