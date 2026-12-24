@@ -402,6 +402,12 @@
  "share.do": "Teilen",
  "share.done": "Danke fürs Teilen. So hilft dein Test auch anderen.",
  "share.failed": "Teilen hat nicht geklappt. Versuche es später noch einmal.",
+ "again.title": "Möchtest du dein Funkgerät noch einmal testen?",
+ "again.text": "Du hast schon geteilt, dass dein {name} funktioniert. Danke! Diese Version von RigReady liest mehr Menüs davon aus.",
+ "again.text_before": "Du hast schon geteilt, dass dein Funkgerät funktioniert. Danke! RigReady liest jetzt bei mehr Funkgeräten die Menüs aus und prüft mehr.",
+ "again.how": "Wenn du noch einmal testest und danach auf **Teilen** klickst, wissen wir, ob diese Menüs stimmen. Ohne diesen Klick wird nichts gesendet.",
+ "again.no": "Jetzt nicht",
+ "again.yes": "Noch einmal testen",
  "about.data": "Gerätedaten von ied.nl, aktualisiert am {date} (Nummer {n})",
  "about.data_own": "Gerätedaten: die eingebaute Liste. RigReady holt neuere, sobald es Internet gibt."
 }

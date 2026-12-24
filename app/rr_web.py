@@ -26,6 +26,7 @@ import rig_menus
 import rig_profiles
 import rig_system as system
 import rig_usb as usb
+import rr_again
 import rr_report as report
 import rr_text
 import rr_update
@@ -67,6 +68,8 @@ class App:
             self.settings = {}
         if not self.settings.get("installation"):          # a random number, so the makers can count without knowing anyone
             self.save(installation=str(uuid.uuid4()))
+        if not isinstance(self.settings.get("shared"), list):
+            self.save(shared=rr_again.from_log(os.path.join(data_folder(), "rigready.log")))
         self.t = rr_text.Text(self.settings.get("lang") or rr_text.system_language())
         self.message = {"kind": "problem", "text": "", "call": "", "mail": self.settings.get("mail", ""), "include": True}
         self.reason = ""                                   # why the server refused the message
@@ -138,6 +141,29 @@ class App:
         return bar + (f'<dialog aria-labelledby="update"><h2 id="update">{t("update.new", version=new["version"])}</h2><p>{how}</p><p>{news}</p>'
                       f'<div class="right">{self.button("later", t("update.later"), "second")}{yes}</div></dialog>')
 
+    def to_ask_again(self):
+        """What was shared before and is worth testing again with this version. Not for the example."""
+        return [] if self.wizard.backend.demo or self.wizard.busy() else rr_again.to_ask(self.settings["shared"], self.version)
+
+    def again_note(self):
+        """'' or the question to test and share again. It stays until the user answers, and then does not come back."""
+        t, ask = self.t, self.to_ask_again()
+        if not ask or (self.update.new and self.update.later != self.update.new["version"]):     # first the newest version
+            return ""
+        names = ", ".join(dict.fromkeys(x["name"] for x in ask if x.get("name")))
+        text = t("again.text", name=names) if names else t("again.text_before")
+        return (f'<dialog aria-labelledby="again"><h2 id="again">{t("again.title")}</h2><p>{text}</p><p>{t("again.how")}</p>'
+                f'<div class="right">{self.button("again", t("again.no"), "second", answer="no")}'
+                f'{self.button("again", t("again.yes"), answer="yes")}</div></dialog>')
+
+    def do_again(self, yes):
+        w, ask = self.wizard, self.to_ask_again()
+        self.save(shared=rr_again.answered(self.settings["shared"], self.version))
+        if yes and len(ask) == 1 and ask[0].get("goal") in programs.GOALS:
+            w.choose_goal(ask[0]["goal"])
+            if ask[0].get("program") in self.choices():
+                w.choose_program(ask[0]["program"])
+
     def update_error(self):
         t, error = self.t, self.update.error
         if not error:
@@ -172,7 +198,7 @@ class App:
 <body{' data-busy="1"' if busy else ""}>
 <header><a class="brand" href="/"><img src="/rigready.svg" alt="">RigReady</a><div class="tools">
 <a href="/ask">{t("nav.ask")}</a><a href="/about">{t("nav.about")}</a><div class="langs">{langs}</div></div></header>
-{demo}{self.update_note(popup=step not in ("", "test"))}<nav aria-label="RigReady"><ol>{"".join(items)}</ol></nav><main>{body}</main>
+{demo}{self.update_note(popup=step not in ("", "test"))}<nav aria-label="RigReady"><ol>{"".join(items)}</ol></nav><main>{body}</main>{self.again_note() if step == "goal" else ""}
 <script src="/rigready.js"></script></body></html>"""
 
     # -------------------------------------------------------------- the steps
@@ -553,6 +579,7 @@ class App:
         self.share_error = None if ok else reason
         if ok:
             self.wizard.tests["shared"] = True
+            self.save(shared=rr_again.remember(self.settings["shared"], self.wizard, self.version))
 
     def values(self, fields, typed=()):
         """A field or value that starts with @ is a key in lang/: it has no name on the screen of the program, or one per language.
@@ -753,6 +780,8 @@ class App:
             w.choose_model(int(form["model"]))
         elif action == "share" and self.may_share() and not w.tests.get("shared") and not w.busy():
             self.do_share(form.get("firmware", ""))
+        elif action == "again" and form.get("answer") in ("yes", "no"):
+            self.do_again(form["answer"] == "yes")
         elif action == "later" and self.update.new:
             self.update.later = self.update.new["version"]
         elif action == "update" and self.update.new:

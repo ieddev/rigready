@@ -402,6 +402,12 @@
  "share.do": "Delen",
  "share.done": "Bedankt voor het delen. Zo helpt je test ook anderen.",
  "share.failed": "Delen lukte niet. Probeer het later nog eens.",
+ "again.title": "Wil je je set nog eens testen?",
+ "again.text": "Je hebt eerder gedeeld dat je {name} werkt. Bedankt! Deze versie van RigReady leest er meer menu's van uit.",
+ "again.text_before": "Je hebt eerder gedeeld dat je set werkt. Bedankt! RigReady leest nu bij meer sets de menu's uit en kijkt meer na.",
+ "again.how": "Test je nog eens en klik je daarna op **Delen**, dan weten we of die menu's kloppen. Er gaat niets weg zonder die klik.",
+ "again.no": "Nu niet",
+ "again.yes": "Nog eens testen",
  "about.data": "Setgegevens van ied.nl, bijgewerkt op {date} (nummer {n})",
  "about.data_own": "Setgegevens: de ingebouwde lijst. RigReady haalt nieuwere op zodra er internet is."
 }
