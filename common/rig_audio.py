@@ -21,11 +21,15 @@ TONE_LEVEL = 0.25            # part of full scale: a soft tone, about -12 dB
 # with only background noise.
 LEVEL_NOTHING = 3
 LEVEL_SOFT = 15
-LEVEL_LOUD = 70
+LEVEL_HIGH = 70
 # FM with the squelch open is all noise, much louder than the noise on SSB: a transceiver that is set right for AX25Chat gives
-# about 70 dB. From 76 dB on, the peaks of the noise no longer fit.
-LEVEL_LOUD_FM = 76
+# about 70 dB.
+LEVEL_HIGH_FM = 76
+# Above that it still works, with little room left for strong stations. It is only too loud when samples are cut off all the
+# time: with noise that starts around 80 dB. One click or lightning strike does not count.
+LEVEL_LOUD = 80
 CLIP = 32000
+CLIPPED = 0.001              # part of the samples
 
 
 def available():
@@ -75,22 +79,29 @@ def level(samples):
     return (20 * math.log10(rms) if rms > 1 else 0.0), max(abs(min(samples)), abs(max(samples)))
 
 
-def judge(db, peak, fm=False):
-    """'nothing', 'soft', 'good' or 'loud'. In FM a single peak does not count: that is often the squelch or a passing station."""
-    if db > LEVEL_LOUD_FM if fm else peak >= CLIP or db > LEVEL_LOUD:
+def clipped(samples):
+    """How many samples are at the limit."""
+    return sum(abs(s) >= CLIP for s in samples)
+
+
+def judge(db, cut_off=0.0, fm=False):
+    """'nothing', 'soft', 'good', 'high' (works, but little room left) or 'loud'. cut_off: part of the samples at the limit."""
+    if cut_off > CLIPPED or db > LEVEL_LOUD:
         return "loud"
+    if db > (LEVEL_HIGH_FM if fm else LEVEL_HIGH):
+        return "high"
     return "nothing" if db < LEVEL_NOTHING else "soft" if db < LEVEL_SOFT else "good"
 
 
 def listen(card, seconds=10, progress=None, fm=False):
-    """Listen and judge; fm: the transceiver is on FM. Returns {result, db, peak} or {result: 'unavailable' | 'no_device' | 'failed', detail}.
+    """Listen and judge; fm: the transceiver is on FM. Returns {result, db, peak, cut_off} or {result: 'unavailable' | 'no_device' | 'failed', detail}.
     progress(part 0..1, db) is called about twice a second."""
     if not available():
         return {"result": "unavailable", "detail": ""}
     try:
         sd, index = _device(card, "in")
         channels = 1 if usb.WINDOWS else min(2, sd.query_devices(index)["max_input_channels"])
-        blocks, levels, peak = queue.Queue(), [], 0
+        blocks, levels, peak, cut, total = queue.Queue(), [], 0, 0, 0
         with sd.RawInputStream(samplerate=RATE, device=index, channels=channels, dtype="int16", blocksize=RATE // 2,
                                callback=lambda data, *_: blocks.put(bytes(data))):
             for i in range(int(seconds * 2)):
@@ -100,11 +111,13 @@ def listen(card, seconds=10, progress=None, fm=False):
                 db, top = level(samples)
                 levels.append(db)
                 peak = max(peak, top)
+                cut, total = cut + clipped(samples), total + len(samples)
                 if progress:
                     progress((i + 1) / (seconds * 2), db)
         levels.sort()
         db = levels[len(levels) // 2]        # the middle one: a single loud signal does not count
-        return {"result": judge(db, peak, fm), "db": round(db), "peak": peak}
+        part = cut / max(total, 1)
+        return {"result": judge(db, part, fm), "db": round(db), "peak": peak, "cut_off": round(part, 5)}
     except LookupError:
         return {"result": "no_device", "detail": card}
     except Exception as error:               # PortAudioError, queue.Empty: sound card in use, unplugged, not allowed

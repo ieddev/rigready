@@ -219,7 +219,7 @@ def _g90_mode(rig):
 
 def probe(model, port, baud, handshake="", timeout=4, address=0):
     """One attempt. Returns {model, port, baud, handshake, hz, name, result, detail}: hz None = not found.
-    result: 'found', 'no_answer', 'error', 'bad_answer' or 'no_hamlib'; detail: what rigctl said (for the log).
+    result: 'found', 'no_answer', 'stuck', 'error', 'bad_answer' or 'no_hamlib'; detail: what rigctl said (for the log).
     unidentified True: a Yaesu whose ID we do not know, so model is only the one it was looked for with."""
     out = {"model": model, "port": port, "baud": baud, "handshake": handshake, "hz": None,
            "name": MODEL_NAME.get(model, str(model)), "result": "", "detail": "", **({"civ": address} if address else {})}
@@ -228,6 +228,9 @@ def probe(model, port, baud, handshake="", timeout=4, address=0):
         r = system.run(cmd, timeout=timeout, errors="replace")
     except OSError as error:
         return dict(out, result="no_hamlib", detail=f"{RIGCTL}: {error}")
+    except system.Stuck as error:
+        STUCK[port] = error.process
+        return dict(out, result="stuck", detail=f"timeout {timeout} s, and rigctl cannot be stopped")
     except subprocess.TimeoutExpired:
         return dict(out, result="no_answer", detail=f"timeout {timeout} s")
     if r.returncode != 0:
@@ -260,6 +263,16 @@ def probe(model, port, baud, handshake="", timeout=4, address=0):
     return out
 
 
+STUCK = {}                 # port -> the rigctl that hangs on it
+
+
+def _stuck(port):
+    """Does a rigctl of an earlier attempt still hang on this port? Then trying again only makes one more."""
+    if port in STUCK and STUCK[port].poll() is not None:
+        del STUCK[port]
+    return port in STUCK
+
+
 def _same_rig(port1, port2):
     """Two ports of the same transceiver (port A and B of an IC-9700 or IC-705), judged by their name."""
     def core(p):
@@ -278,7 +291,7 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
     """Look for transceivers on ports [(port, kind)]. Returns (found, events).
 
     found:     [result of probe()], at most one per port
-    events:    [{"code": "port_busy", "port", "programs"} or {"code": "time_up"} or {"code": "no_hamlib"}]
+    events:    [{"code": "port_busy", "port", "programs"} or {"code": "port_stuck", "port"} or {"code": "time_up"} or {"code": "no_hamlib"}]
     loose:     ports without a sound card and without a recognised transceiver: tried last, and skipped if a
                transceiver was found already
     preferred: function(usb id) -> [(model, baud, handshake)] to try first (settings that worked for other users)
@@ -286,6 +299,7 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
     progress:  function(port, model name, baud), called before each attempt
     together:  [[port, ...]]: ports on one hub, so of one transceiver or interface
 
+    Ports that are recognised as Yaesu or Icom come first: a silent unknown device takes up all the time.
     On ports that do not tell what they are, a G90 is asked for first: that takes a few seconds, and all the others together
     can take up all the time. An interface with two ports (DE-19) would otherwise never get to its second one."""
     found, events, begin = [], [], time.time()
@@ -299,6 +313,8 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
     work = []
     for late in (False, True):
         some = [(p, k) for p, k in ports if (p in loose) == late]
+        work += [(p, k, False) for p, k in some if k in ("yaesu", "icom")]
+        some = [(p, k) for p, k in some if k not in ("yaesu", "icom")]
         work += [(p, k, True) for p, k in some if k == "serial" and len(candidates(usb.name(p), k)) > 1] + [(p, k, False) for p, k in some]
     for port, kind, only_g90 in work:
         if port in closed or kind == "serial" and any(f["port"] in t and port in t for t in together for f in found):
@@ -312,6 +328,11 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
         models = candidates(usb.name(port), kind)
         if not models:
             skip(port, "skipped_no_cat", detail=kind)
+            continue
+        if _stuck(port):
+            closed.add(port)
+            skip(port, "stuck")
+            events.append({"code": "port_stuck", "port": port})
             continue
         busy = system.port_busy(port)
         if busy is not None:
@@ -336,6 +357,10 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
             if result["result"] == "no_hamlib":
                 events.append({"code": "no_hamlib"})
                 return found, events
+            if result["result"] == "stuck":
+                closed.add(port)
+                events.append({"code": "port_stuck", "port": port})
+                break
             if result["hz"]:
                 found.append(result)
                 closed.add(port)
@@ -398,10 +423,12 @@ def find_on_digirig(result, attempts=None, progress=None):
                 t = time.time()
                 f = probe(model, port, baud, handshake, address=address)
                 attempts.append(dict(f, seconds=round(time.time() - t, 1)))
+                if f["result"] == "stuck":
+                    break
                 if f["hz"]:
                     result["rigs"].append(_with_sound(f, result["groups"]))
                     return result["rigs"][-1]
-            result["events"].append({"code": "digirig_silent", "port": port})
+            result["events"].append({"code": "port_stuck" if f["result"] == "stuck" else "digirig_silent", "port": port})
     return None
 
 

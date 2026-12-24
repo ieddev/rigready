@@ -59,6 +59,8 @@ RigReady probiert die bekannten Geräte und Geschwindigkeiten an jedem USB-Port 
 Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen, wählst du eines aus.
 
 - **Port ist belegt:** Schließe das genannte Programm und klicke auf *Erneut suchen*.
+- **Port reagiert nicht:** ein USB-Gerät hielt die Suche auf und RigReady hat es übersprungen. Gehört es nicht zu deinem Funkgerät, ziehe es ab und suche noch einmal.
+- **Yaesu HRI-200 (WIRES-X):** RigReady erkennt dieses Kästchen am Namen und sendet nichts dorthin, denn daran hängt ein anderes Funkgerät. Es darf angeschlossen bleiben.
 - **Kein Funkgerät gefunden:** Du siehst, was an USB hängt. Prüfe, ob das Gerät eingeschaltet und der Treiber installiert ist.
 - **Ansehen, was wir versucht haben:** jeder Versuch, mit der Antwort deines Funkgeräts oder des Computers. Nützlich zum Mitschicken.
 - **In RigReady selbst ist etwas schiefgegangen:** unser Fehler, nicht dein Funkgerät. Klicke auf *Angaben senden*, dann können wir es beheben.
@@ -127,6 +129,9 @@ Nummer gesendet, um zu zählen, wie viele RigReady benutzen. Unter *Über* siehs
    auch FM-D oder DATA-FM (auf 144,500 MHz üblich).
 2. **Empfangen** hört 10 Sekunden zu. Der Pegel entspricht ungefähr der Anzeige in WSJT-X. 15 bis 70 dB sind gut; etwa 30 dB nur mit Rauschen
    sind ideal. In FM mit offener Rauschsperre (Packet, SSTV auf 2 m) ist das Rauschen viel lauter: dort sind bis 76 dB gut.
+   Darüber funktioniert es noch, aber mit wenig Platz für starke Stationen; ab 80 dB, oder wenn der Ton ständig an die Grenze stößt, ist es zu
+   laut. Stelle zuerst den Pegel im Menü des Geräts niedriger (bei Yaesu oft DATA OUT LEVEL). Ist er schon niedrig, stelle in Windows die
+   Eingangslautstärke niedriger: Windows+R, `mmsys.cpl`, Reiter *Aufnahme*, Doppelklick auf die Soundkarte des Geräts, Reiter *Pegel*.
 3. **Senden** lässt das Gerät 2 Sekunden einen leisen Ton von 1500 Hz senden, auf der eingestellten Frequenz. Das geht nur, wenn du das
    Häkchen setzt, das Gerät in der richtigen Betriebsart ist, die Frequenz in einem Amateurband liegt und eine Soundkarte da ist. Der Befehl
    zum Aufhören wird schon vorher mitgegeben, also hört das Gerät auch auf, wenn RigReady mittendrin beendet wird. Meldet RigReady, dass

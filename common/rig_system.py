@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 
 CODE = os.path.dirname(os.path.abspath(__file__))
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)      # Windows: no black console window per helper program
@@ -35,8 +36,37 @@ def program(name):
 
 
 def run(cmd, timeout=10, **kwargs):
-    """subprocess.run with text output and without a console window on Windows."""
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=NO_WINDOW, **kwargs)
+    """subprocess.run with text output and without a console window on Windows. It always comes back: subprocess.run itself
+    waits forever for a program that does not stop when killed, because the driver of a serial port keeps hold of it."""
+    text = kwargs.pop("input", None)
+    p = subprocess.Popen(cmd, stdin=None if text is None else subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, creationflags=NO_WINDOW, **kwargs)
+    try:
+        out, err = p.communicate(text, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        try:
+            p.communicate(timeout=KILL_SECONDS)
+        except subprocess.TimeoutExpired:
+            OWN_PIDS.add(p.pid)                            # the user cannot close it, so do not ask for that
+            raise Stuck(cmd, timeout, p) from None
+        raise
+    except BaseException:
+        p.kill()
+        raise
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+
+
+KILL_SECONDS = 2
+
+
+class Stuck(subprocess.TimeoutExpired):
+    """A helper program that did not answer and cannot be stopped either. process: it goes away once the driver lets go,
+    usually when the USB device is unplugged."""
+
+    def __init__(self, cmd, timeout, process):
+        super().__init__(cmd, timeout)
+        self.process = process
 
 
 def in_wine():
@@ -126,6 +156,15 @@ def _win_port_state(port):
         return "busy" if error == 5 else "gone" if error == 2 else "free"   # 5 = ACCESS_DENIED, 2 = not found
     k32.CloseHandle(h)
     return "free"
+
+
+def _in_time(work, seconds, otherwise):
+    """The result of work(), or otherwise if that takes too long: opening a port can hang in its driver."""
+    answer = []
+    thread = threading.Thread(target=lambda: answer.append(work()), daemon=True)
+    thread.start()
+    thread.join(seconds)
+    return answer[0] if answer else otherwise
 
 
 def _win_processes():
@@ -295,9 +334,10 @@ def port_busy(port):
         if not re.fullmatch(r"COM\d+", port, re.I):
             return None
         try:
-            if _win_port_state(port) != "busy":
-                return None
+            state = _in_time(lambda: _win_port_state(port), 5, "free")      # if it hangs, rigctl finds out
         except (OSError, AttributeError, ValueError):
+            return None
+        if state != "busy":
             return None
         return running_programs()                          # Windows does not tell who: the known ones running now
     users = [(pid, name) for pid, name in _linux_users(port) if pid != os.getpid() and pid not in OWN_PIDS]

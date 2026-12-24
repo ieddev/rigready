@@ -58,6 +58,8 @@ probeert de bekende sets en snelheden op elke USB-poort en stopt na anderhalve m
 snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 
 - **Poort is bezet:** sluit het genoemde programma en klik op *Opnieuw zoeken*.
+- **Poort reageert niet:** een USB-apparaat hield het zoeken op, en RigReady sloeg het over. Is het je set niet, trek het dan los en zoek opnieuw.
+- **Yaesu HRI-200 (WIRES-X):** RigReady herkent dit kastje aan zijn naam en stuurt er niets naartoe, want er hangt een andere set aan. Je mag het aangesloten laten.
 - **Geen set gevonden:** je ziet wat er wel op USB zit. Kijk of de set aan staat en of de driver geïnstalleerd is.
 - **Bekijk wat we geprobeerd hebben:** hier staat elke poging, met het antwoord van je set of van de computer. Handig om mee te sturen.
 - **Er ging iets mis in RigReady zelf:** een fout van ons, niet van je set. Klik op *Stuur de gegevens*; dan kunnen we het oplossen.
@@ -126,6 +128,9 @@ Linux en een willekeurig nummer mee, om te tellen hoeveel mensen RigReady gebrui
    Voor packet is het FM-D of DATA-FM op 2 m en 70 cm (PKT op een FT-817, 818, 857 of 897), en USB-D of DATA-USB op HF.
 2. **Ontvangen** luistert 10 seconden. Het niveau is ongeveer dat van de meter in WSJT-X. Van 15 tot 70 dB is goed; rond 30 dB met
    alleen ruis is het mooist. In FM met de squelch open (packet, SSTV op 2 m) is de ruis veel harder: daar is tot 76 dB goed.
+   Daarboven werkt het nog, maar is er weinig ruimte voor sterke stations; vanaf 80 dB, of als het geluid telkens tegen de grens
+   zit, is het te hard. Zet dan eerst het niveau in het menu van je set lager (bij een Yaesu vaak DATA OUT LEVEL). Staat dat al laag, zet dan in
+   Windows het invoervolume lager: Windows+R, `mmsys.cpl`, tabblad *Opnemen*, dubbelklik op de geluidskaart van je set, tabblad *Niveaus*.
 3. **Zenden** laat de set 2 seconden zenden met een zachte toon van 1500 Hz, op de frequentie waar hij staat. Dat kan alleen als je het vinkje zet,
    de set in de goede mode staat, de frequentie in een amateurband ligt en er een geluidskaart is. De opdracht om te stoppen wordt
    vooraf al meegegeven, dus de set stopt ook als RigReady halverwege wordt afgesloten. Zie je de melding dat we niet zeker weten of

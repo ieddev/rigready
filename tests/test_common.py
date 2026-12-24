@@ -3,7 +3,10 @@
 import array
 import math
 import os
+import random
+import subprocess
 import sys
+import time
 import unittest
 from unittest import mock
 
@@ -47,6 +50,67 @@ class TestWhoHasThePort(unittest.TestCase):
             self.assertEqual(system.port_busy("/dev/serial/by-id/x"), ["WSJT-X"])
             del links["/proc/20/fd/3"]
             self.assertIsNone(system.port_busy("/dev/serial/by-id/x"))
+
+
+class TestRun(unittest.TestCase):
+    def test_answer_input_and_timeout(self):
+        run = cat.system.run
+        r = run([sys.executable, "-c", "import sys; print(input()); sys.exit(3)"], input="hello\n")
+        self.assertEqual((r.stdout.strip(), r.returncode), ("hello", 3))
+        with self.assertRaises(subprocess.TimeoutExpired) as caught:
+            run([sys.executable, "-c", "import time; time.sleep(30)"], timeout=.5)
+        self.assertNotIsInstance(caught.exception, cat.system.Stuck)
+        self.assertRaises(OSError, run, ["does-not-exist-anywhere"])
+
+    def test_a_program_that_cannot_be_stopped(self):
+        process = mock.Mock(pid=-5)
+        process.communicate.side_effect = subprocess.TimeoutExpired("rigctl", 1)
+        with mock.patch.object(cat.system.subprocess, "Popen", return_value=process), self.assertRaises(cat.system.Stuck):
+            cat.system.run(["rigctl"], timeout=1)
+        process.kill.assert_called_once()
+        self.assertIn(-5, cat.system.OWN_PIDS)
+        cat.system.OWN_PIDS.discard(-5)
+
+    def test_opening_a_port_that_hangs(self):
+        begin = time.time()
+        self.assertEqual(cat.system._in_time(lambda: time.sleep(3), .1, "free"), "free")
+        self.assertLess(time.time() - begin, 2)
+        self.assertEqual(cat.system._in_time(lambda: "busy", 5, "free"), "busy")
+
+
+class TestSeveralPorts(unittest.TestCase):
+    NAMES = {"COM4": "usb-Something-if00-port0", "COM6": YAESU}
+
+    def search(self, run):
+        self.tried = []
+
+        def note(cmd, **_):
+            self.tried.append(cmd[cmd.index("-r") + 1])
+            return run(self.tried[-1])
+        with mock.patch.object(cat.usb, "name", self.NAMES.get), mock.patch.object(cat.system, "port_busy", return_value=None), \
+                mock.patch.object(cat.system, "run", note), mock.patch.object(cat, "hamlib_knows", return_value=True):
+            return cat.search([("COM4", "serial"), ("COM6", "yaesu")])
+
+    def test_recognised_port_first(self):
+        self.search(lambda port: Result("7074000\nID0462\n") if port == "COM6" else Result(returncode=2))
+        self.assertEqual(self.tried[0], "COM6", "an unknown device before it took up all the time")
+
+    def test_port_that_hangs_is_left_alone(self):
+        process = mock.Mock()
+        process.poll.return_value = None
+        self.addCleanup(cat.STUCK.clear)
+
+        def run(port):
+            if port == "COM4":
+                raise cat.system.Stuck("rigctl", 4, process)
+            return Result("7074000\nID0462\n")
+        for times in (1, 0):                              # the second search does not start another rigctl there
+            found, events = self.search(run)
+            self.assertEqual([f["name"] for f in found], ["Yaesu FTDX3000"])
+            self.assertEqual((events, self.tried.count("COM4")), ([{"code": "port_stuck", "port": "COM4"}], times))
+        process.poll.return_value = 1                     # unplugged: the driver let go
+        self.assertEqual(self.search(lambda port: Result("7074000\nID0462\n"))[1], [])
+        self.assertIn("COM4", self.tried)
 
 
 class TestSearch(unittest.TestCase):
@@ -259,10 +323,15 @@ class TestAudio(unittest.TestCase):
         def sine(amplitude, offset=0):
             return array.array("h", [int(offset + amplitude * math.sin(i / 5)) for i in range(4800)])
         for samples, result in ((sine(0, 500), "nothing"), (sine(5), "soft"), (sine(50), "good"), (sine(32760), "loud")):
-            db, peak = audio.level(samples)
-            self.assertEqual(audio.judge(db, peak), result, (db, peak))
-        for db, peak, result in ((70.4, 15000, "good"), (70.4, 32767, "good"), (77, 32767, "loud"), (10, 90, "soft"), (0, 0, "nothing")):
-            self.assertEqual(audio.judge(db, peak, fm=True), result, (db, peak))
+            db, _ = audio.level(samples)
+            self.assertEqual(audio.judge(db, audio.clipped(samples) / len(samples)), result, db)
+        for db, cut_off, fm, result in ((70.4, 0, True, "good"), (70.4, 0, False, "high"), (77, 0, True, "high"), (77, .00001, False, "high"),
+                                        (81, 0, False, "loud"), (65, .01, True, "loud"), (10, 0, True, "soft"), (0, 0, True, "nothing")):
+            self.assertEqual(audio.judge(db, cut_off, fm), result, (db, cut_off, fm))
+        noise = random.Random(1)
+        for db, result in ((60, "good"), (77, "high"), (82, "loud")):          # noise, cut off like a sound card does
+            samples = [max(-32768, min(32767, int(noise.gauss(0, 10 ** (db / 20))))) for _ in range(48000)]
+            self.assertEqual(audio.judge(audio.level(samples)[0], audio.clipped(samples) / len(samples)), result, db)
         self.assertAlmostEqual(audio.level(sine(45))[0], 30, delta=.5)
 
     def test_pick_device_by_cut_off_name(self):

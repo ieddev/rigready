@@ -40,12 +40,15 @@ CMEDIA = ("c-media", "cm108", "cm119", "usb audio device", "usb pnp sound")
 # takes up to 4 s and the search stops after 90 s.
 NOT_A_RADIO = {"303a": "Espressif ESP32", "2e8a": "Raspberry Pi Pico", "2341": "Arduino", "239a": "Adafruit",
                "1915": "Nordic nRF", "2886": "Seeed"}
+# The same by name. A Yaesu HRI-200 (WIRES-X) is no transceiver, but does control one: never send it anything.
+NOT_A_RADIO_NAME = [(re.compile(r"\bHRI[-_ ]?200", re.I), "Yaesu HRI-200 (WIRES-X)")]
 # Sound cards that are not a transceiver: webcam microphones, docks and USB screens (DisplayLink)
 WEBCAM = re.compile(r"webcam|camera|\bcam\b|lifecam|brio|\bc(170|270|310|505|920|922|930)\b|displaylink", re.I)
 ICOM_VID = "0c26"     # Icom with its own USB chip (IC-705, IC-905, ID-52, ID-50): ports are called 'IC-705 Serial Port A'
 
 _NAMES = {}           # Windows: "COM5" -> name like the ones in /dev/serial/by-id
 _VIDPID = {}          # Windows: "COM5" -> "10c4:ea70"
+_WIN_LABELS = {}      # Windows: "COM5" -> name in the Device Manager
 _CARD_LABELS = {}     # Linux: sound card id -> readable name
 _WIN_CARDS = {}       # Windows: sound card (text between brackets) -> {"in": full name, "out": full name}
 
@@ -181,8 +184,9 @@ def chip(port):
 
 
 def not_a_radio(port):
-    """Description if the port belongs to a chip that is never a transceiver (NOT_A_RADIO), otherwise ''."""
-    return NOT_A_RADIO.get(usb_id(port)[:4].lower(), "")
+    """Description if the port belongs to something that is never a transceiver, otherwise ''."""
+    text = re.sub("_", " ", f"{usb_id(port)} {name(port)} {_WIN_LABELS.get(port, '')}")
+    return NOT_A_RADIO.get(usb_id(port)[:4].lower()) or next((what for x, what in NOT_A_RADIO_NAME if x.search(text)), "")
 
 
 def port_kind(port, card_text=""):
@@ -246,8 +250,10 @@ def inventory():
         g.pop("_dev", None)
         kinds = [k for _, k in g["ports"]]
         g["kind"] = next((k for k in ("icom", "yaesu", "digirig") if k in kinds),
-                         "sound" if not kinds else "other" if set(kinds) == {"other"} and not g["card"] else "serial")
+                         "sound" if not kinds else "other" if set(kinds) == {"other"} else "serial")
         g["name"] = next((rig_name(p) for p, _ in g["ports"] if rig_name(p)), "")
+        if g["kind"] == "other":
+            g["name"] = not_a_radio(g["ports"][0][0])
     return groups
 
 
@@ -453,6 +459,7 @@ def _windows():
         devices = _win_devices()
         _NAMES.clear()
         _VIDPID.clear()
+        _WIN_LABELS.clear()
         _WIN_CARDS.clear()
         loose = []                                          # sound without a known USB parent
         for x in devices:
@@ -464,6 +471,7 @@ def _windows():
                     usb, path = x["id"], _made_up_path(x["id"])
                 if m and usb:
                     _NAMES[m.group(1)] = _by_id_name(x, usb)
+                    _WIN_LABELS[m.group(1)] = x.get("name", "")
                     vp = re.search(r"VID_([0-9A-F]{4})&PID_([0-9A-F]{4})", x.get("id", "") + usb, re.I)
                     if vp:
                         _VIDPID[m.group(1)] = f"{vp.group(1)}:{vp.group(2)}".lower()
