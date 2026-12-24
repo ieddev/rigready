@@ -261,6 +261,8 @@ class TestAudio(unittest.TestCase):
         for samples, result in ((sine(0, 500), "nothing"), (sine(5), "soft"), (sine(50), "good"), (sine(32760), "loud")):
             db, peak = audio.level(samples)
             self.assertEqual(audio.judge(db, peak), result, (db, peak))
+        for db, peak, result in ((70.4, 15000, "good"), (70.4, 32767, "good"), (77, 32767, "loud"), (10, 90, "soft"), (0, 0, "nothing")):
+            self.assertEqual(audio.judge(db, peak, fm=True), result, (db, peak))
         self.assertAlmostEqual(audio.level(sine(45))[0], 30, delta=.5)
 
     def test_pick_device_by_cut_off_name(self):

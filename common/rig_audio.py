@@ -22,6 +22,9 @@ TONE_LEVEL = 0.25            # part of full scale: a soft tone, about -12 dB
 LEVEL_NOTHING = 3
 LEVEL_SOFT = 15
 LEVEL_LOUD = 70
+# FM with the squelch open is all noise, much louder than the noise on SSB: a transceiver that is set right for AX25Chat gives
+# about 70 dB. From 76 dB on, the peaks of the noise no longer fit.
+LEVEL_LOUD_FM = 76
 CLIP = 32000
 
 
@@ -72,15 +75,15 @@ def level(samples):
     return (20 * math.log10(rms) if rms > 1 else 0.0), max(abs(min(samples)), abs(max(samples)))
 
 
-def judge(db, peak):
-    """'nothing', 'soft', 'good' or 'loud'."""
-    if peak >= CLIP or db > LEVEL_LOUD:
+def judge(db, peak, fm=False):
+    """'nothing', 'soft', 'good' or 'loud'. In FM a single peak does not count: that is often the squelch or a passing station."""
+    if db > LEVEL_LOUD_FM if fm else peak >= CLIP or db > LEVEL_LOUD:
         return "loud"
     return "nothing" if db < LEVEL_NOTHING else "soft" if db < LEVEL_SOFT else "good"
 
 
-def listen(card, seconds=10, progress=None):
-    """Listen and judge. Returns {result, db, peak} or {result: 'unavailable' | 'no_device' | 'failed', detail}.
+def listen(card, seconds=10, progress=None, fm=False):
+    """Listen and judge; fm: the transceiver is on FM. Returns {result, db, peak} or {result: 'unavailable' | 'no_device' | 'failed', detail}.
     progress(part 0..1, db) is called about twice a second."""
     if not available():
         return {"result": "unavailable", "detail": ""}
@@ -101,7 +104,7 @@ def listen(card, seconds=10, progress=None):
                     progress((i + 1) / (seconds * 2), db)
         levels.sort()
         db = levels[len(levels) // 2]        # the middle one: a single loud signal does not count
-        return {"result": judge(db, peak), "db": round(db), "peak": peak}
+        return {"result": judge(db, peak, fm), "db": round(db), "peak": peak}
     except LookupError:
         return {"result": "no_device", "detail": card}
     except Exception as error:               # PortAudioError, queue.Empty: sound card in use, unplugged, not allowed

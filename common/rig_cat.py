@@ -421,6 +421,11 @@ def without_cat(result, name):
 # Status and keying
 # ---------------------------------------------------------------------------
 
+# Hamlib has two names for these modes, and rigctl gives the first in its list: FM-D from version 4.6 on, PKTFM before
+# that. An IC-9700 on FM-D was refused because of it. The rest of the program only knows the PKT names.
+SAME_MODE = {"FM-D": "PKTFM", "USB-D": "PKTUSB", "LSB-D": "PKTLSB", "AM-D": "PKTAM"}
+
+
 def status(rig):
     """{hz, mode} of the transceiver, or {error: code, detail}. Error: 'port_busy' (with programs) or 'no_answer'."""
     busy = system.port_busy(rig["port"])
@@ -433,7 +438,7 @@ def status(rig):
         if g90 and r.returncode == 0:
             lines = [*lines[:1], *filter(None, [_g90_mode(rig)])]
         if r.returncode == 0:
-            return {"hz": int(float(lines[0])), "mode": lines[1]}
+            return {"hz": int(float(lines[0])), "mode": SAME_MODE.get(lines[1], lines[1])}
         return {"error": "no_answer", "detail": last_line(r.stderr)}
     except (OSError, subprocess.SubprocessError, ValueError, IndexError) as error:
         return {"error": "no_answer", "detail": str(error)}

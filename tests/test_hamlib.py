@@ -106,6 +106,25 @@ class TestWithHamlib(unittest.TestCase):
     def test_ic9700_with_echo(self):
         self.full_round("ic9700", 3081, "Icom IC-9700", "icom", 115200, ["USB SEND", "CI-V USB Port"], ["FILTER (BW)", "AN (auto notch)"])
 
+    def test_fm_d(self):
+        port = self.start("ic9700", "fm")
+        rig = {"model": 3081, "port": port, "baud": 115200, "handshake": ""}
+        self.assertEqual(cat.status(rig), {"hz": 144925000, "mode": "PKTFM"})
+        result = menus.check(rig, "packet", lambda hz: ("PKTFM",))
+        knobs = {c["name"]: (c["value"], c["status"]) for c in result["knobs"]}
+        self.assertEqual((knobs["FILTER"], knobs["TSQL"], knobs["TONE"], knobs["DUP"], knobs["VOX"]),
+                         (("FIL1", "good"), ("ON", "change"), ("OFF", "good"), ("DUP-", "change"), ("OFF", "good")))
+        self.assertNotIn("unknown", [c["status"] for c in result["checked"] + result["knobs"]])
+        self.assertEqual(menus.check(rig, "ft8", lambda hz: ("PKTUSB",))["knobs"], [], "FT8 needs USB-D, so not the buttons of FM")
+        self.assertNotIn("PTT 1", self.lines())
+        self.assertIsNone(self.fake.poll(), "the simulated transceiver stops when something is written")
+
+    def test_both_names_of_a_mode(self):
+        for said, mode in (("FM-D", "PKTFM"), ("PKTFM", "PKTFM"), ("USB-D", "PKTUSB"), ("PKTUSB", "PKTUSB"), ("LSB-D", "PKTLSB"), ("FM", "FM")):
+            answer = subprocess.CompletedProcess([], 0, f"144925000\n{said}\n15000\n", "")
+            with mock.patch.object(cat.system, "run", lambda *a, **k: answer):
+                self.assertEqual(cat.status({"model": 3081, "port": "COM5", "baud": 115200}), {"hz": 144925000, "mode": mode})
+
     def g90(self, *more):
         port = self.start("g90", *more)
         with mock.patch.object(cat.usb, "name", lambda p: "usb-FTDI_FT232R_USB_UART_A50285BI-if00-port0"):

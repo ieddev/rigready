@@ -87,7 +87,8 @@ Beim Test der Steuerung siehst du aber, ob DIG MODE (Menü 038 des FT-897) stimm
 
 Auch Tasten auf dem Bildschirm oder an der Front deines Geräts zählen. RigReady liest sie beim FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300 und IC-9700 aus, und nur wenn das Gerät auf
 DATA-USB, DATA-LSB, USB-D oder LSB-D steht. Steht es anders, bittet RigReady dich, das zuerst zu ändern. RigReady verstellt sie nicht.
-Für FM werden sie nicht ausgelesen. Antwortet dein Gerät bei einer Taste nicht, dann steht dort *selbst prüfen*.
+Für Packet und SSTV in FM-D liest RigReady beim IC-9700 eine eigene Liste: FILTER auf FIL1, und TSQL, TONE, DUP, NR, AN und VOX aus. P.AMP, ATT und MONI sind frei.
+Mit TSQL empfängst du kein Packet, und mit DUP sendest du auf einer anderen Frequenz. Bei den anderen Geräten werden die Tasten für FM noch nicht ausgelesen. Antwortet dein Gerät bei einer Taste nicht, dann steht dort *selbst prüfen*.
 
 | Yaesu | Icom | Empfehlung | Warum |
 |---|---|---|---|
@@ -125,7 +126,7 @@ Nummer gesendet, um zu zählen, wie viele RigReady benutzen. Unter *Über* siehs
    Für SSTV hängt es vom Band ab: LSB-D oder DATA-LSB auf 80 und 40 Meter, USB-D oder DATA-USB auf den höheren KW-Bändern, und ab 28 MHz
    auch FM-D oder DATA-FM (auf 144,500 MHz üblich).
 2. **Empfangen** hört 10 Sekunden zu. Der Pegel entspricht ungefähr der Anzeige in WSJT-X. 15 bis 70 dB sind gut; etwa 30 dB nur mit Rauschen
-   sind ideal.
+   sind ideal. In FM mit offener Rauschsperre (Packet, SSTV auf 2 m) ist das Rauschen viel lauter: dort sind bis 76 dB gut.
 3. **Senden** lässt das Gerät 2 Sekunden einen leisen Ton von 1500 Hz senden, auf der eingestellten Frequenz. Das geht nur, wenn du das
    Häkchen setzt, das Gerät in der richtigen Betriebsart ist, die Frequenz in einem Amateurband liegt und eine Soundkarte da ist. Der Befehl
    zum Aufhören wird schon vorher mitgegeben, also hört das Gerät auch auf, wenn RigReady mittendrin beendet wird. Meldet RigReady, dass

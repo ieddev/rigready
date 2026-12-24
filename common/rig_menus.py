@@ -21,6 +21,7 @@ import rig_system as system
 DATA = os.path.join(system.CODE, "data")
 LANGUAGES = ("nl", "en", "de")
 KNOB_MODES = ("PKTUSB", "PKTLSB")                            # Hamlib's names; the width has other values in other modes
+KNOB_MODE_FM = "PKTFM"                                        # has its own, shorter list: knobs_fm
 
 
 def profile(model, application="ft8", hz=0):
@@ -39,13 +40,15 @@ def profile(model, application="ft8", hz=0):
     return {**(base or {}), **own, "checks": checks}
 
 
-def knobs(model):
+def knobs(model, mode="PKTUSB"):
     """The checks for buttons and touch keys outside the menu (notch, noise reduction, processor...), or []. The same for
-    every application, and only useful in KNOB_MODES. Only from data/knobs.json: the server does not have them."""
+    every application. mode: Hamlib's name; FM-D has its own list, and other modes have none. Only from data/knobs.json: the
+    server does not have them."""
+    key = "knobs" if mode in KNOB_MODES else "knobs_fm" if mode == KNOB_MODE_FM else ""
     try:
         with open(os.path.join(DATA, "knobs.json"), encoding="utf-8") as f:
             data = json.load(f)
-        own = next((t["knobs"] for t in data["transceivers"] if t["hamlib_model"] == model), [])
+        own = next((t.get(key, []) for t in data["transceivers"] if t["hamlib_model"] == model), [])
         return [{**c, "why": data["texts"][c["why"]]} for c in own]
     except (OSError, ValueError, KeyError):
         return []
@@ -84,8 +87,8 @@ def is_icom(check):
 
 
 def _data_bytes(check):
-    """How many data bytes the Icom answer has: levels (0-255, as 0000-0255) 2, choices 1."""
-    return 1 if check.get("values") else 2
+    """How many data bytes the Icom answer has: levels (0-255, as 0000-0255) 2, choices 1, unless the check tells."""
+    return check["bytes"] if "bytes" in check else 1 if check.get("values") else 2
 
 
 def icom_frame(address, check):
@@ -199,9 +202,10 @@ def judge(check, value):
     return "info"
 
 
-def check(rig, application="ft8"):
+def check(rig, application="ft8", modes=None):
     """Reads and judges the menus of a rig. Returns {known, checked: [...], knobs: [...], mode, hz, error, programs, detail}.
-    knobs: like checked, for the buttons outside the menu; empty if the transceiver is not in one of KNOB_MODES.
+    knobs: like checked, for the buttons outside the menu; empty if the transceiver is in a mode that does not suit.
+    modes: gives the modes that suit the goal on a frequency; without it any mode with data and a list of knobs is fine.
     mode, hz: what the transceiver was on, if we know its knobs; otherwise "" and 0.
     known False: there is no profile for this transceiver yet. error: '', 'port_busy' or 'no_answer'.
     checked: per menu {name, command, path, value, raw, wanted, status, verified, firmware, why: {nl, en, de}}. A menu without
@@ -219,12 +223,13 @@ def check(rig, application="ft8"):
     busy = system.port_busy(rig["port"])
     if busy is not None:
         return dict(out, error="port_busy", programs=busy)
-    buttons = knobs(rig["model"])
-    if buttons:
+    buttons = []
+    if knobs(rig["model"]):
         status = cat.status(rig)
         out.update(mode=status.get("mode", ""), hz=status.get("hz", 0))
-        if out["mode"] not in KNOB_MODES:
-            buttons = []
+        fm = [m == KNOB_MODE_FM for m in modes(out["hz"])] if modes else [True, False]
+        if (out["mode"] == KNOB_MODE_FM) in fm:            # not those of FM if the goal needs USB-D, or the other way round
+            buttons = knobs(rig["model"], out["mode"])
     values, out["detail"] = read_values(rig, readable + buttons)
     out["checked"], out["knobs"] = judged(p["checks"], values), judged(buttons, values)
     if not values:
