@@ -534,7 +534,7 @@ class App:
             if name in ("nothing", "soft") and sys.platform != "win32" and not w.backend.demo:
                 name += "_linux"
             level = f' <small>{t("test.level", db=r["db"])}</small>' if "db" in r else ""
-            say("receive", "good" if name == "good" else "warn", t("test." + name) + level)
+            say("receive", "good" if name in ("good", "high") else "warn", t("test." + name) + level)
         s = tests.get("send")
         question = ""
         if s:
@@ -701,7 +701,7 @@ class App:
         elif w.rig["port"].startswith("/dev/serial/") and not through and w.program != "ax25chat":
             parts += self.note("info", t("card.linux_port", port=usb.short_port(w.rig["port"]), fixed=w.rig["port"]))
         open_ = [t.plain("test." + n) for n, ok in (
-            ("control", self.without_cat() or "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") == "good"),
+            ("control", self.without_cat() or "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") in ("good", "high")),
             ("send", w.tests.get("answer") == "yes")) if not ok]
         notes = self.note("warn", t("card.open_test", what=", ".join(open_).lower() if t.lang != "de" else ", ".join(open_))) if open_ else ""
         question = self.question()

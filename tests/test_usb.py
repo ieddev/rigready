@@ -42,6 +42,11 @@ IC705 = [port("IC-705 Serial Port A (CI-V) (COM8)", "USB\\VID_0C26&PID_0036&MI_0
 ESP32 = [port("USB-serieel apparaat (COM7)", "USB\\VID_303A&PID_1001&MI_00\\1", "USB\\VID_303A&PID_1001\\AA", R + "#USB(9)")]
 
 
+# Name as seen in the Device Manager of a tester; the numbers are made up, so only the name can tell
+HRI200 = [port("HRI-200 Communication device A (COM4)", "USB\\VID_FFFF&PID_0001&MI_00\\7&2&0&0000", "USB\\VID_FFFF&PID_0001\\7&2", R + "#USB(4)#USB(1)"),
+          sound("Microfoon (USB Audio Device)", 1, "USB\\VID_0D8C&PID_0001\\6&4&0&2", R + "#USB(4)#USB(2)")]
+
+
 class TestWindows(unittest.TestCase):
     def inventory(self, *devices):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
@@ -76,6 +81,15 @@ class TestWindows(unittest.TestCase):
         g = self.inventory(IC705)[0]
         self.assertEqual((g["kind"], g["name"], g["card"], [usb.port_letter(usb.name(p)) for p, _ in g["ports"]]),
                          ("icom", "Icom IC-705", "IC-705", ["A", "B"]))
+
+    def test_hri200_is_never_opened(self):
+        """WIRES-X: this box controls another transceiver, and with it connected the search never ended."""
+        known_chip = [dict(HRI200[0], id="USB\\VID_10C4&PID_EA60\\1", usb="USB\\VID_10C4&PID_EA60\\1")]
+        for hri in (HRI200, HRI200[:1], known_chip):
+            groups = self.inventory(hri, IC9700)
+            g = next(g for g in groups if ("COM4", "other") in g["ports"])
+            self.assertEqual((g["kind"], g["name"], g["ports"]), ("other", "Yaesu HRI-200 (WIRES-X)", [("COM4", "other")]))
+            self.assertEqual(cat.candidates(usb.name("COM4"), "other"), [])
 
     def test_microcontroller_is_skipped(self):
         self.assertEqual(self.inventory(ESP32)[0]["kind"], "other")

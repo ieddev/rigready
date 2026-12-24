@@ -59,6 +59,8 @@ RigReady tries the known rigs and speeds on every USB port and stops after a min
 speed and the sound card. If there are more transceivers, you choose one.
 
 - **Port is in use:** close the program that is named and click *Search again*.
+- **Port does not respond:** a USB device held up the search and RigReady skipped it. If it is not your transceiver, unplug it and search again.
+- **Yaesu HRI-200 (WIRES-X):** RigReady recognises this box by its name and sends nothing to it, because another transceiver hangs on it. You can leave it connected.
 - **No transceiver found:** you see what is on USB. Check that the transceiver is on and that the driver is installed.
 - **See what we tried:** every attempt, with the answer of your transceiver or the computer. Useful to send along.
 - **Something went wrong in RigReady itself:** our mistake, not your transceiver. Click *Send the details* so we can fix it.
@@ -127,6 +129,9 @@ many people use RigReady. *About* shows which list you have.
    also FM-D or DATA-FM (usual on 144.500 MHz).
 2. **Receive** listens for 10 seconds. The level is about that of the meter in WSJT-X. From 15 to 70 dB is fine; around 30 dB with only noise
    is best. In FM with the squelch open (packet, SSTV on 2 m) the noise is much louder: there, up to 76 dB is fine.
+   Above that it still works, but with little room for strong stations; from 80 dB, or if the sound keeps hitting the limit, it is too
+   loud. First lower the level in the menu of your transceiver (on a Yaesu often DATA OUT LEVEL). If that is low already, lower the input volume in
+   Windows: Windows+R, `mmsys.cpl`, tab *Recording*, double-click the sound card of your transceiver, tab *Levels*.
 3. **Transmit** makes the transceiver transmit a soft 1500 Hz tone for 2 seconds, on the frequency it is on. This is only possible if you
    tick the box, the transceiver is in the right mode, the frequency is in an amateur band and there is a sound card. The command to stop is
    given beforehand, so the transceiver also stops if RigReady is closed halfway. If RigReady says it is not sure that the transceiver has
