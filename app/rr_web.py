@@ -235,12 +235,19 @@ class App:
                 f'<span class="tag{" good" if key in here else ""}">{t("goal.installed" if key in here else "goal.not_installed")}</span>',
                 "tile" + (" on" if key == w.program else ""), program=key) for key, p in self.choices().items())
             body += (f'<h2>{t("goal.program")}</h2><p class="sub">{t("goal.program_sub")}</p><div class="tiles three">{tiles}</div>')
+            body += self.flatpak_note()
             if w.program and w.program not in here:
                 body += self.note("info", f'{t("goal.download", program=self.program)} <a href="{programs.PROGRAMS[w.program]["download"]}" '
                                   f'data-extern target="_blank" rel="noopener">{t("goal.download_link", program=self.program)}</a>')
             if self.in_wine():
                 body += self.note("info", t("goal.wine", program=self.program))
         return body + self.foot("", self.next("link") if w.program else f'<button class="primary" disabled>{t("next")}</button>')
+
+    def flatpak_note(self):
+        """Is the chosen program here as a Flatpak? Then its list lacks the sound card of the transceiver."""
+        w = self.wizard
+        names = programs.flatpak(w.program) if w.program and not w.backend.demo else []
+        return self.note("warn", self.t("goal.flatpak", program=self.program, name=" ".join(names))) if names else ""
 
     def page_link(self):
         t, w = self.t, self.wizard

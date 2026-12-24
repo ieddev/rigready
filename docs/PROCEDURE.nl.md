@@ -287,15 +287,26 @@ Alles staat in *Options*, *Configuration*, op de tabbladen *Sound* en *CAT*.
 
 - **Audio Interface** staat vanzelf op PulseAudio. Dan neemt QSSTV altijd de standaardgeluidskaart van de computer. Kies daarom ALSA, en in beide
   lijsten de regel die begint met `hw:CARD=` en de naam van de kaart. Andere programma's kunnen die kaart dan niet tegelijk gebruiken.
+- **Geen regel met `hw:CARD=`**, alleen een met `usbstream`? Dan heb je waarschijnlijk de Flatpak van QSSTV, met een eigen lijst. `usbstream` werkt niet met
+  je set. Installeer het gewone pakket (`sudo apt install qsstv`) en verwijder de Flatpak; RigReady waarschuwt als hij die ziet.
 - **Enable PTT serial Interface** laat de set zenden via RTS. Dat is voor een DigiRig zonder CAT. **Enable Hamlib Cat Interface** is voor een set met
   CAT, zoals de IC-7300. Zet er maar één aan: staan ze allebei aan op dezelfde poort, dan zet QSSTV de eerste uit.
 - **PTT Control via** blijft op CAT (Voice port), ook in de datamode. QSSTV stuurt dan de gewone zendopdracht, dezelfde als RigReady bij *Test zenden*.
 - **TX on Delay** is de tijd in seconden tussen het indrukken van de zender en het geluid. Met 0.3 valt het begin van het plaatje niet weg.
 - **Auto Slant** op het tabblad *Receive* staat vanzelf uit. Zet het aan: het trekt een plaatje recht als de geluidskaarten van zender en
   ontvanger niet precies even snel lopen. Zonder dat zie je een schuine rand en verschoven kleuren.
-- **De frequentielijst** in QSSTV zet ook de mode om, naar gewone LSB, USB of FM. Zet je set daarna terug op de datamode.
+- **De frequentielijst** in QSSTV zet ook de mode om. Welke, kies je op het tabblad *Frequencies* bij *Modulation*: neem PKTLSB, PKTUSB of PKTFM. Met gewoon
+  LSB, USB of FM kan je set de microfoon uitzenden. PKTFM zet een FT-818 op PKT.
+- **Swap left and right channel** verwisselt bij het zenden links en rechts. QSSTV geeft alleen links geluid. Met een FT-818 aan een SCU-17 zond de set
+  daardoor alleen een draaggolf, en met dit vinkje werkte het. RigReady noemt het daarom bij een FT-817, 818, 857 of 897 aan een SCU-17. Zendt een andere set
+  ook zonder geluid, probeer het dan ook.
+- **De geluidskaart is bezet?** Vaak houdt PipeWire of PulseAudio, het geluid van Linux zelf, hem vast. Dat zie je met `fuser -v /dev/snd/*`. Zet het profiel van de
+  kaart uit in `pavucontrol`, tabblad *Configuratie*, of met `pactl list short cards` en daarna `pactl set-card-profile <kaart> off`. Voor programma's in
+  Wine, zoals KOGGE Chat, moet het profiel weer aan.
+- **De CAT-poort** kan een ander nummer krijgen als je de kabel opnieuw insteekt, bijvoorbeeld ttyUSB0 in plaats van ttyUSB1. Vul dan de vaste naam in die
+  RigReady onder de kaart noemt.
 
-Met een FTM-200D aan een DigiRig is dit getest (QSSTV 9.5.8). Met een set met CAT nog niet.
+Getest met QSSTV 9.5.8: een FTM-200D aan een DigiRig, en een FT-818 met CAT aan een SCU-17.
 
 ### Packet met AX25Chat
 

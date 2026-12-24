@@ -600,6 +600,14 @@ class TestFamily(Site):
         self.wizard.rig = {"model": 1035, "name": "Yaesu FT-991A"}
         self.assertEqual(self.app.pkt_is_fm("FM", 144500000), "")
 
+    def test_flatpak_of_qsstv(self):
+        self.choose("qsstv")
+        self.wizard.step, self.wizard.backend.demo = "goal", ""
+        with mock.patch.object(programs.os.path, "isdir", lambda path: path.endswith("net.qsl.QSSTV")):
+            self.assertIn("flatpak uninstall net.qsl.QSSTV", self.page())
+        with mock.patch.object(programs.os.path, "isdir", lambda path: False):
+            self.assertNotIn("Flatpak", self.page())
+
     def test_pkt_rate_on_9600(self):
         self.choose("qsstv")
         self.wizard.rig = {"model": 1041, "name": "Yaesu FT-818", "port": "COM5", "baud": 38400, "hz": 144500000, "card": "x", "kind": "yaesu"}
@@ -1173,6 +1181,12 @@ class TestSstv(Site):
                 mock.patch.object(system, "_win_processes", return_value=[(1, "MMSSTV"), (2, "OmniRig")]):
             self.assertEqual(system.running_programs(), ["MMSSTV", "OmniRig"])
 
+
+    def test_qsstv_on_an_scu17(self):
+        cp2105 = "/dev/serial/by-id/usb-Silicon_Labs_CP2105_Dual_USB_to_UART_Bridge_Controller_01-if00-port0"
+        for model, port, wanted in ((1041, cp2105, "✓"), (1041, "/dev/ttyS0", None), (1035, cp2105, None)):
+            sound = dict(programs.settings("qsstv", self.rig(model, card="CODEC", port=port))[0][1])
+            self.assertEqual(sound.get("Swap left and right channel"), wanted, (model, port))
 
     def test_qsstv_with_cat(self):
         sound, control = (dict(fields) for _, fields in programs.settings("qsstv", self.rig(3073, card="CODEC")))

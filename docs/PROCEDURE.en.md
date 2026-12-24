@@ -288,6 +288,8 @@ Everything is in *Options*, *Configuration*, on the tabs *Sound* and *CAT*.
 
 - **Audio Interface** is on PulseAudio by default. Then QSSTV always takes the standard sound card of the computer. So choose ALSA, and in both lists
   the line that starts with `hw:CARD=` and the name of the card. Other programs cannot use that card at the same time.
+- **No line with `hw:CARD=`**, only one with `usbstream`? Then you probably have the Flatpak of QSSTV, with a list of its own. `usbstream` does not work with
+  your transceiver. Install the normal package (`sudo apt install qsstv`) and remove the Flatpak; RigReady warns if it sees that one.
 - **Enable PTT serial Interface** makes the transceiver transmit through RTS. That is for a DigiRig without CAT. **Enable Hamlib Cat Interface** is
   for a transceiver with CAT, such as the IC-7300. Turn on only one: if both are on with the same port, QSSTV turns the first one off.
 - **PTT Control via** stays on CAT (Voice port), in the data mode too. QSSTV then sends the plain command to transmit, the same one as RigReady uses in
@@ -295,9 +297,18 @@ Everything is in *Options*, *Configuration*, on the tabs *Sound* and *CAT*.
 - **TX on Delay** is the time in seconds between keying the transmitter and the sound. With 0.3 the start of the picture is not lost.
 - **Auto Slant** on the tab *Receive* is off by default. Turn it on: it straightens a picture if the sound cards of the sender and the receiver do
   not run at exactly the same speed. Without it you see a slanted edge and shifted colours.
-- **The list of frequencies** in QSSTV changes the mode too, to ordinary LSB, USB or FM. Set your transceiver back to the data mode afterwards.
+- **The list of frequencies** in QSSTV changes the mode too. You choose which one on the tab *Frequencies*, at *Modulation*: take PKTLSB, PKTUSB or PKTFM. With
+  ordinary LSB, USB or FM your transceiver may transmit the microphone. PKTFM sets an FT-818 to PKT.
+- **Swap left and right channel** swaps left and right when transmitting. QSSTV only gives sound on the left. An FT-818 on an SCU-17 therefore transmitted a bare
+  carrier, and with this box ticked it worked. So RigReady lists it for an FT-817, 818, 857 or 897 on an SCU-17. If another transceiver transmits without sound,
+  try it there too.
+- **Is the sound card in use?** Often PipeWire or PulseAudio, the sound of Linux itself, holds it. You can see that with `fuser -v /dev/snd/*`. Turn off the profile
+  of the card in `pavucontrol`, tab *Configuration*, or with `pactl list short cards` and then `pactl set-card-profile <card> off`. Programs in Wine, such as
+  KOGGE Chat, need the profile on again.
+- **The CAT port** can get another number when you plug the cable in again, for example ttyUSB0 instead of ttyUSB1. Then enter the fixed name that RigReady
+  gives below the card.
 
-This was tested with an FTM-200D on a DigiRig (QSSTV 9.5.8), but not yet with a transceiver with CAT.
+Tested with QSSTV 9.5.8: an FTM-200D on a DigiRig, and an FT-818 with CAT on an SCU-17.
 
 ### Packet with AX25Chat
 

@@ -289,6 +289,8 @@ Alles steht unter *Options*, *Configuration*, auf den Reitern *Sound* und *CAT*.
 
 - **Audio Interface** steht von selbst auf PulseAudio. Dann nimmt QSSTV immer die Standard-Soundkarte des Computers. Wähle deshalb ALSA und in beiden
   Listen die Zeile, die mit `hw:CARD=` und dem Namen der Karte beginnt. Andere Programme können diese Karte dann nicht gleichzeitig benutzen.
+- **Keine Zeile mit `hw:CARD=`**, nur eine mit `usbstream`? Dann hast du wahrscheinlich das Flatpak von QSSTV, mit einer eigenen Liste. `usbstream` funktioniert nicht
+  mit deinem Gerät. Installiere das normale Paket (`sudo apt install qsstv`) und entferne das Flatpak; RigReady warnt, wenn es das sieht.
 - **Enable PTT serial Interface** lässt das Funkgerät über RTS senden. Das ist für einen DigiRig ohne CAT. **Enable Hamlib Cat Interface** ist für ein
   Funkgerät mit CAT, wie den IC-7300. Schalte nur eines ein: Sind beide am selben Port an, schaltet QSSTV das erste aus.
 - **PTT Control via** bleibt auf CAT (Voice port), auch in der Daten-Betriebsart. QSSTV schickt dann den normalen Sendebefehl, denselben wie RigReady
@@ -296,10 +298,18 @@ Alles steht unter *Options*, *Configuration*, auf den Reitern *Sound* und *CAT*.
 - **TX on Delay** ist die Zeit in Sekunden zwischen dem Einschalten des Senders und dem Ton. Mit 0.3 geht der Anfang des Bildes nicht verloren.
 - **Auto Slant** auf dem Reiter *Receive* ist von selbst aus. Schalte es ein: Es richtet ein Bild gerade, wenn die Soundkarten von Sender und
   Empfänger nicht genau gleich schnell laufen. Ohne das siehst du einen schrägen Rand und verschobene Farben.
-- **Die Frequenzliste** in QSSTV ändert auch die Betriebsart, auf normales LSB, USB oder FM. Stelle dein Gerät danach zurück auf die
-  Daten-Betriebsart.
+- **Die Frequenzliste** in QSSTV ändert auch die Betriebsart. Welche, wählst du auf dem Reiter *Frequencies* bei *Modulation*: nimm PKTLSB, PKTUSB oder PKTFM. Mit
+  normalem LSB, USB oder FM sendet dein Gerät vielleicht das Mikrofon. PKTFM stellt einen FT-818 auf PKT.
+- **Swap left and right channel** vertauscht beim Senden links und rechts. QSSTV gibt nur links Ton aus. Ein FT-818 an einem SCU-17 sendete dadurch nur einen
+  Träger, und mit diesem Häkchen ging es. RigReady nennt es deshalb bei einem FT-817, 818, 857 oder 897 an einem SCU-17. Sendet ein anderes Gerät auch ohne
+  Ton, probiere es dort ebenfalls.
+- **Ist die Soundkarte belegt?** Oft hält PipeWire oder PulseAudio, der Ton von Linux selbst, sie fest. Das siehst du mit `fuser -v /dev/snd/*`. Schalte das Profil
+  der Karte in `pavucontrol`, Reiter *Konfiguration*, aus, oder mit `pactl list short cards` und danach `pactl set-card-profile <Karte> off`. Programme in
+  Wine, wie KOGGE Chat, brauchen das Profil wieder eingeschaltet.
+- **Der CAT-Port** kann eine andere Nummer bekommen, wenn du das Kabel neu einsteckst, zum Beispiel ttyUSB0 statt ttyUSB1. Trage dann den festen Namen ein,
+  den RigReady unter der Karte nennt.
 
-Mit einem FTM-200D an einem DigiRig wurde das getestet (QSSTV 9.5.8), mit einem Funkgerät mit CAT noch nicht.
+Getestet mit QSSTV 9.5.8: ein FTM-200D an einem DigiRig und ein FT-818 mit CAT an einem SCU-17.
 
 ### Packet mit AX25Chat
 
