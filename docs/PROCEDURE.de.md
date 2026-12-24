@@ -332,7 +332,7 @@ Diese Geräte haben kein eigenes USB. RigReady wurde mit einem FT-818 an einem S
 
 PKT ist bei diesen Geräten FM mit dem Ton vom Computer; in normalem FM senden sie das Mikrofon. Nimm also PKT für SSTV auf 144,500 MHz und für Packet.
 
-Stelle PKT RATE nur auf 9600, wenn du wirklich mit 9600 Baud arbeitest: Der Ton läuft dann anders durch das Gerät. Die Nummern des FT-817 stammen aus
+Der Test der Steuerung warnt, wenn PKT RATE auf 9600 steht. Stelle PKT RATE nur auf 9600, wenn du wirklich mit 9600 Baud arbeitest: Der Ton läuft dann anders durch das Gerät. Die Nummern des FT-817 stammen aus
 dem Handbuch. Das FT-857 hat andere Nummern; dessen Menüs kennt RigReady noch nicht.
 
 Nach dem Klick auf *Senden testen* dauert es ein paar Sekunden, bis das Gerät sendet. So lange wartet Hamlib bei diesen Geräten beim Öffnen des Ports.

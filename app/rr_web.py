@@ -477,7 +477,7 @@ class App:
         return self.note("info", self.t("menus.knobs_mode", mode=self.mode_name(m["mode"]), wanted=self.mode_name(wanted)))
 
     def mode_name(self, mode):
-        return programs.mode_name(self.wizard.rig, mode)
+        return programs.mode_name(self.wizard.rig, mode) if mode else self.t("test.mode_unknown")
 
     def wanted(self, hz):
         """The mode or modes that are right on this frequency, in the words of the transceiver."""
@@ -518,8 +518,9 @@ class App:
                 say("control", "warn", t("test.no_answer"))
             else:
                 right = c["mode"] in programs.modes(w.goal, c["hz"])
-                say("control", "good" if right else "warn", t("test.mode_ok" if right else "test.mode_wrong", mhz=t.mhz(c["hz"]),
-                    mode=self.mode_name(c["mode"]), wanted=self.wanted(c["hz"]), goal=self.goal) + self.pkt_is_fm(c["mode"], c["hz"]))
+                say("control", "good" if right and not c.get("pkt_9600") else "warn", t("test.mode_ok" if right else "test.mode_wrong", mhz=t.mhz(c["hz"]),
+                    mode=self.mode_name(c["mode"]), wanted=self.wanted(c["hz"]), goal=self.goal) + self.pkt_is_fm(c["mode"], c["hz"])
+                    + (". " + t("test.pkt_9600") if right and c.get("pkt_9600") else ""))
         r = tests.get("receive")
         if r:
             name = r["result"]

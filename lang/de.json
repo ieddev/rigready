@@ -195,6 +195,8 @@
  "test.sending": "Dein Funkgerät sendet gleich 2 Sekunden. Bei manchen dauert es ein paar Sekunden, bis es anfängt. Achte darauf, ob es Leistung abgibt; danach fragen wir hier danach.",
  "test.mode_ok": "{mhz}, {mode}",
  "test.mode_wrong": "{mhz}, {mode}. Stelle dein Gerät für {goal} auf {wanted}.",
+ "test.mode_unknown": "unbekannte Betriebsart",
+ "test.pkt_9600": "PKT RATE steht auf 9600. Das ist nur für Packet mit 9600 Baud; für SSTV und normales Packet stellst du es auf 1200 (Menü 40 am FT-817 und 818).",
  "test.pkt_is_fm": "PKT ist bei diesem Gerät FM mit dem Ton vom Computer; in normalem FM sendet es das Mikrofon.",
  "test.pkt_is_fm.sstv": "PKT ist bei diesem Gerät FM mit dem Ton vom Computer; in normalem FM sendet es das Mikrofon. DIG (USER-U) ist USB; ein Gerät auf FM hört davon nichts. Auf 144,500 MHz ist FM üblich, wähle dort also PKT.",
  "test.no_answer": "Dein Funkgerät antwortet nicht. Ist es noch eingeschaltet?",

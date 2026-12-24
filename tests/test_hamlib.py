@@ -104,6 +104,11 @@ class TestWithHamlib(unittest.TestCase):
         self.assertLess(time.time() - begin, 5.5, "Hamlib must not open the port again because the answer comes a moment later")
         self.assertEqual([x for x in self.lines() if x.startswith("PTT")][-1], "PTT 0")
 
+    def test_pkt_of_an_ft818(self):
+        for byte, wanted in (("0c", {"mode": "PKTFM"}), ("8c", {"mode": "PKTFM"}), ("fc", {"mode": "PKTFM", "pkt_9600": True}), ("55", {"mode": ""})):
+            rig = {"model": 1041, "name": "Yaesu FT-818", "port": self.start("ft897", byte), "baud": 38400, "handshake": ""}
+            self.assertEqual(cat.status(rig), {"hz": 144500100, **wanted}, byte)
+
     def test_ic7300(self):
         self.full_round("ic7300", 3073, "Icom IC-7300", "icom", 115200, [], ["FILTER (BW)", "AN (auto notch)"])
 

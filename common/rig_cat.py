@@ -426,19 +426,32 @@ def without_cat(result, name):
 SAME_MODE = {"FM-D": "PKTFM", "USB-D": "PKTUSB", "LSB-D": "PKTLSB", "AM-D": "PKTAM"}
 
 
+def _family_byte(rig):
+    """The byte with which an FT-817, 818, 857 or 897 itself tells its mode, or None."""
+    r = system.run(rigctl_cmd(rig, "W", "\\0x00\\0x00\\0x00\\0x00\\0x03", "5"), timeout=6, errors="replace")
+    answer = re.findall(r"\\0x([0-9A-Fa-f]{2})", r.stdout)
+    return int(answer[4], 16) if len(answer) == 5 else None
+
+
 def status(rig):
-    """{hz, mode} of the transceiver, or {error: code, detail}. Error: 'port_busy' (with programs) or 'no_answer'."""
+    """{hz, mode} of the transceiver, or {error: code, detail}. Error: 'port_busy' (with programs) or 'no_answer'.
+    mode '': Hamlib does not know it. It leaves that line empty; the 0 after it is the width, not the mode.
+    pkt_9600 True: on PKT with PKT RATE on 9600. An FT-817, 818, 857 or 897 then says FC instead of 0C, which no version of
+    Hamlib knows (flrig does, and calls it packet 9600)."""
     busy = system.port_busy(rig["port"])
     if busy is not None:
         return {"error": "port_busy", "programs": busy, "detail": ""}
     try:
         g90 = rig["model"] == G90
         r = system.run(rigctl_cmd(rig, "f", *([] if g90 else ["m"])), timeout=6, errors="replace")
-        lines = r.stdout.split()
+        lines = [x.strip() for x in r.stdout.splitlines()]
         if g90 and r.returncode == 0:
             lines = [*lines[:1], *filter(None, [_g90_mode(rig)])]
         if r.returncode == 0:
-            return {"hz": int(float(lines[0])), "mode": SAME_MODE.get(lines[1], lines[1])}
+            hz, mode = int(float(lines[0])), SAME_MODE.get(lines[1], lines[1])
+            if not mode and rig["model"] in FAMILY and _family_byte(rig) == 0xFC:
+                return {"hz": hz, "mode": "PKTFM", "pkt_9600": True}
+            return {"hz": hz, "mode": mode}
         return {"error": "no_answer", "detail": last_line(r.stderr)}
     except (OSError, subprocess.SubprocessError, ValueError, IndexError) as error:
         return {"error": "no_answer", "detail": str(error)}

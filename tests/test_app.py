@@ -600,6 +600,15 @@ class TestFamily(Site):
         self.wizard.rig = {"model": 1035, "name": "Yaesu FT-991A"}
         self.assertEqual(self.app.pkt_is_fm("FM", 144500000), "")
 
+    def test_pkt_rate_on_9600(self):
+        self.choose("qsstv")
+        self.wizard.rig = {"model": 1041, "name": "Yaesu FT-818", "port": "COM5", "baud": 38400, "hz": 144500000, "card": "x", "kind": "yaesu"}
+        self.wizard.step, self.wizard.furthest = "test", 4
+        self.wizard.tests["control"] = {"hz": 144500000, "mode": "PKTFM", "pkt_9600": True}
+        self.assertIn("144,5 MHz, PKT. PKT RATE staat op 9600", self.page().replace("144,500", "144,5"))
+        self.wizard.tests["control"] = {"hz": 144500000, "mode": ""}
+        self.assertIn("onbekende mode. Zet je set voor SSTV op PKT", self.page())
+
     def test_question_also_on_the_card(self):
         self.choose()
         for step in ("link", "find"):

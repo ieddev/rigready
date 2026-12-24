@@ -14,7 +14,7 @@ import sys
 import time
 import tty
 
-state = {"freq": 14074000, "ptt": 0, "mode": 1, "data": 1, "id": "0670", "since": 0}
+state = {"freq": 14074000, "ptt": 0, "mode": 1, "data": 1, "id": "0670", "since": 0, "byte": b"\x0a"}
 ICOM = {
     "ic7300": (0x94, {"0067": "03", "0078": "00", "0065": "0128", "0060": "0128", "0074": "01"}),
     "ic9700": (0xA2, {"0116": "03", "0120": "04", "0113": "0128", "0106": "0100", "0129": "00"}),
@@ -74,7 +74,7 @@ def yaesu(cmd):
 def ft897(cmd):
     """Five bytes, the last one is the command. The FT-817, 818 and 857 answer the same."""
     if cmd[4] == 0x03:
-        return bytes.fromhex(f"{state['freq'] // 10:08d}") + b"\x0a"              # DIG
+        return bytes.fromhex(f"{state['freq'] // 10:08d}") + state["byte"]
     if cmd[4] == 0xE7:
         return b"\x00"
     if cmd[4] == 0xF7:
@@ -187,6 +187,8 @@ def main():
                 cmd, buf = buf.split(b";", 1)
                 os.write(master, yaesu(cmd.decode(errors="replace")).encode())
     if kind == "ft897":
+        if sys.argv[2:]:                                  # the byte of its mode, in hex; without it DIG
+            state.update(freq=144500100, byte=bytes.fromhex(sys.argv[2]))
         while True:
             if buf and not select.select([master], [], [], 0.2)[0]:
                 buf = b""                                 # a real one also forgets half a command
