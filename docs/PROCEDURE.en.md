@@ -87,7 +87,8 @@ Some menus cannot be read by the computer, for example on the FT-817, 818, 857 a
 
 Buttons on the screen or the front of your transceiver matter too. RigReady reads them on the FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300 and IC-9700, and only if the transceiver is in
 DATA-USB, DATA-LSB, USB-D or LSB-D. In another mode RigReady asks you to set that first. RigReady does not change them.
-They are not read for FM. If your transceiver does not answer for a button, it says *check yourself*.
+For packet and SSTV in FM-D, RigReady reads a list of its own on the IC-9700: FILTER on FIL1, and TSQL, TONE, DUP, NR, AN and VOX off. P.AMP, ATT and MONI are free.
+With TSQL on you receive no packet, and with DUP on you transmit on another frequency. On the other transceivers the buttons for FM are not read yet. If your transceiver does not answer for a button, it says *check yourself*.
 
 | Yaesu | Icom | Advice | Why |
 |---|---|---|---|
@@ -125,7 +126,7 @@ many people use RigReady. *About* shows which list you have.
    For SSTV it depends on the band: LSB-D or DATA-LSB on 80 and 40 metres, USB-D or DATA-USB on the higher HF bands, and from 28 MHz up
    also FM-D or DATA-FM (usual on 144.500 MHz).
 2. **Receive** listens for 10 seconds. The level is about that of the meter in WSJT-X. From 15 to 70 dB is fine; around 30 dB with only noise
-   is best.
+   is best. In FM with the squelch open (packet, SSTV on 2 m) the noise is much louder: there, up to 76 dB is fine.
 3. **Transmit** makes the transceiver transmit a soft 1500 Hz tone for 2 seconds, on the frequency it is on. This is only possible if you
    tick the box, the transceiver is in the right mode, the frequency is in an amateur band and there is a sound card. The command to stop is
    given beforehand, so the transceiver also stops if RigReady is closed halfway. If RigReady says it is not sure that the transceiver has

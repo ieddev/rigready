@@ -127,6 +127,16 @@ class TestKnobs(Site):
         self.assertNotIn("nog niet uitgelezen", self.shown("Packet", mode="PKTFM", hz=144925000))
         self.assertNotIn("nog niet uitgelezen", self.shown("FT8", mode="", hz=0))
 
+    def test_ic9700_in_fm(self):
+        self.shown("Packet", mode="PKTUSB", hz=144925000)
+        self.wizard.rig.update(model=3081, name="Icom IC-9700")
+        self.assertIn("Zet hem op FM-D", self.page())
+        self.wizard.menus = self.wizard.backend.menus(self.wizard.rig, "Packet")
+        page = self.page()
+        for text in ("TSQL", "FIL1", "DUP"):
+            self.assertIn(text, page)
+        self.assertNotIn("FILTER (BW)", page)
+
     def test_not_shared(self):
         self.until_test()
         self.assertTrue(self.wizard.menus["knobs"])
@@ -1289,6 +1299,25 @@ class TestWithoutCat(Site):
 
 
 class TestPacket(Site):
+    def test_ic9700_on_fm_d(self):
+        """Hamlib 4.6 and later say FM-D instead of PKTFM. That was refused with 'you are on FM-D, choose FM-D'."""
+        self.until_test("ax25chat")
+        self.wizard.rig.update(model=3081, name="Icom IC-9700", hz=144925000)
+        heard, backend = [], self.wizard.backend
+        backend.status = lambda rig: rr_backend.cat.status(rig)
+        backend.listen = lambda rig, progress, fm=False: heard.append(fm) or {"result": "good", "db": 70, "peak": 15000}
+        answer = subprocess.CompletedProcess([], 0, "144925000\nFM-D\n15000\n", "")
+        with mock.patch.object(rr_backend.cat.system, "run", lambda *a, **k: answer), \
+                mock.patch.object(rr_backend.cat.system, "port_busy", lambda port: None):
+            for test in ("control", "receive"):
+                self.do(test)
+                self.wait()
+            self.assertEqual(heard, [True])
+            self.assertNotIn("Zet je set voor", self.page())
+            self.do("send", confirmed="1")
+            self.wait()
+        self.assertEqual(self.wizard.tests["send"]["error"], "")
+
     def test_menus_of_fm_and_hf(self):
         """The simulated FT-991A is on 20 m, but the menus for 2 m must be there too."""
         self.choose("ax25chat")

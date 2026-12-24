@@ -1,6 +1,6 @@
 {
  "format": 1,
- "about": "Buttons and touch keys outside the menu, per transceiver, that matter in DATA-USB (USB-D). See docs/MENUS.md. why: a key of texts.",
+ "about": "Buttons and touch keys outside the menu, per transceiver, that matter in DATA-USB (USB-D); knobs_fm: those in FM-D. See docs/MENUS.md. why: a key of texts.",
  "texts": {
   "width": {
    "nl": "Zo hoort {program} zo veel mogelijk stations tegelijk. Smaller mag even, als één sterk station je stoort.",
@@ -72,6 +72,26 @@
    "en": "This filter comes before WIDTH. If it is narrower than 3 kHz, a wide WIDTH does not help and you miss a large part of the stations.",
    "de": "Dieses Filter kommt vor WIDTH. Ist es schmaler als 3 kHz, hilft eine große WIDTH nicht und du verpasst einen großen Teil der Stationen."
   },
+  "filter_fm": {
+   "nl": "FIL1 is het breedste filter. Een smaller filter vervormt packet, dan leest {program} minder berichten.",
+   "en": "FIL1 is the widest filter. A narrower one distorts packet, and then {program} reads fewer messages.",
+   "de": "FIL1 ist das breiteste Filter. Ein schmaleres verzerrt Packet, dann liest {program} weniger Nachrichten."
+  },
+  "tsql": {
+   "nl": "Met TSQL hoor je alleen stations die een toon meezenden. Packet heeft die toon niet, dus dan ontvang je niets.",
+   "en": "With TSQL you only hear stations that send a tone along. Packet has no such tone, so you receive nothing.",
+   "de": "Mit TSQL hörst du nur Stationen, die einen Ton mitsenden. Packet hat diesen Ton nicht, dann empfängst du nichts."
+  },
+  "tone": {
+   "nl": "Deze toon is om een repeater te openen. Bij digitale signalen is hij niet nodig en kan hij storen.",
+   "en": "This tone is for opening a repeater. Digital signals do not need it and it can disturb them.",
+   "de": "Dieser Ton öffnet ein Relais. Digitale Signale brauchen ihn nicht und er kann stören."
+  },
+  "dup": {
+   "nl": "Anders zend je op een andere frequentie dan waar je luistert, zoals bij een repeater.",
+   "en": "Otherwise you transmit on another frequency than you listen on, as with a repeater.",
+   "de": "Sonst sendest du auf einer anderen Frequenz als du hörst, wie bei einem Relais."
+  },
   "moni": {
    "nl": "Met de monitor aan hoor je zelf wat je uitzendt. Handig om te controleren, maar niet nodig.",
    "en": "With the monitor on you hear what you transmit. Handy for checking, but not needed.",
@@ -108,6 +128,18 @@
     {"command": "1644", "name": "COMP", "path": "FUNCTION > COMP", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": true, "why": "proc"},
     {"command": "1622", "name": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
     {"command": "1612", "name": "AGC", "path": "FUNCTION > AGC", "values": {"0": "OFF", "1": "FAST", "2": "MID", "3": "SLOW"}, "verified": false, "why": "agc"},
+    {"command": "1602", "name": "P.AMP", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "1": "ON", "2": "EXT", "3": "ON + EXT"}, "verified": false, "why": "preamp"},
+    {"command": "11", "name": "ATT", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "10": "10 dB"}, "verified": false, "why": "att"},
+    {"command": "1645", "name": "MONI", "path": "FUNCTION > MONI", "values": {"0": "OFF", "1": "ON"}, "verified": true, "why": "moni"}
+   ],
+   "knobs_fm": [
+    {"command": "04", "bytes": 2, "name": "FILTER", "path": "FIL", "values": {"501": "FIL1", "502": "FIL2", "503": "FIL3"}, "good": [501], "verified": false, "why": "filter_fm"},
+    {"command": "1643", "name": "TSQL", "path": "FUNCTION > TONE", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "tsql"},
+    {"command": "1642", "name": "TONE", "path": "FUNCTION > TONE", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "tone"},
+    {"command": "0F", "name": "DUP", "path": "FUNCTION > DUP", "values": {"10": "OFF", "0": "OFF", "1": "SPLIT", "11": "DUP-", "12": "DUP+"}, "good": [10, 0], "verified": false, "why": "dup"},
+    {"command": "1640", "name": "NR", "path": "NR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
+    {"command": "1641", "name": "AN (auto notch)", "path": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
+    {"command": "1646", "name": "VOX", "path": "FUNCTION > VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
     {"command": "1602", "name": "P.AMP", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "1": "ON", "2": "EXT", "3": "ON + EXT"}, "verified": false, "why": "preamp"},
     {"command": "11", "name": "ATT", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "10": "10 dB"}, "verified": false, "why": "att"},
     {"command": "1645", "name": "MONI", "path": "FUNCTION > MONI", "values": {"0": "OFF", "1": "ON"}, "verified": true, "why": "moni"}

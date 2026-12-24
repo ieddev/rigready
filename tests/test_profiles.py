@@ -82,6 +82,9 @@ class TestProfiles(unittest.TestCase):
             for c in knobs:
                 self.assertEqual(set(c["why"]), set(menus.LANGUAGES))
                 self.assertTrue(all(str(g) in c["values"] for g in c.get("good", [])), c["name"])
+        fm = menus.knobs(3081, "PKTFM")
+        self.assertEqual({c["command"] for c in fm}, {"04", "0F", "11", "1602", "1640", "1641", "1642", "1643", "1645", "1646"})
+        self.assertEqual((menus.knobs(3073, "PKTFM"), menus.knobs(3081, "FM")), ([], []))
         self.assertEqual(menus.knobs(1051), [], "its commands are not known yet")
 
     def test_server_replaces_built_in(self):

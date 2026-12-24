@@ -22,7 +22,7 @@ YAESU_MENU = {"032": "0", "062": "1", "070": "0", "072": "1", "073": "050"}
 YAESU_KNOBS = {"SH0": "16", "NA0": "0", "NR0": "0", "BC0": "1", "BP00": "000", "CO00": "0001", "PR0": "0", "PR1": "0", "NB0": "0", "ML0": "001",
                "VX": "0", "GT0": "4", "PA0": "0", "RA0": "0"}
 ICOM_KNOBS = {"03": "33", "1640": "00", "1641": "01", "1648": "00", "1622": "00", "1645": "01",
-              "1644": "00", "1646": "00", "1612": "01", "1602": "00", "11": "00"}
+              "1642": "00", "1643": "01", "1644": "00", "1646": "00", "1612": "01", "1602": "00", "11": "00"}
 FTX1_MENU = {"010411": "050", "010413": "3", "010414": "050", "010415": "1"}
 FT710_MENU = {"010411": "050", "010414": "3", "010415": "050", "010417": "1"}
 FT710_KNOBS = {"SH0": "000", "CO00": "0000", "BC0": "0", "ML0": "000", "RA0": "1"}      # WIDTH as it leaves the factory
@@ -109,6 +109,8 @@ def icom(cmd, data, menu):
         return bytes([0x1A]) + data + bytes.fromhex(menu[data[1:].hex()]) if data[1:].hex() in menu else b"\xfa"
     if cmd == 0x1A and data == b"\x03":
         return bytes([0x1A, 3]) + bytes.fromhex(ICOM_KNOBS["03"])
+    if cmd == 0x0F and not data:
+        return b"\x0f\x11"                                 # DUP-
     if cmd == 0x16 and data[:1] == b"\x5a":               # satellite mode: Hamlib asks an IC-9700 when it opens it
         return b"\xfb"
     if cmd == 0x16 and data == b"\x59":                   # dual watch: Hamlib 4.6 and later asks an IC-9700
@@ -157,6 +159,8 @@ def g90(cmd, data, old):
 def main():
     global ADDRESS
     kind = sys.argv[1]
+    if sys.argv[2:] == ["fm"]:                            # an Icom on FM-D on 2 m
+        state.update(freq=144925000, mode=5)
     if sys.argv[2:] == ["usb"]:                           # USB instead of USB-D
         state["data"] = 0
     echo = kind == "ic9700"                               # one of the two has 'CI-V USB Echo Back' on

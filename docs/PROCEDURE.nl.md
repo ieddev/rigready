@@ -84,9 +84,10 @@ Bij *Test besturing* zie je wel of DIG MODE (menu 038 van de FT-897) goed staat:
 
 ### Knoppen buiten het menu
 
-Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300 en IC-9700, en alleen als de set op
+Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300 en IC-9700, en voor FT8 en andere programma's in SSB alleen als de set op
 DATA-USB, DATA-LSB, USB-D of LSB-D staat. Staat hij anders, dan vraagt RigReady om dat eerst te doen. RigReady verandert ze niet.
-Voor FM worden ze niet uitgelezen. Geeft je set op een knop geen antwoord, dan staat er *zelf nakijken*.
+Voor packet en SSTV in FM-D leest RigReady bij de IC-9700 een eigen lijst: FILTER op FIL1, en TSQL, TONE, DUP, NR, AN en VOX uit. P.AMP, ATT en MONI zijn vrij.
+Met TSQL aan ontvang je geen packet, en met DUP aan zend je op een andere frequentie. Bij de andere sets worden de knoppen voor FM nog niet uitgelezen. Geeft je set op een knop geen antwoord, dan staat er *zelf nakijken*.
 
 | Yaesu | Icom | Advies | Waarom |
 |---|---|---|---|
@@ -124,7 +125,7 @@ Linux en een willekeurig nummer mee, om te tellen hoeveel mensen RigReady gebrui
    ook FM-D of DATA-FM (op 144,500 MHz is dat gebruikelijk).
    Voor packet is het FM-D of DATA-FM op 2 m en 70 cm (PKT op een FT-817, 818, 857 of 897), en USB-D of DATA-USB op HF.
 2. **Ontvangen** luistert 10 seconden. Het niveau is ongeveer dat van de meter in WSJT-X. Van 15 tot 70 dB is goed; rond 30 dB met
-   alleen ruis is het mooist.
+   alleen ruis is het mooist. In FM met de squelch open (packet, SSTV op 2 m) is de ruis veel harder: daar is tot 76 dB goed.
 3. **Zenden** laat de set 2 seconden zenden met een zachte toon van 1500 Hz, op de frequentie waar hij staat. Dat kan alleen als je het vinkje zet,
    de set in de goede mode staat, de frequentie in een amateurband ligt en er een geluidskaart is. De opdracht om te stoppen wordt
    vooraf al meegegeven, dus de set stopt ook als RigReady halverwege wordt afgesloten. Zie je de melding dat we niet zeker weten of

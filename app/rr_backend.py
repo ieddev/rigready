@@ -28,13 +28,14 @@ class Backend:
         return cat.find_on_digirig(result, attempts, progress)
 
     def menus(self, rig, goal):
-        return menus.to_look_at(rig, goal) if cat.no_cat(rig) else menus.check(rig, programs.application(goal))
+        return menus.to_look_at(rig, goal) if cat.no_cat(rig) else menus.check(
+            rig, programs.application(goal), lambda hz: programs.modes(goal, hz))
 
     def status(self, rig):
         return cat.status(rig)
 
-    def listen(self, rig, progress):
-        return audio.listen(rig["card"], 10, progress)
+    def listen(self, rig, progress, fm=False):
+        return audio.listen(rig["card"], 10, progress, fm)
 
     def send(self, rig):
         """Key the transceiver for 2 seconds with a soft tone. The tone starts first: without sound we do not key."""
@@ -76,7 +77,8 @@ class Demo(Backend):
              1049: {"SH0": 0, "NA0": 0, "NR0": 0, "BC0": 0, "BP00": 0, "CO00": 0, "VX": 0, "NB0": 0, "GT0": 4, "PA0": 1, "RA0": 0, "ML0": 0},
              1044: {"SH0": 0, "RF0": 9, "NA0": 0, "NR0": 0, "BC0": 0, "BP00": 0, "CO00": 0, "VX": 0, "NB0": 0, "GT0": 4, "PA0": 1, "RA0": 0, "ML0": 0},
              **dict.fromkeys((3073, 3081), {"1A03": 34, "1640": 0, "1641": 1, "1648": 0, "1622": 0, "1645": 0,
-                                              "1644": 0, "1646": 0, "1612": 1, "1602": 0, "11": 0})}
+                                              "1644": 0, "1646": 0, "1612": 1, "1602": 0, "11": 0,
+                                              "04": 501, "1642": 0, "1643": 0, "0F": 10})}
     pause = 0.4
     goal = "FT8"
 
@@ -127,7 +129,7 @@ class Demo(Backend):
             return menus.check(rig, programs.application(goal))
         p, values = menus.profile(rig["model"], programs.application(goal), rig["hz"]), self.values[rig["model"]]
         mode = programs.modes(goal, rig["hz"])[0]
-        knobs = menus.knobs(rig["model"]) if mode in menus.KNOB_MODES else []
+        knobs = menus.knobs(rig["model"], mode)
         checked, buttons = menus.judged(p["checks"], values), menus.judged(knobs, values)
         for c in p["checks"] + knobs:                     # "the user changes the menu"
             if menus.judge(c, values.get(c.get("command"))) == "change":
@@ -139,7 +141,7 @@ class Demo(Backend):
         time.sleep(self.pause)
         return {"hz": rig["hz"], "mode": programs.modes(self.goal, rig["hz"])[0]}
 
-    def listen(self, rig, progress):
+    def listen(self, rig, progress, fm=False):
         for i in range(6):
             time.sleep(self.pause)
             progress((i + 1) / 6, 38 + i % 3)

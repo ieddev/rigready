@@ -472,7 +472,7 @@ class App:
     def knobs_later(self, m):
         """The buttons were not read because the transceiver is in another mode than this goal needs: ask for that mode."""
         wanted = programs.modes(self.wizard.goal, m.get("hz") or 0)[0]
-        if not m.get("mode") or m["mode"] in rig_menus.KNOB_MODES or wanted not in rig_menus.KNOB_MODES:
+        if not m.get("mode") or m["mode"] in programs.modes(self.wizard.goal, m["hz"]) or not rig_menus.knobs(self.wizard.rig["model"], wanted):
             return ""
         return self.note("info", self.t("menus.knobs_mode", mode=self.mode_name(m["mode"]), wanted=self.mode_name(wanted)))
 
