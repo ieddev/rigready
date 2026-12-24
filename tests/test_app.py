@@ -600,6 +600,14 @@ class TestFamily(Site):
         self.wizard.rig = {"model": 1035, "name": "Yaesu FT-991A"}
         self.assertEqual(self.app.pkt_is_fm("FM", 144500000), "")
 
+    def test_flatpak_of_qsstv(self):
+        self.choose("qsstv")
+        self.wizard.step, self.wizard.backend.demo = "goal", ""
+        with mock.patch.object(programs.os.path, "isdir", lambda path: path.endswith("net.qsl.QSSTV")):
+            self.assertIn("flatpak uninstall net.qsl.QSSTV", self.page())
+        with mock.patch.object(programs.os.path, "isdir", lambda path: False):
+            self.assertNotIn("Flatpak", self.page())
+
     def test_pkt_rate_on_9600(self):
         self.choose("qsstv")
         self.wizard.rig = {"model": 1041, "name": "Yaesu FT-818", "port": "COM5", "baud": 38400, "hz": 144500000, "card": "x", "kind": "yaesu"}

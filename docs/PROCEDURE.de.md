@@ -289,6 +289,8 @@ Alles steht unter *Options*, *Configuration*, auf den Reitern *Sound* und *CAT*.
 
 - **Audio Interface** steht von selbst auf PulseAudio. Dann nimmt QSSTV immer die Standard-Soundkarte des Computers. Wähle deshalb ALSA und in beiden
   Listen die Zeile, die mit `hw:CARD=` und dem Namen der Karte beginnt. Andere Programme können diese Karte dann nicht gleichzeitig benutzen.
+- **Keine Zeile mit `hw:CARD=`**, nur eine mit `usbstream`? Dann hast du wahrscheinlich das Flatpak von QSSTV, mit einer eigenen Liste. `usbstream` funktioniert nicht
+  mit deinem Gerät. Installiere das normale Paket (`sudo apt install qsstv`) und entferne das Flatpak; RigReady warnt, wenn es das sieht.
 - **Enable PTT serial Interface** lässt das Funkgerät über RTS senden. Das ist für einen DigiRig ohne CAT. **Enable Hamlib Cat Interface** ist für ein
   Funkgerät mit CAT, wie den IC-7300. Schalte nur eines ein: Sind beide am selben Port an, schaltet QSSTV das erste aus.
 - **PTT Control via** bleibt auf CAT (Voice port), auch in der Daten-Betriebsart. QSSTV schickt dann den normalen Sendebefehl, denselben wie RigReady

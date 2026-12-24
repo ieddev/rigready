@@ -288,6 +288,8 @@ Everything is in *Options*, *Configuration*, on the tabs *Sound* and *CAT*.
 
 - **Audio Interface** is on PulseAudio by default. Then QSSTV always takes the standard sound card of the computer. So choose ALSA, and in both lists
   the line that starts with `hw:CARD=` and the name of the card. Other programs cannot use that card at the same time.
+- **No line with `hw:CARD=`**, only one with `usbstream`? Then you probably have the Flatpak of QSSTV, with a list of its own. `usbstream` does not work with
+  your transceiver. Install the normal package (`sudo apt install qsstv`) and remove the Flatpak; RigReady warns if it sees that one.
 - **Enable PTT serial Interface** makes the transceiver transmit through RTS. That is for a DigiRig without CAT. **Enable Hamlib Cat Interface** is
   for a transceiver with CAT, such as the IC-7300. Turn on only one: if both are on with the same port, QSSTV turns the first one off.
 - **PTT Control via** stays on CAT (Voice port), in the data mode too. QSSTV then sends the plain command to transmit, the same one as RigReady uses in

@@ -113,6 +113,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T104 | De vraag *Ging je set zenden?* niet beantwoorden en op *Verder* klikken | De vraag staat ook op de laatste pagina. Na *Ja, met vermogen* verdwijnt *Nog niet getest: zenden* en kun je delen |
 | T105 | FT-818 met SSTV op 144,500 MHz: *Test besturing* in FM, in DIG en in PKT; daarna in PKT een plaatje zenden en ontvangen | In FM en DIG legt RigReady uit dat PKT hier FM is. In PKT komt het plaatje over; een andere set in FM hoort de toon |
 | T106 | FT-818 op PKT, *Test besturing* met PKT RATE (menu 40) op 9600 en daarna op 1200 | Op 9600 toont RigReady PKT met een waarschuwing over PKT RATE, op 1200 is het groen |
+| T107 | Linux met QSSTV als Flatpak: SSTV en QSSTV kiezen in stap 1 | RigReady waarschuwt voor de Flatpak en noemt het gewone pakket. Na het installeren daarvan en het verwijderen van de Flatpak is de waarschuwing weg en heeft QSSTV een regel *hw:CARD=* |
 
 ## Met een echte set getest
 
