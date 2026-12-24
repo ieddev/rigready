@@ -64,6 +64,7 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Welke set is het?** De FT-817, 818, 857 en 897 geven de computer hetzelfde antwoord. Kies zelf welke je hebt. Zulke sets hebben geen eigen
   USB; je hebt er een interface met CAT en geluid voor nodig, zoals een SCU-17.
 - **Yaesu FT-710:** aansluiten en instellen staat bij *Yaesu FT-710* verderop.
+- **Yaesu FTDX101D en FTDX101MP:** aansluiten en instellen staat bij *Yaesu FTDX101D en FTDX101MP* verderop.
 - **Xiegu G90:** heeft geen eigen USB; lees *Xiegu G90* verderop voordat je de kabel aansluit.
 - **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
   DigiRig*. Een set die alleen FM doet, is niet geschikt voor FT8 op de gebruikelijke frequenties.
@@ -83,13 +84,14 @@ Bij *Test besturing* zie je wel of DIG MODE (menu 038 van de FT-897) goed staat:
 
 ### Knoppen buiten het menu
 
-Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, FT-710, IC-7300 en IC-9700, en alleen als de set op
+Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300 en IC-9700, en alleen als de set op
 DATA-USB, DATA-LSB, USB-D of LSB-D staat. Staat hij anders, dan vraagt RigReady om dat eerst te doen. RigReady verandert ze niet.
 Voor FM worden ze niet uitgelezen. Geeft je set op een knop geen antwoord, dan staat er *zelf nakijken*.
 
 | Yaesu | Icom | Advies | Waarom |
 |---|---|---|---|
 | WIDTH | FILTER (BW) | 3000 Hz (Icom en FT-710: of breder, FTDX3000: 2400 Hz) | Smaller laat stations weg. Mag even, als één sterk station je stoort |
+| R.FIL (FTDX101) | | 3 kHz of 12 kHz | Zit vóór WIDTH; smaller laat stations weg |
 | NAR | | OFF | Zet een smal filter aan |
 | DNR | NR | OFF | Ruisonderdrukking voor spraak vervormt digitale signalen |
 | DNF | AN (auto notch) | OFF | Ziet een digitaal signaal als fluittoon en haalt het weg |
@@ -106,7 +108,8 @@ Voor FM worden ze niet uitgelezen. Geeft je set op een knop geen antwoord, dan s
 
 Waar je ze vindt, staat er in RigReady klein boven. Op de FT-991(A) zitten ze achter *F(M-LIST)*. Op de IC-7300 en IC-9700 hebben NB, NR en NOTCH een eigen toets (NOTCH wisselt
 tussen AN, MN en uit). De rest zit achter *FUNCTION*. Op de FT-710 hebben DNR, NAR, NB en VOX een eigen
-toets; DNF, AGC, IPO en ATT staan onderaan op het scherm. Voor de filterbreedte op de Icom houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
+toets; DNF, AGC, IPO en ATT staan onderaan op het scherm. Op de FTDX101 zijn WIDTH, NOTCH en CONTOUR
+draaiknoppen, hebben DNR, DNF, NB, MONI en VOX een eigen toets, en staan ATT, IPO, R.FIL en AGC onderaan op het scherm. Voor de filterbreedte op de Icom houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
 
 ### Gegevens van ied.nl
 
@@ -305,7 +308,7 @@ De menu's en de besturing zijn met AX25Chat op echte sets getest. De kaart van R
 
 ### Yaesu FT-710
 
-Nieuw en nog niet met een echte FT-710 getest; wat hier staat, komt uit de handleiding van Yaesu, de broncode van Hamlib en een gids van andere amateurs.
+Een eerste FT-710 is gevonden en zond met JTDX op Windows. De menu's en knoppen zijn nog niet met een echte set vergeleken; wat hier staat, komt uit de handleiding van Yaesu, de broncode van Hamlib en een gids van andere amateurs.
 
 - **Aansluiten:** installeer op Windows eerst de USB-driver van Yaesu. Gebruik de vierkante USB-aansluiting achterop; geluid en besturing gaan over die ene
   kabel. De platte aansluiting is voor een muis of toetsenbord.
@@ -319,6 +322,25 @@ Nieuw en nog niet met een echte FT-710 getest; wat hier staat, komt uit de handl
 - **SSTV in FM op 10 en 6 meter:** daarvoor tellen dezelfde menu's bij *MODE FM*. RigReady toont ze als de set boven 28 MHz staat.
 - **Namen in andere programma's:** of de FT-710 in MSHV, OmniRig en flrig precies zo heet, is nog niet nagekeken.
 - **AX25Chat** kent de FT-710 nog niet.
+
+### Yaesu FTDX101D en FTDX101MP
+
+Een eerste FTDX101MP is gevonden en zond met WSJT-X op Windows. De menu's en knoppen zijn nog niet met een echte set vergeleken; wat hier staat, komt uit
+de handleidingen van Yaesu, de broncode van Hamlib en gidsen van andere amateurs. De D en de MP hebben dezelfde menu's; de MP zendt met 200 watt, de D met 100.
+
+- **Aansluiten:** installeer op Windows eerst de USB-driver van Yaesu. Geluid en besturing gaan over één kabel, op de USB-aansluiting voor de computer achterop.
+- **Poort:** je ziet er twee. RigReady gebruikt de *Enhanced COM Port*. De snelheid staat bij *CAT RATE*, af fabriek 4800; 38400 werkt vlotter.
+- **Menu's:** druk op *FUNC* en kies *RADIO SETTING*, *MODE PSK/DATA*. DATA MOD SOURCE hoort op REAR, REAR SELECT op USB en RPTT SELECT op DAKY.
+  Let vooral op REAR SELECT: die staat af fabriek op DATA, en dan komt het geluid van de computer niet bij de set.
+- **DATA OUT SELECT:** de set heeft twee ontvangers. Op MAIN hoort de computer de hoofdontvanger; daar werkt je programma mee.
+- **WIDTH en R.FIL:** WIDTH staat voor DATA af fabriek op 500 Hz. Dan hoor je maar een klein deel van de FT8-stations. Zet hem op 3000 Hz. Het filter R.FIL
+  zit daar nog vóór: zet dat op 3 kHz of 12 kHz.
+- **PRESET:** is bedoeld voor FT8, maar zet de set volgens andere amateurs op USB in plaats van DATA-U. RigReady gaat uit van DATA-U: gebruik PRESET dan niet.
+- **PROC en MIC EQ:** die leest RigReady bij deze set niet uit. PROC werkt volgens de handleiding alleen in USB en LSB.
+- **Vermogen:** FT8 zendt lang achter elkaar op vol vermogen. Draai het vermogen terug, zeker op de MP.
+- **SSTV in FM op 10 en 6 meter:** daarvoor tellen dezelfde menu's bij *MODE FM*. RigReady toont ze als de set boven 28 MHz staat.
+- **Namen in andere programma's:** in flrig heet hij *FTdx101D* of *FTdx101MP*. Of MSHV en OmniRig hem precies zo noemen, is nog niet nagekeken.
+- **AX25Chat** kent de FTDX101 nog niet.
 
 ### Xiegu G90
 

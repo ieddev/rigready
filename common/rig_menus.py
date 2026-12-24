@@ -125,12 +125,12 @@ def icom_values(stream, checks):
 
 
 def text_values(text, checks):
-    """Answers like EX075045; from the text. {command: int}."""
+    """Answers like EX075045; from the text. {command: int}. A letter counts on from 9: RF0A; is 10."""
     out = {}
     for c in checks:
-        m = re.search(re.escape(c["command"]) + r"\+?(\d+);", text or "")
+        m = re.search(re.escape(c["command"]) + r"\+?(\d+|[A-F]);", text or "")
         if m:
-            out[c["command"]] = int(m.group(1))
+            out[c["command"]] = int(m.group(1), 16 if m.group(1).isalpha() else 10)
     return out
 
 
@@ -207,7 +207,8 @@ def check(rig, application="ft8"):
     checked: per menu {name, command, path, value, raw, wanted, status, verified, firmware, why: {nl, en, de}}. A menu without
     a command cannot be read; if that goes for all of them, by_hand is True and nothing is asked.
     note: something to know about this transceiver, {nl, en, de} or None."""
-    p = profile(rig["model"], application, rig.get("hz") or 0)
+    # Asking an unidentified Yaesu could change its menu: EX010413 is a question for an FTDX101D, but sets menu 010 of an FT-991
+    p = None if rig.get("unidentified") else profile(rig["model"], application, rig.get("hz") or 0)
     out = {"known": bool(p), "checked": [], "knobs": [], "mode": "", "hz": 0, "error": "", "programs": [], "detail": "",
            "note": (p or {}).get("note")}
     if not p:

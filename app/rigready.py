@@ -5,7 +5,7 @@ Edge WebView2, Linux: GTK WebKit or Qt).
 
     python3 app/rigready.py                  own window, or the browser if pywebview is missing
     python3 app/rigready.py --browser        in the browser
-    python3 app/rigready.py --demo ft991a    with a simulated transceiver (also: ic7300, ic9700, ft710, g90, digirig, busy, none)
+    python3 app/rigready.py --demo ft991a    with a simulated transceiver (also: ic7300, ic9700, ft710, ftdx101, g90, digirig, busy, none)
     python3 app/rigready.py --server         only the server; prints the address (for tests)
 """
 
@@ -154,7 +154,7 @@ def main():
     p = argparse.ArgumentParser(prog="rigready")
     p.add_argument("--browser", action="store_true")
     p.add_argument("--server", action="store_true")
-    p.add_argument("--demo", nargs="?", const="ft991a", choices=["ft991a", "ic7300", "ic9700", "ft897", "ft710", "g90", "digirig", "busy", "none"])
+    p.add_argument("--demo", nargs="?", const="ft991a", choices=["ft991a", "ic7300", "ic9700", "ft897", "ft710", "ftdx101", "g90", "digirig", "busy", "none"])
     p.add_argument("--port", type=int, default=0)
     args = p.parse_args()
     wizard = Wizard(rr_backend.Demo(args.demo) if args.demo else rr_backend.Backend())

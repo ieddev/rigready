@@ -395,7 +395,7 @@ class App:
         return f'<h2>{t("find.card")}</h2><p class="sub">{t("find.card_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def has_profile(self):
-        return self.without_cat() or bool(rig_menus.profile(self.wizard.rig["model"], programs.application(self.wizard.goal)))
+        return self.without_cat() or not self.wizard.rig.get("unidentified") and bool(rig_menus.profile(self.wizard.rig["model"], programs.application(self.wizard.goal)))
 
     def link_ask(self, text, kind):
         return f'<a class="quiet" href="/ask?kind={kind}">{text}</a>'

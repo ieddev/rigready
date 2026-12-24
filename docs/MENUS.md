@@ -44,4 +44,6 @@ itself throws away a command from the server that is not a plain question for th
 processor off. So there is no general rule for what is safe; `test_buttons_only_ask` lists what is allowed.
 
 The Yaesu manuals say that `PR0` and `PR1` answer 1 for OFF and 2 for ON. According to the source of Hamlib (`newcat.c`) that is an error, and it is 0 and 1. We follow Hamlib until it is seen on a real one.
-For the FT-710 they are left out: its manual says the same, and its processor only works in USB and LSB anyway.
+For the FT-710 and FTDX101D/MP they are left out: their manuals say the same, and the processor only works in USB and LSB anyway.
+
+`RF0` asks an FTDX101D/MP for its roofing filter. The answer has other numbers than the command that sets it, and the 300 Hz filter is the letter `A`; that counts as 10 in `values`.

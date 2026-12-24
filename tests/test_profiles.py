@@ -75,7 +75,8 @@ class TestProfiles(unittest.TestCase):
         """One digit more would push the button, and which question is safe differs per model: so list them here in full."""
         yaesu = {"SH0", "NA0", "NR0", "BC0", "BP00", "CO00", "PR0", "PR1", "NB0", "ML0", "VX", "GT0", "PA0", "RA0"}
         icom = {"1A03", "1640", "1641", "1648", "1622", "1645", "1644", "1646", "1612", "1602", "11"}
-        for model, commands in ((1035, yaesu), (1037, yaesu), (1049, yaesu - {"PR0", "PR1"}), (3073, icom), (3081, icom)):
+        for model, commands in ((1035, yaesu), (1037, yaesu), (1049, yaesu - {"PR0", "PR1"}),
+                                (1040, yaesu - {"PR0", "PR1"} | {"RF0"}), (1044, yaesu - {"PR0", "PR1"} | {"RF0"}), (3073, icom), (3081, icom)):
             knobs = menus.knobs(model)
             self.assertEqual({c["command"] for c in knobs}, commands)
             for c in knobs:

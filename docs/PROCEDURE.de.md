@@ -65,6 +65,7 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
 - **Welches Funkgerät ist es?** FT-817, 818, 857 und 897 geben dem Computer dieselbe Antwort. Wähle selbst, welches du hast. Sie haben kein eigenes USB;
   du brauchst dafür ein Interface mit CAT und Ton, zum Beispiel ein SCU-17.
 - **Yaesu FT-710:** Anschluss und Einstellungen stehen weiter unten bei *Yaesu FT-710*.
+- **Yaesu FTDX101D und FTDX101MP:** Anschluss und Einstellungen stehen weiter unten bei *Yaesu FTDX101D und FTDX101MP*.
 - **Xiegu G90:** hat kein eigenes USB; lies *Xiegu G90* weiter unten, bevor du das Kabel anschließt.
 - **DigiRig:** RigReady sieht den DigiRig, aber nicht, welches Funkgerät daran hängt. Für Packet und SSTV wählst du das Gerät selbst, siehe *Ein Funkgerät ohne
   CAT an einem DigiRig*. Ein Gerät, das nur FM kann, eignet sich nicht für FT8 auf den üblichen Frequenzen.
@@ -84,13 +85,14 @@ Beim Test der Steuerung siehst du aber, ob DIG MODE (Menü 038 des FT-897) stimm
 
 ### Tasten außerhalb des Menüs
 
-Auch Tasten auf dem Bildschirm oder an der Front deines Geräts zählen. RigReady liest sie beim FT-991, FT-991A, FTDX3000, FT-710, IC-7300 und IC-9700 aus, und nur wenn das Gerät auf
+Auch Tasten auf dem Bildschirm oder an der Front deines Geräts zählen. RigReady liest sie beim FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300 und IC-9700 aus, und nur wenn das Gerät auf
 DATA-USB, DATA-LSB, USB-D oder LSB-D steht. Steht es anders, bittet RigReady dich, das zuerst zu ändern. RigReady verstellt sie nicht.
 Für FM werden sie nicht ausgelesen. Antwortet dein Gerät bei einer Taste nicht, dann steht dort *selbst prüfen*.
 
 | Yaesu | Icom | Empfehlung | Warum |
 |---|---|---|---|
 | WIDTH | FILTER (BW) | 3000 Hz (Icom und FT-710: oder breiter, FTDX3000: 2400 Hz) | Schmaler lässt Stationen weg. Kurz in Ordnung, wenn eine starke Station stört |
+| R.FIL (FTDX101) | | 3 kHz oder 12 kHz | Kommt vor WIDTH; schmaler lässt Stationen weg |
 | NAR | | OFF | Schaltet ein schmales Filter ein |
 | DNR | NR | OFF | Rauschunterdrückung für Sprache verzerrt digitale Signale |
 | DNF | AN (auto notch) | OFF | Hält ein digitales Signal für einen Pfeifton und entfernt es |
@@ -107,7 +109,8 @@ Für FM werden sie nicht ausgelesen. Antwortet dein Gerät bei einer Taste nicht
 
 Wo du sie findest, steht in RigReady klein darüber. Beim FT-991(A) sind sie hinter *F(M-LIST)*. Beim IC-7300 und IC-9700 haben NB, NR und NOTCH eine eigene Taste (NOTCH wechselt
 zwischen AN, MN und aus). Der Rest ist hinter *FUNCTION*. Beim FT-710 haben DNR, NAR, NB
-und VOX eine eigene Taste; DNF, AGC, IPO und ATT stehen unten auf dem Bildschirm. Für die Filterbreite beim Icom berührst du das Filtersymbol (FIL) eine Sekunde und wählst *BW*.
+und VOX eine eigene Taste; DNF, AGC, IPO und ATT stehen unten auf dem Bildschirm. Beim FTDX101 sind WIDTH, NOTCH und CONTOUR Drehknöpfe,
+DNR, DNF, NB, MONI und VOX haben eine eigene Taste, und ATT, IPO, R.FIL und AGC stehen unten auf dem Bildschirm. Für die Filterbreite beim Icom berührst du das Filtersymbol (FIL) eine Sekunde und wählst *BW*.
 
 ### Daten von ied.nl
 
@@ -309,7 +312,7 @@ Menüs und Steuerung wurden mit AX25Chat an echten Geräten getestet. Die Karte 
 
 ### Yaesu FT-710
 
-Neu und noch nicht mit einem echten FT-710 getestet; das Folgende stammt aus der Anleitung von Yaesu, dem Quellcode von Hamlib und einem Leitfaden anderer
+Ein erster FT-710 wurde gefunden und sendete mit JTDX unter Windows. Menüs und Tasten sind noch nicht mit einem echten Gerät verglichen; das Folgende stammt aus der Anleitung von Yaesu, dem Quellcode von Hamlib und einem Leitfaden anderer
 Funkamateure.
 
 - **Anschließen:** Installiere unter Windows zuerst den USB-Treiber von Yaesu. Benutze die quadratische USB-Buchse auf der Rückseite; Ton und Steuerung laufen über
@@ -324,6 +327,25 @@ Funkamateure.
 - **SSTV in FM auf 10 und 6 Metern:** Dafür zählen dieselben Menüs unter *MODE FM*. RigReady zeigt sie, wenn das Gerät über 28 MHz steht.
 - **Namen in anderen Programmen:** Ob der FT-710 in MSHV, OmniRig und flrig genau so heißt, ist noch nicht geprüft.
 - **AX25Chat** kennt den FT-710 noch nicht.
+
+### Yaesu FTDX101D und FTDX101MP
+
+Ein erster FTDX101MP wurde gefunden und sendete mit WSJT-X unter Windows. Menüs und Tasten sind noch nicht mit einem echten Gerät verglichen; das Folgende
+stammt aus den Anleitungen von Yaesu, dem Quellcode von Hamlib und Leitfäden anderer Funkamateure. D und MP haben dieselben Menüs; der MP sendet mit 200 Watt, der D mit 100.
+
+- **Anschließen:** Installiere unter Windows zuerst den USB-Treiber von Yaesu. Ton und Steuerung laufen über ein Kabel, an der USB-Buchse für den Computer auf der Rückseite.
+- **Port:** Du siehst zwei. RigReady benutzt den *Enhanced COM Port*. Die Geschwindigkeit steht bei *CAT RATE*, ab Werk 4800; 38400 ist flotter.
+- **Menüs:** Drücke *FUNC* und wähle *RADIO SETTING*, *MODE PSK/DATA*. DATA MOD SOURCE gehört auf REAR, REAR SELECT auf USB und RPTT SELECT auf DAKY.
+  Achte vor allem auf REAR SELECT: Es steht ab Werk auf DATA, und dann kommt der Ton vom Computer nicht beim Funkgerät an.
+- **DATA OUT SELECT:** Das Gerät hat zwei Empfänger. Auf MAIN hört der Computer den Hauptempfänger; mit dem arbeitet dein Programm.
+- **WIDTH und R.FIL:** WIDTH steht für DATA ab Werk auf 500 Hz. Dann hörst du nur einen kleinen Teil der FT8-Stationen. Stelle sie auf 3000 Hz. Das Filter R.FIL
+  kommt noch davor: Stelle es auf 3 kHz oder 12 kHz.
+- **PRESET:** ist für FT8 gedacht, stellt das Gerät laut anderen Funkamateuren aber auf USB statt DATA-U. RigReady geht von DATA-U aus: Benutze PRESET dann nicht.
+- **PROC und MIC EQ:** Diese liest RigReady bei diesem Gerät nicht aus. PROC funktioniert laut Anleitung nur in USB und LSB.
+- **Leistung:** FT8 sendet lange mit voller Leistung. Reduziere sie, besonders beim MP.
+- **SSTV in FM auf 10 und 6 Metern:** Dafür zählen dieselben Menüs unter *MODE FM*. RigReady zeigt sie, wenn das Gerät über 28 MHz steht.
+- **Namen in anderen Programmen:** In flrig heißt es *FTdx101D* oder *FTdx101MP*. Ob MSHV und OmniRig es genau so nennen, ist noch nicht geprüft.
+- **AX25Chat** kennt den FTDX101 noch nicht.
 
 ### Xiegu G90
 
