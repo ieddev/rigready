@@ -81,7 +81,7 @@ RigReady does not change menus itself. There is one exception inside Hamlib, the
 and FT-991A it sets menu 032 CAT TOT to 100 ms.
 
 Some menus cannot be read by the computer, for example on the FT-817, 818, 857 and 897. Then it says *check yourself*. Check them on the transceiver before you test.
-*Test control* does show whether DIG MODE (menu 038 of the FT-897) is right: it should say *DIG (USER-U)*, not *DIG (RTTY)*.
+*Test control* does show whether DIG MODE (menu 26 of the FT-817 and 818, menu 038 of the FT-897) is right: it should say *DIG (USER-U)*, not *DIG (RTTY)*.
 
 ### Buttons outside the menu
 
@@ -146,7 +146,8 @@ Then test again. RigReady does not change this setting itself.
 
 ### Skipping tests
 
-You may skip tests. The card then says what has not been tested yet.
+You may skip tests. The card then says what has not been tested yet. If your transceiver did transmit but you have not answered *Did your transceiver transmit?* yet,
+that question is on the card too. Without an answer the transmit test does not count and you cannot share.
 
 ### Sharing what worked
 
@@ -290,7 +291,7 @@ Everything is in *Options*, *Configuration*, on the tabs *Sound* and *CAT*.
 - **Enable PTT serial Interface** makes the transceiver transmit through RTS. That is for a DigiRig without CAT. **Enable Hamlib Cat Interface** is
   for a transceiver with CAT, such as the IC-7300. Turn on only one: if both are on with the same port, QSSTV turns the first one off.
 - **PTT Control via** stays on CAT (Voice port), in the data mode too. QSSTV then sends the plain command to transmit, the same one as RigReady uses in
-  *Test transmitting*.
+  *Test transmit*.
 - **TX on Delay** is the time in seconds between keying the transmitter and the sound. With 0.3 the start of the picture is not lost.
 - **Auto Slant** on the tab *Receive* is off by default. Turn it on: it straightens a picture if the sound cards of the sender and the receiver do
   not run at exactly the same speed. Without it you see a slanted edge and shifted colours.
@@ -312,6 +313,27 @@ search fails, enter it yourself at *Set*, *Handmatig instellen*.
 - **Transceiver unknown to AX25Chat:** then the card shows only the sound, with a message.
 
 The menus and the control were tested with AX25Chat on real transceivers. The card of RigReady was not yet.
+
+### Yaesu FT-817 and FT-818
+
+These transceivers have no USB of their own. RigReady was tested with an FT-818 on an SCU-17. The computer cannot read the menus, so check them yourself:
+
+| Menu | FT8, and SSTV on HF | Packet, and SSTV in FM | As it leaves the factory |
+|---|---|---|---|
+| Mode on the transceiver | DIG | PKT | |
+| 26 DIG MODE | USER-U (SSTV below 10 MHz: USER-L) | | RTTY |
+| 25 DIG MIC | around 50 | | 50 |
+| 24 DIG DISP | 0 Hz | | 0 Hz |
+| 27 DIG SHIFT | 0 Hz | | 0 Hz |
+| 40 PKT RATE | | 1200 | 1200 |
+| 39 PKT MIC | | around 50 | 50 |
+
+On these transceivers PKT is FM with the sound from the computer; in ordinary FM they transmit the microphone. So use PKT for SSTV on 144.500 MHz and for packet.
+
+Only set PKT RATE to 9600 if you really work with 9600 baud: the sound then takes another way through the transceiver. The numbers of the FT-817 come from
+the manual. The FT-857 has other numbers; RigReady does not know its menus yet.
+
+After you click *Test transmit* it takes a few seconds before the transceiver transmits. That is how long Hamlib waits with these transceivers when it opens the port.
 
 ### Yaesu FT-710
 

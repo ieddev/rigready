@@ -143,8 +143,8 @@ def hamlib_model(model):
     return SUBSTITUTE[model] if model in SUBSTITUTE and not hamlib_knows(model) else model
 
 
-def _conf(model, handshake="", timeout=500):
-    base = f"timeout={timeout},retry=0,"
+def _conf(model, handshake="", timeout=500, retry=0):
+    base = f"timeout={timeout},retry={retry},"
     if handshake == "none":
         return base + CONF_NO_HANDSHAKE + ",dtr_state=OFF"
     return base + ("dtr_state=OFF" if model in HANDSHAKE_HW else "rts_state=OFF,dtr_state=OFF")
@@ -155,7 +155,7 @@ def no_cat(rig):
     return rig.get("ptt") == "RTS"
 
 
-def rigctl_cmd(rig, *commands, timeout=500):
+def rigctl_cmd(rig, *commands, timeout=500, retry=0):
     """The rigctl command line for a rig {model, port, baud, handshake} plus rigctl commands. Without CAT, Hamlib's own dummy
     transceiver does nothing with the commands, except that T switches RTS and t reads it back."""
     port = rig["port"]
@@ -164,7 +164,7 @@ def rigctl_cmd(rig, *commands, timeout=500):
     if no_cat(rig):
         return [RIGCTL, "-m", "1", "-p", port, "-P", "RTS", *commands]
     return [RIGCTL, "-m", str(hamlib_model(rig["model"])), "-r", port, "-s", str(rig["baud"]),
-            "-C", _conf(hamlib_model(rig["model"]), rig.get("handshake", ""), timeout), *(["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 else []), *commands]
+            "-C", _conf(hamlib_model(rig["model"]), rig.get("handshake", ""), timeout, retry), *(["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 else []), *commands]
 
 
 def civ(rig):
@@ -450,11 +450,16 @@ def key(rig, seconds=2):
 
     All commands go to rigctl at once, including the pause and PTT off. So it also stops transmitting if the caller
     crashes or is closed halfway. If it is not certain that PTT is off, it is switched off again, up to three times.
-    The pause before the last t is needed: Hamlib remembers PTT for half a second and would repeat its own command."""
+    The pause before the last t is needed: Hamlib remembers PTT for half a second and would repeat its own command.
+
+    An FT-817, 818, 857 or 897 tells only a moment later that it transmits. Without retry Hamlib calls that an error and opens the
+    port again, which takes 2.5 seconds, twice: the transceiver transmits too long and the question comes late."""
     ok, off, detail = False, False, ""
+    slow = rig["model"] in FAMILY
+    retry = 3 if slow else 0
     try:
-        r = system.run(rigctl_cmd(rig, "T", "1", "pause", str(int(seconds)), "t", "T", "0", "pause", "1", "t"),
-                       timeout=seconds + 11, errors="replace")
+        r = system.run(rigctl_cmd(rig, "T", "1", "pause", str(int(seconds)), "t", "T", "0", "pause", "1", "t", retry=retry),
+                       timeout=seconds + (20 if slow else 11), errors="replace")
         ptt = re.findall(r"^[01]$", r.stdout, re.M)         # rigctl gives exit code 0 even if a command failed
         ok, off = ptt[:1] == ["1"], len(ptt) == 2 and ptt[1] == "0"
         detail = last_line(r.stderr)
@@ -464,7 +469,7 @@ def key(rig, seconds=2):
         if off:
             break
         try:
-            r = system.run(rigctl_cmd(rig, "T", "0", "pause", "1", "t"), timeout=7, errors="replace")
+            r = system.run(rigctl_cmd(rig, "T", "0", "pause", "1", "t", retry=retry), timeout=12 if slow else 7, errors="replace")
             off = re.findall(r"^[01]$", r.stdout, re.M) == ["0"]
         except (OSError, subprocess.SubprocessError) as error:
             detail = detail or str(error)

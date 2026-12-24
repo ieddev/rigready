@@ -81,7 +81,7 @@ RigReady ändert selbst keine Menüs. Eine Ausnahme steckt in Hamlib, dem Hilfsp
 stellt es das Menü 032 CAT TOT auf 100 ms.
 
 Manche Menüs kann der Computer nicht auslesen, zum Beispiel beim FT-817, 818, 857 und 897. Dann steht dort *selbst prüfen*. Prüfe sie am Gerät, bevor du testest.
-Beim Test der Steuerung siehst du aber, ob DIG MODE (Menü 038 des FT-897) stimmt: Dort muss *DIG (USER-U)* stehen, nicht *DIG (RTTY)*.
+Beim Test der Steuerung siehst du aber, ob DIG MODE (Menü 26 des FT-817 und 818, Menü 038 des FT-897) stimmt: Dort muss *DIG (USER-U)* stehen, nicht *DIG (RTTY)*.
 
 ### Tasten außerhalb des Menüs
 
@@ -146,7 +146,8 @@ Teste danach noch einmal. RigReady ändert diese Einstellung nicht selbst.
 
 ### Tests überspringen
 
-Du darfst Tests überspringen. Die Karte sagt dann, was noch nicht getestet ist.
+Du darfst Tests überspringen. Die Karte sagt dann, was noch nicht getestet ist. Hat dein Gerät gesendet, aber du hast *Hat dein Funkgerät gesendet?* noch nicht
+beantwortet, steht diese Frage auch auf der Karte. Ohne Antwort zählt der Sendetest nicht und du kannst nicht teilen.
 
 ### Teilen, was funktioniert hat
 
@@ -314,6 +315,27 @@ kannst. Klappt die Suche nicht, trage es selbst ein unter *Set*, *Handmatig inst
 - **Gerät in AX25Chat unbekannt:** Dann zeigt die Karte nur den Ton, mit einem Hinweis.
 
 Menüs und Steuerung wurden mit AX25Chat an echten Geräten getestet. Die Karte von RigReady noch nicht.
+
+### Yaesu FT-817 und FT-818
+
+Diese Geräte haben kein eigenes USB. RigReady wurde mit einem FT-818 an einem SCU-17 getestet. Der Computer kann die Menüs nicht auslesen, prüfe sie also selbst:
+
+| Menü | FT8, und SSTV auf KW | Packet, und SSTV in FM | Werkseinstellung |
+|---|---|---|---|
+| Betriebsart am Gerät | DIG | PKT | |
+| 26 DIG MODE | USER-U (SSTV unter 10 MHz: USER-L) | | RTTY |
+| 25 DIG MIC | etwa 50 | | 50 |
+| 24 DIG DISP | 0 Hz | | 0 Hz |
+| 27 DIG SHIFT | 0 Hz | | 0 Hz |
+| 40 PKT RATE | | 1200 | 1200 |
+| 39 PKT MIC | | etwa 50 | 50 |
+
+PKT ist bei diesen Geräten FM mit dem Ton vom Computer; in normalem FM senden sie das Mikrofon. Nimm also PKT für SSTV auf 144,500 MHz und für Packet.
+
+Stelle PKT RATE nur auf 9600, wenn du wirklich mit 9600 Baud arbeitest: Der Ton läuft dann anders durch das Gerät. Die Nummern des FT-817 stammen aus
+dem Handbuch. Das FT-857 hat andere Nummern; dessen Menüs kennt RigReady noch nicht.
+
+Nach dem Klick auf *Senden testen* dauert es ein paar Sekunden, bis das Gerät sendet. So lange wartet Hamlib bei diesen Geräten beim Öffnen des Ports.
 
 ### Yaesu FT-710
 
