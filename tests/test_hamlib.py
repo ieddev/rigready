@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -19,7 +20,7 @@ import rig_menus as menus  # noqa: E402
 class TestWithHamlib(unittest.TestCase):
     def setUp(self):
         # A pty has no RTS and DTR lines
-        for patch in (mock.patch.object(cat, "_conf", lambda m, h="", t=500: f"timeout={t},retry=0,serial_handshake=None"),
+        for patch in (mock.patch.object(cat, "_conf", lambda m, h="", t=500, r=0: f"timeout={t},retry={r},serial_handshake=None"),
                       mock.patch.object(cat.system, "port_busy", lambda p: None)):
             patch.start()
             self.addCleanup(patch.stop)
@@ -91,13 +92,16 @@ class TestWithHamlib(unittest.TestCase):
                 mock.patch.dict(cat.SPEEDS, {cat.YAESU_SEARCH: [38400]}):
             found, _ = cat.search([(port, "yaesu")])
         self.assertIn(found[0]["model"], cat.FAMILY)
+        self.assertEqual(cat.status(dict(found[0], model=1041, name="Yaesu FT-818")), {"hz": 14074000, "mode": "PKTUSB"})
         rig = dict(found[0], model=1043, name="Yaesu FT-897D")
         self.assertEqual(cat.status(rig), {"hz": 14074000, "mode": "PKTUSB"})
         self.assertNotIn("PTT 1", self.lines())
         result = menus.check(rig)
         self.assertEqual((result["error"], result["by_hand"], {c["status"] for c in result["checked"]}), ("", True, {"unknown"}))
+        begin = time.time()
         k = cat.key(rig, 1)
         self.assertEqual((k["ok"], k["off"]), (True, True), k)
+        self.assertLess(time.time() - begin, 5.5, "Hamlib must not open the port again because the answer comes a moment later")
         self.assertEqual([x for x in self.lines() if x.startswith("PTT")][-1], "PTT 0")
 
     def test_ic7300(self):

@@ -11,9 +11,10 @@ import os
 import pty
 import select
 import sys
+import time
 import tty
 
-state = {"freq": 14074000, "ptt": 0, "mode": 1, "data": 1, "id": "0670"}
+state = {"freq": 14074000, "ptt": 0, "mode": 1, "data": 1, "id": "0670", "since": 0}
 ICOM = {
     "ic7300": (0x94, {"0067": "03", "0078": "00", "0065": "0128", "0060": "0128", "0074": "01"}),
     "ic9700": (0xA2, {"0116": "03", "0120": "04", "0113": "0128", "0106": "0100", "0129": "00"}),
@@ -77,13 +78,15 @@ def ft897(cmd):
     if cmd[4] == 0xE7:
         return b"\x00"
     if cmd[4] == 0xF7:
-        return b"\x00" if state["ptt"] else b"\x80"
+        transmits = state["ptt"] if time.time() - state["since"] > 0.05 else not state["ptt"]      # a real one follows a moment later
+        return b"\x00" if transmits else b"\xff"
     if cmd[4] in (0x08, 0x88):
-        state["ptt"] = int(cmd[4] == 0x08)
+        if state["ptt"] != int(cmd[4] == 0x08):
+            state.update(ptt=int(cmd[4] == 0x08), since=time.time())
         log(f"PTT {state['ptt']}")
         return b"\x00"
     if cmd[4] == 0xBB:
-        return {0x64: b"\x00\x80", 0x78: b"\xa0\x00"}.get(cmd[1], b"\x00\x00")      # memory: DIG MODE is USER-U (817 and 897)
+        return {0x64: b"\x00\x80", 0x65: b"\x80\x00", 0x78: b"\xa0\x00"}.get(cmd[1], b"\x00\x00")      # memory: DIG MODE is USER-U (817 and 897)
     log("command " + cmd.hex())
     return b"\x00"
 

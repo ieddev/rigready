@@ -583,6 +583,45 @@ class TestFamily(Site):
         self.do("go", step="card")
         self.assertIn("Yaesu FT-897D", self.page())
 
+    def test_ft818(self):
+        """Its menus were read from the screen of a real one; the FT-817 has the same numbers, from the manual."""
+        for goal, model, wanted in (("ft8", 1041, ["26 DIG MODE", "25 DIG MIC", "24 DIG DISP", "27 DIG SHIFT"]),
+                                    ("packet", 1020, ["26 DIG MODE", "25 DIG MIC", "24 DIG DISP", "27 DIG SHIFT", "40 PKT RATE", "39 PKT MIC"])):
+            checks = rr_backend.menus.profile(model, goal)["checks"]
+            self.assertEqual([c["name"] for c in checks], wanted)
+            self.assertEqual({c["verified"] for c in checks}, {model == 1041})
+        self.assertEqual([len(rr_backend.menus.profile(1041, "sstv", hz)["checks"]) for hz in (14230000, 144500000)], [4, 6])
+
+    def test_pkt_is_fm(self):
+        self.choose("qsstv")
+        self.wizard.rig = {"model": 1041, "name": "Yaesu FT-818"}
+        for mode, hz, told in (("FM", 144500000, True), ("PKTUSB", 144500000, True), ("PKTFM", 144500000, False), ("USB", 14230000, False)):
+            self.assertEqual("dus kies daar PKT" in self.app.pkt_is_fm(mode, hz), told, (mode, hz))
+        self.wizard.rig = {"model": 1035, "name": "Yaesu FT-991A"}
+        self.assertEqual(self.app.pkt_is_fm("FM", 144500000), "")
+
+    def test_question_also_on_the_card(self):
+        self.choose()
+        for step in ("link", "find"):
+            self.do("go", step=step)
+        self.do("search")
+        self.wait()
+        self.do("model", model="1041")
+        for step in ("menus", "test"):
+            self.do("go", step=step)
+            self.wait()
+        self.do("send", confirmed="1")
+        self.wait()
+        self.do("go", step="card")
+        page = self.page()
+        self.assertIn("Ging je set zenden?", page)
+        self.assertNotIn("Mogen we dit delen?", page)
+        self.do("answer", answer="yes")
+        page = self.page()
+        self.assertNotIn("Ging je set zenden?", page)
+        self.assertIn("Mogen we dit delen?", page)
+        self.assertFalse(rr_again.commands({"model": 1041, "goal": "FT8"}), "nothing to read, so never a question to test again")
+
     def test_sstv_below_10_mhz(self):
         self.choose("qsstv")
         self.wizard.rig = {"model": 1043, "name": "Yaesu FT-897D"}

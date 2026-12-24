@@ -189,6 +189,58 @@
      }
     }
    ]
+  },
+  {
+   "hamlib_model": 1041,
+   "name": "Yaesu FT-818",
+   "checks": [
+    {
+     "name": "40 PKT RATE",
+     "wanted": "1200",
+     "verified": true,
+     "why": {
+      "nl": "Voor 2 m en 70 cm, in de mode PKT: gewoon packet is 1200. Zet hem alleen op 9600 als je met 9600 baud werkt; het geluid loopt dan anders door de set.",
+      "en": "For 2 m and 70 cm, in the mode PKT: normal packet is 1200. Only choose 9600 if you work with 9600 baud; the sound then takes another way through the transceiver.",
+      "de": "Für 2 m und 70 cm, in der Betriebsart PKT: Normales Packet ist 1200. Wähle 9600 nur, wenn du mit 9600 Baud arbeitest; der Ton läuft dann anders durch das Gerät."
+     }
+    },
+    {
+     "name": "39 PKT MIC",
+     "wanted": "50",
+     "verified": true,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat in de mode PKT. Begin bij 50; klinkt het vervormd, dan lager.",
+      "en": "How loud the sound from the computer enters the transceiver in the mode PKT. Start at 50; lower it if it sounds distorted.",
+      "de": "Wie laut der Ton vom Computer in der Betriebsart PKT in das Gerät geht. Mit 50 beginnen; klingt es verzerrt, dann niedriger."
+     }
+    }
+   ]
+  },
+  {
+   "hamlib_model": 1020,
+   "name": "Yaesu FT-817",
+   "checks": [
+    {
+     "name": "40 PKT RATE",
+     "wanted": "1200",
+     "verified": false,
+     "why": {
+      "nl": "Voor 2 m en 70 cm, in de mode PKT: gewoon packet is 1200. Zet hem alleen op 9600 als je met 9600 baud werkt; het geluid loopt dan anders door de set.",
+      "en": "For 2 m and 70 cm, in the mode PKT: normal packet is 1200. Only choose 9600 if you work with 9600 baud; the sound then takes another way through the transceiver.",
+      "de": "Für 2 m und 70 cm, in der Betriebsart PKT: Normales Packet ist 1200. Wähle 9600 nur, wenn du mit 9600 Baud arbeitest; der Ton läuft dann anders durch das Gerät."
+     }
+    },
+    {
+     "name": "39 PKT MIC",
+     "wanted": "50",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat in de mode PKT. Begin bij 50; klinkt het vervormd, dan lager.",
+      "en": "How loud the sound from the computer enters the transceiver in the mode PKT. Start at 50; lower it if it sounds distorted.",
+      "de": "Wie laut der Ton vom Computer in der Betriebsart PKT in das Gerät geht. Mit 50 beginnen; klingt es verzerrt, dann niedriger."
+     }
+    }
+   ]
   }
  ]
 }

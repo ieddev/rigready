@@ -826,6 +826,99 @@
     "en": "Plug the separate USB cable into the transceiver only when it is on, and unplug it before you switch the transceiver on again. Otherwise it may think that new firmware is coming and no longer start normally. This does not happen with a DE-19. Set the power to about 10 W for digital modes, so that the transceiver does not get too hot.",
     "de": "Stecke das einzelne USB-Kabel erst in das Gerät, wenn es eingeschaltet ist, und ziehe es ab, bevor du das Gerät wieder einschaltest. Sonst denkt es vielleicht, dass neue Firmware kommt, und startet nicht mehr normal. Mit einem DE-19 passiert das nicht. Stelle die Leistung für digitale Betriebsarten auf etwa 10 W, damit das Gerät nicht zu heiß wird."
    }
+  },
+  {
+   "hamlib_model": 1041,
+   "name": "Yaesu FT-818",
+   "tested_by": "PD3PAM",
+   "checks": [
+    {
+     "name": "26 DIG MODE",
+     "wanted": "USER-U",
+     "verified": true,
+     "why": {
+      "nl": "Anders werkt DIG als RTTY; zo komt hij uit de fabriek. Alleen voor SSTV onder 10 MHz kies je USER-L.",
+      "en": "Otherwise DIG works as RTTY; that is how it leaves the factory. Only for SSTV below 10 MHz choose USER-L.",
+      "de": "Sonst arbeitet DIG als RTTY; so kommt es aus dem Werk. Nur für SSTV unter 10 MHz wählst du USER-L."
+     }
+    },
+    {
+     "name": "25 DIG MIC",
+     "wanted": "50",
+     "verified": true,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+      "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+      "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+     }
+    },
+    {
+     "name": "24 DIG DISP",
+     "wanted": "0 Hz",
+     "verified": true,
+     "why": {
+      "nl": "Anders staat er een andere frequentie op de set dan in {program}.",
+      "en": "Otherwise the transceiver shows another frequency than {program}.",
+      "de": "Sonst zeigt das Funkgerät eine andere Frequenz als {program}."
+     }
+    },
+    {
+     "name": "27 DIG SHIFT",
+     "wanted": "0 Hz",
+     "verified": true,
+     "why": {
+      "nl": "Anders zend en ontvang je naast de frequentie.",
+      "en": "Otherwise you transmit and receive beside the frequency.",
+      "de": "Sonst sendest und empfängst du neben der Frequenz."
+     }
+    }
+   ]
+  },
+  {
+   "hamlib_model": 1020,
+   "name": "Yaesu FT-817",
+   "checks": [
+    {
+     "name": "26 DIG MODE",
+     "wanted": "USER-U",
+     "verified": false,
+     "why": {
+      "nl": "Anders werkt DIG als RTTY; zo komt hij uit de fabriek. Alleen voor SSTV onder 10 MHz kies je USER-L.",
+      "en": "Otherwise DIG works as RTTY; that is how it leaves the factory. Only for SSTV below 10 MHz choose USER-L.",
+      "de": "Sonst arbeitet DIG als RTTY; so kommt es aus dem Werk. Nur für SSTV unter 10 MHz wählst du USER-L."
+     }
+    },
+    {
+     "name": "25 DIG MIC",
+     "wanted": "50",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+      "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+      "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+     }
+    },
+    {
+     "name": "24 DIG DISP",
+     "wanted": "0 Hz",
+     "verified": false,
+     "why": {
+      "nl": "Anders staat er een andere frequentie op de set dan in {program}.",
+      "en": "Otherwise the transceiver shows another frequency than {program}.",
+      "de": "Sonst zeigt das Funkgerät eine andere Frequenz als {program}."
+     }
+    },
+    {
+     "name": "27 DIG SHIFT",
+     "wanted": "0 Hz",
+     "verified": false,
+     "why": {
+      "nl": "Anders zend en ontvang je naast de frequentie.",
+      "en": "Otherwise you transmit and receive beside the frequency.",
+      "de": "Sonst sendest und empfängst du neben der Frequenz."
+     }
+    }
+   ]
   }
  ]
 }

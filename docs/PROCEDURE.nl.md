@@ -80,7 +80,7 @@ RigReady verandert zelf geen menu's. Eén uitzondering zit in Hamlib, het hulppr
 FT-991A zet dat menu 032 CAT TOT op 100 ms.
 
 Sommige menu's kan de computer niet uitlezen, zoals bij de FT-817, 818, 857 en 897. Dan staat er *zelf nakijken*. Kijk ze na op de set voordat je test.
-Bij *Test besturing* zie je wel of DIG MODE (menu 038 van de FT-897) goed staat: er hoort *DIG (USER-U)* te staan, niet *DIG (RTTY)*.
+Bij *Test besturing* zie je wel of DIG MODE (menu 26 van de FT-817 en 818, menu 038 van de FT-897) goed staat: er hoort *DIG (USER-U)* te staan, niet *DIG (RTTY)*.
 
 ### Knoppen buiten het menu
 
@@ -145,7 +145,8 @@ Test daarna opnieuw. RigReady verandert deze instelling niet zelf.
 
 ### Tests overslaan
 
-Je mag tests overslaan. De kaart zegt dan wat nog niet getest is.
+Je mag tests overslaan. De kaart zegt dan wat nog niet getest is. Zond je set wel, maar klikte je nog geen antwoord aan bij *Ging je set zenden?*, dan staat
+die vraag ook op de kaart. Zonder antwoord telt de zendtest niet en kun je niet delen.
 
 ### Delen wat werkte
 
@@ -310,6 +311,27 @@ zoeken niet, vul het dan zelf in bij *Set*, *Handmatig instellen*.
 - **Set niet bekend in AX25Chat:** dan staat er alleen het geluid op de kaart, met een melding.
 
 De menu's en de besturing zijn met AX25Chat op echte sets getest. De kaart van RigReady nog niet.
+
+### Yaesu FT-817 en FT-818
+
+Deze sets hebben zelf geen USB. RigReady is getest met een FT-818 aan een SCU-17. De computer kan de menu's niet uitlezen, dus loop ze zelf na:
+
+| Menu | FT8 en SSTV op HF | Packet en SSTV in FM | Fabrieksstand |
+|---|---|---|---|
+| Mode op de set | DIG | PKT | |
+| 26 DIG MODE | USER-U (SSTV onder 10 MHz: USER-L) | | RTTY |
+| 25 DIG MIC | rond 50 | | 50 |
+| 24 DIG DISP | 0 Hz | | 0 Hz |
+| 27 DIG SHIFT | 0 Hz | | 0 Hz |
+| 40 PKT RATE | | 1200 | 1200 |
+| 39 PKT MIC | | rond 50 | 50 |
+
+PKT is op deze set FM met het geluid van de computer; in gewoon FM zendt hij de microfoon uit. Gebruik dus PKT voor SSTV op 144,500 MHz en voor packet.
+
+Zet PKT RATE alleen op 9600 als je echt met 9600 baud werkt: het geluid loopt dan anders door de set. De nummers van de FT-817 komen uit de
+handleiding. De FT-857 heeft andere nummers; daarvan kent RigReady de menu's nog niet.
+
+Na de klik op *Test zenden* duurt het een paar tellen voor de set zendt. Zo lang wacht Hamlib bij deze sets bij het openen van de poort.
 
 ### Yaesu FT-710
 

@@ -484,6 +484,14 @@ class App:
         return self.t.names([self.mode_name(m) for m in programs.modes(self.wizard.goal, hz)
                              if m != "PKTFM" or self.wizard.rig["model"] != cat.G90])      # that one has no data mode for FM
 
+    def pkt_is_fm(self, mode, hz):
+        """'' or, for an FT-817, 818, 857 or 897 that is not on PKT: that PKT is its FM with sound from the computer. Those
+        transceivers have no DATA-FM, and nothing on the screen tells that. FM itself would transmit the microphone."""
+        w = self.wizard
+        if w.rig["model"] not in cat.FAMILY or mode == "PKTFM" or "PKTFM" not in programs.modes(w.goal, hz):
+            return ""
+        return " " + self.t("test.pkt_is_fm" + (".sstv" if w.goal == "SSTV" else ""))
+
     def page_test(self):
         t, w = self.t, self.wizard
         job, tests = w.job["name"], w.tests
@@ -511,7 +519,7 @@ class App:
             else:
                 right = c["mode"] in programs.modes(w.goal, c["hz"])
                 say("control", "good" if right else "warn", t("test.mode_ok" if right else "test.mode_wrong", mhz=t.mhz(c["hz"]),
-                    mode=self.mode_name(c["mode"]), wanted=self.wanted(c["hz"]), goal=self.goal))
+                    mode=self.mode_name(c["mode"]), wanted=self.wanted(c["hz"]), goal=self.goal) + self.pkt_is_fm(c["mode"], c["hz"]))
         r = tests.get("receive")
         if r:
             name = r["result"]
@@ -527,14 +535,13 @@ class App:
                 answer = tests.get("answer")
                 name = answer + ("_linux" if answer == "nopower" and sys.platform != "win32" and not w.backend.demo else "") if answer else ""
                 say("send", {"yes": "good", None: ""}.get(answer, "warn"), self.own("test.answer_" + name) if answer else t("test.sent"))
-                if not answer:
-                    question = f'<div class="ask"><b>{t("test.question")}</b><div>' + "".join(
-                        self.button("answer", self.own("test." + a), "second", answer=a) for a in ("yes", "nopower", "no")) + "</div></div>"
+                question = self.question()
             elif error == "port_busy":
                 say("send", "warn", f'{t("busy.title", port=usb.short_port(w.rig["port"]))}. {t("busy.do")}')
             else:
                 say("send", "bad" if error == "stuck" else "warn", t(
-                    "test." + error, mode=self.mode_name(s.get("mode", "")), wanted=self.wanted(s.get("hz") or 0), mhz=t.mhz(s.get("hz") or 0)))
+                    "test." + error, mode=self.mode_name(s.get("mode", "")), wanted=self.wanted(s.get("hz") or 0), mhz=t.mhz(s.get("hz") or 0))
+                    + (self.pkt_is_fm(s["mode"], s["hz"]) if error == "not_mode" else ""))
         warn = "".join(f"<li>{t('test.warn' + n)}</li>" for n in "123")
         send = self.form("send", f'<div class="before"><b>{t("test.warn")}</b><ul>{warn}</ul></div><label class="tick"><input type="checkbox" '
                          f'name="confirmed" value="1" required{off}><span>{self.own("test.confirm")}</span></label>'
@@ -546,6 +553,15 @@ class App:
                  + card(n + 2, "send", question or send, state.get("send", "")))
         return (f'<h1>{t("test.title")}</h1><p class="sub">{self.own("test.sub")}</p><div class="tests">{cards}</div>{"" if job else self.share_card()}'
                 + self.foot("menus", "" if job else self.next("card")))
+
+    def question(self):
+        """'' or the question whether the transceiver transmitted; only the user can see that. Also on the card, for who went on without."""
+        sent = self.wizard.tests.get("send")
+        if not sent or sent["error"] or self.wizard.tests.get("answer"):
+            return ""
+        t = self.t
+        return (f'<div class="ask"><b>{t("test.question")}</b> {t("test.question_why")}<div>' + "".join(
+            self.button("answer", self.own("test." + a), "second", answer=a) for a in ("yes", "nopower", "no")) + "</div></div>")
 
     def may_share(self):
         """Only what really worked: the user saw the transceiver transmit. Packet not: AX25Chat reports that itself, after
@@ -680,6 +696,9 @@ class App:
             ("control", self.without_cat() or "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") == "good"),
             ("send", w.tests.get("answer") == "yes")) if not ok]
         notes = self.note("warn", t("card.open_test", what=", ".join(open_).lower() if t.lang != "de" else ", ".join(open_))) if open_ else ""
+        question = self.question()
+        if question:
+            notes += f'<section class="card noprint">{question}</section>'
         if w.menus and any(c["status"] == "change" for c in w.menus["checked"]):
             notes += self.note("warn", t("card.open_menus", goal=self.goal))
         if w.goal == "SSTV" and not through and w.program == "yoniq" and not self.without_cat():

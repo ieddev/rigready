@@ -178,6 +178,8 @@ class Wizard:
         """Only after the tick, only in the right mode and only in an amateur band."""
         def work():
             self.tests.pop("answer", None)
+            self.tests.pop("send", None)                   # no question about the previous time
+            self.tell("test.sending")
             self.tests["send"] = self._send(confirmed)
         return self.start("send", work)
 
