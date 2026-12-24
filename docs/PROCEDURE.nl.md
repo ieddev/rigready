@@ -152,6 +152,10 @@ Zag je de set zenden met vermogen, dan vraagt RigReady bij FT8 en SSTV of je dat
 *Bekijk wat we meesturen* laat alles zien: set, snelheid, mode, geluidskaart, USB-chip zonder serienummer, uitgelezen menustanden, je programma, versies en het willekeurige
 nummer. Vul je de firmware van je set in, dan gaat die ook mee. Je roepnaam niet. Bij packet vraagt AX25Chat het zelf, na een echte verbinding.
 
+**Nog eens testen.** Leest een nieuwere versie meer menu's uit van een set die je eerder deelde, dan vraagt RigReady bij stap 1 één keer of je nog
+eens wilt testen. Met *Nog eens testen* staan je doel en programma al klaar; delen doe je daarna weer zelf. Na *Nu niet* komt de vraag niet terug, tot een latere
+versie er weer menu's bij leest. Welke set je deelde, onthoudt RigReady alleen op je eigen computer.
+
 ## 6 Klaar
 
 De kaart gebruikt dezelfde woorden als het programma dat je koos (*File*, *Settings*). De meeste waarden kies je daar uit een lijst. Met *Afdrukken of bewaren
@@ -435,5 +439,5 @@ versturen niet, dan kun je het bericht als bestand bewaren.
 ## Goed om te weten
 
 - RigReady werkt alleen op je eigen computer. Andere computers in je netwerk kunnen er niet bij.
-- Instellingen (taal, e-mailadres) staan in `%APPDATA%\RigReady` (Windows) of `~/.local/share/rigready` (Linux).
+- Instellingen (taal, e-mailadres, welke set je deelde) staan in `%APPDATA%\RigReady` (Windows) of `~/.local/share/rigready` (Linux).
 - Op Linux geeft het pakket wie achter de computer zit toegang tot USB-serieel apparaten. Lid worden van de groep `dialout` hoeft niet.

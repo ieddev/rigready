@@ -154,6 +154,10 @@ es überspringen. *Ansehen, was mitgeschickt wird* zeigt alles: Gerät, Geschwin
 Programm, Versionen und die zufällige Nummer. Trägst du die Firmware deines Geräts ein, geht sie auch mit. Dein Rufzeichen nicht. Bei Packet fragt AX25Chat das selbst, nach einer
 echten Verbindung.
 
+**Noch einmal testen.** Liest eine neuere Version mehr Menüs eines Funkgeräts aus, das du schon geteilt hast, fragt RigReady bei Schritt 1 einmal, ob du noch einmal testen
+möchtest. Mit *Noch einmal testen* stehen Ziel und Programm schon bereit; teilen musst du danach wieder selbst. Nach *Jetzt nicht* kommt die Frage nicht wieder, bis eine
+spätere Version noch mehr Menüs ausliest. Welches Funkgerät du geteilt hast, merkt sich RigReady nur auf deinem eigenen Computer.
+
 ## 6 Fertig
 
 Die Karte benutzt dieselben Wörter wie das gewählte Programm (*File*, *Settings*). Die meisten Werte wählst du dort aus einer Liste. Mit *Drucken oder als PDF
@@ -444,5 +448,5 @@ du das nicht möchtest. Klappt das Senden nicht, kannst du die Nachricht als Dat
 ## Gut zu wissen
 
 - RigReady läuft nur auf deinem eigenen Computer. Andere Computer in deinem Netzwerk haben keinen Zugriff.
-- Einstellungen (Sprache, E-Mail-Adresse) stehen in `%APPDATA%\RigReady` (Windows) oder `~/.local/share/rigready` (Linux).
+- Einstellungen (Sprache, E-Mail-Adresse, welches Funkgerät du geteilt hast) stehen in `%APPDATA%\RigReady` (Windows) oder `~/.local/share/rigready` (Linux).
 - Unter Linux gibt das Paket demjenigen, der am Computer sitzt, Zugriff auf serielle USB-Geräte. Mitglied der Gruppe `dialout` musst du nicht sein.

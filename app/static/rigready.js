@@ -29,7 +29,11 @@
   function ask() {
     var dialog = document.querySelector("dialog");
     if (!dialog || location.pathname !== "/") return;                      // not while someone is typing a message
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
+    dialog.addEventListener("cancel", function (ev) {                      // Esc is the same as Later or Not now
+      ev.preventDefault();
+      dialog.querySelector(".second").click();
+    });
     dialog.querySelector(".primary").focus();
   }
   ask();

@@ -402,6 +402,12 @@
  "share.do": "Share",
  "share.done": "Thank you for sharing. Your test helps others too.",
  "share.failed": "Sharing failed. Please try again later.",
+ "again.title": "Would you like to test your transceiver again?",
+ "again.text": "You shared earlier that your {name} works. Thank you! This version of RigReady reads more of its menus.",
+ "again.text_before": "You shared earlier that your transceiver works. Thank you! RigReady now reads the menus of more transceivers and checks more.",
+ "again.how": "If you test again and then click **Share**, we know whether those menus are right. Nothing is sent without that click.",
+ "again.no": "Not now",
+ "again.yes": "Test again",
  "about.data": "Transceiver data from ied.nl, updated on {date} (number {n})",
  "about.data_own": "Transceiver data: the built-in list. RigReady gets newer data when there is internet."
 }

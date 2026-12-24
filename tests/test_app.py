@@ -25,6 +25,7 @@ import program_sstv as sstv  # noqa: E402
 import program_wsjtx as wsjtx  # noqa: E402
 import programs  # noqa: E402
 import rr_backend  # noqa: E402
+import rr_again  # noqa: E402
 import rr_report as report  # noqa: E402
 import rr_text  # noqa: E402
 import rr_update  # noqa: E402
@@ -48,7 +49,7 @@ class TestTexts(unittest.TestCase):
         for file in ("rr_web.py", "rr_report.py", "rr_wizard.py"):
             with open(os.path.join(HERE, "..", "app", file), encoding="utf-8") as f:
                 code = f.read()
-            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash|sstv|packet|flrig|with|share)\.[a-z_0-9]+)"(?! \+)', code):
+            for key in re.findall(r'"((?:goal|link|find|busy|menus|test|card|hrd|ask|about|nav|update|crash|sstv|packet|flrig|with|share|again)\.[a-z_0-9]+)"(?! \+)', code):
                 self.assertIn(key, texts, file)
 
     def test_values_are_escaped(self):
@@ -431,6 +432,9 @@ class TestSharing(Site):
             self.do("share", firmware=" 2.10 ")
             self.do("share")
         self.assertEqual(len(sent), 1, "once is enough")
+        remembered = self.app.settings["shared"][-1]
+        self.assertEqual((remembered["id"], remembered["goal"], remembered["program"]), ("0670", "FT8", "wsjtx"))
+        self.assertIn("EX070", remembered["known"])
         url, body = sent[0]
         self.assertTrue(url.endswith("/melding"))
         self.assertEqual(body["profiel"], {"cat_model": 1035, "cat_baud": 38400, "cat_handshake": "", "ptt_methode": "CAT",
@@ -457,6 +461,83 @@ class TestSharing(Site):
         body = self.app.to_share()
         self.assertEqual((body["set_naam"], body["toepassing"]), ("Yaesu FTM-200D", "sstv"))
         self.assertEqual((body["profiel"]["cat_model"], body["profiel"]["aansluiting"], body["profiel"]["ptt_methode"]), (0, "digirig", "RTS"))
+
+
+class TestAgain(Site):
+    """Ask once to test again, and only if the new version reads more than what was shared."""
+
+    def setUp(self):
+        super().setUp()
+        self.app.version, self.wizard.backend.demo = "0.20", ""
+        self.app.settings["shared"] = []
+        self.addCleanup(self.app.save, shared=[])
+
+    def share(self, version="0.19", read=True, known=None):
+        rig = {"model": 1049, "name": "Yaesu FT-710", "detail": "ID0800"}
+        w = mock.Mock(rig=rig, goal="FT8", program="wsjtx", menus={"checked": [{"raw": 1 if read else None}]})
+        shared = rr_again.remember(self.app.settings["shared"], w, version)
+        if known is not None:
+            shared[-1]["known"] = known
+        self.app.save(shared=shared)
+
+    def test_only_if_it_reads_more(self):
+        self.assertNotIn("<dialog", self.page())
+        self.share()
+        self.assertNotIn("<dialog", self.page(), "the menus were already shared")
+        self.share(read=False)
+        self.assertEqual(len(self.app.settings["shared"]), 1, "the same transceiver replaces the old one")
+        self.assertIn("je Yaesu FT-710 werkt", self.page())
+        self.share(version="0.20", read=False)
+        self.assertNotIn("<dialog", self.page(), "not in the same version")
+
+    def test_yes_and_no_ask_once(self):
+        for answer, program in (("no", ""), ("yes", "wsjtx")):
+            self.share(known=["EX010414"])
+            self.assertIn("<dialog", self.page())
+            self.do("again", answer=answer)
+            self.assertEqual(self.wizard.program, program)
+            self.assertNotIn("<dialog", self.page())
+            with open(self.app.settings_file, encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["shared"][0]["version"], "0.20", "also after starting again")
+            self.app.version = "0.21"
+            self.assertNotIn("<dialog", self.page(), "nothing new in the next version")
+            self.app.version = "0.20"
+
+    def test_yaesu_that_was_not_known_yet(self):
+        entry = {"version": "0.17", "model": 1040, "id": "0682", "name": "Yaesu (ID0682)", "goal": "FT8", "program": "wsjtx", "known": []}
+        self.assertEqual(rr_again.to_ask([entry], "0.20"), [entry])
+        self.assertEqual(rr_again.to_ask([{**entry, "id": "9999"}], "0.20"), [])
+
+    def test_nothing_to_read(self):
+        for model, goal in ((1043, "FT8"), (0, "SSTV")):
+            self.assertEqual(rr_again.to_ask([{"version": "0.19", "model": model, "id": "", "name": "x", "goal": goal, "program": "", "known": []}], "0.20"), [])
+
+    def test_not_in_the_example_or_before_an_update(self):
+        self.share(read=False)
+        self.wizard.backend.demo = "ft991a"
+        self.assertNotIn("<dialog", self.page())
+        self.wizard.backend.demo = ""
+        self.app.update.new = {"version": "0.21"}
+        self.assertEqual(self.page().count("<dialog"), 1)
+        self.assertNotIn("Nog eens testen", self.page())
+        self.do("later")
+        self.assertIn("Nog eens testen", self.page())
+
+    def test_log_of_older_versions(self):
+        path = os.path.join(tempfile.mkdtemp(), "rigready.log")
+        self.assertEqual(rr_again.from_log(path), [])
+        for version, asks in (("0.16", True), ("0.18", False)):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(f"2026-12-23 10:00:00 RigReady {version} http://127.0.0.1:5000/\nresult shared: False offline\n"
+                        "result shared: True {'ok': True}\n2026-12-24 10:00:00 RigReady 0.19 http://127.0.0.1:5000/\n")
+            shared = rr_again.from_log(path)
+            self.assertEqual(shared, [{"version": version}])
+            self.assertEqual(bool(rr_again.to_ask(shared, "0.19")), asks)
+            self.assertEqual(rr_again.answered(shared, "0.19"), [])
+        self.app.save(shared=[{"version": "0.16"}])
+        self.assertIn("Je hebt eerder gedeeld dat je set werkt", self.page())
+        self.do("again", answer="yes")
+        self.assertNotIn("<dialog", self.page())
 
 
 class TestFamily(Site):

@@ -104,6 +104,8 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T95 | FTDX101: PRESET aanzetten en *Opnieuw uitlezen* | Noteer op welke mode de set dan staat (USB of DATA-U) en welke standen RigReady toont |
 | T96 | FTDX101 met een dummyload en laag vermogen: *Test zenden*, daarna de kaart overnemen in WSJT-X en zenden | De set zendt met vermogen en stopt weer. Met REAR SELECT op DATA komt er geen vermogen |
 | T97 | FTDX101: de naam van de set opzoeken in MSHV, OmniRig (YONIQ) en flrig | De naam is gelijk aan die op de kaart; noteer hem als hij anders is |
+| T98 | Set delen met 0.19 of nieuwer, daarna bijwerken naar een versie die meer menu's van die set uitleest | Bij stap 1 vraagt RigReady één keer om nog eens te testen. *Nog eens testen* zet doel en programma klaar; na *Nu niet* en opnieuw starten komt de vraag niet terug |
+| T99 | Windows: bijwerken naar 0.19 op een computer waar een versie vóór 0.18 al eens iets deelde | RigReady vraagt één keer om nog eens te testen, zonder de naam van de set. Op Linux komt die vraag niet, want daar is geen logboek |
 
 ## Met een echte set getest
 

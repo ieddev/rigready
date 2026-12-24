@@ -153,6 +153,10 @@ If you saw the transceiver transmit with power, RigReady asks for FT8 and SSTV w
 *See what is sent along* shows everything: transceiver, speed, mode, sound card, USB chip without serial number, menu settings that were read, your program, versions and the random
 number. If you enter the firmware of your transceiver, that is sent too. Your call sign is not. For packet, AX25Chat asks this itself, after a real connection.
 
+**Testing again.** If a newer version reads more menus of a transceiver you shared before, RigReady asks once, at step 1, whether you want to test again. *Test again*
+has your goal and program ready; sharing is still up to you afterwards. After *Not now* the question does not come back, until a later version reads still more menus.
+RigReady remembers which transceiver you shared only on your own computer.
+
 ## 6 Done
 
 The card uses the same words as the program you chose (*File*, *Settings*). Most values are chosen from a list there. *Print or save as PDF* keeps the card. Close RigReady before
@@ -439,5 +443,5 @@ fails you can save the message as a file.
 ## Good to know
 
 - RigReady works only on your own computer. Other computers in your network cannot reach it.
-- Settings (language, e-mail address) are in `%APPDATA%\RigReady` (Windows) or `~/.local/share/rigready` (Linux).
+- Settings (language, e-mail address, which transceiver you shared) are in `%APPDATA%\RigReady` (Windows) or `~/.local/share/rigready` (Linux).
 - On Linux the package gives whoever sits at the computer access to USB serial devices. You need not join the group `dialout`.
