@@ -8,6 +8,11 @@
       if (!job.busy) { location.replace(location.pathname + location.search); return; }
       var text = document.querySelector("[data-progress]"), bar = document.querySelector("[data-bar]");
       if (text && job.text) text.textContent = job.text;
+      var found = document.querySelector("[data-found]");
+      if (found && job.found) {
+        found.querySelector("[data-found-text]").textContent = job.found;
+        found.hidden = false;
+      }
       if (bar) {
         bar.parentNode.classList.toggle("measured", job.part > 0);
         if (job.part > 0) bar.style.width = Math.round(job.part * 100) + "%";

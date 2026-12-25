@@ -95,6 +95,8 @@
  "find.busy_title": "Wir suchen dein Funkgerät",
  "find.usb": "USB-Geräte ansehen",
  "find.trying": "{port}: {model} mit {baud} Baud",
+ "find.so_far": "Gefunden: {name}. Wir schauen noch, ob weitere Funkgeräte angeschlossen sind.",
+ "find.enough": "Das reicht, weiter",
  "find.found": "Gefunden: {name}",
  "find.chosen": "Gewählt: {name}",
  "find.found_sub": "Das Funkgerät antwortet und steht auf {mhz}.",

@@ -95,6 +95,8 @@
  "find.busy_title": "We zoeken je set",
  "find.usb": "USB-apparaten bekijken",
  "find.trying": "{port}: {model} op {baud} baud",
+ "find.so_far": "Gevonden: {name}. We kijken nog of er meer sets aan je computer hangen.",
+ "find.enough": "Genoeg, ga verder",
  "find.found": "Gevonden: {name}",
  "find.chosen": "Gekozen: {name}",
  "find.found_sub": "De set antwoordt en staat op {mhz}.",
