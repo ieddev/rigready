@@ -30,7 +30,7 @@ class Wizard:
         self.forget_rig()
 
     def forget_rig(self):
-        self.result, self.rig, self.menus, self.tests, self.attempts = None, None, None, {}, []
+        self.result, self.rig, self.menus, self.tests, self.attempts, self.enough = None, None, None, {}, [], False
 
     def choose_goal(self, goal):
         if goal != self.goal:                              # other menus and another mode count
@@ -101,12 +101,25 @@ class Wizard:
             self.furthest = STEPS.index("find")
             self.tell("find.usb")
             self.programs = self.backend.programs()
-            result = self.backend.find(self.attempts, lambda port, model, baud:
-                                       self.tell("find.trying", port=usb.short_port(port), model=model, baud=baud))
+
+            def progress(port, model, baud):
+                self.tell("find.trying", port=usb.short_port(port), model=model, baud=baud)
+                return self.enough
+            result = self.backend.find(self.attempts, progress)
             self.result = result
             if result["rigs"]:
                 self.rig = result["rigs"][0]
         return self.start("find", work)
+
+    def found_so_far(self):
+        """Name of the transceiver that was found while the search goes on, or ''."""
+        if self.job["name"] != "find" or self.result:      # with a result it is the search on a DigiRig
+            return ""
+        return next(("Yaesu" if a["model"] in cat.FAMILY else a["name"] for a in list(self.attempts) if a["hz"] and a.get("name")), "")
+
+    def stop_search(self):
+        """The user does not want to wait for the other ports."""
+        self.enough = bool(self.found_so_far())
 
     def choose(self, number):
         if self.result and 0 <= number < len(self.result["rigs"]) and not self.busy():

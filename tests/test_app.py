@@ -224,6 +224,47 @@ def release(tag, content=b"new", **more):
          "browser_download_url": f"{rr_update.FILES}{tag}/{n}"} for n in names], **more}
 
 
+class TestEnough(Site):
+    def test_stop_waiting_for_an_interface_without_a_set(self):
+        """The FT-991A answered; an SCU-17 beside it is still being tried."""
+        step, stopped, real = threading.Event(), [], self.wizard.backend.find
+        self.addCleanup(step.set)
+
+        def find(attempts, progress):
+            attempts.append({"port": "COM3", "model": 1040, "baud": 38400, "hz": None, "seconds": 4})
+            progress("COM3", 1040, 38400)
+            step.wait(5)
+            step.clear()
+            attempts.append({"port": "COM7", "model": 1040, "baud": 38400, "hz": 14074000, "seconds": 1, "name": "Yaesu FT-991A"})
+            while not stopped:
+                if progress("COM3", 1040, 19200):
+                    stopped.append(True)
+                step.wait(.02)
+            return real([], lambda *a: None)
+        self.choose()
+        self.do("go", step="link")
+        self.do("go", step="find")
+        with mock.patch.object(self.wizard.backend, "find", find):
+            self.do("search")
+            self.assertIn("data-found hidden", self.request("GET", "/")[1])
+            self.do("enough")                              # nothing found yet: go on searching
+            self.assertFalse(self.wizard.enough)
+            step.set()
+            end = time.time() + 5
+            while not self.wizard.found_so_far() and time.time() < end:
+                time.sleep(.01)
+            self.assertIn("FT-991A", json.loads(self.request("GET", "/job.json")[1])["found"])
+            text = self.request("GET", "/")[1]
+            self.assertNotIn("data-found hidden", text)
+            self.assertIn('value="enough"', text)
+            self.assertFalse(stopped)
+            self.do("enough")
+            self.wait()
+        self.assertTrue(stopped)
+        self.assertTrue(self.wizard.rig)
+        self.assertEqual(self.app.job()["found"], "")
+
+
 class TestUpdate(Site):
     def setUp(self):
         super().setUp()

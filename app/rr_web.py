@@ -332,10 +332,10 @@ class App:
                         for name, sub in names) + g90
         return f'<h2>{t("find.digirig")}</h2><p class="sub">{t("find.digirig_sub")}</p><div class="tiles three">{tiles}</div>'
 
-    def working(self, title):
+    def working(self, title, more=""):
         """The screen while a job runs; rigready.js fills in the progress and reloads when it is done."""
         return (f'<div class="working" aria-live="polite"><div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>'
-                f'<h1>{title}</h1><p class="sub" data-progress>&nbsp;</p></div>')
+                f'<h1>{title}</h1><p class="sub" data-progress>&nbsp;</p>{more}</div>')
 
     def events(self):
         t, out = self.t, ""
@@ -355,7 +355,9 @@ class App:
     def page_find(self):
         t, w = self.t, self.wizard
         if w.job["name"] == "find":
-            return self.working(t("find.busy_title"))
+            enough = "" if w.result else (f'<div data-found{"" if w.found_so_far() else " hidden"}><p><b data-found-text>'
+                                          f'{t("find.so_far", name=w.found_so_far())}</b></p>{self.button("enough", t("find.enough"))}</div>')
+            return self.working(t("find.busy_title"), enough)
         if not w.result:
             todo = "".join(f"<li>{t('find.before' + n)}</li>" for n in "123")
             return (f'<h1>{t("find.title")}</h1><p class="sub">{t("find.sub")}</p><section class="card"><h2>{t("find.before")}</h2>'
@@ -793,6 +795,8 @@ class App:
             self.save(lang=form["lang"])
         elif action == "search" and w.step == "find":
             w.search()
+        elif action == "enough":
+            w.stop_search()
         elif action == "choose" and form.get("number", "").isdigit():
             w.choose(int(form["number"]))
         elif action == "nocat" and w.result:
@@ -859,7 +863,9 @@ class App:
     def job(self):
         j = self.wizard.job
         text = self.t.plain(j["key"], **j["values"]) if j["key"] else ""
-        return {"busy": bool(j["name"]), "text": text, "part": j["part"]}
+        found = self.wizard.found_so_far()
+        return {"busy": bool(j["name"]), "text": text, "part": j["part"],
+                "found": self.t.plain("find.so_far", name=found) if found else ""}
 
 
 def make_server(app, port=0):

@@ -58,6 +58,9 @@ probeert de bekende sets en snelheden op elke USB-poort en stopt na anderhalve m
 snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 
 - **Poort is bezet:** sluit het genoemde programma en klik op *Opnieuw zoeken*.
+- **Interface zonder set (SCU-17):** een SCU-17 heeft dezelfde USB-chip als een FT-991A. RigReady kan pas aan het uitblijven van antwoord merken dat er geen set aan
+  hangt. Daarom probeert het de poorten om de beurt, zodat je set niet hoeft te wachten. Je mag de interface aangesloten laten.
+- **Genoeg, ga verder:** is je set al gevonden terwijl RigReady nog andere poorten probeert, dan hoef je daar niet op te wachten.
 - **Poort reageert niet:** een USB-apparaat hield het zoeken op, en RigReady sloeg het over. Is het je set niet, trek het dan los en zoek opnieuw.
 - **Yaesu HRI-200 (WIRES-X):** RigReady herkent dit kastje aan zijn naam en stuurt er niets naartoe, want er hangt een andere set aan. Je mag het aangesloten laten.
 - **Geen set gevonden:** je ziet wat er wel op USB zit. Kijk of de set aan staat en of de driver geïnstalleerd is.

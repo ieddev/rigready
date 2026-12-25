@@ -59,6 +59,9 @@ RigReady probiert die bekannten Geräte und Geschwindigkeiten an jedem USB-Port 
 Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen, wählst du eines aus.
 
 - **Port ist belegt:** Schließe das genannte Programm und klicke auf *Erneut suchen*.
+- **Interface ohne Funkgerät (SCU-17):** ein SCU-17 hat denselben USB-Chip wie ein FT-991A. Nur daran, dass keine Antwort kommt, merkt RigReady, dass kein Funkgerät
+  daran hängt. Deshalb probiert es die Ports abwechselnd, und dein Gerät muss nicht warten. Das Interface darf angeschlossen bleiben.
+- **Das reicht, weiter:** ist dein Gerät schon gefunden, während RigReady noch andere Ports probiert, musst du darauf nicht warten.
 - **Port reagiert nicht:** ein USB-Gerät hielt die Suche auf und RigReady hat es übersprungen. Gehört es nicht zu deinem Funkgerät, ziehe es ab und suche noch einmal.
 - **Yaesu HRI-200 (WIRES-X):** RigReady erkennt dieses Kästchen am Namen und sendet nichts dorthin, denn daran hängt ein anderes Funkgerät. Es darf angeschlossen bleiben.
 - **Kein Funkgerät gefunden:** Du siehst, was an USB hängt. Prüfe, ob das Gerät eingeschaltet und der Treiber installiert ist.

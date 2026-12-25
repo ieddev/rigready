@@ -95,6 +95,8 @@
  "find.busy_title": "Looking for your rig",
  "find.usb": "Looking at USB devices",
  "find.trying": "{port}: {model} at {baud} baud",
+ "find.so_far": "Found: {name}. We are still checking whether there are more transceivers.",
+ "find.enough": "That is the one, continue",
  "find.found": "Found: {name}",
  "find.chosen": "Chosen: {name}",
  "find.found_sub": "The transceiver answers and is on {mhz}.",

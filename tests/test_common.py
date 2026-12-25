@@ -113,6 +113,52 @@ class TestSeveralPorts(unittest.TestCase):
         self.assertIn("COM4", self.tried)
 
 
+class TestInterfaceWithoutRig(unittest.TestCase):
+    """An SCU-17 has the same chip as an FT-991A. Silent and with the lowest COM number, it took 74 of the 90 seconds."""
+    def search(self, answers, progress=None, ports=("COM3", "COM7")):
+        clock, attempts = [0.0], []
+
+        def run(cmd, **_):
+            port = cmd[cmd.index("-r") + 1]
+            answer = answers.get(port, lambda c: None)(" ".join(cmd))
+            clock[0] += .5 if answer else 4
+            return Result(answer) if answer else Result(returncode=2, stderr="rig_open: error = Communication timed out")
+        with mock.patch.object(cat.usb, "name", lambda p: f"usb-Silicon_Labs_CP2105_{p}-if00-port0"), \
+                mock.patch.object(cat.system, "port_busy", return_value=None), mock.patch.object(cat.system, "run", run), \
+                mock.patch.object(cat, "hamlib_knows", return_value=True), mock.patch.object(cat.time, "time", lambda: clock[0]):
+            found, events = cat.search([(p, "yaesu") for p in ports], attempts=attempts, progress=progress)
+        when = 0
+        for a in attempts:
+            when += a["seconds"]
+            if a["hz"]:
+                break
+        return found, events, when, clock[0]
+
+    @staticmethod
+    def ft991a(baud, handshake=False):
+        return lambda cmd: "14074000\nID0670\n" if f"-s {baud} " in cmd and "-m 1040" in cmd and (
+            not handshake or "serial_handshake=None" in cmd) else None
+
+    def test_silent_interface_first(self):
+        for baud in (4800, 38400):
+            found, events, when, total = self.search({"COM7": self.ft991a(baud)})
+            self.assertEqual(([f["port"] for f in found], events), (["COM7"], []))
+            self.assertLess(when, 20)
+            self.assertLess(total, 60)
+
+    def test_without_handshake_too(self):
+        found, _, _, _ = self.search({"COM7": self.ft991a(38400, True)})
+        self.assertEqual([(f["port"], f["handshake"]) for f in found], [("COM7", "none")])
+
+    def test_two_rigs(self):
+        found, _, _, _ = self.search({"COM3": lambda c: "14074000\n" if "-m 1041" in c and "-s 4800" in c else None, "COM7": self.ft991a(38400)})
+        self.assertEqual(sorted(f["name"] for f in found), ["Yaesu FT-818", "Yaesu FT-991A"])
+
+    def test_user_does_not_want_to_wait(self):
+        found, _, _, total = self.search({"COM7": self.ft991a(4800)}, lambda *_: True)
+        self.assertEqual(([f["port"] for f in found], total), (["COM7"], 4.5), "but it goes on until something is found")
+
+
 class TestSearch(unittest.TestCase):
     def setUp(self):
         for p in (mock.patch.object(cat.usb, "name", lambda p: YAESU), mock.patch.object(cat.system, "port_busy", lambda p: self.busy),

@@ -89,6 +89,7 @@ SUBSTITUTE = {1051: 1035, 1049: 1035}
 RENUMBERED = {1051: "FTX-1"}
 # These answer the same way, so whichever is tried first seems to be found: the user has to tell which one it is.
 FAMILY = {1020: "Yaesu FT-817", 1041: "Yaesu FT-818", 1022: "Yaesu FT-857", 1023: "Yaesu FT-897", 1043: "Yaesu FT-897D"}
+FAMILY_SEARCH = 1041      # so one of them is enough: the others would only cost time
 ICOM_ADDRESS = {3081: 0xA2, 3073: 0x94, 3085: 0xA4, 3070: 0x88, 3068: 0x7C, 3044: 0x60, 3071: 0x8C,
                 3078: 0x98, 3063: 0x7A, 3067: 0x80, 3061: 0x76, 3088: 0x70}                        # default CI-V
 
@@ -191,10 +192,10 @@ def candidates(port_name, kind=""):
         if model.lower() in n or model.lower().replace("-", "") in n:
             return [YAESU_SEARCH if m in YAESU_NEWCAT else m]
     if "cp2105" in n:            # FT-991A / FTDX3000 / FTX-1 (Enhanced COM) or a Yaesu SCU-17 (FT-817/818/857/897)
-        return [YAESU_SEARCH, 1041, 1020, 1022, 1023]
+        return [YAESU_SEARCH, FAMILY_SEARCH]
     if "silicon_labs" in n or "cp210" in n:               # Icom with built-in USB
         return [3081, 3073, 3085, 3070, 3068, 3044]
-    return list(dict.fromkeys(YAESU_SEARCH if m in YAESU_NEWCAT else m for m, *_ in MODELS))
+    return list(dict.fromkeys(YAESU_SEARCH if m in YAESU_NEWCAT else FAMILY_SEARCH if m in FAMILY else m for m, *_ in MODELS))
 
 
 def _g90_ask(rig, question, data_bytes, timeout=4):
@@ -296,10 +297,11 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
                transceiver was found already
     preferred: function(usb id) -> [(model, baud, handshake)] to try first (settings that worked for other users)
     attempts:  list that receives every attempt, for the log
-    progress:  function(port, model name, baud), called before each attempt
+    progress:  function(port, model name, baud), called before each attempt; True = stop if a transceiver was found
     together:  [[port, ...]]: ports on one hub, so of one transceiver or interface
 
-    Ports that are recognised as Yaesu or Icom come first: a silent unknown device takes up all the time.
+    Ports that are recognised as Yaesu or Icom come first: a silent unknown device takes up all the time. They take turns,
+    because an interface without a transceiver (SCU-17) has the same USB chip as an FT-991A, and only its silence tells.
     On ports that do not tell what they are, a G90 is asked for first: that takes a few seconds, and all the others together
     can take up all the time. An interface with two ports (DE-19) would otherwise never get to its second one."""
     found, events, begin = [], [], time.time()
@@ -310,73 +312,100 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
         attempts.append({"port": port, "model": 0, "baud": 0, "hz": None, "result": why, "detail": "", "seconds": 0,
                          **more})
 
-    work = []
-    for late in (False, True):
-        some = [(p, k) for p, k in ports if (p in loose) == late]
-        work += [(p, k, False) for p, k in some if k in ("yaesu", "icom")]
-        some = [(p, k) for p, k in some if k not in ("yaesu", "icom")]
-        work += [(p, k, True) for p, k in some if k == "serial" and len(candidates(usb.name(p), k)) > 1] + [(p, k, False) for p, k in some]
-    for port, kind, only_g90 in work:
+    def useless(port, kind):
+        """Not needed any more, because of what was found on another port?"""
         if port in closed or kind == "serial" and any(f["port"] in t and port in t for t in together for f in found):
-            continue
+            return True
         if kind == "icom" and any(_same_rig(port, f["port"]) for f in found):
-            continue           # IC-705/IC-9700: CAT found on port A already
+            return True        # IC-705/IC-9700: CAT found on port A already
         if port in loose and found:
             closed.add(port)
             skip(port, "skipped_loose")
-            continue
+            return True
+        return False
+
+    def settings(port, kind, only_g90):
+        """What to try on this port, in order; [] if it must be left alone."""
         models = candidates(usb.name(port), kind)
         if not models:
             skip(port, "skipped_no_cat", detail=kind)
-            continue
+            return []
         if _stuck(port):
             closed.add(port)
             skip(port, "stuck")
             events.append({"code": "port_stuck", "port": port})
-            continue
+            return []
         busy = system.port_busy(port)
         if busy is not None:
             closed.add(port)
             skip(port, "busy", detail=", ".join(busy))
             events.append({"code": "port_busy", "port": port, "programs": busy})
-            continue
+            return []
         rounds = _rounds([G90] if only_g90 else [m for m in models if m != G90 or kind != "serial" or len(models) == 1],
                          kind in ("yaesu", "icom") or len(models) == 1)
         # If the port tells which transceiver it is, only settings for that one; otherwise also for models outside our list
         first = [(*x, 0) for x in (preferred(usb.usb_id(port)) if preferred and not only_g90 else [])
                  if (x[0] in models or (x[0] in MODEL_NAME and len(models) > 1)) and x[0] != G90]
-        for model, baud, handshake, address in first + [x for x in rounds if x not in first]:
-            if time.time() - begin > max_seconds:
-                events.append({"code": "time_up"})
-                return found, events
-            if progress:
-                progress(port, "Yaesu" if model == YAESU_SEARCH else MODEL_NAME[model], baud)
-            t = time.time()
-            result = probe(model, port, baud, handshake, address=address)
-            attempts.append(dict(result, seconds=round(time.time() - t, 1)))
-            if result["result"] == "no_hamlib":
-                events.append({"code": "no_hamlib"})
-                return found, events
-            if result["result"] == "stuck":
+        return first + [x for x in rounds if x not in first]
+
+    def in_turn(stage):
+        """(port, model, baud, handshake, address) for the ports of a stage, one attempt on each port in turn. The ports of one
+        transceiver (IC-9700) go one after the other: usually the first answers, and then the second stays closed."""
+        queues = []
+        for port, kind, only_g90 in stage:
+            same = next((q for q in queues if any(_same_rig(port, p) for p, *_ in q)), None)
+            if same:
+                same.append([port, kind, only_g90, None])
+            else:
+                queues.append([[port, kind, only_g90, None]])
+        while queues:
+            for q in list(queues):
+                while q:
+                    port, kind, only_g90, todo = q[0]
+                    if not useless(port, kind):
+                        if todo is None:
+                            todo = q[0][3] = settings(port, kind, only_g90)
+                        if todo:
+                            yield (port, *todo.pop(0))
+                            break
+                    q.pop(0)
+                if not q:
+                    queues.remove(q)
+
+    stages = []
+    for late in (False, True):
+        some = [(p, k) for p, k in ports if (p in loose) == late]
+        known = [(p, k, False) for p, k in some if k in ("yaesu", "icom")]
+        rest = [(p, k, False) for p, k in some if k not in ("yaesu", "icom")]
+        stages += [known, [(p, k, True) for p, k, _ in rest if k == "serial" and len(candidates(usb.name(p), k)) > 1], rest]
+    for port, model, baud, handshake, address in (x for stage in stages for x in in_turn(stage)):
+        if time.time() - begin > max_seconds:
+            events.append({"code": "time_up"})
+            return found, events
+        if progress and progress(port, "Yaesu" if model == YAESU_SEARCH else MODEL_NAME[model], baud) and found:
+            return found, events
+        t = time.time()
+        result = probe(model, port, baud, handshake, address=address)
+        attempts.append(dict(result, seconds=round(time.time() - t, 1)))
+        if result["result"] == "no_hamlib":
+            events.append({"code": "no_hamlib"})
+            return found, events
+        if result["result"] == "stuck":
+            closed.add(port)
+            events.append({"code": "port_stuck", "port": port})
+        elif result["hz"]:
+            found.append(result)
+            closed.add(port)
+        elif re.search(r"denied|permission|busy", result["detail"], re.I):
+            busy = system.port_busy(port)                 # opened by another program while searching
+            if busy is None and re.search(r"resource busy", result["detail"], re.I):
+                busy = []                                 # Linux: by a program of another user, so we cannot see which
+            if busy is not None:
                 closed.add(port)
-                events.append({"code": "port_stuck", "port": port})
-                break
-            if result["hz"]:
-                found.append(result)
+                events.append({"code": "port_busy", "port": port, "programs": busy})
+            elif re.search(r"permission", result["detail"], re.I) and not usb.WINDOWS:
                 closed.add(port)
-                break
-            if re.search(r"denied|permission|busy", result["detail"], re.I):
-                busy = system.port_busy(port)             # opened by another program while searching
-                if busy is None and re.search(r"resource busy", result["detail"], re.I):
-                    busy = []                             # Linux: by a program of another user, so we cannot see which
-                if busy is not None:
-                    closed.add(port)
-                    events.append({"code": "port_busy", "port": port, "programs": busy})
-                    break
-                if re.search(r"permission", result["detail"], re.I) and not usb.WINDOWS:
-                    closed.add(port)
-                    events.append({"code": "no_permission", "port": port})     # Linux: not in the group dialout
-                    break
+                events.append({"code": "no_permission", "port": port})         # Linux: not in the group dialout
     return found, events
 
 

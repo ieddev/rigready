@@ -117,6 +117,8 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T108 | FT-818 aan een SCU-17 met QSSTV: de kaart op de laatste pagina volgen, met PKTFM in de frequentielijst | De kaart noemt *Swap left and right channel*. Na het kiezen van 144,500 staat de set op PKT, en een plaatje komt met geluid over |
 | T109 | Windows met een Yaesu HRI-200 (WIRES-X) aan USB naast een FT-991A of FTDX3000: zoeken met de HRI-200 aangesloten | De set wordt binnen een halve minuut gevonden. In de gegevens die RigReady meestuurt staat de HRI-200 als *other* en is zijn poort overgeslagen (*skipped_no_cat*). De set aan de HRI-200 merkt er niets van |
 | T110 | FTDX3000 op DATA-USB, *Test ontvangen* met DATA OUT LEVEL op 25 en op 20 | Rond 77 dB meldt RigReady groen dat het geluid binnenkomt, maar aan de harde kant is. Lager, in het menu of met het invoervolume van Windows, geeft gewoon *goed* |
+| T111 | FT-991A met een SCU-17 zonder set erbij aan USB (Windows), en andersom ingestoken: zoeken | De set wordt binnen ongeveer een halve minuut gevonden, hoe de COM-poorten ook genummerd zijn. Daarna staat *Gevonden* in beeld met *Genoeg, ga verder*; zonder klik is het zoeken binnen een minuut klaar |
+| T112 | FT-818 aan een SCU-17 en een IC-9700, allebei aan: zoeken zonder op *Genoeg, ga verder* te klikken | Allebei de sets gevonden, en je kunt kiezen |
 
 ## Met een echte set getest
 
@@ -157,3 +159,5 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 24-12-2026 | Yaesu FT-991A | niet genoteerd | niet genoteerd | niet genoteerd | Alles klopt; instellingen die met opzet anders stonden, werden netjes gemeld |
 | 24-12-2026 | Yaesu FTDX3000 | Windows 10 | niet genoteerd | niet genoteerd | Instellingen en zenden goed. Ontvangen heette te hard: 77 dB met DATA OUT LEVEL op 25, en op 20 ook nog; ander programma werkt goed op 24. Aangepast in 0.24, zie T110 |
 | 24-12-2026 | Yaesu FT-991A of FTDX3000, met een HRI-200 (WIRES-X) aan USB | Windows 10 | niet genoteerd | niet genoteerd | Met de HRI-200 aangesloten bleef RigReady zoeken zonder een set te vinden; zonder HRI-200 lukte het. Daarna één keer een melding over Hamlib. Aangepast in 0.24, zie T109 |
+| 24-12-2026 | Yaesu FTDX3000, met een HRI-200 (WIRES-X) aan USB | Windows 10 | niet genoteerd | 0.24 | T109: set gevonden met de HRI-200 aangesloten. T110: ontvangen goedgekeurd op 69 dB met DATA OUT LEVEL op 25 en het invoervolume van Windows op 54. De melding *aan de harde kant* (boven 70 dB) is dus nog niet gezien |
+| 25-12-2026 | Yaesu FT-991A, met een SCU-17 zonder set aan USB | niet genoteerd | niet genoteerd | niet genoteerd | De SCU-17 verstoorde het zoeken; de set werd pas gevonden nadat de SCU-17 twee keer was losgehaald. Aangepast in 0.25, zie T111 |

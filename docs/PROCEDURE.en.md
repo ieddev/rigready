@@ -59,6 +59,9 @@ RigReady tries the known rigs and speeds on every USB port and stops after a min
 speed and the sound card. If there are more transceivers, you choose one.
 
 - **Port is in use:** close the program that is named and click *Search again*.
+- **Interface without a transceiver (SCU-17):** an SCU-17 has the same USB chip as an FT-991A. Only the lack of an answer tells RigReady that there is no transceiver on it.
+  So it tries the ports in turn, and your transceiver does not have to wait. You can leave the interface connected.
+- **That is the one, continue:** if your transceiver was found while RigReady is still trying other ports, you do not have to wait for that.
 - **Port does not respond:** a USB device held up the search and RigReady skipped it. If it is not your transceiver, unplug it and search again.
 - **Yaesu HRI-200 (WIRES-X):** RigReady recognises this box by its name and sends nothing to it, because another transceiver hangs on it. You can leave it connected.
 - **No transceiver found:** you see what is on USB. Check that the transceiver is on and that the driver is installed.
