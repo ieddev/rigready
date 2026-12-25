@@ -27,6 +27,7 @@ import rig_profiles
 import rig_system as system
 import rig_usb as usb
 import rr_again
+import rr_backend
 import rr_report as report
 import rr_text
 import rr_update
@@ -76,6 +77,11 @@ class App:
         self.sent = None                                   # None, True or the key of an error text
         self.share_error = None                            # None = sharing did not fail; otherwise what the server said
         self.last_seen = time.time()
+
+    def start_background(self):
+        """Look for a new version and for transceiver data. Not for the example, but it is when the user leaves that."""
+        self.update.start()
+        self.fetch_profiles()
 
     def fetch_profiles(self):
         """Get what ied.nl knows about transceivers, in the background: now and then once a day."""
@@ -188,7 +194,10 @@ class App:
             items.append(f'<li class="{state}"{" aria-current=step" if here else ""}>{label}</li>')
         langs = "".join(self.button("lang", x.upper(), "lang" + (" on" if x == t.lang else ""), lang=x)
                         for x in rr_text.LANGUAGES)
-        demo = f'<div class="demo">{t("demo")}</div>' if w.backend.demo else ""
+        demo = ""
+        if w.backend.demo:
+            leave = "" if busy else self.button("real", t("demo.leave"))
+            demo = f'<div class="demo example"><span>{t("demo")}</span>{leave}</div>'
         if self.wine:
             demo += (f'<div class="demo" role="alert">{t("wine")} <a href="{GITHUB}/releases" data-extern target="_blank" rel="noopener">'
                      f'{t("wine.get")}</a></div>')
@@ -399,7 +408,8 @@ class App:
                  f'<tr><td>{t("find.sound")}</td><td>{e(usb.card_label(r["card"])) or "–"}</td><td>{sound}</td></tr></table>')
         unknown = "" if r.get("unsure") or self.has_profile() else self.note("info", t("find.no_profile"))
         title = (t("find.family_found") if r.get("unsure") else
-                 t("find.chosen" if self.without_cat() or r["model"] in cat.FAMILY else "find.found", name=r["name"]))
+                 t("find.chosen" if self.without_cat() or r["model"] in cat.FAMILY else
+                   "demo.found" if w.backend.demo else "find.found", name=r["name"]))
         return (f'<h1>{title}</h1><p class="sub">{self.own("find.found_sub", mhz=t.mhz(r["hz"]))}</p>'
                 f'{choice}{table}{unknown}{self.events()}'
                 + self.foot("link", self.link_ask(t("find.not_mine"), "rig"), self.button("search", t("find.again"), "second"),
@@ -758,7 +768,8 @@ class App:
                 f'<span>{t("ask.include")}</span></label><details><summary>{t("ask.look")}</summary><pre>{e(self.attachment())}</pre></details>'
                 f'<div class="foot"><a class="quiet" href="/">{t("back")}</a><div class="right">{save}'
                 f'<button class="primary">{t("ask.send")}</button></div></div>')
-        return self.page(f'{title}<p class="sub">{t("ask.sub")}</p>{error}{self.form("message", body)}')
+        example = self.note("warn", t("demo.ask"), "alert") if self.wizard.backend.demo else ""
+        return self.page(f'{title}<p class="sub">{t("ask.sub")}</p>{example}{error}{self.form("message", body)}')
 
     def day(self, iso):
         """2026-12-22T15:45:13Z -> 22-12-2026, 22.12.2026 or as it is."""
@@ -828,6 +839,9 @@ class App:
             return "/about"
         elif action == "restart" and not w.busy():
             w.reset()
+        elif action == "real" and w.backend.demo and not w.busy():
+            w.leave_example(rr_backend.Backend())
+            self.start_background()
         elif w.rig and action == "menus":
             w.read_menus()
         elif w.rig and action == "control":

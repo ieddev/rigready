@@ -39,7 +39,8 @@ def check(text, mail):
 
 def attachment(version, lang, wizard):
     """What RigReady found, as plain text. No names, folders or addresses of the user."""
-    lines = [f"RigReady {version} - {time.strftime('%Y-%m-%d %H:%M')}",
+    lines = ["EXAMPLE with a simulated transceiver (--demo): nothing below was found on a real transceiver", ""] if wizard.backend.demo else []
+    lines += [f"RigReady {version} - {time.strftime('%Y-%m-%d %H:%M')}",
              f"System: {platform.system()} {platform.release()} ({platform.machine()}){' in Wine' if system.in_wine() else ''}, language {lang}",
              f"Hamlib: {cat.hamlib_version() or 'missing'}",
              "Transceiver data: {version} {updated}".format(**profiles.about()) if profiles.about()["version"] else "Transceiver data: built-in",

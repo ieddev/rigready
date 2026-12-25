@@ -7,6 +7,7 @@ Je hebt nodig: je set, een USB-kabel naar de computer en een antenne of dummyloa
 RigReady opent in een eigen venster. Lukt dat niet, dan opent het in de browser; op Windows kun je daar ook zelf voor kiezen via
 het Startmenu (*RigReady (in de browser)*). Rechtsboven kies je Nederlands, Engels of Duits. Licht of donker volgt je systeem.
 Wil je eerst kijken zonder set, kies dan *RigReady (voorbeeld zonder set)* in het Startmenu, of typ op Linux `rigready --demo`.
+Het voorbeeld zoekt nooit naar je eigen set. Bovenaan staat dan steeds een oranje balk; met *Zoek mijn echte set* ga je naar het gewone RigReady.
 
 Op Linux heb je het `.deb`-bestand nodig. De Windows-versie start daar soms ook, via Wine, maar vindt je set dan niet; RigReady meldt dat
 bovenaan het scherm.

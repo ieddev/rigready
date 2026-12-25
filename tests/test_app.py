@@ -110,6 +110,45 @@ class Site(unittest.TestCase):
         self.do("go", step="test")
 
 
+class TestLeaveExample(Site):
+    """The example must not pass for a real search, and there is a way out of it."""
+    def leave(self):
+        with mock.patch.object(self.app, "start_background") as start, \
+                mock.patch.object(rr_backend.Backend, "programs", return_value=[]):
+            self.do("real")
+            page = self.page()
+        return start.call_count, page
+
+    def test_to_the_search(self):
+        self.until_test()
+        self.assertIn("Dit is het voorbeeld", self.page())
+        self.assertIn("Je zit in het voorbeeld", self.page("/ask"))
+        self.assertTrue(self.app.attachment().startswith("EXAMPLE"))
+        started, page = self.leave()
+        self.assertEqual(started, 1)
+        self.assertNotIn("voorbeeld", page.lower())
+        self.assertEqual((self.wizard.step, self.wizard.rig, self.wizard.tests), ("find", None, {}))
+        self.assertEqual(self.wizard.program, "wsjtx")
+        self.assertFalse(self.wizard.may("menus"))
+        self.assertIs(type(self.wizard.backend), rr_backend.Backend)
+        self.assertNotIn("voorbeeld", self.page("/ask").lower())
+        self.assertNotIn("EXAMPLE", self.app.attachment())
+        self.assertEqual(self.leave()[0], 0, "only once")
+
+    def test_without_a_program_first_the_goal(self):
+        self.leave()
+        self.assertEqual(self.wizard.step, "goal")
+
+    def test_update_does_not_go_back_to_the_example(self):
+        update = rr_update.Update("0.1")
+        update.ending = ".deb"
+        with mock.patch.object(update, "download", return_value="x.deb"), mock.patch.object(rr_update, "install_deb"), \
+                mock.patch.object(rr_update.time, "sleep"), mock.patch.object(rr_update.os, "execv") as start, \
+                mock.patch.object(sys, "argv", ["rigready", "--demo", "ft991a", "--browser"]):
+            update.install(lambda part: None, lambda: None)
+        self.assertEqual(start.call_args[0][1], ["/usr/bin/rigready", "--browser"])
+
+
 class TestKnobs(Site):
     """The buttons outside the menu are only read in the mode that the goal needs."""
     def shown(self, goal, **found):
@@ -162,7 +201,7 @@ class TestWizard(Site):
         self.do("go", step="find")
         self.assertIn("Sluit een antenne of dummyload aan", self.page())
         self.do("search")
-        self.assertIn("Gevonden: Yaesu FT-991A", self.page())
+        self.assertIn("Voorbeeld, geen echte set: Yaesu FT-991A", self.page())
         self.do("go", step="menus")
         page = self.page()
         self.assertIn("2 instellingen staan anders", page)
@@ -1364,7 +1403,7 @@ class TestWithoutCat(Site):
         self.do("digirig")
         self.wait()
         page = self.page()
-        self.assertIn("Gevonden: Xiegu G90", page)
+        self.assertIn("Voorbeeld, geen echte set: Xiegu G90", page)
         self.assertNotIn("DigiRig?", page)
         self.do("go", step="menus")
         self.assertIn("5 AUX IN Volum", self.page())
@@ -1398,7 +1437,7 @@ class TestWithoutCat(Site):
         self.do("nocat", name="Yaesu FTM-200D")
         self.assertIn("Gekozen: Yaesu FTM-200D", self.page())
         self.do("choose", number="0")
-        self.assertIn("Gevonden: Icom IC-7300", self.page())
+        self.assertIn("Voorbeeld, geen echte set: Icom IC-7300", self.page())
 
 
 class TestPacket(Site):
