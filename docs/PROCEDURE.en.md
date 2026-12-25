@@ -19,6 +19,8 @@ WS (formerly WSJT-X Improved) or WSJT-Z. You see which of them are on this compu
 click *Goal* at the top. WSJT-X and WSJT-Z keep their settings in the same place, so what you enter in one also counts in the other.
 On Windows, RigReady looks in the usual places and at the shortcuts on your desktop and in the Start menu. If it says *not found* although you
 have the program, start it for a moment or simply choose it: the rest works the same. MSHV has no fixed folder.
+If you do not have the program yet, click *Download* next to *not found*: the download page of its maker opens in your browser. That does not choose the
+program yet; click the rest of the tile for that.
 
 For **JS8** you choose JS8Call. For **Hell, PSK and RTTY** (and the other digital modes) you choose Fldigi. Your transceiver is then in USB with
 sound from the computer, as for FT8, so RigReady checks the same menus.

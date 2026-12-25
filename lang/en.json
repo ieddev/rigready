@@ -66,6 +66,7 @@
  "goal.wine": "{program} is a Windows program. On Linux it runs in Wine, so install that first.",
  "goal.flatpak": "You have {program} as a Flatpak. Its list of sound cards probably lacks the line hw:CARD= of your transceiver; the line with usbstream does not work. Install the normal package (on Ubuntu, Mint and Zorin: sudo apt install qsstv) and then remove the Flatpak: flatpak uninstall {name}",
  "goal.download_link": "Download {program}",
+ "goal.get": "Download",
  "goal.ax25chat": "Chat, BBS and APRS, with a modem inside; only in Dutch",
  "link.title": "Which program controls your rig?",
  "link.sub": "The port of your transceiver can be used by only one program at a time. That is why we ask this first.",

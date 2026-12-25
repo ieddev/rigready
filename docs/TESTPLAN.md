@@ -120,6 +120,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T111 | FT-991A met een SCU-17 zonder set erbij aan USB (Windows), en andersom ingestoken: zoeken | De set wordt binnen ongeveer een halve minuut gevonden, hoe de COM-poorten ook genummerd zijn. Daarna staat *Gevonden* in beeld met *Genoeg, ga verder*; zonder klik is het zoeken binnen een minuut klaar |
 | T112 | FT-818 aan een SCU-17 en een IC-9700, allebei aan: zoeken zonder op *Genoeg, ga verder* te klikken | Allebei de sets gevonden, en je kunt kiezen |
 | T113 | Startmenu → *RigReady (voorbeeld zonder set)*, doorlopen tot en met zoeken, dan bovenaan *Zoek mijn echte set* | De oranje balk blijft in beeld, ook bij scrollen, en de gevonden set heet *Voorbeeld, geen echte set*. Na de klik is de balk weg en vindt *Zoeken* de echte set |
+| T114 | Stap 1, *FT8* kiezen op een computer waar JTDX niet op staat: op *Downloaden* achter *niet gevonden* klikken, daarna op het vak zelf | De downloadpagina van JTDX opent in de gewone browser en het programma is nog niet gekozen. Een klik op de rest van het vak kiest JTDX |
 
 ## Met een echte set getest
 

@@ -20,6 +20,8 @@ anderes Programm kannst du jederzeit wählen: Klicke oben auf *Ziel*. WSJT-X und
 was du in einem einträgst, gilt also auch im anderen.
 Unter Windows sucht RigReady an den üblichen Stellen und über die Verknüpfungen auf dem Desktop und im Startmenü. Steht dort *nicht gefunden*,
 obwohl du das Programm hast, starte es kurz oder wähle es einfach: Der Rest funktioniert genauso. MSHV hat keinen festen Ordner.
+Hast du das Programm noch nicht, klicke auf *Herunterladen* neben *nicht gefunden*: Die Downloadseite des Herstellers öffnet sich im Browser. Damit ist das
+Programm noch nicht gewählt; klicke dafür auf den Rest des Feldes.
 
 Für **JS8** wählst du JS8Call. Für **Hell, PSK und RTTY** (und die anderen digitalen Betriebsarten) wählst du Fldigi. Dein Funkgerät steht dafür wie
 bei FT8 in USB mit Ton vom Computer, also prüft RigReady dieselben Menüs.

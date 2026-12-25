@@ -66,6 +66,7 @@
  "goal.wine": "{program} ist ein Windows-Programm. Unter Linux läuft es in Wine; installiere das also zuerst.",
  "goal.flatpak": "Du hast {program} als Flatpak. In dessen Liste der Soundkarten fehlt dann wahrscheinlich die Zeile hw:CARD= deines Geräts; die Zeile mit usbstream funktioniert nicht. Installiere das normale Paket (unter Ubuntu, Mint und Zorin: sudo apt install qsstv) und entferne danach das Flatpak: flatpak uninstall {name}",
  "goal.download_link": "{program} herunterladen",
+ "goal.get": "Herunterladen",
  "goal.ax25chat": "Chat, BBS und APRS, mit eingebautem Modem; nur auf Niederländisch",
  "link.title": "Welches Programm steuert dein Funkgerät?",
  "link.sub": "Der Port deines Funkgeräts kann nur von einem Programm gleichzeitig benutzt werden. Deshalb fragen wir das zuerst.",

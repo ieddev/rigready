@@ -239,10 +239,7 @@ class App:
         body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
         if w.goal:
             here = set(programs.PROGRAMS) if w.backend.demo else programs.installed(w.backend.programs())
-            tiles = "".join(self.button(
-                "program", f'<b>{p["name"]}</b><small>{t("goal." + key)}</small>'
-                f'<span class="tag{" good" if key in here else ""}">{t("goal.installed" if key in here else "goal.not_installed")}</span>',
-                "tile" + (" on" if key == w.program else ""), program=key) for key, p in self.choices().items())
+            tiles = "".join(self.program_tile(key, p, key in here) for key, p in self.choices().items())
             body += (f'<h2>{t("goal.program")}</h2><p class="sub">{t("goal.program_sub")}</p><div class="tiles three">{tiles}</div>')
             body += self.flatpak_note()
             if w.program and w.program not in here:
@@ -251,6 +248,17 @@ class App:
             if self.in_wine():
                 body += self.note("info", t("goal.wine", program=self.program))
         return body + self.foot("", self.next("link") if w.program else f'<button class="primary" disabled>{t("next")}</button>')
+
+    def program_tile(self, key, program, here):
+        """A program to choose. Not on this computer: with a button to its download page, which does not choose it."""
+        t, on = self.t, " on" if key == self.wizard.program else ""
+        text = f'<b>{program["name"]}</b><small>{t("goal." + key)}</small>'
+        if here:
+            return self.button("program", f'{text}<span class="tag good">{t("goal.installed")}</span>', "tile" + on, program=key)
+        return (f'<div class="tile offer{on}">{self.button("program", text, "pick", program=key)}'
+                f'<div class="get"><span class="tag">{t("goal.not_installed")}</span>'
+                f'<a class="download" href="{program["download"]}" aria-label="{t("goal.download_link", program=program["name"])}" '
+                f'data-extern target="_blank" rel="noopener">{t("goal.get")}</a></div></div>')
 
     def flatpak_note(self):
         """Is the chosen program here as a Flatpak? Then its list lacks the sound card of the transceiver."""
