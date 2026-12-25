@@ -1547,6 +1547,20 @@ class TestPacket(Site):
                 os.kill(child, 9)
 
 
+class TestDownloadButton(Site):
+    def test_only_for_what_is_missing(self):
+        self.do("goal", goal="FT8")
+        self.assertNotIn('class="download"', self.page(), "the example has every program")
+        self.wizard.backend.demo = ""
+        with mock.patch.object(programs, "installed", lambda running: {"wsjtx"}):
+            page = self.page()
+            self.assertEqual(page.count('class="download"'), 4)
+            self.assertIn('href="https://sourceforge.net/projects/jtdx/" aria-label="JTDX downloaden"', page)
+            self.assertNotIn("WSJT-X downloaden", page)
+            self.do("program", program="jtdx")           # it can still be chosen
+            self.assertIn('class="tile offer on"', self.page())
+
+
 class TestHandy(Site):
     def test_ddac_exporter_with_its_days(self):
         self.until_test()

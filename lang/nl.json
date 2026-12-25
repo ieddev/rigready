@@ -66,6 +66,7 @@
  "goal.wine": "{program} is een Windows-programma. Op Linux draait het in Wine; installeer dat dus eerst.",
  "goal.flatpak": "Je hebt {program} als Flatpak. In de lijst met geluidskaarten daarvan ontbreekt dan waarschijnlijk de regel hw:CARD= van je set; de regel met usbstream werkt niet. Installeer het gewone pakket (op Ubuntu, Mint en Zorin: sudo apt install qsstv) en verwijder daarna de Flatpak: flatpak uninstall {name}",
  "goal.download_link": "{program} downloaden",
+ "goal.get": "Downloaden",
  "goal.ax25chat": "Chatten, BBS en APRS, met ingebouwd modem",
  "link.title": "Welk programma bestuurt je set?",
  "link.sub": "De poort van je set kan maar door één programma tegelijk gebruikt worden. Daarom vragen we dit eerst.",
