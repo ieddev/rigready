@@ -7,6 +7,7 @@ You need: your transceiver, a USB cable to the computer and an antenna or dummy 
 RigReady opens in its own window. If that is not possible it opens in the browser; on Windows you can also choose that yourself in the
 Start menu (*RigReady (in the browser)*). Choose Dutch, English or German at the top right. Light or dark follows your system. To
 look around without a transceiver, choose *RigReady (example without a rig)* in the Start menu, or type `rigready --demo` on Linux.
+The example never searches for your own transceiver. An orange bar stays at the top; *Find my real transceiver* takes you to the normal RigReady.
 
 On Linux you need the `.deb` file. The Windows version sometimes starts there too, through Wine, but then it cannot find your transceiver;
 RigReady says so at the top of the screen.

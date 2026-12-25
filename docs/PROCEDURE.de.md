@@ -7,6 +7,7 @@ Du brauchst: dein Funkgerät, ein USB-Kabel zum Computer und eine Antenne oder D
 RigReady öffnet sich in einem eigenen Fenster. Geht das nicht, öffnet es sich im Browser; unter Windows kannst du das auch selbst im
 Startmenü wählen (*RigReady (im Browser)*). Oben rechts wählst du Niederländisch, Englisch oder Deutsch. Hell oder dunkel folgt deinem
 System. Zum Ausprobieren ohne Funkgerät wähle *RigReady (Beispiel ohne Funkgerät)* im Startmenü oder gib unter Linux `rigready --demo` ein.
+Das Beispiel sucht nie nach deinem eigenen Gerät. Oben steht dann immer ein oranger Balken; mit *Mein echtes Gerät suchen* kommst du zum normalen RigReady.
 
 Auf Linux brauchst du die `.deb`-Datei. Die Windows-Version startet dort manchmal auch, über Wine, findet dein Funkgerät dann aber nicht;
 RigReady meldet das oben im Fenster.
