@@ -125,7 +125,7 @@ class Update:
             install_deb(path)
             closing()
             time.sleep(2)
-            os.execv("/usr/bin/rigready", ["/usr/bin/rigready", *sys.argv[1:]])
+            os.execv("/usr/bin/rigready", ["/usr/bin/rigready", *(x for x in sys.argv[1:] if x == "--browser")])      # never the example
         except Failed as error:
             self.error = error
         except OSError as error:

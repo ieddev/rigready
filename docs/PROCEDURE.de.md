@@ -7,6 +7,7 @@ Du brauchst: dein Funkgerät, ein USB-Kabel zum Computer und eine Antenne oder D
 RigReady öffnet sich in einem eigenen Fenster. Geht das nicht, öffnet es sich im Browser; unter Windows kannst du das auch selbst im
 Startmenü wählen (*RigReady (im Browser)*). Oben rechts wählst du Niederländisch, Englisch oder Deutsch. Hell oder dunkel folgt deinem
 System. Zum Ausprobieren ohne Funkgerät wähle *RigReady (Beispiel ohne Funkgerät)* im Startmenü oder gib unter Linux `rigready --demo` ein.
+Das Beispiel sucht nie nach deinem eigenen Gerät. Oben steht dann immer ein oranger Balken; mit *Mein echtes Gerät suchen* kommst du zum normalen RigReady.
 
 Auf Linux brauchst du die `.deb`-Datei. Die Windows-Version startet dort manchmal auch, über Wine, findet dein Funkgerät dann aber nicht;
 RigReady meldet das oben im Fenster.
@@ -19,6 +20,8 @@ anderes Programm kannst du jederzeit wählen: Klicke oben auf *Ziel*. WSJT-X und
 was du in einem einträgst, gilt also auch im anderen.
 Unter Windows sucht RigReady an den üblichen Stellen und über die Verknüpfungen auf dem Desktop und im Startmenü. Steht dort *nicht gefunden*,
 obwohl du das Programm hast, starte es kurz oder wähle es einfach: Der Rest funktioniert genauso. MSHV hat keinen festen Ordner.
+Hast du das Programm noch nicht, klicke auf *Herunterladen* neben *nicht gefunden*: Die Downloadseite des Herstellers öffnet sich im Browser. Damit ist das
+Programm noch nicht gewählt; klicke dafür auf den Rest des Feldes.
 
 Für **JS8** wählst du JS8Call. Für **Hell, PSK und RTTY** (und die anderen digitalen Betriebsarten) wählst du Fldigi. Dein Funkgerät steht dafür wie
 bei FT8 in USB mit Ton vom Computer, also prüft RigReady dieselben Menüs.

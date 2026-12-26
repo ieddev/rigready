@@ -7,6 +7,7 @@ You need: your transceiver, a USB cable to the computer and an antenna or dummy 
 RigReady opens in its own window. If that is not possible it opens in the browser; on Windows you can also choose that yourself in the
 Start menu (*RigReady (in the browser)*). Choose Dutch, English or German at the top right. Light or dark follows your system. To
 look around without a transceiver, choose *RigReady (example without a rig)* in the Start menu, or type `rigready --demo` on Linux.
+The example never searches for your own transceiver. An orange bar stays at the top; *Find my real transceiver* takes you to the normal RigReady.
 
 On Linux you need the `.deb` file. The Windows version sometimes starts there too, through Wine, but then it cannot find your transceiver;
 RigReady says so at the top of the screen.
@@ -18,6 +19,8 @@ WS (formerly WSJT-X Improved) or WSJT-Z. You see which of them are on this compu
 click *Goal* at the top. WSJT-X and WSJT-Z keep their settings in the same place, so what you enter in one also counts in the other.
 On Windows, RigReady looks in the usual places and at the shortcuts on your desktop and in the Start menu. If it says *not found* although you
 have the program, start it for a moment or simply choose it: the rest works the same. MSHV has no fixed folder.
+If you do not have the program yet, click *Download* next to *not found*: the download page of its maker opens in your browser. That does not choose the
+program yet; click the rest of the tile for that.
 
 For **JS8** you choose JS8Call. For **Hell, PSK and RTTY** (and the other digital modes) you choose Fldigi. Your transceiver is then in USB with
 sound from the computer, as for FT8, so RigReady checks the same menus.

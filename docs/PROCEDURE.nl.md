@@ -7,6 +7,7 @@ Je hebt nodig: je set, een USB-kabel naar de computer en een antenne of dummyloa
 RigReady opent in een eigen venster. Lukt dat niet, dan opent het in de browser; op Windows kun je daar ook zelf voor kiezen via
 het Startmenu (*RigReady (in de browser)*). Rechtsboven kies je Nederlands, Engels of Duits. Licht of donker volgt je systeem.
 Wil je eerst kijken zonder set, kies dan *RigReady (voorbeeld zonder set)* in het Startmenu, of typ op Linux `rigready --demo`.
+Het voorbeeld zoekt nooit naar je eigen set. Bovenaan staat dan steeds een oranje balk; met *Zoek mijn echte set* ga je naar het gewone RigReady.
 
 Op Linux heb je het `.deb`-bestand nodig. De Windows-versie start daar soms ook, via Wine, maar vindt je set dan niet; RigReady meldt dat
 bovenaan het scherm.
@@ -18,6 +19,8 @@ WS (heette eerst WSJT-X Improved) of WSJT-Z. Je ziet welke op deze computer staa
 bovenaan op *Doel*. WSJT-X en WSJT-Z bewaren hun instellingen op dezelfde plek; wat je in de een invult, geldt dus ook in de ander.
 Op Windows zoekt RigReady op de gebruikelijke plekken en via de snelkoppelingen op je bureaublad en in het Startmenu. Staat er *niet gevonden*
 terwijl je het programma wel hebt, start het dan even of kies het gewoon: de rest werkt hetzelfde. MSHV heeft geen vaste map.
+Heb je het programma nog niet, klik dan op *Downloaden* achter *niet gevonden*: de downloadpagina van de maker opent in je browser. Je kiest het programma
+daarmee nog niet; dat doe je door op de rest van het vak te klikken.
 
 Voor **JS8** kies je JS8Call. Voor **Hell, PSK en RTTY** (en de andere digitale modes) kies je Fldigi. Je set staat daarvoor net als bij FT8 in
 USB met geluid van de computer, dus RigReady kijkt dezelfde menu's na.

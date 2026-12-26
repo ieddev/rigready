@@ -27,6 +27,7 @@ import rig_profiles
 import rig_system as system
 import rig_usb as usb
 import rr_again
+import rr_backend
 import rr_report as report
 import rr_text
 import rr_update
@@ -76,6 +77,11 @@ class App:
         self.sent = None                                   # None, True or the key of an error text
         self.share_error = None                            # None = sharing did not fail; otherwise what the server said
         self.last_seen = time.time()
+
+    def start_background(self):
+        """Look for a new version and for transceiver data. Not for the example, but it is when the user leaves that."""
+        self.update.start()
+        self.fetch_profiles()
 
     def fetch_profiles(self):
         """Get what ied.nl knows about transceivers, in the background: now and then once a day."""
@@ -188,7 +194,10 @@ class App:
             items.append(f'<li class="{state}"{" aria-current=step" if here else ""}>{label}</li>')
         langs = "".join(self.button("lang", x.upper(), "lang" + (" on" if x == t.lang else ""), lang=x)
                         for x in rr_text.LANGUAGES)
-        demo = f'<div class="demo">{t("demo")}</div>' if w.backend.demo else ""
+        demo = ""
+        if w.backend.demo:
+            leave = "" if busy else self.button("real", t("demo.leave"))
+            demo = f'<div class="demo example"><span>{t("demo")}</span>{leave}</div>'
         if self.wine:
             demo += (f'<div class="demo" role="alert">{t("wine")} <a href="{GITHUB}/releases" data-extern target="_blank" rel="noopener">'
                      f'{t("wine.get")}</a></div>')
@@ -230,10 +239,7 @@ class App:
         body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
         if w.goal:
             here = set(programs.PROGRAMS) if w.backend.demo else programs.installed(w.backend.programs())
-            tiles = "".join(self.button(
-                "program", f'<b>{p["name"]}</b><small>{t("goal." + key)}</small>'
-                f'<span class="tag{" good" if key in here else ""}">{t("goal.installed" if key in here else "goal.not_installed")}</span>',
-                "tile" + (" on" if key == w.program else ""), program=key) for key, p in self.choices().items())
+            tiles = "".join(self.program_tile(key, p, key in here) for key, p in self.choices().items())
             body += (f'<h2>{t("goal.program")}</h2><p class="sub">{t("goal.program_sub")}</p><div class="tiles three">{tiles}</div>')
             body += self.flatpak_note()
             if w.program and w.program not in here:
@@ -242,6 +248,17 @@ class App:
             if self.in_wine():
                 body += self.note("info", t("goal.wine", program=self.program))
         return body + self.foot("", self.next("link") if w.program else f'<button class="primary" disabled>{t("next")}</button>')
+
+    def program_tile(self, key, program, here):
+        """A program to choose. Not on this computer: with a button to its download page, which does not choose it."""
+        t, on = self.t, " on" if key == self.wizard.program else ""
+        text = f'<b>{program["name"]}</b><small>{t("goal." + key)}</small>'
+        if here:
+            return self.button("program", f'{text}<span class="tag good">{t("goal.installed")}</span>', "tile" + on, program=key)
+        return (f'<div class="tile offer{on}">{self.button("program", text, "pick", program=key)}'
+                f'<div class="get"><span class="tag">{t("goal.not_installed")}</span>'
+                f'<a class="download" href="{program["download"]}" aria-label="{t("goal.download_link", program=program["name"])}" '
+                f'data-extern target="_blank" rel="noopener">{t("goal.get")}</a></div></div>')
 
     def flatpak_note(self):
         """Is the chosen program here as a Flatpak? Then its list lacks the sound card of the transceiver."""
@@ -399,7 +416,8 @@ class App:
                  f'<tr><td>{t("find.sound")}</td><td>{e(usb.card_label(r["card"])) or "–"}</td><td>{sound}</td></tr></table>')
         unknown = "" if r.get("unsure") or self.has_profile() else self.note("info", t("find.no_profile"))
         title = (t("find.family_found") if r.get("unsure") else
-                 t("find.chosen" if self.without_cat() or r["model"] in cat.FAMILY else "find.found", name=r["name"]))
+                 t("find.chosen" if self.without_cat() or r["model"] in cat.FAMILY else
+                   "demo.found" if w.backend.demo else "find.found", name=r["name"]))
         return (f'<h1>{title}</h1><p class="sub">{self.own("find.found_sub", mhz=t.mhz(r["hz"]))}</p>'
                 f'{choice}{table}{unknown}{self.events()}'
                 + self.foot("link", self.link_ask(t("find.not_mine"), "rig"), self.button("search", t("find.again"), "second"),
@@ -758,7 +776,8 @@ class App:
                 f'<span>{t("ask.include")}</span></label><details><summary>{t("ask.look")}</summary><pre>{e(self.attachment())}</pre></details>'
                 f'<div class="foot"><a class="quiet" href="/">{t("back")}</a><div class="right">{save}'
                 f'<button class="primary">{t("ask.send")}</button></div></div>')
-        return self.page(f'{title}<p class="sub">{t("ask.sub")}</p>{error}{self.form("message", body)}')
+        example = self.note("warn", t("demo.ask"), "alert") if self.wizard.backend.demo else ""
+        return self.page(f'{title}<p class="sub">{t("ask.sub")}</p>{example}{error}{self.form("message", body)}')
 
     def day(self, iso):
         """2026-12-22T15:45:13Z -> 22-12-2026, 22.12.2026 or as it is."""
@@ -828,6 +847,9 @@ class App:
             return "/about"
         elif action == "restart" and not w.busy():
             w.reset()
+        elif action == "real" and w.backend.demo and not w.busy():
+            w.leave_example(rr_backend.Backend())
+            self.start_background()
         elif w.rig and action == "menus":
             w.read_menus()
         elif w.rig and action == "control":

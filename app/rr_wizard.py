@@ -29,6 +29,14 @@ class Wizard:
         self.step, self.furthest = "goal", 0
         self.forget_rig()
 
+    def leave_example(self, backend):
+        """From the simulated transceiver to the real one: nothing that was found or tested counts any more."""
+        self.backend = backend
+        self.reset()
+        if self.program:                                   # straight to the search; otherwise first choose the goal
+            self.go("link")
+            self.go("find")
+
     def forget_rig(self):
         self.result, self.rig, self.menus, self.tests, self.attempts, self.enough = None, None, None, {}, [], False
 
