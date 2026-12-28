@@ -54,15 +54,19 @@ def knobs(model, mode="PKTUSB"):
         return []
 
 
-def without_cat(goal):
-    """The transceivers without CAT that we know and that suit this goal: [{name, checks, note}]."""
+def without_cat(goal, cable="digirig"):
+    """The transceivers without CAT that we know, that suit this goal and that fit this cable ('digirig' or 'aioc'):
+    [{name, checks, note}]. Which cables fit is only in nocat.json; one that is only on the server is for a DigiRig."""
     known = rig_profiles.without_cat(goal.lower())
     names = {t["name"] for t in known}
     try:
         with open(os.path.join(DATA, "nocat.json"), encoding="utf-8") as f:
-            return known + [t for t in json.load(f)["transceivers"] if goal in t["goals"] and t["name"] not in names]
+            ours = json.load(f)["transceivers"]
     except (OSError, ValueError, KeyError):
-        return known
+        ours = []
+    cables = {t["name"]: t.get("cables", ["digirig"]) for t in ours}
+    return [t for t in known + [t for t in ours if goal in t["goals"] and t["name"] not in names]
+            if cable in cables.get(t["name"], ["digirig"])]
 
 
 def to_do_by_hand(c):
@@ -73,7 +77,7 @@ def to_do_by_hand(c):
 
 def to_look_at(rig, goal):
     """Like check(), for a transceiver without CAT: the user has to look at every menu. by_hand tells that."""
-    p = next((t for t in without_cat(goal) if t["name"] == rig["name"]), None)
+    p = next((t for t in without_cat(goal, rig.get("kind") or "digirig") if t["name"] == rig["name"]), None)
     return {"known": bool(p), "checked": [to_do_by_hand(c) for c in (p or {}).get("checks", [])], "error": "", "programs": [], "detail": "", "note": (p or {}).get("note"),
             "by_hand": True}
 

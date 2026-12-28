@@ -22,8 +22,8 @@ read via CAT.
 `common/data/packet.json` does the same for packet: its own checks are for DATA-FM on 2 m and 70 cm, those of FT8 count on HF. They have no `from_hz`, because
 the transceiver may be on another band while the menus are read.
 
-`common/data/nocat.json` lists transceivers without CAT that hang on a DigiRig. The computer cannot read them, so each check has only `name`, `wanted`
-and `why`, and the user looks at the transceiver. `goals` says for which goals it can be chosen. Only add one that was tried with a real transceiver.
+`common/data/nocat.json` lists transceivers without CAT that hang on a DigiRig or AIOC (`cables`; without it only a DigiRig). The computer cannot read them, so each check has only `name`, `wanted`
+and `why`, and the user looks at the transceiver. `goals` says for which goals it can be chosen. Only add one that was tried with a real transceiver, or give its checks `"verified": false`; the user then sees that nobody checked them yet.
 
 A check without `command` is for a menu that cannot be read via CAT, as on the FT-818 and FT-897: give `wanted` instead, and the user looks at it. `verified` is then
 `true` if someone compared the name, number and advice with the screen of a real transceiver.

@@ -76,6 +76,8 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Xiegu G90:** heeft geen eigen USB; lees *Xiegu G90* verderop voordat je de kabel aansluit.
 - **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
   DigiRig*. Een set die alleen FM doet, is niet geschikt voor FT8 op de gebruikelijke frequenties.
+- **AIOC:** ook die ziet RigReady, maar niet welke portofoon eraan hangt. RigReady probeert er geen CAT op, want daar kan de portofoon kort van gaan zenden.
+  Kies packet en wijs je set zelf aan, zie *Een portofoon aan een AIOC*.
 - **Waarschijnlijk van deze set:** Windows vertelde niet bij welke set de geluidskaart hoort. Het is de enige, dus het klopt bijna altijd.
   Heeft je set een losse kabel voor de besturing, dan kun je bij meer geluidskaarten zelf de goede kiezen.
 
@@ -431,6 +433,18 @@ niet de set. Kies je packet of SSTV, dan wijs je bij *Zoek mijn set* zelf je set
 - **Testen:** RigReady kan de frequentie niet lezen. Kijk dus zelf of je set op een vrije amateurfrequentie staat; dat bevestig je met het vinkje.
   Luister mee op een andere ontvanger en kijk of de set na 2 seconden weer stopt.
 - **MMSSTV en YONIQ (Windows):** kies op het tabblad *TX* bij *Port* de poort van de DigiRig. *Radio command* en *Omni-Rig* gebruik je niet.
+
+### Een portofoon aan een AIOC
+
+De [AIOC](https://github.com/skuep/AIOC) (All-In-One-Cable) is een USB-kabel met geluidskaart en zendschakelaar voor portofoons, zoals de Quansheng UV-K5 en
+de Baofeng UV-5R. RigReady ondersteunt hem sinds 0.31 voor packet met AX25Chat. Met een echte AIOC is dit nog niet getest.
+
+- **Zenden:** de AIOC zendt als op zijn poort DTR aan staat en RTS uit. Een programma dat alleen RTS schakelt, of DTR en RTS allebei tegelijk aanzet, laat hem
+  niet zenden. Dit geldt vanaf firmware 1.2.0 van de AIOC. Heb je die instelling in de AIOC zelf veranderd, zet haar dan terug.
+- **SSTV:** kan nog niet via RigReady. MMSSTV zet DTR en RTS tegelijk aan, dus dan zendt de AIOC niet. QSSTV kan RTS niet los uitzetten zonder dat de set blijft zenden.
+- **Quansheng UV-K5:** RigReady noemt de menu's die tellen, met de namen uit de firmware van egzumer. Andere firmware kan andere namen hebben.
+- **De set blijft zenden, of de USB-verbinding valt weg:** je eigen zendsignaal komt op de USB-kabel. Zet het vermogen laag, gebruik een losse antenne
+  op afstand en doe ferriet om de kabel.
 
 ### MMSSTV via Ham Radio Deluxe
 

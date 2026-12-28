@@ -1,6 +1,6 @@
 """
 rr_backend.py - everything the wizard asks of the transceiver, in one place: the real one (Backend) and a simulated one
-(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic9700, ft897, ft710, ftdx101, g90, digirig, busy, none).
+(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic9700, ft897, ft710, ftdx101, g90, digirig, aioc, busy, none).
 """
 
 import sys
@@ -83,7 +83,7 @@ class Demo(Backend):
     goal = "FT8"
 
     def __init__(self, kind):
-        self.demo = kind if kind in (*self.RIGS, "digirig", "busy", "none") else "ft991a"
+        self.demo = kind if kind in (*self.RIGS, "digirig", "aioc", "busy", "none") else "ft991a"
         self.values = {m: {**v, **self.KNOBS[m]} for m, v in self.VALUES.items()}
         self.first_search = self.first_menus = True
 
@@ -91,11 +91,12 @@ class Demo(Backend):
         return ["Ham Radio Deluxe"] if self.demo == "busy" and self.first_search else []
 
     def find(self, attempts, progress):
-        if self.demo == "digirig":
-            port, card = ("COM6", "USB Audio Device") if sys.platform == "win32" else ("/dev/ttyUSB0", "Device")
+        if self.demo in cat.NO_CAT:
+            port, card = {"digirig": ("COM6", "USB Audio Device") if sys.platform == "win32" else ("/dev/ttyUSB0", "Device"),
+                          "aioc": ("COM6", "AIOC Audio") if sys.platform == "win32" else ("/dev/ttyACM0", "AllInOneCable")}[self.demo]
             time.sleep(self.pause)
-            return {"rigs": [], "events": [], "groups": [{"card": card, "kind": "digirig", "name": "", "guessed": False,
-                                                          "ports": [(port, "digirig")]}]}
+            return {"rigs": [], "events": [], "groups": [{"card": card, "kind": self.demo, "name": "", "guessed": False,
+                                                          "ports": [(port, self.demo)]}]}
         model, name, kind, baud, hz = self.RIGS.get(self.demo, self.RIGS["ft991a"])
         for speed in (cat.SPEEDS[model] or cat.SPEEDS[cat.YAESU_SEARCH])[:2]:
             progress("COM5", cat.MODEL_NAME[model], speed)
