@@ -48,6 +48,8 @@ class TestWhoHasThePort(unittest.TestCase):
                 mock.patch.object(system.os, "listdir", listdir), mock.patch.object(system.os, "readlink", readlink, create=True), \
                 mock.patch.object(system.sys, "platform", "linux"):
             self.assertEqual(system.port_busy("/dev/serial/by-id/x"), ["WSJT-X"])
+            with mock.patch.object(system, "OWN_CHECKS", [lambda pid, port: pid == 20]):
+                self.assertIsNone(system.port_busy("/dev/serial/by-id/x"), "a helper program of the caller itself")
             del links["/proc/20/fd/3"]
             self.assertIsNone(system.port_busy("/dev/serial/by-id/x"))
 

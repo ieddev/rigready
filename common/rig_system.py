@@ -139,6 +139,13 @@ def sstv_kind(path):
 
 
 OWN_PIDS = set()          # helper programs started by the caller itself; those do not count as "another program"
+# For a program that keeps rigctld or Direwolf running itself (AX25Chat): functions (pid, port) that tell whether that is one of
+# its own. Windows does not tell which process has a port open; there pid is 0 and the question is whether its own programs do.
+OWN_CHECKS = []
+
+
+def _own(pid, port=""):
+    return pid == os.getpid() or pid in OWN_PIDS or any(check(pid, port) for check in OWN_CHECKS)
 
 
 def _win_port_state(port):
@@ -265,7 +272,7 @@ def running_programs():
             known = wsjtx_kind(_win_process_path(pid))
         if known == "MMSSTV" and sys.platform == "win32":
             known = sstv_kind(_win_process_path(pid))
-        if known and pid != os.getpid() and pid not in OWN_PIDS and known not in names:
+        if known and not _own(pid) and known not in names:
             names.append(known)
     if "AX25Chat" in names:                                # it starts these itself, and stops them when it is closed
         names = [n for n in names if n not in ("Direwolf", "rigctld (Hamlib)")]
@@ -333,6 +340,8 @@ def port_busy(port):
     if sys.platform == "win32":
         if not re.fullmatch(r"COM\d+", port, re.I):
             return None
+        if any(check(0, port) for check in OWN_CHECKS):
+            return None
         try:
             state = _in_time(lambda: _win_port_state(port), 5, "free")      # if it hangs, rigctl finds out
         except (OSError, AttributeError, ValueError):
@@ -340,7 +349,7 @@ def port_busy(port):
         if state != "busy":
             return None
         return running_programs()                          # Windows does not tell who: the known ones running now
-    users = [(pid, name) for pid, name in _linux_users(port) if pid != os.getpid() and pid not in OWN_PIDS]
+    users = [(pid, name) for pid, name in _linux_users(port) if not _own(pid, port)]
     # Wine's own server holds the port together with the Windows program: name only the program.
     users = [user for user in users if not user[1].startswith("wineserver")] or users
     return list(dict.fromkeys(_linux_known(pid, name) or name for pid, name in users)) or None

@@ -91,6 +91,23 @@ class TestWindows(unittest.TestCase):
             self.assertEqual((g["kind"], g["name"], g["ports"]), ("other", "Yaesu HRI-200 (WIRES-X)", [("COM4", "other")]))
             self.assertEqual(cat.candidates(usb.name("COM4"), "other"), [])
 
+    def test_lists_for_choosing_by_hand(self):
+        self.inventory(IC9700, DIGIRIG, ESP32, NOT_USB)
+        self.assertEqual(usb.all_ports(), ["COM5", "COM6", "COM7", "COM11"], "also what cannot be a transceiver, not COM1")
+        self.assertEqual([cid for _, cid, _ in usb.all_cards()], ["USB Audio CODEC", "2- USB PnP Sound Device"])
+        self.assertIn("ACPI\\PNP0501\\0", [x["id"] for x in usb.raw()["devices"]], "the log has everything")
+
+    def test_windows_is_not_asked_again_and_again(self):
+        answers = [IC9700, None, DIGIRIG]
+        with mock.patch.multiple(usb, WINDOWS=True, _WIN_LAST={}), \
+                mock.patch.object(usb, "_ask_windows", side_effect=answers) as ask:
+            for _ in range(3):
+                self.assertEqual(usb.all_ports(), ["COM5", "COM6"])
+            self.assertEqual(ask.call_count, 1)
+            self.assertEqual(usb.all_ports(fresh=True), ["COM5", "COM6"], "PowerShell failed: the last answer")
+            self.assertEqual([g["kind"] for g in usb.inventory()], ["digirig"], "searching always asks again")
+            self.assertEqual((usb.all_ports(), ask.call_count), (["COM11"], 3))
+
     def test_microcontroller_is_skipped(self):
         self.assertEqual(self.inventory(ESP32)[0]["kind"], "other")
         attempts = []
@@ -121,9 +138,13 @@ class TestLinux(unittest.TestCase):
             os.makedirs(os.path.join(root, folder))
         with mock.patch.multiple(usb, WINDOWS=False, SYS=root, SERIAL_BY_ID=root + "/by-id", ASOUND_CARDS=root + "/cards"):
             groups, inside = usb.inventory(), usb.builtin_groups()
+            ports, cards, raw = usb.all_ports(), usb.all_cards(), usb.raw()
         self.assertEqual([(g["kind"], g["card"], g["ports"]) for g in inside], [("builtin", "PCH", [])], "not USB, not HDMI")
         self.assertEqual([(g["kind"], g["name"], g["card"], len(g["ports"])) for g in groups], [("icom", "Icom IC-7300", "CODEC", 1)])
         self.assertEqual(usb.card_label("CODEC"), "USB Audio CODEC")
+        self.assertEqual((ports, [c[:2] for c in cards]), ([groups[0]["ports"][0][0]], [(0, "PCH"), (1, "CODEC"), (2, "HDMI")]))
+        self.assertEqual([(c["id"], bool(c["usb"])) for c in raw["cards"]], [("PCH", False), ("CODEC", True), ("HDMI", False)])
+        self.assertEqual([p["port"] for p in raw["ports"]], ports)
         if sys.platform != "win32":
             self.assertEqual(usb.short_port(groups[0]["ports"][0][0]), "ttyUSB0")
 

@@ -63,6 +63,7 @@ BY_NAME = [
 ]
 MODEL_NAME = {m: f"{brand} {model}" for m, brand, model, _ in MODELS + BY_NAME}
 SPEEDS = {m: speeds for m, _, _, speeds in MODELS + BY_NAME}
+DEFAULT_SPEEDS = {"Icom": [115200, 19200, 9600]}
 
 # Models for which Hamlib uses the RTS/CTS handshake. There Hamlib refuses rts_state=OFF ("cannot set RTS with
 # hardware handshake"), and an FT-991 for example was never found. So leave RTS alone for these.
@@ -108,6 +109,23 @@ BANDS = [(1800000, 2000000), (3500000, 4000000), (5250000, 5450000), (7000000, 7
 
 def in_band(hz):
     return any(low <= (hz or 0) <= high for low, high in BANDS)
+
+
+def learn(model, brand, name, yaesu_ids=(), civ=0, speeds=()):
+    """Add a transceiver that is not in the tables above, for example from a list on a server, so that search() finds it. What is
+    known already stays. Returns whether it was new. yaesu_ids: its answers to ID; (four digits). civ: the address of an Icom."""
+    if civ:
+        ICOM_ADDRESS[model] = civ
+    for number in yaesu_ids:
+        YAESU_ID.setdefault(number, (model, f"{brand} {name}".strip()))
+    if model in MODEL_NAME or (brand == "Icom" and not civ):         # without its address we cannot ask an Icom anything
+        return False
+    MODEL_NAME[model] = f"{brand} {name}".strip()
+    if yaesu_ids:                                          # answers to ID; so the search for a Yaesu finds it
+        YAESU_NEWCAT.add(model)
+    SPEEDS[model] = [] if yaesu_ids else list(dict.fromkeys([*speeds, *DEFAULT_SPEEDS.get(brand, [38400, 9600, 4800, 19200])]))
+    BY_NAME.append((model, brand, name, SPEEDS[model]))
+    return True
 
 
 # ---------------------------------------------------------------------------
