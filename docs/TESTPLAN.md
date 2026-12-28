@@ -121,10 +121,12 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T112 | FT-818 aan een SCU-17 en een IC-9700, allebei aan: zoeken zonder op *Genoeg, ga verder* te klikken | Allebei de sets gevonden, en je kunt kiezen |
 | T113 | Startmenu → *RigReady (voorbeeld zonder set)*, doorlopen tot en met zoeken, dan bovenaan *Zoek mijn echte set* | De oranje balk blijft in beeld, ook bij scrollen, en de gevonden set heet *Voorbeeld, geen echte set*. Na de klik is de balk weg en vindt *Zoeken* de echte set |
 | T114 | Stap 1, *FT8* kiezen op een computer waar JTDX niet op staat: op *Downloaden* achter *niet gevonden* klikken, daarna op het vak zelf | De downloadpagina van JTDX opent in de gewone browser en het programma is nog niet gekozen. Een klik op de rest van het vak kiest JTDX |
-| T115 | Echte set, FT8: *Test zenden*, dan *Ja, met vermogen* | Bovenaan staat *Je … werkt!* met één grote knop, wat er meegaat en wat niet. Na de klik staat er *Bedankt voor het delen!* en komt de melding bij Setprofielen binnen |
+| T115 | Echte set, FT8: *Test zenden*, dan *Ja, met vermogen* | Onder de tests staat *Je … werkt!* met één grote knop, wat er meegaat en wat niet. Na de klik staat er *Bedankt voor het delen!* en komt de melding bij Setprofielen binnen |
 | T116 | T115 zonder te delen, RigReady sluiten en weer starten | Bij stap 1 komt één keer de vraag om alsnog te delen. *Deel mijn …* stuurt de vorige test, *Nee, bedankt* niets. Daarna nog eens starten: geen vraag meer |
 | T117 | T116 met internet uit, dan op *Deel mijn …* klikken | *Delen lukte niet* staat in het venster. Met internet weer aan lukt dezelfde knop, ook na opnieuw starten |
 | T118 | RigReady starten op een groot scherm (1920 × 1080) en op een kleine laptop, stap 1 met *FT8* gekozen | Het venster staat midden op het scherm (onder Wayland bepaalt Linux de plek) en valt nergens buiten beeld. Op het grote scherm staat stap 1 er helemaal in, zonder scrollen |
+| T119 | Stap 6 met WSJT-X of WSJT-Z, RigReady open laten: *Test CAT* en *Test PTT* klikken | *Test CAT* wordt groen en de set zendt, zonder RigReady te sluiten |
+| T120 | T115, daarna bij *Zenden* op *Opnieuw testen* klikken | De waarschuwingen en het vinkje komen terug; zonder vinkje zendt de set niet |
 
 ## Met een echte set getest
 

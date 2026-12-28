@@ -179,6 +179,8 @@ textarea { resize: vertical; }
 .hrd .values { margin-bottom: .9rem; }
 .handy .tile a { margin-top: .5rem; }
 .noprint + .with { margin-top: 1.2rem; }
+.with > summary { font-size: 1.08rem; font-weight: 700; }
+.with[open] > summary { margin-bottom: .7rem; }
 .with h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
 .with details { border-top: 1px solid var(--line); margin: 0; padding: .8rem 0; }
 .with .values + details { margin-top: 1.2rem; }
@@ -187,7 +189,7 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 pre { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: .9rem; overflow: auto; max-height: 340px; font-size: .85rem; }
 .tests + .share, .last + .share, .card + .share { margin-top: 1.2rem; }
 .share .field input { max-width: 16rem; }
-.share + .tests { margin-top: 1.2rem; }
+.test details form { margin-top: .8rem; }
 dialog.share { max-width: 35rem; }
 .card.share { border: 2px solid var(--good); }
 .share h2 { font-size: 1.3rem; }

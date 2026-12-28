@@ -181,10 +181,10 @@ class Wizard:
                 self.tests["receive"] = {"result": "no_card"}
                 return
             self.tests["receive"] = self.backend.listen(
-                self.rig, lambda part, db: self.tell("test.level", part, db=round(db)), self._fm())
+                self.rig, lambda part, db: self.tell("test.level", part, db=round(db)), self.on_fm())
         return self.start("receive", work)
 
-    def _fm(self):
+    def on_fm(self):
         """Is the transceiver (meant to be) on FM? Without CAT it always is; otherwise the frequency tells."""
         hz = (self.tests.get("control") or {}).get("hz") or self.rig.get("hz") or 0
         return cat.no_cat(self.rig) or programs.modes(self.goal, hz)[0] == "PKTFM"

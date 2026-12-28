@@ -161,10 +161,10 @@ die vraag ook op de kaart. Zonder antwoord telt de zendtest niet en kun je niet 
 
 ### Delen wat werkte
 
-Zag je de set zenden met vermogen, dan staat bij FT8 en SSTV bovenaan *Je … werkt!*, met de knop *Deel mijn …* en wat er wel en niet meegaat. Er gaat niets
+Zag je de set zenden met vermogen, dan staat bij FT8 en SSTV onder de tests *Je … werkt!*, met de knop *Deel mijn …* en wat er wel en niet meegaat. Er gaat niets
 weg voordat je op die knop klikt, en overslaan mag.
 *Bekijk wat we meesturen* laat alles zien: set, snelheid, mode, geluidskaart, USB-chip zonder serienummer, uitgelezen menustanden, je programma, versies en het willekeurige
-nummer. Daar kun je ook de firmware van je set invullen; dan gaat die ook mee. Je roepnaam niet. Bij packet vraagt AX25Chat het zelf, na een echte verbinding.
+nummer. Daar kun je ook de firmware van je set invullen; dan gaat die ook mee. Je roepletters niet. Bij packet vraagt AX25Chat het zelf, na een echte verbinding.
 
 **Overgeslagen?** Dan vraagt RigReady het bij de volgende start nog één keer, bij stap 1. Met *Deel mijn …* gaat weg wat er de vorige keer werkte, zonder
 opnieuw te testen. Na *Nee, bedankt*, of als je RigReady sluit, komt de vraag voor die test niet terug. Tot die tijd staat het resultaat alleen op je eigen computer.
@@ -176,7 +176,8 @@ versie er weer menu's bij leest. Welke set je deelde, onthoudt RigReady alleen o
 ## 6 Klaar
 
 De kaart gebruikt dezelfde woorden als het programma dat je koos (*File*, *Settings*). De meeste waarden kies je daar uit een lijst. Met *Afdrukken of bewaren
-als PDF* bewaar je de kaart. Sluit RigReady voordat je in je programma op *Test CAT* klikt.
+als PDF* bewaar je de kaart. RigReady mag openblijven terwijl je
+alles invult: het gebruikt de poort alleen tijdens zoeken, menu's lezen en testen.
 
 MSHV werkt anders: daar vul je twee schermen uit het menu *Options* in, en de volgorde telt. De poort kies je als laatste. De kaart voor
 MSHV komt uit de broncode van dat programma en is nog niet met een echte set getest; dat staat er ook bij.
@@ -456,7 +457,7 @@ Bij FT8 en FT4 staan onder de kaart programma's die er goed bij passen, met een 
 - **GridTracker2** toont de stations op een kaart, **Log4OM** is een logboek. Hoe je ze naast je FT8-programma laat werken, staat hieronder.
 - **DDAC Exporter** is voor de Dutch Digital Activity Contest: elke maand op woensdagavond van 19.00 tot 22.00 uur, de eerste woensdag op 2 m, de tweede
   op 70 cm en de derde op 23 cm. Na afloop maakt het van je log het bestand dat je inlevert bij de ContestRobot van de VERON. Aan je set hoef je
-  er niets voor in te stellen. Dit programma staat er alleen als RigReady op Nederlands staat.
+  er niets voor in te stellen. Heeft je set die banden niet, dan staat dat erbij. Dit programma staat er alleen als RigReady op Nederlands staat.
 
 ### GridTracker2 of Log4OM ernaast
 
@@ -467,8 +468,9 @@ Deze programma's zitten elkaar op twee plekken in de weg:
 - **De berichten van je FT8-programma** (UDP, poort 2237). Normaal kan maar één programma die ontvangen. Gebruik je er één, dan ontvangt
   dat ze. Gebruik je ze allebei, dan ontvangt GridTracker2 ze en stuurt het gelogde verbindingen via poort 2236 door naar Log4OM.
 
-Onderaan de kaart staat per programma wat je invult. Is een van de twee open als RigReady ernaar kijkt, dan staat dat deel al open. Alleen
-wat openstaat, wordt afgedrukt. Deze gegevens zijn nog niet getest.
+Onderaan de kaart staat per programma wat je invult. Is een van de twee open als RigReady ernaar kijkt, dan staat dat deel al open; anders staat
+open wat op je computer staat. Heb je geen van beide, dan is het hele blok dichtgeklapt. Alleen wat openstaat, wordt afgedrukt. Deze
+gegevens zijn nog niet getest.
 
 ## Bijwerken
 

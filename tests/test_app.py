@@ -663,7 +663,7 @@ class TestUnshared(Site):
         self.assertNotIn("<dialog", self.page(), "not in the same session")
         page = self.start_again()
         self.assertIn("Je Yaesu FT-991A werkte de vorige keer", page)
-        self.assertIn("Je roepnaam, naam, e-mailadres en locatie gaan niet mee", page)
+        self.assertIn("Je roepletters, naam, e-mailadres en locatie gaan niet mee", page)
         self.do("lang", lang="nl")
         self.assertIn("<dialog", self.page(), "it stays until the answer")
         self.assertNotIn("<dialog", self.start_again(), "but only in one start")
@@ -988,6 +988,43 @@ class TestCards(Site):
             self.assertEqual("FT8" in page, p["goal"] == "FT8")
             self.assertEqual("uit de broncode" in page, p["tested"] not in (True, "cat") and key != "koggechat")
             self.wizard.reset()
+
+
+class TestLastSteps(Site):
+    def test_rigready_may_stay_open(self):
+        for lang in ("nl", "en", "de"):
+            with open(os.path.join(os.path.dirname(__file__), "..", "lang", lang + ".json"), encoding="utf-8") as f:
+                texts = json.load(f)
+            for key, text in texts.items():
+                if key.startswith("card.last"):
+                    self.assertNotRegex(text, "Sluit RigReady|Close RigReady|Schließe RigReady", key)
+
+    def test_order(self):
+        self.until_test("wsjtz")
+        self.do("go", step="card")
+        page = self.page()
+        places = [page.index(x) for x in ("tabblad General", "op Test CAT", "op Test PTT", "Klik op OK", "Zet de klok")]
+        self.assertEqual(places, sorted(places))
+
+    def test_level_while_listening_and_after(self):
+        self.until_test()
+        self.do("receive")
+        texts = set()
+        while self.wizard.busy():
+            texts.add(self.app.job()["text"])
+            time.sleep(0.02)
+        self.assertTrue(any(re.fullmatch(r"Niveau: \d+ dB", x) for x in texts), texts)
+        self.assertIn("Niveau: 39 dB (goed is 15 tot 70)", self.page())
+
+    def test_warnings_come_back_when_testing_again(self):
+        self.until_test()
+        self.do("send", confirmed="1")
+        self.wait()
+        self.do("answer", answer="yes")
+        page = self.page()
+        self.assertIn("<details><summary>Opnieuw testen</summary>", page)
+        self.assertIn('name="confirmed" value="1" required', page)
+        self.assertLess(page.index('class="tests"'), page.index("card share"))
 
 
 class TestJs8AndFldigi(Site):
@@ -1685,6 +1722,14 @@ class TestHandy(Site):
             self.assertIn("GridTracker2", page)
         self.do("lang", lang="nl")
 
+    def test_ddac_bands(self):
+        """The contest is on 2 m and up, which most HF transceivers do not have."""
+        self.until_test()
+        self.do("go", step="card")
+        self.assertNotIn("transverter", self.page())       # an FT-991A has 2 m and 70 cm
+        self.wizard.rig.update(model=3073, name="Icom IC-7300")
+        self.assertIn("De Icom IC-7300 heeft die banden niet zelf", self.page())
+
     def test_found_or_download(self):
         with mock.patch.object(programs.sys, "platform", "linux"), \
                 mock.patch.object(programs, "command", lambda name: name == "ddac-exporter"):
@@ -1730,8 +1775,27 @@ class TestCompanions(Site):
             page = self.page()
             self.assertEqual(companions.in_use(running), key)
             self.assertEqual(page.count("<details open>"), 1 if key else 0)
+            self.assertEqual('<details class="card with" open>' in page, bool(key))
             if key:
                 self.assertIn(f"<details open><summary>{self.app.t('with.' + key)}", page)
+
+    def test_card_unfolds_what_is_installed(self):
+        self.until_test()
+        self.do("go", step="card")
+        found = [("gridtracker", "GridTracker2", "", True), ("log4om", "Log4OM", "", False)]
+        with mock.patch.object(companions, "handy", return_value=found):
+            page = self.page()
+        self.assertIn(f"<details open><summary>{self.app.t('with.gridtracker')}", page)
+        self.assertEqual(page.count("<details open>"), 1)
+
+    def test_what_is_not_needed_is_apart(self):
+        self.assertNotIn("Prompt me to log QSO", dict(companions.sender("wsjtx")[1]))
+        self.until_test()
+        self.do("go", step="card")
+        page = self.page()
+        self.assertLess(page.index("Accept UDP requests"), page.index("Aanbevolen"))
+        self.assertLess(page.index("Aanbevolen"), page.index("Prompt me to log QSO"))
+        self.assertIn("<td>Multicast?</td><td><b>uit</b>", page)
 
     def test_one_receiver_per_port(self):
         for key, parts in companions.SETUPS.items():

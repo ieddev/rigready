@@ -87,6 +87,8 @@ SPEEDS[YAESU_SEARCH] = [4800, 38400, 9600, 19200]
 SUBSTITUTE = {1051: 1035, 1049: 1035}
 # Hamlib 4.6 (Debian 13) has another transceiver, the Guohe Q900, under the number that is the FTX-1 from 4.7 on.
 RENUMBERED = {1051: "FTX-1"}
+# No 2 m, 70 cm or 23 cm: HF, mostly with 6 m and sometimes 4 m.
+HF_ONLY = {3073, 3078, 3063, 3067, 3061, 1037, 1049, 1036, 1042, 1040, 1044, 1034, 1032, 1029, 1028, 1027, 3088}
 # These answer the same way, so whichever is tried first seems to be found: the user has to tell which one it is.
 FAMILY = {1020: "Yaesu FT-817", 1041: "Yaesu FT-818", 1022: "Yaesu FT-857", 1023: "Yaesu FT-897", 1043: "Yaesu FT-897D"}
 FAMILY_SEARCH = 1041      # so one of them is enough: the others would only cost time

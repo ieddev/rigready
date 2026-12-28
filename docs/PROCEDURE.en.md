@@ -162,7 +162,7 @@ that question is on the card too. Without an answer the transmit test does not c
 
 ### Sharing what worked
 
-If you saw the transceiver transmit with power, step 5 shows *Your … works!* at the top for FT8 and SSTV, with the button *Share my …* and what is and is not sent.
+If you saw the transceiver transmit with power, step 5 shows *Your … works!* below the tests for FT8 and SSTV, with the button *Share my …* and what is and is not sent.
 Nothing is sent before you click that button, and you may skip it.
 *See what is sent along* shows everything: transceiver, speed, mode, sound card, USB chip without serial number, menu settings that were read, your program, versions and the random
 number. You can enter the firmware of your transceiver there; that is then sent too. Your call sign is not. For packet, AX25Chat asks this itself, after a real connection.
@@ -176,8 +176,8 @@ RigReady remembers which transceiver you shared only on your own computer.
 
 ## 6 Done
 
-The card uses the same words as the program you chose (*File*, *Settings*). Most values are chosen from a list there. *Print or save as PDF* keeps the card. Close RigReady before
-you click *Test CAT* in your program.
+The card uses the same words as the program you chose (*File*, *Settings*). Most values are chosen from a list there. *Print or save as PDF* keeps the card. RigReady may stay open
+while you fill everything in: it only uses the port while searching, reading menus and testing.
 
 MSHV is different: there you fill in two windows from the menu *Options*, and the order matters. Choose the port last. The card for MSHV
 comes from the source code of that program and has not been tested with a real transceiver yet; the card says so too.
@@ -468,8 +468,8 @@ These programs get in each other's way in two places:
 - **The messages of your FT8 program** (UDP, port 2237). Normally only one program can receive them. If you use one, that one receives
   them. If you use both, GridTracker2 receives them and passes logged contacts on to Log4OM through port 2236.
 
-The bottom of the card shows what to enter in each program. If one of the two is open when RigReady looks, that part is already unfolded.
-Only what is unfolded is printed. These settings have not been tested yet.
+The bottom of the card shows what to enter in each program. If one of the two is open when RigReady looks, that part is already unfolded;
+otherwise what is on this computer is. If you have neither, the whole block is folded. Only what is unfolded is printed. These settings have not been tested yet.
 
 ## Updating
 
