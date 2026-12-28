@@ -456,7 +456,7 @@ Bij FT8 en FT4 staan onder de kaart programma's die er goed bij passen, met een 
 - **GridTracker2** toont de stations op een kaart, **Log4OM** is een logboek. Hoe je ze naast je FT8-programma laat werken, staat hieronder.
 - **DDAC Exporter** is voor de Dutch Digital Activity Contest: elke maand op woensdagavond van 19.00 tot 22.00 uur, de eerste woensdag op 2 m, de tweede
   op 70 cm en de derde op 23 cm. Na afloop maakt het van je log het bestand dat je inlevert bij de ContestRobot van de VERON. Aan je set hoef je
-  er niets voor in te stellen.
+  er niets voor in te stellen. Dit programma staat er alleen als RigReady op Nederlands staat.
 
 ### GridTracker2 of Log4OM ernaast
 

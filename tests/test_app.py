@@ -1666,6 +1666,12 @@ class TestHandy(Site):
         page = self.page()
         self.assertIn("ied.nl/ddac-exporter", page)
         self.assertIn("woensdagavond", page)
+        for lang in ("en", "de"):                          # the contest and the program are Dutch
+            self.do("lang", lang=lang)
+            page = self.page()
+            self.assertNotIn("DDAC", page)
+            self.assertIn("GridTracker2", page)
+        self.do("lang", lang="nl")
 
     def test_found_or_download(self):
         with mock.patch.object(programs.sys, "platform", "linux"), \

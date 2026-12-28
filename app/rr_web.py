@@ -689,6 +689,8 @@ class App:
         """Under the card: programs that go well with this one, with one sentence on what they do and when."""
         t, w, tiles = self.t, self.wizard, ""
         for key, name, url, found in companions.handy(w.programs, bool(w.backend.demo)):
+            if name == companions.DDAC and t.lang != "nl":      # a Dutch contest and a program in Dutch
+                continue
             get = f'<span class="tag good">{t("goal.installed")}</span>' if found else self.link(url, t("goal.download_link", program=name))
             tiles += f'<div class="tile"><b>{name}</b><small>{t("with.about_" + key)}</small>{get}</div>'
         return f'<section class="noprint"><h2>{t("with.handy")}</h2><p class="sub">{t("with.handy_sub")}</p><div class="tiles three handy">{tiles}</div></section>'

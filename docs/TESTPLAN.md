@@ -55,7 +55,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T46 | IC-9700 op 144,900 MHz, Packet, *Test zenden* in USB-D en daarna in FM-D (dummyload) | In USB-D zendt de set niet en vraagt RigReady om FM-D; in FM-D wel |
 | T47 | De kaart vergelijken met AX25Chat na *Zoek mijn set* en *Gebruiken en bewaren* | Bij *Handmatig instellen* staat hetzelfde: geluidskaart, set, poort, snelheid (bij Modem mag 1200 of 300 staan). Alle namen van velden kloppen |
 | T48 | Packet met de FTM-200D of de UV-5R aan de DigiRig, tot en met een testuitzending in AX25Chat | Je kunt beide sets kiezen; de menu's kloppen met de set. AX25Chat vindt de DigiRig en kent de set bij *Welke set hangt eraan?* |
-| T49 | De kaart voor FT8 bekijken, met en zonder DDAC Exporter en GridTracker2 op de computer | *Handig hierbij* toont *gevonden* of een werkende downloadlink. De contestavonden bij DDAC Exporter kloppen |
+| T49 | De kaart voor FT8 bekijken, met en zonder DDAC Exporter en GridTracker2 op de computer | *Handig hierbij* toont *gevonden* of een werkende downloadlink. De contestavonden bij DDAC Exporter kloppen. In het Engels en Duits staat DDAC Exporter er niet bij |
 | T50 | RigReady starten met internet en *Over* openen; daarna zonder internet opnieuw starten | Er staat een nummer en datum van ied.nl; zonder internet blijft dat staan. Alles werkt ook zonder internet |
 | T51 | In wp-admin bij Setprofielen, Menu's een uitleg wijzigen en RigReady opnieuw starten | De nieuwe tekst staat in stap 4, zonder nieuwe versie |
 | T52 | Na *Test zenden* op *Ja, met vermogen* klikken, *Bekijk wat we meesturen* openen en *Delen* | Geen roepnaam en geen serienummer. In wp-admin staat een nieuw profiel met Voor FT8 of SSTV; AX25Chat merkt er niets van |

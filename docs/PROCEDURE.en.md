@@ -458,9 +458,6 @@ These details have not been tested with a real transceiver yet.
 For FT8 and FT4, programs that go well with it are listed below the card, with a download link, or *found* if you already have them. This part is not printed.
 
 - **GridTracker2** shows the stations on a map, **Log4OM** is a logbook. How to run them next to your FT8 program is explained below.
-- **DDAC Exporter** is for the Dutch Digital Activity Contest: every month on Wednesday evening from 19:00 to 22:00 Dutch time, the first Wednesday on 2 m,
-  the second on 70 cm and the third on 23 cm. Afterwards it turns your log into the file that you submit to the contest robot of VERON. It is only
-  in Dutch. You do not need to set up anything on your transceiver for it.
 
 ### Using GridTracker2 or Log4OM as well
 
