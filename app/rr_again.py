@@ -1,6 +1,7 @@
 """
 rr_again.py - ask once to test and share again, after a new version that reads more menus of a transceiver that was shared
 before. What was shared is remembered on this computer only (settings.json, "shared"); nothing here sends anything.
+And ask once to share what worked last time but was not shared (settings.json, "unshared": {entry, body}).
 
 An entry: {version, model, id, name, goal, program, known}. id: the answer to ID; (Yaesu). known: the menu commands RigReady
 knew when it was shared, [] if they were not read. An entry with only a version comes from the log of RigReady before 0.19.
@@ -41,19 +42,46 @@ def commands(entry):
     return [c["command"] for c in profile.get("checks", []) if c.get("command")]
 
 
-def remember(shared, wizard, version):
-    """The new list after sharing what the wizard has now; the same transceiver for the same goal is replaced."""
+def describe(wizard, version):
+    """The entry for the transceiver that the wizard has now."""
     rig = wizard.rig
     found = re.match(r"ID(\d{4})$", rig.get("detail") or "")
     entry = {"version": version, "model": rig["model"], "id": found.group(1) if found else "", "name": rig["name"],
              "goal": wizard.goal, "program": wizard.program, "known": []}
     if any(c["raw"] is not None for c in (wizard.menus or {}).get("checked", [])):
         entry["known"] = commands(entry)
+    return entry
 
-    def same(x):
-        return bool(x.get("goal")) and (x["model"], x["id"], x["name"], programs.application(x["goal"])) == (
-            entry["model"], entry["id"], entry["name"], programs.application(entry["goal"]))
-    return [x for x in shared if x.get("goal") and not same(x)] + [entry]
+
+def same(x, entry):
+    """The same transceiver for the same goal? An entry from the log does not tell."""
+    return bool(x.get("goal")) and (x["model"], x["id"], x["name"], programs.application(x["goal"])) == (
+        entry["model"], entry["id"], entry["name"], programs.application(entry["goal"]))
+
+
+def add(shared, entry):
+    """The new list after sharing; the same transceiver for the same goal is replaced."""
+    return [x for x in shared if x.get("goal") and not same(x, entry)] + [entry]
+
+
+def remember(shared, wizard, version):
+    """The new list after sharing what the wizard has now."""
+    return add(shared, describe(wizard, version))
+
+
+def unshared(before, shared, wizard, version, body):
+    """What to keep after the user told how the transmit test went. body: what sharing would send, or None if there is
+    nothing to share. Not if this transceiver was shared before; a failure takes back only its own earlier success."""
+    entry = describe(wizard, version)
+    if body and not any(same(x, entry) for x in shared):
+        return {"entry": entry, "body": body}
+    return None if before and same(before["entry"], entry) else before
+
+
+def kept(value):
+    """The unshared result from settings.json, or None if there is none or it cannot be used."""
+    ok = isinstance(value, dict) and isinstance(value.get("body"), dict) and isinstance(value.get("entry"), dict)
+    return value if ok and {"version", "model", "id", "name", "goal", "program", "known"} <= set(value["entry"]) else None
 
 
 def to_ask(shared, version):

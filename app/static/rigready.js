@@ -39,7 +39,7 @@
       ev.preventDefault();
       dialog.querySelector(".second").click();
     });
-    dialog.querySelector(".primary").focus();
+    (dialog.querySelector("summary") || dialog.querySelector(".primary")).focus();      // Enter must not share anything
   }
   ask();
 

@@ -162,9 +162,13 @@ that question is on the card too. Without an answer the transmit test does not c
 
 ### Sharing what worked
 
-If you saw the transceiver transmit with power, RigReady asks for FT8 and SSTV whether you want to share that. Nothing is sent before you click *Share*, and you may skip it.
+If you saw the transceiver transmit with power, step 5 shows *Your … works!* at the top for FT8 and SSTV, with the button *Share my …* and what is and is not sent.
+Nothing is sent before you click that button, and you may skip it.
 *See what is sent along* shows everything: transceiver, speed, mode, sound card, USB chip without serial number, menu settings that were read, your program, versions and the random
-number. If you enter the firmware of your transceiver, that is sent too. Your call sign is not. For packet, AX25Chat asks this itself, after a real connection.
+number. You can enter the firmware of your transceiver there; that is then sent too. Your call sign is not. For packet, AX25Chat asks this itself, after a real connection.
+
+**Skipped it?** RigReady then asks once more at the next start, at step 1. *Share my …* sends what worked last time, without testing again. After *No, thanks*,
+or if you close RigReady, the question about that test does not come back. Until then the result is only on your own computer.
 
 **Testing again.** If a newer version reads more menus of a transceiver you shared before, RigReady asks once, at step 1, whether you want to test again. *Test again*
 has your goal and program ready; sharing is still up to you afterwards. After *Not now* the question does not come back, until a later version reads still more menus.

@@ -76,6 +76,9 @@ class App:
         self.reason = ""                                   # why the server refused the message
         self.sent = None                                   # None, True or the key of an error text
         self.share_error = None                            # None = sharing did not fail; otherwise what the server said
+        self.unshared = rr_again.kept(self.settings.get("unshared"))      # worked last time, but was not shared
+        self.unshared_error = None                         # the same as share_error, for that one
+        self.thanks = False                                # it was shared after all
         self.last_seen = time.time()
 
     def start_background(self):
@@ -151,10 +154,42 @@ class App:
         """What was shared before and is worth testing again with this version. Not for the example."""
         return [] if self.wizard.backend.demo or self.wizard.busy() else rr_again.to_ask(self.settings["shared"], self.version)
 
+    def update_first(self):
+        """One question at a time: first the one about the newest version."""
+        return bool(self.update.new and self.update.later != self.update.new["version"])
+
+    def unshared_note(self):
+        """'' or the question to share what worked last time. Only in the first start after it: once shown, it is forgotten."""
+        t, w = self.t, self.wizard
+        if not self.unshared or w.backend.demo or w.busy() or self.update_first():
+            return ""
+        if self.settings.get("unshared") and self.unshared_error is None:      # after a failure it may come back once more
+            self.save(unshared=None)
+        name = self.unshared["entry"]["name"]
+        no = self.button("unshared", t("share.no"), "second", answer="no")
+        yes = self.button("unshared", t("share.do", name=name), "primary big", answer="yes")
+        return (f'<dialog class="share" aria-labelledby="unshared"><h2 id="unshared">{t("share.late", name=name)}</h2><p>{t("share.late_text")}</p>'
+                f'{self.what_is_shared(self.unshared["body"], self.unshared["entry"]["program"])}{self.share_failed(self.unshared_error)}<div class="right">{no}{yes}</div></dialog>')
+
+    def do_unshared(self, yes):
+        """Send what worked last time, or forget it. If sending fails the question stays, also for the next start."""
+        kept, self.unshared_error = self.unshared, None
+        if yes:
+            ok, detail, reason = report.share(kept["body"])
+            print(f"result shared: {ok} {detail}", flush=True)
+            if not ok:
+                self.unshared_error = reason
+                self.save(unshared=kept)
+                return
+            self.thanks = True
+            self.save(shared=rr_again.add(self.settings["shared"], kept["entry"]))
+        self.unshared = None
+        self.save(unshared=None)
+
     def again_note(self):
         """'' or the question to test and share again. It stays until the user answers, and then does not come back."""
         t, ask = self.t, self.to_ask_again()
-        if not ask or (self.update.new and self.update.later != self.update.new["version"]):     # first the newest version
+        if not ask or self.update_first():
             return ""
         names = ", ".join(dict.fromkeys(x["name"] for x in ask if x.get("name")))
         text = t("again.text", name=names) if names else t("again.text_before")
@@ -207,7 +242,7 @@ class App:
 <body{' data-busy="1"' if busy else ""}>
 <header><a class="brand" href="/"><img src="/rigready.svg" alt="">RigReady</a><div class="tools">
 <a href="/ask">{t("nav.ask")}</a><a href="/about">{t("nav.about")}</a><div class="langs">{langs}</div></div></header>
-{demo}{self.update_note(popup=step not in ("", "test"))}<nav aria-label="RigReady"><ol>{"".join(items)}</ol></nav><main>{body}</main>{self.again_note() if step == "goal" else ""}
+{demo}{self.update_note(popup=step not in ("", "test"))}<nav aria-label="RigReady"><ol>{"".join(items)}</ol></nav><main>{body}</main>{(self.unshared_note() or self.again_note()) if step == "goal" else ""}
 <script src="/rigready.js"></script></body></html>"""
 
     # -------------------------------------------------------------- the steps
@@ -236,7 +271,8 @@ class App:
         chosen = "".join(self.button("goal", f'<b>{"FT8 / FT4" if goal == "FT8" else name}</b><small>{t("goal." + goal.lower())}</small>',
                                      "tile" + (" on" if w.goal == goal else ""), goal=goal) for goal, name in programs.GOALS.items())
         goals = (chosen + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
-        body = f'<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
+        thanks = self.note("good", t("share.done"), "status") if self.thanks else ""
+        body = f'{thanks}<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
         if w.goal:
             here = set(programs.PROGRAMS) if w.backend.demo else programs.installed(w.backend.programs())
             tiles = "".join(self.program_tile(key, p, key in here) for key, p in self.choices().items())
@@ -579,8 +615,8 @@ class App:
                        state.get("control", "")) if n else ""
         cards = (control + card(n + 1, "receive", self.form("receive", f'<button class="second"{off}>{t("test.do_receive")}</button>'), state.get("receive", ""))
                  + card(n + 2, "send", question or send, state.get("send", "")))
-        return (f'<h1>{t("test.title")}</h1><p class="sub">{self.own("test.sub")}</p><div class="tests">{cards}</div>{"" if job else self.share_card()}'
-                + self.foot("menus", "" if job else self.next("card")))
+        return (f'<h1>{t("test.title")}</h1><p class="sub">{self.own("test.sub")}</p>{"" if job else self.share_card()}<div class="tests">{cards}</div>'
+                + self.foot("menus", "" if job else self.button("go", t("next"), "second" if self.may_share() and not tests.get("shared") else "primary", step="card")))
 
     def question(self):
         """'' or the question whether the transceiver transmitted; only the user can see that. Also on the card, for who went on without."""
@@ -601,18 +637,27 @@ class App:
     def to_share(self, firmware=""):
         return report.result(self.settings["installation"], self.version, self.wizard, self.program, firmware)
 
-    def share_card(self):
+    def share_failed(self, reason):
+        return "" if reason is None else self.note("bad", self.t("share.failed") + (f"<br>{e(reason)}" if reason else ""), "alert")
+
+    def what_is_shared(self, body, program, extra=""):
+        """In plain words what goes along and what does not, and behind a click exactly what is sent."""
         t = self.t
+        items = [t("share.what_rig")] + ([t("share.what_menus")] if body.get("menus") else []) + [
+            t("share.what_program", program=programs.PROGRAMS[program]["name"] if program in programs.PROGRAMS else program), t("share.what_number")]
+        return (f'<p class="stays">{t("share.what")}</p><ul class="goes">{"".join(f"<li>{CHECK}<span>{x}</span></li>" for x in items)}</ul><p class="stays">{t("share.not")}</p>'
+                f'<details><summary>{t("ask.look")}</summary>{extra}<pre>{e(json.dumps(body, ensure_ascii=False, indent=2))}</pre></details>')
+
+    def share_card(self):
+        t, name = self.t, self.wizard.rig["name"]
         if not self.may_share():
             return ""
         if self.wizard.tests.get("shared"):
             return f'<div class="noprint">{self.note("good", t("share.done"), "status")}</div>'
-        error = "" if self.share_error is None else self.note("bad", t("share.failed") + (f"<br>{e(self.share_error)}" if self.share_error else ""), "alert")
-        form = (f'<label class="field"><span>{t("share.firmware")}</span><input name="firmware" maxlength="40" autocomplete="off"></label>'
-                f'<details><summary>{t("ask.look")}</summary><pre>{e(json.dumps(self.to_share(), ensure_ascii=False, indent=2))}</pre></details>'
-                f'<button class="second">{t("share.do")}</button>')
-        return (f'<section class="card share noprint"><h2>{t("share.title")}</h2><p>{t("share.text", name=self.wizard.rig["name"])}</p>'
-                f'{error}{self.form("share", form)}</section>')
+        firmware = f'<label class="field"><span>{t("share.firmware")}</span><input name="firmware" maxlength="40" autocomplete="off"></label>'
+        form = self.what_is_shared(self.to_share(), self.wizard.program, firmware) + f'<button class="primary big">{t("share.do", name=name)}</button>'
+        return (f'<section class="card share noprint"><h2>{t("share.title", name=name)}</h2><p>{t("share.text")}</p>'
+                f'{self.share_failed(self.share_error)}{self.form("share", form)}</section>')
 
     def do_share(self, firmware):
         if self.wizard.backend.demo:                       # the example only shows how it goes
@@ -624,6 +669,15 @@ class App:
         if ok:
             self.wizard.tests["shared"] = True
             self.save(shared=rr_again.remember(self.settings["shared"], self.wizard, self.version))
+            self.keep_unshared()
+
+    def keep_unshared(self):
+        """After an answer or after sharing: remember for the next start what worked but was not shared."""
+        w = self.wizard
+        if not w.backend.demo:
+            self.unshared = None                           # the user is testing again; no question in between
+            body = self.to_share() if self.may_share() else None
+            self.save(unshared=rr_again.unshared(rr_again.kept(self.settings.get("unshared")), self.settings["shared"], w, self.version, body))
 
     def values(self, fields, typed=()):
         """A field or value that starts with @ is a key in lang/: it has no name on the screen of the program, or one per language.
@@ -801,6 +855,7 @@ class App:
     def do(self, form):
         """Carry out an action. Returns the page to go to, or (file name, text) to download."""
         w, action = self.wizard, form.get("action", "")
+        self.thanks = self.thanks and action == "unshared"      # until the user goes on
         if action == "go" and form.get("step") in STEPS:
             w.go(form["step"])
         elif action == "goal" and form.get("goal") in programs.GOALS and not w.busy():
@@ -832,6 +887,8 @@ class App:
             self.do_share(form.get("firmware", ""))
         elif action == "again" and form.get("answer") in ("yes", "no"):
             self.do_again(form["answer"] == "yes")
+        elif action == "unshared" and self.unshared and form.get("answer") in ("yes", "no"):
+            self.do_unshared(form["answer"] == "yes")
         elif action == "later" and self.update.new:
             self.update.later = self.update.new["version"]
         elif action == "update" and self.update.new:
@@ -862,6 +919,7 @@ class App:
             w.test_send(form.get("confirmed") == "1")
         elif action == "answer" and w.tests.get("send") and form.get("answer") in ("yes", "nopower", "no"):
             w.tests["answer"] = form["answer"]
+            self.keep_unshared()
         elif action == "message":
             return self.do_message(form)
         return "/"

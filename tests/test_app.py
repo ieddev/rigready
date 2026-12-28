@@ -482,19 +482,19 @@ class TestSharing(Site):
         self.wait()
         self.do("send", confirmed="1")
         self.wait()
-        self.assertNotIn("Mogen we dit delen?", self.page())
+        self.assertNotIn("Deel mijn", self.page())
         self.do("answer", answer=answer)
         return self.page()
 
     def test_not_if_it_did_not_work(self):
         for answer in ("no", "nopower"):
-            self.assertNotIn("Mogen we dit delen?", self.tested(answer))
+            self.assertNotIn("Deel mijn", self.tested(answer))
         with mock.patch.object(report, "share") as share:
             self.do("share")
         share.assert_not_called()
 
     def test_packet_is_reported_by_ax25chat(self):
-        self.assertNotIn("Mogen we dit delen?", self.tested(program="ax25chat"))
+        self.assertNotIn("Deel mijn", self.tested(program="ax25chat"))
 
     def test_example_sends_nothing(self):
         self.tested()
@@ -505,7 +505,7 @@ class TestSharing(Site):
 
     def test_what_is_sent(self):
         page = self.tested()
-        self.assertIn("Mogen we dit delen?", page)
+        self.assertIn("Deel mijn", page)
         self.wizard.backend.demo = ""
         self.wizard.rig.update(detail="ID0670")
         sent = []
@@ -630,6 +630,104 @@ class TestAgain(Site):
         self.assertNotIn("<dialog", self.page())
 
 
+class TestUnshared(Site):
+    """What worked but was not shared: one question at the next start, and still nothing without a click."""
+
+    def setUp(self):
+        super().setUp()
+        self.wizard.backend.demo = ""
+        self.app.save(shared=[], unshared=None)
+        self.addCleanup(self.app.save, shared=[], unshared=None)
+
+    def test_and_answer(self, answer="yes"):
+        self.until_test()
+        self.do("send", confirmed="1")
+        self.wait()
+        self.do("answer", answer=answer)
+
+    def start_again(self):
+        self.wizard = Wizard(rr_backend.Demo("ft991a"))
+        self.wizard.backend.demo = ""
+        self.app = rr_web.App(self.wizard, "0.0")
+        self.app.t = rr_text.Text("nl")
+        server = rr_web.make_server(self.app)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.server = server
+        return self.page()
+
+    def test_asks_once_at_the_next_start(self):
+        self.test_and_answer()
+        self.do("restart")
+        self.assertNotIn("<dialog", self.page(), "not in the same session")
+        page = self.start_again()
+        self.assertIn("Je Yaesu FT-991A werkte de vorige keer", page)
+        self.assertIn("Je roepnaam, naam, e-mailadres en locatie gaan niet mee", page)
+        self.do("lang", lang="nl")
+        self.assertIn("<dialog", self.page(), "it stays until the answer")
+        self.assertNotIn("<dialog", self.start_again(), "but only in one start")
+
+    def test_no_sends_nothing(self):
+        self.test_and_answer()
+        self.start_again()
+        with mock.patch.object(report, "share") as share:
+            self.do("unshared", answer="no")
+            self.do("unshared", answer="yes")
+        share.assert_not_called()
+        self.assertNotIn("<dialog", self.page())
+
+    def test_yes_sends_what_worked(self):
+        self.test_and_answer()
+        body = self.app.to_share()
+        self.start_again()
+        with mock.patch.object(report, "share", return_value=(False, "offline", "")):
+            self.do("unshared", answer="yes")
+        self.assertIn("Delen lukte niet", self.page())
+        self.start_again()                                 # not lost if the internet was off
+        with mock.patch.object(report, "share", return_value=(True, "", "")) as share:
+            self.do("unshared", answer="yes")
+            self.do("unshared", answer="yes")
+        share.assert_called_once_with(body)
+        self.assertEqual(self.app.settings["shared"][0]["name"], "Yaesu FT-991A")
+        self.assertIn("Bedankt voor het delen", self.page())
+        self.assertNotIn("Bedankt voor het delen", (self.do("goal", goal="FT8"), self.page())[1])
+        self.test_and_answer()
+        self.assertIsNone(self.app.settings["unshared"], "it was shared before")
+
+    def test_nothing_to_ask(self):
+        for answer in ("no", "nopower"):
+            self.test_and_answer(answer)
+            self.assertIsNone(self.app.settings["unshared"])
+        self.test_and_answer()
+        with mock.patch.object(report, "share", return_value=(True, "", "")):
+            self.do("share")
+        self.assertIsNone(self.app.settings["unshared"])
+        self.wizard.backend.demo = "ft991a"
+        self.app.save(shared=[])
+        self.test_and_answer()
+        self.assertIsNone(self.app.settings["unshared"], "not for the example")
+
+    def test_other_transceiver_and_bad_file(self):
+        self.test_and_answer()
+        kept = self.app.settings["unshared"]
+        other = {**kept, "entry": {**kept["entry"], "name": "Icom IC-7300", "model": 3073}}
+        self.assertEqual(rr_again.unshared(other, [], self.wizard, "0.0", None), other, "that one did work")
+        self.assertIsNone(rr_again.unshared(kept, [], self.wizard, "0.0", None))
+        for bad in ("x", {}, {"body": {}, "entry": {}}, {"entry": kept["entry"]}):
+            self.assertIsNone(rr_again.kept(bad))
+
+    def test_after_the_question_about_a_new_version(self):
+        self.test_and_answer()
+        self.start_again()                                 # shown: forgotten in the file
+        self.app.save(unshared=self.app.unshared)
+        self.app.update.new = {"version": "9.9"}
+        page = self.page()
+        self.assertEqual(page.count("<dialog"), 1)
+        self.assertNotIn("werkte de vorige keer", page)
+        self.assertIsNotNone(self.app.settings["unshared"], "not forgotten before it was shown")
+
+
 class TestFamily(Site):
     demo = "ft897"
 
@@ -712,11 +810,11 @@ class TestFamily(Site):
         self.do("go", step="card")
         page = self.page()
         self.assertIn("Ging je set zenden?", page)
-        self.assertNotIn("Mogen we dit delen?", page)
+        self.assertNotIn("Deel mijn", page)
         self.do("answer", answer="yes")
         page = self.page()
         self.assertNotIn("Ging je set zenden?", page)
-        self.assertIn("Mogen we dit delen?", page)
+        self.assertIn("Deel mijn", page)
         self.assertFalse(rr_again.commands({"model": 1041, "goal": "FT8"}), "nothing to read, so never a question to test again")
 
     def test_sstv_below_10_mhz(self):
