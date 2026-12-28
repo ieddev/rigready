@@ -22,7 +22,6 @@ MAX_SIZE = 3_000_000
 # Yaesu: how many digits the number of a menu has. One digit more and it would set the menu instead of asking.
 MENU_DIGITS = {1035: 3, 1037: 3, 1034: 3, 1032: 3, 1029: 3, 1028: 3, 1027: 3, 1036: 4,
                1049: 6, 1042: 6, 1040: 6, 1044: 6, 1051: 6}
-DEFAULT_SPEEDS = {"Icom": [115200, 19200, 9600]}
 SPEEDS = (1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200)
 
 _now = {"version": 0, "updated": "", "transceivers": [], "extra": set()}
@@ -97,25 +96,6 @@ def _join(t, raw):
     return t
 
 
-def _teach(t):
-    """A transceiver that rig_cat does not know yet: add it to its tables. Returns whether it was new."""
-    m = t["model"]
-    if t["civ"]:
-        cat.ICOM_ADDRESS[m] = t["civ"]
-    for number in t["yaesu_id"]:
-        cat.YAESU_ID.setdefault(number, (m, t["name"]))
-    if m in cat.MODEL_NAME or (t["brand"] == "Icom" and not t["civ"]):       # without its address we cannot ask an Icom anything
-        return False
-    cat.MODEL_NAME[m] = t["name"]
-    worked = [w["baud"] for w in t["worked"]]
-    cat.SPEEDS[m] = list(dict.fromkeys(worked + DEFAULT_SPEEDS.get(t["brand"], [38400, 9600, 4800, 19200])))
-    if t["yaesu_id"]:                                      # answers to ID; so the search for a Yaesu finds it
-        cat.YAESU_NEWCAT.add(m)
-        cat.SPEEDS[m] = []
-    cat.BY_NAME.append((m, t["brand"], t["short"], cat.SPEEDS[m]))
-    return True
-
-
 def use(data):
     """Start using an answer of the server. False (and nothing changes) if it is not what we expect."""
     try:
@@ -125,7 +105,7 @@ def use(data):
         new = {"version": int(data.get("version") or 0), "updated": str(data.get("updated") or "")[:20], "transceivers": [],
                "extra": set(_now["extra"])}
         for t, raw in pairs:
-            if t["model"] and _teach(t):
+            if t["model"] and cat.learn(t["model"], t["brand"], t["short"], t["yaesu_id"], t["civ"], [w["baud"] for w in t["worked"]]):
                 new["extra"].add(t["model"])
             new["transceivers"].append(_join(t, raw))
     except (AttributeError, KeyError, TypeError, ValueError):

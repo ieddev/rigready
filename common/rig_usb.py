@@ -25,6 +25,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 
 import rig_system as system
 
@@ -86,8 +87,8 @@ def port_letter(n):
 # Linux: /proc/asound, /dev/serial/by-id and /sys
 # ---------------------------------------------------------------------------
 
-def _linux_cards():
-    """[(id, description, usb device)] of the USB sound cards from /proc/asound/cards."""
+def _linux_all_cards():
+    """[(number, id, description, usb device)] of all sound cards from /proc/asound/cards; usb device '' = not on USB."""
     out = []
     try:
         with open(ASOUND_CARDS, encoding="utf-8") as f:
@@ -99,10 +100,19 @@ def _linux_cards():
         if m:
             more = lines[i + 1].strip() if i + 1 < len(lines) else ""
             dev = _usb_device(os.path.join(SYS, "class", "sound", f"card{m.group(1)}", "device"))
-            if dev:                                       # USB only (not the built-in sound card)
+            out.append((int(m.group(1)), m.group(2), (m.group(3).strip() + " " + more).strip(), dev))
+            if dev:
                 _CARD_LABELS[m.group(2)] = m.group(3).split(" - ", 1)[-1].strip()
-                out.append((m.group(2), (m.group(3).strip() + " " + more).strip(), dev))
     return out
+
+
+def _linux_cards():
+    """[(id, description, usb device)] of the USB sound cards (not the built-in one)."""
+    return [(cid, text, dev) for _, cid, text, dev in _linux_all_cards() if dev]
+
+
+def _linux_ports():
+    return sorted(glob.glob(os.path.join(SERIAL_BY_ID, "*")))
 
 
 def builtin_groups():
@@ -220,7 +230,7 @@ def inventory():
         hub = _win_hub
     else:
         cards = _linux_cards()
-        ports = [(p, _usb_port(p)) for p in sorted(glob.glob(os.path.join(SERIAL_BY_ID, "*")))]
+        ports = [(p, _usb_port(p)) for p in _linux_ports()]
         hub = _linux_hub
     groups, used = [], set()
     for cid, text, dev in cards:
@@ -255,6 +265,37 @@ def inventory():
         if g["kind"] == "other":
             g["name"] = not_a_radio(g["ports"][0][0])
     return groups
+
+
+# For a program where the user can also choose by hand, and for its log. inventory() always asks Windows again; these use its last
+# answer for a while, because PowerShell takes seconds and one page asks several times.
+
+def all_ports(fresh=False):
+    """Every serial port on USB, also those that cannot be a transceiver: COM names, or the paths in /dev/serial/by-id."""
+    return [p for p, _ in _windows(fresh)[1]] if WINDOWS else _linux_ports()
+
+
+def all_cards(fresh=False):
+    """[(number, id, description)] of the sound cards. Linux: also those inside the computer. Windows: only those on USB, and the
+    number is only the place in this list."""
+    if WINDOWS:
+        return [(i, cid, text) for i, (cid, text, _) in enumerate(_windows(fresh)[0])]
+    return [(number, cid, text) for number, cid, text, _ in _linux_all_cards()]
+
+
+def raw():
+    """What the computer itself tells about sound cards and ports, as literally as possible, for the log of a program: that is what
+    helps if a transceiver is not found. With names and serial numbers of all devices, so only send it if the user agrees.
+    {devices: [{class, name, id, usb, path}]} on Windows; on Linux {cards: [{number, id, text, usb, details}],
+    ports: [{port, target, usb, details}], other_ports: [ports that are missing in /dev/serial/by-id]}."""
+    if WINDOWS:
+        return {"devices": _win_devices(False)}
+    ports = _linux_ports()
+    known = {os.path.realpath(p) for p in ports}
+    return {"cards": [{"number": number, "id": cid, "text": text, "usb": dev, "details": usb_details(dev)}
+                      for number, cid, text, dev in _linux_all_cards()],
+            "ports": [{"port": p, "target": os.path.realpath(p), "usb": _usb_port(p), "details": usb_details(_usb_port(p))} for p in ports],
+            "other_ports": [p for p in sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*")) if p not in known]}
 
 
 def _match_unknown(groups):
@@ -398,10 +439,23 @@ ConvertTo-Json -InputObject @($out) -Compress
 
 UNKNOWN = "unknown"    # start of a made-up path when Windows did not give the real one (see _windows)
 _WIN_LOCK = threading.Lock()
+WIN_KEEP = 30          # seconds that all_ports(), all_cards() and raw() use the last answer of PowerShell
+_WIN_LAST = {}
 
 
-def _win_devices():
-    """The devices according to PowerShell, or [] if that failed."""
+def _win_devices(fresh=True):
+    """The devices according to PowerShell. If that failed: its last answer, or []."""
+    if not fresh and _WIN_LAST and time.monotonic() - _WIN_LAST["time"] < WIN_KEEP:
+        return _WIN_LAST["devices"]
+    devices = _ask_windows()
+    if devices is None:
+        return _WIN_LAST.get("devices", [])
+    _WIN_LAST.update(time=time.monotonic(), devices=devices)
+    return devices
+
+
+def _ask_windows():
+    """The answer of PowerShell, or None if that failed."""
     if WIN_JSON:
         with open(WIN_JSON, encoding="utf-8") as f:
             return json.load(f)
@@ -411,7 +465,7 @@ def _win_devices():
         data = json.loads(r.stdout.decode("utf-8-sig", errors="replace") or "[]")
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         print(f"USB devices: PowerShell failed: {error}", flush=True)
-        return []
+        return None
     return data if isinstance(data, list) else [data]
 
 
@@ -452,11 +506,11 @@ def _by_id_name(x, usb):
     return f"usb-{chip}{'_' + serial if serial else ''}-if{mi.group(1) if mi else '00'}-port0"
 
 
-def _windows():
+def _windows(fresh=True):
     """(cards [(id, text, usb path)], ports [(COMx, usb path)]) for inventory()."""
     with _WIN_LOCK:
         cards, ports = {}, []
-        devices = _win_devices()
+        devices = _win_devices(fresh)
         _NAMES.clear()
         _VIDPID.clear()
         _WIN_LABELS.clear()
