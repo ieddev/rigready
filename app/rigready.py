@@ -26,6 +26,8 @@ import rr_text  # noqa: E402
 import rr_web  # noqa: E402
 from rr_wizard import Wizard  # noqa: E402
 
+WIDTH, HEIGHT = 1280, 940   # of the page in the window: step 1 fits in it. Less on a smaller screen
+TITLE = 40                  # pixels for the title bar
 BROWSER_GONE = 180          # seconds without a sign of life from the page (browsers slow down hidden tabs to 1x/minute)
 
 
@@ -60,6 +62,32 @@ class WindowApi:
 
     def extern(self, url):
         return str(url).startswith("https://") and webbrowser.open(str(url))
+
+
+def place_linux():
+    """Linux: {width, height, x, y} that fits on the main screen without its panels, in the middle. {} if GTK cannot tell.
+    Under Wayland a program may not choose its own place: there x and y do nothing and the desktop decides."""
+    try:
+        import gi
+        gi.require_version("Gtk", "3.0")
+        gi.require_version("Gdk", "3.0")
+        from gi.repository import Gdk, Gtk  # noqa: F401 (Gtk makes the connection with the screen)
+        display = Gdk.Display.get_default()
+        first = display.get_monitor(0)
+        monitor = display.get_primary_monitor() or first
+        work, whole, origin = monitor.get_workarea(), monitor.get_geometry(), first.get_geometry()
+        return fit((work.x - origin.x, work.y - origin.y, work.width, work.height), work.height == whole.height)
+    except Exception as error:                             # no GTK 3 (then pywebview uses Qt), or no screen
+        print(f"screen: {error}", flush=True)
+        return {}
+
+
+def fit(work, panel_unknown=False):
+    """The window in the work area (x, y, width, height). The title bar comes on top of the height that we ask for."""
+    x, y, w, h = work
+    width = min(WIDTH, w)
+    height = min(HEIGHT, h - TITLE - (50 if panel_unknown else 0))
+    return {"width": width, "height": height, "x": x + (w - width) // 2, "y": y + max(0, h - height - TITLE) // 2}
 
 
 def centre(window, move=True):
@@ -101,8 +129,9 @@ def in_window(address, app):
     shown = []
     test = os.environ.get("RIGREADY_WINDOWTEST")           # GitHub Actions: write the title to this file and close
     try:
-        window = webview.create_window("RigReady", address, width=1080, height=820, min_size=(420, 520), text_select=True,
-                                       js_api=WindowApi())
+        size = {"width": WIDTH, "height": HEIGHT + (TITLE if sys.platform == "win32" else 0),      # there centre() makes it fit
+                **(place_linux() if sys.platform.startswith("linux") else {})}
+        window = webview.create_window("RigReady", address, min_size=(420, 520), text_select=True, js_api=WindowApi(), **size)
 
         def loaded():
             if test and not shown:

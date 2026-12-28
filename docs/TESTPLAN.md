@@ -55,7 +55,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T46 | IC-9700 op 144,900 MHz, Packet, *Test zenden* in USB-D en daarna in FM-D (dummyload) | In USB-D zendt de set niet en vraagt RigReady om FM-D; in FM-D wel |
 | T47 | De kaart vergelijken met AX25Chat na *Zoek mijn set* en *Gebruiken en bewaren* | Bij *Handmatig instellen* staat hetzelfde: geluidskaart, set, poort, snelheid (bij Modem mag 1200 of 300 staan). Alle namen van velden kloppen |
 | T48 | Packet met de FTM-200D of de UV-5R aan de DigiRig, tot en met een testuitzending in AX25Chat | Je kunt beide sets kiezen; de menu's kloppen met de set. AX25Chat vindt de DigiRig en kent de set bij *Welke set hangt eraan?* |
-| T49 | De kaart voor FT8 bekijken, met en zonder DDAC Exporter en GridTracker2 op de computer | *Handig hierbij* toont *gevonden* of een werkende downloadlink. De contestavonden bij DDAC Exporter kloppen |
+| T49 | De kaart voor FT8 bekijken, met en zonder DDAC Exporter en GridTracker2 op de computer | *Handig hierbij* toont *gevonden* of een werkende downloadlink. De contestavonden bij DDAC Exporter kloppen. In het Engels en Duits staat DDAC Exporter er niet bij |
 | T50 | RigReady starten met internet en *Over* openen; daarna zonder internet opnieuw starten | Er staat een nummer en datum van ied.nl; zonder internet blijft dat staan. Alles werkt ook zonder internet |
 | T51 | In wp-admin bij Setprofielen, Menu's een uitleg wijzigen en RigReady opnieuw starten | De nieuwe tekst staat in stap 4, zonder nieuwe versie |
 | T52 | Na *Test zenden* op *Ja, met vermogen* klikken, *Bekijk wat we meesturen* openen en *Delen* | Geen roepnaam en geen serienummer. In wp-admin staat een nieuw profiel met Voor FT8 of SSTV; AX25Chat merkt er niets van |
@@ -121,6 +121,10 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T112 | FT-818 aan een SCU-17 en een IC-9700, allebei aan: zoeken zonder op *Genoeg, ga verder* te klikken | Allebei de sets gevonden, en je kunt kiezen |
 | T113 | Startmenu → *RigReady (voorbeeld zonder set)*, doorlopen tot en met zoeken, dan bovenaan *Zoek mijn echte set* | De oranje balk blijft in beeld, ook bij scrollen, en de gevonden set heet *Voorbeeld, geen echte set*. Na de klik is de balk weg en vindt *Zoeken* de echte set |
 | T114 | Stap 1, *FT8* kiezen op een computer waar JTDX niet op staat: op *Downloaden* achter *niet gevonden* klikken, daarna op het vak zelf | De downloadpagina van JTDX opent in de gewone browser en het programma is nog niet gekozen. Een klik op de rest van het vak kiest JTDX |
+| T115 | Echte set, FT8: *Test zenden*, dan *Ja, met vermogen* | Bovenaan staat *Je … werkt!* met één grote knop, wat er meegaat en wat niet. Na de klik staat er *Bedankt voor het delen!* en komt de melding bij Setprofielen binnen |
+| T116 | T115 zonder te delen, RigReady sluiten en weer starten | Bij stap 1 komt één keer de vraag om alsnog te delen. *Deel mijn …* stuurt de vorige test, *Nee, bedankt* niets. Daarna nog eens starten: geen vraag meer |
+| T117 | T116 met internet uit, dan op *Deel mijn …* klikken | *Delen lukte niet* staat in het venster. Met internet weer aan lukt dezelfde knop, ook na opnieuw starten |
+| T118 | RigReady starten op een groot scherm (1920 × 1080) en op een kleine laptop, stap 1 met *FT8* gekozen | Het venster staat midden op het scherm (onder Wayland bepaalt Linux de plek) en valt nergens buiten beeld. Op het grote scherm staat stap 1 er helemaal in, zonder scrollen |
 
 ## Met een echte set getest
 
@@ -140,6 +144,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 22-12-2026 | Icom IC-7300 | Windows | Fldigi | 0.10 | T59 en T60: werkt, Hell 105 gezonden; ontvangen nog te testen, geen signalen op de band. Met of zonder flrig niet genoteerd (PD3PAM) |
 | 22-12-2026 | Icom IC-7300 | niet genoteerd | JS8Call | 0.10 | Werkt; nog geen JS8-station ontvangen (PD3PAM) |
 | 22-12-2026 | niet genoteerd | Windows en Linux (Wine) | KOGGE Chat | zonder RigReady | Ontvangen werkt; zenden nog niet geprobeerd (PD3PAM) |
+| 23-12-2026 | niet genoteerd | Windows | KOGGE Chat | niet genoteerd | Zenden werkt ook (PD3PAM) |
 | 23-12-2026 | Icom IC-7300 en IC-9700 | niet genoteerd | niet genoteerd | niet genoteerd | Werkt goed op allebei; of er met KOGGE Chat gezonden is, is niet genoteerd (PD3RAH) |
 | 23-12-2026 | Icom IC-7300 | Linux | KOGGE Chat (Wine) | 0.12 | Set gevonden, kaart geeft COM35. Ontvangen en zenden werken, nadat het profiel van de geluidskaart in Linux was aangezet (stond op Uit). ACC/USB AF Output Level 75% geeft -21 dB (PD3PAM) |
 | 23-12-2026 | Icom IC-7300 | Linux | KOGGE Chat (Wine) | 0.13 | Naam van de geluidskaart klopt. De kaart gaf COM1; KOGGE Chat werkt op COM1 en op COM34. COM1 was in Wine vastgezet, allebei wijzen ze naar dezelfde poort; 0.14 noemt ze allebei (PD3PAM) |
@@ -163,3 +168,5 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 24-12-2026 | Yaesu FT-991A of FTDX3000, met een HRI-200 (WIRES-X) aan USB | Windows 10 | niet genoteerd | niet genoteerd | Met de HRI-200 aangesloten bleef RigReady zoeken zonder een set te vinden; zonder HRI-200 lukte het. Daarna één keer een melding over Hamlib. Aangepast in 0.24, zie T109 |
 | 24-12-2026 | Yaesu FTDX3000, met een HRI-200 (WIRES-X) aan USB | Windows 10 | niet genoteerd | 0.24 | T109: set gevonden met de HRI-200 aangesloten. T110: ontvangen goedgekeurd op 69 dB met DATA OUT LEVEL op 25 en het invoervolume van Windows op 54. De melding *aan de harde kant* (boven 70 dB) is dus nog niet gezien |
 | 25-12-2026 | Yaesu FT-991A, met een SCU-17 zonder set aan USB | niet genoteerd | niet genoteerd | niet genoteerd | De SCU-17 verstoorde het zoeken; de set werd pas gevonden nadat de SCU-17 twee keer was losgehaald. Aangepast in 0.25, zie T111 |
+| 25-12-2026 | Yaesu FTDX3000, met een SCU-20 aan USB | Windows, versie niet genoteerd | niet genoteerd | 0.25 | Set gevonden met de SCU-20 aangesloten. Windows noemt de SCU-20 *Prolific USB to serial*, dus geen Silicon Labs-chip zoals in de SCU-17. |
+| 26-12-2026 | Yaesu FT-991A, met twee SCU-17's aan USB (elk aan een FTM-400) | Windows 11 Home 26H2 (26300.10253) | niet genoteerd | 0.26 | T111: set direct gevonden, met beide SCU-17's aangesloten. Daarvoor, waarschijnlijk met 0.24, moesten ze los. Andersom ingestoken niet geprobeerd |

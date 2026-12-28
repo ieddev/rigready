@@ -187,10 +187,32 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 pre { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: .9rem; overflow: auto; max-height: 340px; font-size: .85rem; }
 .tests + .share, .last + .share, .card + .share { margin-top: 1.2rem; }
 .share .field input { max-width: 16rem; }
-.share button { margin-top: .8rem; }
+.share + .tests { margin-top: 1.2rem; }
+dialog.share { max-width: 35rem; }
+.card.share { border: 2px solid var(--good); }
+.share h2 { font-size: 1.3rem; }
+.goes { list-style: none; margin: .4rem 0 .8rem; padding: 0; }
+.goes li { display: flex; gap: .55rem; margin: .25rem 0; }
+.goes svg { color: var(--good); margin-top: .22em; }
+.stays { font-weight: 600; }
+.big { font-size: 1.12rem; padding: .85rem 1.8rem; }
+.card.share .big { margin-top: .8rem; }
 .about { display: flex; gap: 1.3rem; align-items: flex-start; }
 .about img { width: 72px; }
 
+/* Step 1 fits in the window at once, without scrolling (HEIGHT in rigready.py) */
+@media (min-width: 861px) {
+  .goal { padding-top: 1.3rem; padding-bottom: 1.3rem; }
+  .goal .sub { margin-bottom: .8rem; }
+  .goal h2 { margin: 1.1rem 0 .2rem; }
+  .goal .tile { padding: .75rem 1.1rem; }
+  .goal .tile.off .tag { position: absolute; top: .8rem; right: 1rem; margin: 0; }
+  .goal .note { margin: .8rem 0; }
+  .goal .foot { margin-top: 1rem; }
+}
+@media (min-width: 1200px) {
+  main, nav ol { max-width: 1240px; }
+}
 @media (max-width: 860px) {
   .four { grid-template-columns: repeat(2, 1fr); }
   .three, .tests { grid-template-columns: 1fr; }

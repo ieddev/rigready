@@ -162,9 +162,13 @@ that question is on the card too. Without an answer the transmit test does not c
 
 ### Sharing what worked
 
-If you saw the transceiver transmit with power, RigReady asks for FT8 and SSTV whether you want to share that. Nothing is sent before you click *Share*, and you may skip it.
+If you saw the transceiver transmit with power, step 5 shows *Your … works!* at the top for FT8 and SSTV, with the button *Share my …* and what is and is not sent.
+Nothing is sent before you click that button, and you may skip it.
 *See what is sent along* shows everything: transceiver, speed, mode, sound card, USB chip without serial number, menu settings that were read, your program, versions and the random
-number. If you enter the firmware of your transceiver, that is sent too. Your call sign is not. For packet, AX25Chat asks this itself, after a real connection.
+number. You can enter the firmware of your transceiver there; that is then sent too. Your call sign is not. For packet, AX25Chat asks this itself, after a real connection.
+
+**Skipped it?** RigReady then asks once more at the next start, at step 1. *Share my …* sends what worked last time, without testing again. After *No, thanks*,
+or if you close RigReady, the question about that test does not come back. Until then the result is only on your own computer.
 
 **Testing again.** If a newer version reads more menus of a transceiver you shared before, RigReady asks once, at step 1, whether you want to test again. *Test again*
 has your goal and program ready; sharing is still up to you afterwards. After *Not now* the question does not come back, until a later version reads still more menus.
@@ -454,9 +458,6 @@ These details have not been tested with a real transceiver yet.
 For FT8 and FT4, programs that go well with it are listed below the card, with a download link, or *found* if you already have them. This part is not printed.
 
 - **GridTracker2** shows the stations on a map, **Log4OM** is a logbook. How to run them next to your FT8 program is explained below.
-- **DDAC Exporter** is for the Dutch Digital Activity Contest: every month on Wednesday evening from 19:00 to 22:00 Dutch time, the first Wednesday on 2 m,
-  the second on 70 cm and the third on 23 cm. Afterwards it turns your log into the file that you submit to the contest robot of VERON. It is only
-  in Dutch. You do not need to set up anything on your transceiver for it.
 
 ### Using GridTracker2 or Log4OM as well
 

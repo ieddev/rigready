@@ -161,9 +161,13 @@ die vraag ook op de kaart. Zonder antwoord telt de zendtest niet en kun je niet 
 
 ### Delen wat werkte
 
-Zag je de set zenden met vermogen, dan vraagt RigReady bij FT8 en SSTV of je dat wilt delen. Er gaat niets weg voordat je op *Delen* klikt, en overslaan mag.
+Zag je de set zenden met vermogen, dan staat bij FT8 en SSTV bovenaan *Je … werkt!*, met de knop *Deel mijn …* en wat er wel en niet meegaat. Er gaat niets
+weg voordat je op die knop klikt, en overslaan mag.
 *Bekijk wat we meesturen* laat alles zien: set, snelheid, mode, geluidskaart, USB-chip zonder serienummer, uitgelezen menustanden, je programma, versies en het willekeurige
-nummer. Vul je de firmware van je set in, dan gaat die ook mee. Je roepnaam niet. Bij packet vraagt AX25Chat het zelf, na een echte verbinding.
+nummer. Daar kun je ook de firmware van je set invullen; dan gaat die ook mee. Je roepnaam niet. Bij packet vraagt AX25Chat het zelf, na een echte verbinding.
+
+**Overgeslagen?** Dan vraagt RigReady het bij de volgende start nog één keer, bij stap 1. Met *Deel mijn …* gaat weg wat er de vorige keer werkte, zonder
+opnieuw te testen. Na *Nee, bedankt*, of als je RigReady sluit, komt de vraag voor die test niet terug. Tot die tijd staat het resultaat alleen op je eigen computer.
 
 **Nog eens testen.** Leest een nieuwere versie meer menu's uit van een set die je eerder deelde, dan vraagt RigReady bij stap 1 één keer of je nog
 eens wilt testen. Met *Nog eens testen* staan je doel en programma al klaar; delen doe je daarna weer zelf. Na *Nu niet* komt de vraag niet terug, tot een latere
@@ -452,7 +456,7 @@ Bij FT8 en FT4 staan onder de kaart programma's die er goed bij passen, met een 
 - **GridTracker2** toont de stations op een kaart, **Log4OM** is een logboek. Hoe je ze naast je FT8-programma laat werken, staat hieronder.
 - **DDAC Exporter** is voor de Dutch Digital Activity Contest: elke maand op woensdagavond van 19.00 tot 22.00 uur, de eerste woensdag op 2 m, de tweede
   op 70 cm en de derde op 23 cm. Na afloop maakt het van je log het bestand dat je inlevert bij de ContestRobot van de VERON. Aan je set hoef je
-  er niets voor in te stellen.
+  er niets voor in te stellen. Dit programma staat er alleen als RigReady op Nederlands staat.
 
 ### GridTracker2 of Log4OM ernaast
 
