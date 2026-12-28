@@ -423,6 +423,7 @@
  "share.do": "Deel mijn {name}",
  "share.done": "Bedankt voor het delen! Zo helpt je test ook anderen met dezelfde set.",
  "share.failed": "Delen lukte niet. Probeer het later nog eens.",
+ "share.packet": "Delen hoeft hier niet: {program} vraagt er vanzelf om, bovenaan het tabblad **Set**, zodra je set daar is ingesteld. Er gaat pas iets weg als je daar op de deelknop klikt.",
  "share.late": "Je {name} werkte de vorige keer",
  "share.late_text": "Je hebt dat nog niet gedeeld. Wil je dat alsnog doen? Je helpt er anderen met dezelfde set mee. We vragen dit maar één keer.",
  "share.no": "Nee, bedankt",

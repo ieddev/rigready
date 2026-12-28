@@ -423,6 +423,7 @@
  "share.do": "Mein {name} teilen",
  "share.done": "Danke fürs Teilen! So hilft dein Test auch anderen mit dem gleichen Funkgerät.",
  "share.failed": "Teilen hat nicht geklappt. Versuche es später noch einmal.",
+ "share.packet": "Hier brauchst du nichts zu teilen: {program} fragt von selbst danach, oben im Tab **Set**, sobald dein Funkgerät dort eingerichtet ist. Es wird erst etwas gesendet, wenn du dort auf den Teilen-Knopf klickst.",
  "share.late": "Dein {name} hat beim letzten Mal funktioniert",
  "share.late_text": "Das hast du noch nicht geteilt. Möchtest du das jetzt nachholen? Damit hilfst du anderen mit dem gleichen Funkgerät. Wir fragen nur dieses eine Mal.",
  "share.no": "Nein, danke",

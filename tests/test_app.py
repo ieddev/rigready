@@ -494,7 +494,11 @@ class TestSharing(Site):
         share.assert_not_called()
 
     def test_packet_is_reported_by_ax25chat(self):
-        self.assertNotIn("Deel mijn", self.tested(program="ax25chat"))
+        page = self.tested(program="ax25chat")
+        self.assertNotIn("Deel mijn", page)
+        self.assertIn("AX25Chat vraagt er vanzelf om", page)
+        self.assertNotIn('value="share"', page)
+        self.assertNotIn("vraagt er vanzelf om", self.tested("nopower", "ax25chat"))
 
     def test_example_sends_nothing(self):
         self.tested()

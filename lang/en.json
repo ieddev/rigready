@@ -423,6 +423,7 @@
  "share.do": "Share my {name}",
  "share.done": "Thank you for sharing! Your test helps others with the same transceiver.",
  "share.failed": "Sharing failed. Please try again later.",
+ "share.packet": "No need to share here: {program} asks for it by itself, at the top of the tab **Set**, once your transceiver is set up there. Nothing is sent until you click the share button there.",
  "share.late": "Your {name} worked last time",
  "share.late_text": "You have not shared that yet. Would you like to do so now? It helps others with the same transceiver. We only ask this once.",
  "share.no": "No, thanks",
