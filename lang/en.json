@@ -412,7 +412,7 @@
  "find.card_usb": "USB",
  "menus.firmware": "from firmware {version}",
  "share.title": "Your {name} works!",
- "share.text": "Help the next person with the same transceiver and share how it works for you. RigReady then finds it faster and we know which settings are right.",
+ "share.text": "Help the next radio amateur with the same transceiver and share how it works for you. RigReady then finds it faster and we know which settings are right.",
  "share.what": "This is sent:",
  "share.what_rig": "Your transceiver and how it is connected",
  "share.what_menus": "The menu settings that RigReady has read",

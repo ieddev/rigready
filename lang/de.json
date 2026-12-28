@@ -412,7 +412,7 @@
  "find.card_usb": "USB",
  "menus.firmware": "ab Firmware {version}",
  "share.title": "Dein {name} funktioniert!",
- "share.text": "Hilf dem Nächsten mit dem gleichen Funkgerät und teile, wie es bei dir funktioniert. RigReady findet so ein Gerät dann schneller und wir wissen, welche Einstellungen stimmen.",
+ "share.text": "Hilf dem nächsten Funkamateur mit dem gleichen Funkgerät und teile, wie es bei dir funktioniert. RigReady findet so ein Gerät dann schneller und wir wissen, welche Einstellungen stimmen.",
  "share.what": "Das wird gesendet:",
  "share.what_rig": "Dein Funkgerät und wie es angeschlossen ist",
  "share.what_menus": "Die Menüeinstellungen, die RigReady ausgelesen hat",
