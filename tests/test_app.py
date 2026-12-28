@@ -1659,6 +1659,18 @@ class TestDownloadButton(Site):
             self.assertIn('class="tile offer on"', self.page())
 
 
+class TestWindow(unittest.TestCase):
+    def test_fits_and_is_in_the_middle(self):
+        import rigready
+        self.assertEqual(rigready.fit((0, 0, 1920, 1040)), {"width": 1280, "height": 940, "x": 320, "y": 30})
+        for work in ((0, 0, 1366, 728), (1920, 27, 1280, 773), (0, 0, 1024, 600)):
+            p = rigready.fit(work)
+            self.assertGreaterEqual(p["x"], work[0])
+            self.assertGreaterEqual(p["y"], work[1])
+            self.assertLessEqual(p["x"] + p["width"], work[0] + work[2])
+            self.assertLessEqual(p["y"] + p["height"] + rigready.TITLE, work[1] + work[3])
+
+
 class TestHandy(Site):
     def test_ddac_exporter_with_its_days(self):
         self.until_test()

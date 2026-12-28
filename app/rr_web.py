@@ -242,7 +242,7 @@ class App:
 <body{' data-busy="1"' if busy else ""}>
 <header><a class="brand" href="/"><img src="/rigready.svg" alt="">RigReady</a><div class="tools">
 <a href="/ask">{t("nav.ask")}</a><a href="/about">{t("nav.about")}</a><div class="langs">{langs}</div></div></header>
-{demo}{self.update_note(popup=step not in ("", "test"))}<nav aria-label="RigReady"><ol>{"".join(items)}</ol></nav><main>{body}</main>{(self.unshared_note() or self.again_note()) if step == "goal" else ""}
+{demo}{self.update_note(popup=step not in ("", "test"))}<nav aria-label="RigReady"><ol>{"".join(items)}</ol></nav><main{" class=goal" if step == "goal" else ""}>{body}</main>{(self.unshared_note() or self.again_note()) if step == "goal" else ""}
 <script src="/rigready.js"></script></body></html>"""
 
     # -------------------------------------------------------------- the steps

@@ -200,6 +200,19 @@ dialog.share { max-width: 35rem; }
 .about { display: flex; gap: 1.3rem; align-items: flex-start; }
 .about img { width: 72px; }
 
+/* Step 1 fits in the window at once, without scrolling (HEIGHT in rigready.py) */
+@media (min-width: 861px) {
+  .goal { padding-top: 1.3rem; padding-bottom: 1.3rem; }
+  .goal .sub { margin-bottom: .8rem; }
+  .goal h2 { margin: 1.1rem 0 .2rem; }
+  .goal .tile { padding: .75rem 1.1rem; }
+  .goal .tile.off .tag { position: absolute; top: .8rem; right: 1rem; margin: 0; }
+  .goal .note { margin: .8rem 0; }
+  .goal .foot { margin-top: 1rem; }
+}
+@media (min-width: 1200px) {
+  main, nav ol { max-width: 1240px; }
+}
 @media (max-width: 860px) {
   .four { grid-template-columns: repeat(2, 1fr); }
   .three, .tests { grid-template-columns: 1fr; }
