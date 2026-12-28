@@ -24,12 +24,14 @@ MESSAGES = "2237"                   # the FT8 program sends here
 LOGGED = "2236"                     # GridTracker2 sends logged contacts here, to Log4OM
 CONNECTIONS = "Settings > Program configuration > Software integration > Connections"
 
-# Which of them are used -> who receives what
+# Keys of SETUPS that were tried with the real programs; the others say on the card that they were not
+TESTED = set()
+# Which of them are used -> who receives what. A value that starts with @ is a key in lang/
 SETUPS = {
-    "gridtracker": [("GridTracker2: Settings > General > Receive UDP Messages", [("Multicast?", "☐"), ("Port", MESSAGES)])],
+    "gridtracker": [("GridTracker2: Settings > General > Receive UDP Messages", [("Multicast?", "@with.off"), ("Port", MESSAGES)])],
     "log4om": [("Log4OM: " + CONNECTIONS, [("UDP Inbound, Port", MESSAGES), ("Service type", "JT_MESSAGE")])],
-    "both": [("GridTracker2: Settings > General > Receive UDP Messages", [("Multicast?", "☐"), ("Port", MESSAGES)]),
-             ("GridTracker2: Settings > Logging > Log4OM", [("IP", HOST), ("Port", LOGGED), ("Log QSO", "✓")]),
+    "both": [("GridTracker2: Settings > General > Receive UDP Messages", [("Multicast?", "@with.off"), ("Port", MESSAGES)]),
+             ("GridTracker2: Settings > Logging > Log4OM", [("IP", HOST), ("Port", LOGGED), ("Log QSO", "@with.on")]),
              ("Log4OM: " + CONNECTIONS, [("UDP Inbound, Port", LOGGED), ("Service type", "ADIF_MESSAGE")])],
 }
 
@@ -49,14 +51,18 @@ def sender(program):
     """(where, [(field, value)]): what the FT8 program itself needs; the same for every setup."""
     if program == "mshv":
         return ("Options > Network Configuration > UDP Broadcast Settings",
-                [("Server", HOST), ("Port", MESSAGES), ("Enable Logged QSO", "✓"), ("Enable Logged QSO ADIF", "✓"),
-                 ("Enable Decoded Text", "✓")])
+                [("Server", HOST), ("Port", MESSAGES), ("Enable Logged QSO", "@with.on"), ("Enable Logged QSO ADIF", "@with.on"),
+                 ("Enable Decoded Text", "@with.on")])
     return ("File > Settings > Reporting",
-            [("UDP Server", HOST), ("UDP Server port number", MESSAGES), ("Accept UDP requests", "✓"),
-             ("Prompt me to log QSO", "✓"), ("Clear DX call and grid after logging", "✓")])
+            [("UDP Server", HOST), ("UDP Server port number", MESSAGES), ("Accept UDP requests", "@with.on")])
+
+
+def advised(program):
+    """[(field, value)]: not needed for the connection, but handy; on the same tab as sender()."""
+    return [] if program == "mshv" else [("Prompt me to log QSO", "@with.on"), ("Clear DX call and grid after logging", "@with.on")]
 
 
 def in_use(running):
-    """The key of SETUPS that fits the programs that are open now, or ''."""
+    """The key of SETUPS that fits these programs (open now, or on this computer), or ''."""
     grid, log = GRIDTRACKER in running, LOG4OM in running
     return "both" if grid and log else "gridtracker" if grid else "log4om" if log else ""

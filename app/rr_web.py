@@ -20,6 +20,7 @@ import uuid
 
 import companions
 import programs
+import rig_audio
 import rig_cat as cat
 import rig_hrd
 import rig_menus
@@ -589,7 +590,8 @@ class App:
             name = r["result"]
             if name in ("nothing", "soft") and sys.platform != "win32" and not w.backend.demo:
                 name += "_linux"
-            level = f' <small>{t("test.level", db=r["db"])}</small>' if "db" in r else ""
+            low, high = rig_audio.good_range(w.on_fm())
+            level = f' <small>{t("test.level_good", db=r["db"], low=low, high=high)}</small>' if "db" in r else ""
             say("receive", "good" if name in ("good", "high") else "warn", t("test." + name) + level)
         s = tests.get("send")
         question = ""
@@ -610,12 +612,14 @@ class App:
         send = self.form("send", f'<div class="before"><b>{t("test.warn")}</b><ul>{warn}</ul></div><label class="tick"><input type="checkbox" '
                          f'name="confirmed" value="1" required{off}><span>{self.own("test.confirm")}</span></label>'
                          f'<button class="danger"{off}>{t("test.do_send")}</button>')
+        if tests.get("answer") == "yes" and not job:       # it worked: the warnings come back when the user wants to do it again
+            send = f'<details><summary>{t("test.send_again")}</summary>{send}</details>'
         n = 0 if self.without_cat() else 1
         control = card(1, "control", self.form("control", f'<button class="second"{off}>{t("test.do_control")}</button>'),
                        state.get("control", "")) if n else ""
         cards = (control + card(n + 1, "receive", self.form("receive", f'<button class="second"{off}>{t("test.do_receive")}</button>'), state.get("receive", ""))
                  + card(n + 2, "send", question or send, state.get("send", "")))
-        return (f'<h1>{t("test.title")}</h1><p class="sub">{self.own("test.sub")}</p>{"" if job else self.share_card()}<div class="tests">{cards}</div>'
+        return (f'<h1>{t("test.title")}</h1><p class="sub">{self.own("test.sub")}</p><div class="tests">{cards}</div>{"" if job else self.share_card()}'
                 + self.foot("menus", "" if job else self.button("go", t("next"), "second" if self.may_share() and not tests.get("shared") else "primary", step="card")))
 
     def question(self):
@@ -692,20 +696,29 @@ class App:
             if name == companions.DDAC and t.lang != "nl":      # a Dutch contest and a program in Dutch
                 continue
             get = f'<span class="tag good">{t("goal.installed")}</span>' if found else self.link(url, t("goal.download_link", program=name))
-            tiles += f'<div class="tile"><b>{name}</b><small>{t("with.about_" + key)}</small>{get}</div>'
+            about = t("with.about_" + key)
+            if name == companions.DDAC and w.rig["model"] in cat.HF_ONLY:
+                about += " " + t("with.ddac_bands", name=w.rig["name"])
+            tiles += f'<div class="tile"><b>{name}</b><small>{about}</small>{get}</div>'
         return f'<section class="noprint"><h2>{t("with.handy")}</h2><p class="sub">{t("with.handy_sub")}</p><div class="tiles three handy">{tiles}</div></section>'
 
     def companions(self):
-        """The card: how to run GridTracker2 and Log4OM next to the program. What is open now is unfolded."""
-        t, now = self.t, companions.in_use(self.wizard.programs)
+        """The card: how to run GridTracker2 and Log4OM next to the program. Folded for who has neither; otherwise what is
+        open now is unfolded, or else what is on this computer."""
+        t, w = self.t, self.wizard
+        now = companions.in_use(w.programs) or companions.in_use(
+            [name for _, name, _, found in companions.handy(w.programs, bool(w.backend.demo)) if found])
         where, fields = companions.sender(self.wizard.program)
         setups = "".join(
             f'<details{" open" if key == now else ""}><summary>{t("with." + key)}</summary><p>{t("with." + key + "_sub")}</p>'
-            + "".join(f'<h3>{e(place)}</h3>{self.values(rows)}' for place, rows in parts) + "</details>"
+            + "".join(f'<h3>{e(place)}</h3>{self.values(rows)}' for place, rows in parts)
+            + (f'<p class="hint">{t("with.log4om_save")}</p>' if key != "gridtracker" else "")
+            + ("" if key in companions.TESTED else f'<p class="hint">{t("with.source")}</p>') + "</details>"
             for key, parts in companions.SETUPS.items())
-        return (f'<section class="card with"><h2>{t("with.title")}</h2><p>{t("with.port_hrd" if self.wizard.link == "hrd" else "with.port", program=self.program)}</p>'
-                f'<p>{t("with.messages", program=self.program)}</p><h3>{self.program}: {e(where)}</h3>{self.values(fields)}'
-                f'{setups}<p class="hint">{t("with.source")}</p></section>')
+        advised = companions.advised(w.program)
+        advised = f'<h3>{t("with.advised")}</h3>{self.values(advised)}' if advised else ""
+        return (f'<details class="card with"{" open" if now else ""}><summary>{t("with.title")}</summary><p>{t("with.port_hrd" if self.wizard.link == "hrd" else "with.port", program=self.program)}</p>'
+                f'<p>{t("with.messages", program=self.program)}</p><h3>{self.program}: {e(where)}</h3>{self.values(fields)}{advised}{setups}</details>')
 
     def hrd_error(self, found):
         closed = found["error"] == "no_server" and "Ham Radio Deluxe" not in self.wizard.programs
@@ -799,8 +812,12 @@ class App:
         source = (self.note("info", self.own("hrd.untested")) if through else
                   "" if programs.PROGRAMS[w.program]["tested"] in (True, "nocat" if self.without_cat() else "cat") else self.note("info", self.own("card.from_source")))
         names = {x: self.mode_name(m) for x, m in (("lsb", "PKTLSB"), ("usb", "PKTUSB"), ("fm", "PKTFM"))}
-        last = "".join(f"<li>{self.own('card.last' + n, **names)}</li>" for n in "123")
-        return (f'<h1>{self.own("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {self.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'
+        steps = ["1", "2", "3"]
+        if programs.PROGRAMS[w.program]["family"] in (programs.wsjtx, programs.js8call):       # these have Test CAT and Test PTT
+            steps = ["_station", "1"] + ([] if through else ["_ptt"]) + ["_ok", "2", "3"]
+        last = "".join(f"<li>{self.own('card.last' + n, **names)}</li>" for n in steps)
+        keep = f'<button type="button" class="second" data-print>{t("card.print")}</button>'
+        return (f'<h1>{self.own("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {self.goal}. {self.own("card.sub")}</p><div class="again noprint">{keep}</div>{notes}{self.hrd_card() if through else ""}'
                 f'<div class="sheet">{parts}</div><p class="hint">{self.own("card.rest")}</p>{source}'
                 f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
                 + self.share_card() + (self.handy() + self.companions() if w.goal == "FT8" else "")

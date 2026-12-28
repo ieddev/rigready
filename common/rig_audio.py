@@ -93,6 +93,11 @@ def judge(db, cut_off=0.0, fm=False):
     return "nothing" if db < LEVEL_NOTHING else "soft" if db < LEVEL_SOFT else "good"
 
 
+def good_range(fm=False):
+    """(lowest, highest) level that judge() calls good."""
+    return LEVEL_SOFT, LEVEL_HIGH_FM if fm else LEVEL_HIGH
+
+
 def listen(card, seconds=10, progress=None, fm=False):
     """Listen and judge; fm: the transceiver is on FM. Returns {result, db, peak, cut_off} or {result: 'unavailable' | 'no_device' | 'failed', detail}.
     progress(part 0..1, db) is called about twice a second."""

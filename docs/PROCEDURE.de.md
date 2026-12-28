@@ -162,7 +162,7 @@ beantwortet, steht diese Frage auch auf der Karte. Ohne Antwort zählt der Sende
 
 ### Teilen, was funktioniert hat
 
-Hast du gesehen, dass das Gerät mit Leistung sendet, steht bei FT8 und SSTV oben *Dein … funktioniert!*, mit dem Knopf *Mein … teilen* und was gesendet wird und
+Hast du gesehen, dass das Gerät mit Leistung sendet, steht bei FT8 und SSTV unter den Tests *Dein … funktioniert!*, mit dem Knopf *Mein … teilen* und was gesendet wird und
 was nicht. Nichts wird gesendet, bevor du auf diesen Knopf klickst, und du darfst es überspringen. *Ansehen, was mitgeschickt wird* zeigt alles: Gerät, Geschwindigkeit, Betriebsart, Soundkarte, USB-Chip ohne Seriennummer, ausgelesene Menüeinstellungen, dein
 Programm, Versionen und die zufällige Nummer. Dort kannst du auch die Firmware deines Geräts eintragen; dann geht sie mit. Dein Rufzeichen nicht. Bei Packet fragt AX25Chat das selbst, nach einer
 echten Verbindung.
@@ -177,7 +177,8 @@ spätere Version noch mehr Menüs ausliest. Welches Funkgerät du geteilt hast, 
 ## 6 Fertig
 
 Die Karte benutzt dieselben Wörter wie das gewählte Programm (*File*, *Settings*). Die meisten Werte wählst du dort aus einer Liste. Mit *Drucken oder als PDF
-speichern* bewahrst du die Karte auf. Schließe RigReady, bevor du in deinem Programm auf *Test CAT* klickst.
+speichern* bewahrst du die Karte auf. RigReady darf offen bleiben, während du alles einträgst:
+Es benutzt den Port nur beim Suchen, Menülesen und Testen.
 
 MSHV ist anders: Dort füllst du zwei Fenster aus dem Menü *Options* aus, und die Reihenfolge zählt. Den Port wählst du zuletzt. Die Karte
 für MSHV stammt aus dem Quellcode dieses Programms und wurde noch nicht mit einem echten Gerät getestet; das steht auch dabei.
@@ -472,7 +473,7 @@ Diese Programme kommen sich an zwei Stellen in die Quere:
   dieses sie. Benutzt du beide, empfängt GridTracker2 sie und gibt geloggte Verbindungen über Port 2236 an Log4OM weiter.
 
 Unten auf der Karte steht, was du in jedem Programm einträgst. Ist eines der beiden offen, wenn RigReady nachsieht, ist dieser Teil schon
-aufgeklappt. Nur was aufgeklappt ist, wird gedruckt. Diese Angaben sind noch nicht getestet.
+aufgeklappt, sonst das, was auf deinem Computer ist. Hast du keines von beiden, ist der ganze Block zugeklappt. Nur was aufgeklappt ist, wird gedruckt. Diese Angaben sind noch nicht getestet.
 
 ## Aktualisieren
 
