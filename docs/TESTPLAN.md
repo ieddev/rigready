@@ -125,6 +125,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T116 | T115 zonder te delen, RigReady sluiten en weer starten | Bij stap 1 komt één keer de vraag om alsnog te delen. *Deel mijn …* stuurt de vorige test, *Nee, bedankt* niets. Daarna nog eens starten: geen vraag meer |
 | T117 | T116 met internet uit, dan op *Deel mijn …* klikken | *Delen lukte niet* staat in het venster. Met internet weer aan lukt dezelfde knop, ook na opnieuw starten |
 | T118 | RigReady starten op een groot scherm (1920 × 1080) en op een kleine laptop, stap 1 met *FT8* gekozen | Het venster staat midden op het scherm (onder Wayland bepaalt Linux de plek) en valt nergens buiten beeld. Op het grote scherm staat stap 1 er helemaal in, zonder scrollen |
+| T119 | FTM-200D aan de DigiRig of FT-818, doel *Packet*: *Test zenden*, dan *Ja* | Bovenaan staat *Je … werkt!* en dat AX25Chat zelf om het delen vraagt, zonder deelknop. In AX25Chat staat dat blok bovenaan het tabblad *Set*, als je deze instellingen nog niet deelde |
 
 ## Met een echte set getest
 
@@ -170,3 +171,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 25-12-2026 | Yaesu FT-991A, met een SCU-17 zonder set aan USB | niet genoteerd | niet genoteerd | niet genoteerd | De SCU-17 verstoorde het zoeken; de set werd pas gevonden nadat de SCU-17 twee keer was losgehaald. Aangepast in 0.25, zie T111 |
 | 25-12-2026 | Yaesu FTDX3000, met een SCU-20 aan USB | Windows, versie niet genoteerd | niet genoteerd | 0.25 | Set gevonden met de SCU-20 aangesloten. Windows noemt de SCU-20 *Prolific USB to serial*, dus geen Silicon Labs-chip zoals in de SCU-17. |
 | 26-12-2026 | Yaesu FT-991A, met twee SCU-17's aan USB (elk aan een FTM-400) | Windows 11 Home 26H2 (26300.10253) | niet genoteerd | 0.26 | T111: set direct gevonden, met beide SCU-17's aangesloten. Daarvoor, waarschijnlijk met 0.24, moesten ze los. Andersom ingestoken niet geprobeerd |
+| 28-12-2026 | Yaesu FT-818 en Yaesu FTM-200D aan DigiRig | Linux | niet genoteerd | 0.29-test1 | Werkt op allebei. Gevraagd was de uitleg over delen bij Packet (T119); doel en antwoorden zijn niet apart gemeld (PD3PAM) |

@@ -628,8 +628,8 @@ class App:
             self.button("answer", self.own("test." + a), "second", answer=a) for a in ("yes", "nopower", "no")) + "</div></div>")
 
     def may_share(self):
-        """Only what really worked: the user saw the transceiver transmit. Packet not: AX25Chat reports that itself, after
-        real packets. An unknown transceiver without CAT says nothing to others."""
+        """Only what really worked: the user saw the transceiver transmit. Packet not: AX25Chat asks for that
+        itself. An unknown transceiver without CAT says nothing to others."""
         w = self.wizard
         return bool(w.tests.get("answer") == "yes" and programs.application(w.goal) in ("ft8", "sstv")
                     and (not self.without_cat() or any(k["name"] == w.rig["name"] for k in rig_menus.without_cat(w.goal))))
@@ -650,6 +650,9 @@ class App:
 
     def share_card(self):
         t, name = self.t, self.wizard.rig["name"]
+        if self.wizard.goal == "Packet" and self.wizard.tests.get("answer") == "yes":
+            return (f'<section class="card share noprint"><h2>{t("share.title", name=name)}</h2>'
+                    f'<p>{t("share.packet", program=self.program)}</p></section>')
         if not self.may_share():
             return ""
         if self.wizard.tests.get("shared"):
