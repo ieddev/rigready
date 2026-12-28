@@ -126,6 +126,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T117 | T116 met internet uit, dan op *Deel mijn …* klikken | *Delen lukte niet* staat in het venster. Met internet weer aan lukt dezelfde knop, ook na opnieuw starten |
 | T118 | RigReady starten op een groot scherm (1920 × 1080) en op een kleine laptop, stap 1 met *FT8* gekozen | Het venster staat midden op het scherm (onder Wayland bepaalt Linux de plek) en valt nergens buiten beeld. Op het grote scherm staat stap 1 er helemaal in, zonder scrollen |
 | T119 | FTM-200D aan de DigiRig of FT-818, doel *Packet*: *Test zenden*, dan *Ja* | Bovenaan staat *Je … werkt!* en dat AX25Chat zelf om het delen vraagt, zonder deelknop. In AX25Chat staat dat blok bovenaan het tabblad *Set*, als je deze instellingen nog niet deelde |
+| T120 | Zoeken gaat sneller (0.30): een FT-818 aan een SCU-17 en een IC-9700 samen aan één Windows-pc | Beide gevonden, de FT-818 na ongeveer 20 seconden (eerst 40 of meer). Van de IC-9700 wordt eerst poort A geprobeerd |
 
 ## Met een echte set getest
 

@@ -156,6 +156,25 @@ class TestInterfaceWithoutRig(unittest.TestCase):
         found, _, _, _ = self.search({"COM3": lambda c: "14074000\n" if "-m 1041" in c and "-s 4800" in c else None, "COM7": self.ft991a(38400)})
         self.assertEqual(sorted(f["name"] for f in found), ["Yaesu FT-818", "Yaesu FT-991A"])
 
+    def test_order_on_an_scu17(self):
+        """An FT-818 used to come after all eight attempts for an FT-991A (32 s); without handshake may not get much later."""
+        rounds = [x[:3] for x in cat._rounds([cat.YAESU_SEARCH, cat.FAMILY_SEARCH], True)]
+        self.assertEqual({x[2] for x in rounds[:4]}, {""})
+        self.assertEqual(rounds[4], (cat.FAMILY_SEARCH, 38400, ""))
+        self.assertEqual({x[1:] for x in rounds[5:7]}, {(4800, "none"), (38400, "none")})
+        self.assertEqual((len(rounds), len(set(rounds))), (11, 11), "nothing left out")
+
+    def test_icom_port_a_first(self):
+        names, calls = {"COM4": "usb-Silicon_Labs_CP2102_IC-9700_1_B-if00-port0", "COM5": "usb-Silicon_Labs_CP2102_IC-9700_1_A-if00-port0"}, []
+
+        def run(cmd, **_):
+            calls.append(cmd[cmd.index("-r") + 1])
+            return Result("144925000\n") if calls[-1] == "COM5" else Result(returncode=2)
+        with mock.patch.object(cat.usb, "name", names.get), mock.patch.object(cat.system, "port_busy", return_value=None), \
+                mock.patch.object(cat.system, "run", run):
+            found, _ = cat.search([("COM4", "icom"), ("COM5", "icom")])
+        self.assertEqual(([f["port"] for f in found], calls), (["COM5"], ["COM5"]), "port B is not opened at all")
+
     def test_user_does_not_want_to_wait(self):
         found, _, _, total = self.search({"COM7": self.ft991a(4800)}, lambda *_: True)
         self.assertEqual(([f["port"] for f in found], total), (["COM7"], 4.5), "but it goes on until something is found")
@@ -195,7 +214,7 @@ class TestSearch(unittest.TestCase):
         found, _ = self.search(lambda cmd: Result("7074000\nID0670\n") if "serial_handshake=None" in " ".join(cmd) and "38400" in cmd
                                else Result(returncode=2, stderr="rig_open: error = Communication timed out"))
         self.assertEqual((found[0]["name"], found[0]["handshake"], found[0]["baud"]), ("Yaesu FT-991A", "none", 38400))
-        self.assertFalse(any("rts_state=OFF" in " ".join(c) for c in self.calls), "Hamlib refuses that for an FT-991")
+        self.assertFalse(any("rts_state=OFF" in " ".join(c) for c in self.calls if "1040" in c), "Hamlib refuses that for an FT-991")
 
     def test_recognised_by_id(self):
         found, _ = self.search(lambda cmd: Result("7074000\nID0462\n"))
