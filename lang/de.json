@@ -43,7 +43,7 @@
  "goal.sstv": "Bilder senden und empfangen",
  "goal.packet": "Chat, BBS und APRS",
  "goal.js8": "Nachrichten tippen und weiterleiten, auch bei schwachen Signalen",
- "goal.digi": "Text tippen in Hell 105, PSK31, RTTY und mehr",
+ "goal.digi": "Text tippen in Hell 105, PSK31, RTTY und mehr, mit dem Programm Fldigi",
  "goal.kogge": "Freien Text tippen, auch bei schwachen Signalen",
  "goal.cw": "Morsen mit dem Computer",
  "goal.phone": "Sprechfunk, Gerät vom Computer aus steuern",
