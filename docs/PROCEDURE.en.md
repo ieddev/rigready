@@ -408,7 +408,7 @@ the Yaesu manuals, the source code of Hamlib and guides by other amateurs. The D
 
 ### Icom IC-7610
 
-A first IC-7610 was found, and transmitted via CAT on Windows. The menus and buttons have not been compared with a real one yet; what follows comes from
+A first IC-7610 was found, transmitted via CAT on Windows, and RigReady read its menus. They have not been compared with the screen of the transceiver yet, nor have the buttons; what follows comes from
 the manual and the CI-V guide of Icom.
 
 - **Connecting:** on Windows, install the USB driver from Icom first. Use the connector *USB 1* at the back; sound and control share that one cable.

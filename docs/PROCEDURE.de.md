@@ -408,7 +408,7 @@ stammt aus den Anleitungen von Yaesu, dem Quellcode von Hamlib und Leitfäden an
 
 ### Icom IC-7610
 
-Ein erster IC-7610 wurde gefunden und sendete unter Windows über CAT. Menüs und Tasten sind noch nicht mit einem echten Gerät verglichen; das Folgende
+Ein erster IC-7610 wurde gefunden, sendete unter Windows über CAT, und RigReady las die Menüs aus. Sie sind noch nicht mit dem Bildschirm des Geräts verglichen, die Tasten auch nicht; das Folgende
 stammt aus der Anleitung und dem CI-V-Handbuch von Icom.
 
 - **Anschließen:** Installiere unter Windows zuerst den USB-Treiber von Icom. Benutze auf der Rückseite die Buchse *USB 1*; Ton und Steuerung laufen über dieses eine Kabel.

@@ -406,7 +406,7 @@ de handleidingen van Yaesu, de broncode van Hamlib en gidsen van andere amateurs
 
 ### Icom IC-7610
 
-Een eerste IC-7610 is gevonden en zond op Windows via CAT. De menu's en knoppen zijn nog niet met een echte set vergeleken; wat hier staat, komt uit de
+Een eerste IC-7610 is gevonden en zond op Windows via CAT, en RigReady las de menu's uit. Ze zijn nog niet met het scherm van de set vergeleken, en de knoppen ook niet; wat hier staat, komt uit de
 handleiding en de CI-V-gids van Icom.
 
 - **Aansluiten:** installeer op Windows eerst de USB-driver van Icom. Gebruik achterop de aansluiting *USB 1*; geluid en besturing gaan over die ene kabel.
