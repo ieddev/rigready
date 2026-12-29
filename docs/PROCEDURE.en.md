@@ -110,7 +110,7 @@ With TSQL on you receive no packet, and with DUP on you transmit on another freq
 | DNF | AN (auto notch) | OFF | Takes a digital signal for a whistle and removes it |
 | NOTCH | MN (manual notch) | OFF | Cuts a piece out of the reception |
 | CONTOUR | | OFF | Shapes the sound for speech |
-| PROC | COMP | OFF | Makes your signal wide and distorted |
+| PROC | | OFF | Makes your signal wide and distorted |
 | VOX | VOX | OFF | Otherwise the transceiver may start transmitting at any sound |
 | MIC EQ | | OFF | Equalizer for the microphone |
 | NB | NB | your choice, preferably off | Only helps against ticking interference |
@@ -122,7 +122,7 @@ With TSQL on you receive no packet, and with DUP on you transmit on another freq
 RigReady shows in small print above each one where to find it. On the FT-991(A) they are behind *F(M-LIST)*. On the IC-7300 and IC-9700 NB, NR and NOTCH have their own key (NOTCH goes
 through AN, MN and off). The rest is behind *FUNCTION*. On the FT-710, DNR, NAR, NB and VOX have
 their own key; DNF, AGC, IPO and ATT are at the bottom of the screen. On the FTDX101, WIDTH, NOTCH and CONTOUR are knobs,
-DNR, DNF, NB, MONI and VOX have their own key, and ATT, IPO, R.FIL and AGC are at the bottom of the screen. On the IC-7610 NR and NB have their own key, NOTCH and MONI are on the screen behind *MENU*, and ATT, P.AMP, AGC and VOX are among the *Multi-function* keys on the screen. For the filter width on the Icom, touch the filter icon (FIL) for a second and choose *BW*.
+DNR, DNF, NB, MONI and VOX have their own key, and ATT, IPO, R.FIL and AGC are at the bottom of the screen. On the IC-7610 NR and NB have their own key, NOTCH and MONI are on the screen behind *MENU*, and ATT, P.AMP, AGC and VOX are among the *Multi-function* keys on the screen. COMP of an Icom is not in the list: it cannot be switched in USB-D. For the filter width on the Icom, touch the filter icon (FIL) for a second and choose *BW*.
 
 ### Data from ied.nl
 
@@ -415,7 +415,6 @@ the manual and the CI-V guide of Icom.
 - **Data mode:** the transceiver has three: D1, D2 and D3. Set it to *USB-D1*. RigReady only checks the setting for D1.
 - **Menus:** they are under *MENU > SET > Connectors*. Mind *DATA1 MOD* in particular: it is ACC from the factory, and then the sound from the computer does not
   reach the transceiver. Set it to USB. *USB SEND* should be OFF and *CI-V USB Port* should be Unlink from [REMOTE].
-- **COMP:** RigReady does not read it on this transceiver. In USB-D it is always off; the transceiver then reports the setting for SSB.
 - **CI-V address:** 98 from the factory.
 - **SSTV in FM on 10 and 6 metres:** DATA1 MOD matters for that too. RigReady does not read the buttons for FM on this transceiver.
 - **Names in other programs:** whether MSHV, OmniRig and flrig call it exactly that has not been checked yet.

@@ -109,7 +109,7 @@ Met TSQL aan ontvang je geen packet, en met DUP aan zend je op een andere freque
 | DNF | AN (auto notch) | OFF | Ziet een digitaal signaal als fluittoon en haalt het weg |
 | NOTCH | MN (manual notch) | OFF | Haalt een stukje uit de ontvangst |
 | CONTOUR | | OFF | Kleurt het geluid voor spraak |
-| PROC | COMP | OFF | Maakt je signaal breed en vervormd |
+| PROC | | OFF | Maakt je signaal breed en vervormd |
 | VOX | VOX | OFF | Anders kan de set vanzelf gaan zenden bij elk geluid |
 | MIC EQ | | OFF | Toonregeling voor de microfoon |
 | NB | NB | vrij, liefst uit | Helpt alleen bij tikkende storing |
@@ -121,7 +121,7 @@ Met TSQL aan ontvang je geen packet, en met DUP aan zend je op een andere freque
 Waar je ze vindt, staat er in RigReady klein boven. Op de FT-991(A) zitten ze achter *F(M-LIST)*. Op de IC-7300 en IC-9700 hebben NB, NR en NOTCH een eigen toets (NOTCH wisselt
 tussen AN, MN en uit). De rest zit achter *FUNCTION*. Op de FT-710 hebben DNR, NAR, NB en VOX een eigen
 toets; DNF, AGC, IPO en ATT staan onderaan op het scherm. Op de FTDX101 zijn WIDTH, NOTCH en CONTOUR
-draaiknoppen, hebben DNR, DNF, NB, MONI en VOX een eigen toets, en staan ATT, IPO, R.FIL en AGC onderaan op het scherm. Op de IC-7610 hebben NR en NB een eigen toets, staan NOTCH en MONI op het scherm achter *MENU*, en zitten ATT, P.AMP, AGC en VOX bij de *Multi-function*-toetsen op het scherm. Voor de filterbreedte op de Icom houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
+draaiknoppen, hebben DNR, DNF, NB, MONI en VOX een eigen toets, en staan ATT, IPO, R.FIL en AGC onderaan op het scherm. Op de IC-7610 hebben NR en NB een eigen toets, staan NOTCH en MONI op het scherm achter *MENU*, en zitten ATT, P.AMP, AGC en VOX bij de *Multi-function*-toetsen op het scherm. COMP staat er bij Icom niet bij: die is in USB-D niet te schakelen. Voor de filterbreedte op de Icom houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
 
 ### Gegevens van ied.nl
 
@@ -413,7 +413,6 @@ handleiding en de CI-V-gids van Icom.
 - **Datamode:** de set heeft er drie: D1, D2 en D3. Zet hem op *USB-D1*. RigReady kijkt alleen de instelling voor D1 na.
 - **Menu's:** ze staan bij *MENU > SET > Connectors*. Let vooral op *DATA1 MOD*: die staat af fabriek op ACC, en dan komt het geluid van de computer niet bij
   de set. Zet hem op USB. *USB SEND* hoort op OFF en *CI-V USB Port* op Unlink from [REMOTE].
-- **COMP:** die leest RigReady bij deze set niet uit. In USB-D staat hij altijd uit; de set geeft dan de stand voor SSB door.
 - **CI-V-adres:** af fabriek 98.
 - **SSTV in FM op 10 en 6 meter:** daarvoor geldt DATA1 MOD ook. De knoppen voor FM leest RigReady bij deze set niet uit.
 - **Namen in andere programma's:** of MSHV, OmniRig en flrig hem precies zo noemen, is nog niet nagekeken.

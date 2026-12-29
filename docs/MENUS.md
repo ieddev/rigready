@@ -49,7 +49,6 @@ processor off. So there is no general rule for what is safe; `test_buttons_only_
 The Yaesu manuals say that `PR0` and `PR1` answer 1 for OFF and 2 for ON. According to the source of Hamlib (`newcat.c`) that is an error, and it is 0 and 1. We follow Hamlib until it is seen on a real one.
 For the FT-710 and FTDX101D/MP they are left out: their manuals say the same, and the processor only works in USB and LSB anyway.
 
-For the IC-7610, COMP (`1644`) is left out: in USB-D it is always off on the screen, but the answer is the setting for SSB. The user cannot change it there either.
-Whether the IC-7300 and IC-9700 do the same is not known yet (test T75).
+COMP (`1644`) of an Icom is left out: in USB-D it cannot be switched on the IC-7300, IC-7610 and IC-9700. The IC-7610 then still answers with the setting for SSB.
 
 `RF0` asks an FTDX101D/MP for its roofing filter. The answer has other numbers than the command that sets it, and the 300 Hz filter is the letter `A`; that counts as 10 in `values`.
