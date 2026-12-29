@@ -377,6 +377,7 @@ class TestMenus(unittest.TestCase):
         self.assertEqual(menus.icom_values(stream, [mod, level]), {"1A050116": 3, "1A050113": 128})
         self.assertEqual((menus.value_text(level, 128), menus.judge(level, 128), menus.judge(level, 20)), ("50%", "good", "change"))
         self.assertEqual(menus.wanted_text(level), "20-80%")
+        self.assertEqual([menus.value_text(level, v) for v in (0, 130, 131, 255)], ["0%", "50%", "51%", "100%"], "rounded down, as on the screen")
 
     def test_yaesu(self):
         c = {x["command"]: x for x in menus.profile(1035)["checks"]}

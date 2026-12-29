@@ -177,6 +177,11 @@ def read_values(rig, checks):
 # Judging
 # ---------------------------------------------------------------------------
 
+def percent(value):
+    """A level of an Icom (0-255) as its screen shows it: rounded down. An IC-7610 shows 50% for a level that rounds to 51%."""
+    return value * 100 // 255
+
+
 def value_text(check, value):
     """How the transceiver shows this value: the name of the choice, a percentage (Icom level) or a number."""
     if value is None:
@@ -184,7 +189,7 @@ def value_text(check, value):
     values = check.get("values") or {}
     if values:
         return values.get(str(value), str(value))
-    return f"{round(value * 100 / 255)}%" if is_icom(check) else str(value)
+    return f"{percent(value)}%" if is_icom(check) else str(value)
 
 
 def wanted_text(check):
@@ -199,7 +204,7 @@ def judge(check, value):
     if value is None:
         return "unknown"
     if "range" in check:
-        x = round(value * 100 / 255) if is_icom(check) else value
+        x = percent(value) if is_icom(check) else value
         return "good" if check["range"][0] <= x <= check["range"][1] else "change"
     if check.get("good"):
         return "good" if value in check["good"] else "change"
