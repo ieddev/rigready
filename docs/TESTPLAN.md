@@ -81,7 +81,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T72 | Op Linux een tweede USB-apparaat met een poort (DigiRig) loshalen, KOGGE Chat opnieuw openen en de kaart bekijken; daarna weer aansluiten en herhalen | Het COM-nummer mag wisselen, maar staat steeds in de lijst van KOGGE Chat en geeft verbinding met de set |
 | T73 | IC-7300 en IC-9700 op USB-D, FT8, stap 4 | Onder *Knoppen buiten het menu* staan FILTER (BW), NR, AN, MN, VOX, COMP, NB, AGC, P.AMP, ATT en MONI, met dezelfde stand als op de set |
 | T74 | Daarna één voor één elke knop wijzigen op de set, en steeds *Opnieuw uitlezen* | RigReady volgt elke wijziging. De set zelf verandert niet door het uitlezen |
-| T75 | Op de Icom in USB-D met een dummyload zenden, met COMP uit en aan, en op de COMP-meter kijken | Noteer of COMP in USB-D iets doet; de handleiding noemt alleen SSB |
+| T75 | Op de Icom in USB-D met een dummyload zenden, met COMP uit en aan, en op de COMP-meter kijken | Noteer of COMP in USB-D iets doet, en of je hem daar op het scherm aan kunt zetten; de handleiding noemt alleen SSB. Bij de IC-7610 kan dat niet, zie hieronder |
 | T76 | De set op USB zetten (zonder D) en uitlezen; daarna op USB-D en *Opnieuw uitlezen* | Eerst vraagt RigReady om USB-D, zonder lijst met knoppen; daarna staat de lijst er |
 | T77 | FT-991A op DATA-USB, stap 4: WIDTH, NAR, DNR, DNF, NOTCH, CONTOUR, PROC, MIC EQ, VOX, NB, AGC, IPO, ATT en MONI vergelijken, elk aan en uit | De stand is gelijk aan het scherm van de set. Let vooral op PROC en MIC EQ: daar spreken de handleiding en Hamlib elkaar tegen. Noteer waar *zelf nakijken* staat |
 | T78 | FTDX3000 op DATA-USB, hetzelfde als T77 | De stand is gelijk aan het scherm van de set |
@@ -136,9 +136,10 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T127 | IC-7610 met FT8, zoeken (Windows en Linux), kabel in USB 1 (0.33) | Gevonden als *Icom IC-7610*, geluidskaart *hoort bij deze set*. Tijdens het zoeken zendt de set niet |
 | T128 | IC-7610, stap 4 op USB-D1: elk menu vergelijken met *MENU > SET > Connectors* op het scherm | DATA1 MOD, USB SEND, USB MOD Level, AF Output Level (bij USB AF/IF Output) en CI-V USB Port zijn gelijk aan het scherm. De plek erboven klopt |
 | T129 | T128, dan DATA1 MOD op ACC zetten en *Opnieuw uitlezen*; daarna terug op USB | Bij ACC wordt DATA1 MOD oranje, bij USB weer goed |
-| T130 | IC-7610, stap 4: elke knop buiten het menu vergelijken (filterbreedte, NR, NOTCH op AN en op MN, VOX, COMP, NB, AGC, P.AMP, ATT, MONI) | De standen zijn gelijk aan het scherm en de plek erboven klopt |
+| T130 | IC-7610, stap 4: elke knop buiten het menu vergelijken (filterbreedte, NR, NOTCH op AN en op MN, VOX, NB, AGC, P.AMP, ATT, MONI) | De standen zijn gelijk aan het scherm en de plek erboven klopt |
 | T131 | IC-7610 op USB-D2, *Opnieuw uitlezen* | Noteer wat RigReady over de mode zegt, en of je programma de set daarna op D1 zet |
 | T132 | IC-7610 met een dummyload en laag vermogen: *Test zenden*, daarna de kaart overnemen in WSJT-X en zenden | De set zendt met vermogen en stopt weer. Noteer de naam van de set in MSHV, OmniRig of flrig als je die gebruikt |
+| T133 | IC-7300 of IC-9700, stap 4: USB MOD Level op een paar standen zetten (bijvoorbeeld 30, 50 en 75%) en telkens *Opnieuw uitlezen* (0.34) | RigReady toont hetzelfde percentage als de set |
 
 ## Met een echte set getest
 
@@ -189,3 +190,5 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 28-12-2026 | Yaesu FT-991 (zonder A, ID0570) | Windows | Fldigi | 0.29 | Eerste melding van een FT-991 via *Delen*, twee keer door hetzelfde station: zenden met vermogen werkt (Hamlib 4.7.2, CP2105). Menu 062 op OTHERS, 070 op REAR, 072 op USB en 073 op 50. Niet gemeld: ontvangen, en of Fldigi zelf werkt met de kaart |
 | 29-12-2026 | Icom IC-9700 | Linux | JTDX | 0.32-test1 | T125 deels: gedeeld met roepnaam vanuit stap 5. De roepnaam stond met deze set al op de lijst en kwam er niet dubbel bij. Goedkeuren van een nieuwe regel op ied.nl is nog niet geprobeerd (PD3PAM) |
 | 29-12-2026 | Icom IC-7610 | Windows | WS | niet genoteerd | Eerste melding van een IC-7610 via *Delen* (Hamlib-model 3078): gevonden op 115200 baud, zenden met vermogen werkt via CAT in USB-D. De geluidskaart heet *USB Audio CODEC*. RigReady kende de menu's van deze set nog niet, dus T128 tot en met T132 staan nog open |
+| 29-12-2026 | Icom IC-7610 | Windows | WS | 0.33 | Tweede melding via *Delen*, nu met uitgelezen menu's: DATA1 MOD = USB, USB SEND = OFF, USB MOD Level = 51%, AF Output Level = 50% en CI-V USB Port = Unlink from [REMOTE]. Alle vijf menu's geven antwoord en passen bij het advies; zenden met vermogen werkt (Hamlib 4.7.2, CP2102 met *IC-7610 A* in de naam). |
+| 29-12-2026 | Icom IC-7610 | Windows | WS | 0.33 | Zelfde station, met het scherm vergeleken. T128 en T130: alles gelijk, op twee na. USB MOD Level stond op 50% en RigReady toonde 51% (verkeerd afgerond). COMP staat in USB-D1 altijd uit en kan niet aan, maar RigReady toonde ON. Beide aangepast in 0.34. T129 goed: met DATA1 MOD op ACC waarschuwt RigReady |

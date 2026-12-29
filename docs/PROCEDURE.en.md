@@ -122,7 +122,7 @@ With TSQL on you receive no packet, and with DUP on you transmit on another freq
 RigReady shows in small print above each one where to find it. On the FT-991(A) they are behind *F(M-LIST)*. On the IC-7300 and IC-9700 NB, NR and NOTCH have their own key (NOTCH goes
 through AN, MN and off). The rest is behind *FUNCTION*. On the FT-710, DNR, NAR, NB and VOX have
 their own key; DNF, AGC, IPO and ATT are at the bottom of the screen. On the FTDX101, WIDTH, NOTCH and CONTOUR are knobs,
-DNR, DNF, NB, MONI and VOX have their own key, and ATT, IPO, R.FIL and AGC are at the bottom of the screen. On the IC-7610 NR and NB have their own key, NOTCH and MONI are on the screen behind *MENU*, and ATT, P.AMP, AGC, VOX and COMP are among the *Multi-function* keys on the screen. For the filter width on the Icom, touch the filter icon (FIL) for a second and choose *BW*.
+DNR, DNF, NB, MONI and VOX have their own key, and ATT, IPO, R.FIL and AGC are at the bottom of the screen. On the IC-7610 NR and NB have their own key, NOTCH and MONI are on the screen behind *MENU*, and ATT, P.AMP, AGC and VOX are among the *Multi-function* keys on the screen. For the filter width on the Icom, touch the filter icon (FIL) for a second and choose *BW*.
 
 ### Data from ied.nl
 
@@ -408,13 +408,14 @@ the Yaesu manuals, the source code of Hamlib and guides by other amateurs. The D
 
 ### Icom IC-7610
 
-A first IC-7610 was found, and transmitted via CAT on Windows. The menus and buttons have not been compared with a real one yet; what follows comes from
+A first IC-7610 was found, transmitted via CAT on Windows, and the menus and buttons that RigReady reads were compared with its screen. The rest of what follows comes from
 the manual and the CI-V guide of Icom.
 
 - **Connecting:** on Windows, install the USB driver from Icom first. Use the connector *USB 1* at the back; sound and control share that one cable.
 - **Data mode:** the transceiver has three: D1, D2 and D3. Set it to *USB-D1*. RigReady only checks the setting for D1.
 - **Menus:** they are under *MENU > SET > Connectors*. Mind *DATA1 MOD* in particular: it is ACC from the factory, and then the sound from the computer does not
   reach the transceiver. Set it to USB. *USB SEND* should be OFF and *CI-V USB Port* should be Unlink from [REMOTE].
+- **COMP:** RigReady does not read it on this transceiver. In USB-D it is always off; the transceiver then reports the setting for SSB.
 - **CI-V address:** 98 from the factory.
 - **SSTV in FM on 10 and 6 metres:** DATA1 MOD matters for that too. RigReady does not read the buttons for FM on this transceiver.
 - **Names in other programs:** whether MSHV, OmniRig and flrig call it exactly that has not been checked yet.

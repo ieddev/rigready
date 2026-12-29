@@ -9,7 +9,7 @@ read via CAT.
 | `command` | Yaesu: `EX070`. Icom: the CI-V command in hex, `1A050067` |
 | `name` | Exactly as on the screen of the transceiver, with the menu number if it has one. Never translated |
 | `path` | Where to find it if the menus have no number, for example `MENU > SET > Connectors` |
-| `values` | Name per value: `{"0": "MIC", "1": "REAR"}`. Without `values` it is a level (Icom 0-255, shown as a percentage) |
+| `values` | Name per value: `{"0": "MIC", "1": "REAR"}`. Without `values` it is a level (Icom 0-255, shown as a percentage, rounded down like the transceiver does) |
 | `good` | Values that are right; the first one is what we advise |
 | `range` | For levels: lowest and highest good value (Icom in percent) |
 | `from_hz` | Optional: only check this if the transceiver is on this frequency or higher, for menus that only matter for FM |
@@ -48,5 +48,8 @@ processor off. So there is no general rule for what is safe; `test_buttons_only_
 
 The Yaesu manuals say that `PR0` and `PR1` answer 1 for OFF and 2 for ON. According to the source of Hamlib (`newcat.c`) that is an error, and it is 0 and 1. We follow Hamlib until it is seen on a real one.
 For the FT-710 and FTDX101D/MP they are left out: their manuals say the same, and the processor only works in USB and LSB anyway.
+
+For the IC-7610, COMP (`1644`) is left out: in USB-D it is always off on the screen, but the answer is the setting for SSB. The user cannot change it there either.
+Whether the IC-7300 and IC-9700 do the same is not known yet (test T75).
 
 `RF0` asks an FTDX101D/MP for its roofing filter. The answer has other numbers than the command that sets it, and the 300 Hz filter is the letter `A`; that counts as 10 in `values`.
