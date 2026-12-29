@@ -74,6 +74,7 @@ speed and the sound card. If there are more transceivers, you choose one.
   you need an interface with CAT and sound for them, such as an SCU-17.
 - **Yaesu FT-710:** see *Yaesu FT-710* below for connecting it and its settings.
 - **Yaesu FTDX101D and FTDX101MP:** see *Yaesu FTDX101D and FTDX101MP* below for connecting them and their settings.
+- **Icom IC-7610:** see *Icom IC-7610* below for connecting it and its settings.
 - **Xiegu G90:** has no USB of its own; read *Xiegu G90* below before you connect the cable.
 - **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For packet and SSTV you choose the transceiver yourself, see *A transceiver without
   CAT on a DigiRig*. A transceiver that only does FM is not suitable for FT8 on the usual frequencies.
@@ -95,7 +96,7 @@ Some menus cannot be read by the computer, for example on the FT-817, 818, 857 a
 
 ### Buttons outside the menu
 
-Buttons on the screen or the front of your transceiver matter too. RigReady reads them on the FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300 and IC-9700, and only if the transceiver is in
+Buttons on the screen or the front of your transceiver matter too. RigReady reads them on the FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300, IC-7610 and IC-9700, and only if the transceiver is in
 DATA-USB, DATA-LSB, USB-D or LSB-D. In another mode RigReady asks you to set that first. RigReady does not change them.
 For packet and SSTV in FM-D, RigReady reads a list of its own on the IC-9700: FILTER on FIL1, and TSQL, TONE, DUP, NR, AN and VOX off. P.AMP, ATT and MONI are free.
 With TSQL on you receive no packet, and with DUP on you transmit on another frequency. On the other transceivers the buttons for FM are not read yet. If your transceiver does not answer for a button, it says *check yourself*.
@@ -121,7 +122,7 @@ With TSQL on you receive no packet, and with DUP on you transmit on another freq
 RigReady shows in small print above each one where to find it. On the FT-991(A) they are behind *F(M-LIST)*. On the IC-7300 and IC-9700 NB, NR and NOTCH have their own key (NOTCH goes
 through AN, MN and off). The rest is behind *FUNCTION*. On the FT-710, DNR, NAR, NB and VOX have
 their own key; DNF, AGC, IPO and ATT are at the bottom of the screen. On the FTDX101, WIDTH, NOTCH and CONTOUR are knobs,
-DNR, DNF, NB, MONI and VOX have their own key, and ATT, IPO, R.FIL and AGC are at the bottom of the screen. For the filter width on the Icom, touch the filter icon (FIL) for a second and choose *BW*.
+DNR, DNF, NB, MONI and VOX have their own key, and ATT, IPO, R.FIL and AGC are at the bottom of the screen. On the IC-7610 NR and NB have their own key, NOTCH and MONI are on the screen behind *MENU*, and ATT, P.AMP, AGC, VOX and COMP are among the *Multi-function* keys on the screen. For the filter width on the Icom, touch the filter icon (FIL) for a second and choose *BW*.
 
 ### Data from ied.nl
 
@@ -404,6 +405,19 @@ the Yaesu manuals, the source code of Hamlib and guides by other amateurs. The D
 - **SSTV in FM on 10 and 6 metres:** the same menus under *MODE FM* matter for that. RigReady shows them if the transceiver is above 28 MHz.
 - **Names in other programs:** flrig calls it *FTdx101D* or *FTdx101MP*. Whether MSHV and OmniRig call it exactly that has not been checked yet.
 - **AX25Chat** does not know the FTDX101 yet.
+
+### Icom IC-7610
+
+A first IC-7610 was found, and transmitted via CAT on Windows. The menus and buttons have not been compared with a real one yet; what follows comes from
+the manual and the CI-V guide of Icom.
+
+- **Connecting:** on Windows, install the USB driver from Icom first. Use the connector *USB 1* at the back; sound and control share that one cable.
+- **Data mode:** the transceiver has three: D1, D2 and D3. Set it to *USB-D1*. RigReady only checks the setting for D1.
+- **Menus:** they are under *MENU > SET > Connectors*. Mind *DATA1 MOD* in particular: it is ACC from the factory, and then the sound from the computer does not
+  reach the transceiver. Set it to USB. *USB SEND* should be OFF and *CI-V USB Port* should be Unlink from [REMOTE].
+- **CI-V address:** 98 from the factory.
+- **SSTV in FM on 10 and 6 metres:** DATA1 MOD matters for that too. RigReady does not read the buttons for FM on this transceiver.
+- **Names in other programs:** whether MSHV, OmniRig and flrig call it exactly that has not been checked yet.
 
 ### Xiegu G90
 

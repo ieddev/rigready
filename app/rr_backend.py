@@ -1,6 +1,6 @@
 """
 rr_backend.py - everything the wizard asks of the transceiver, in one place: the real one (Backend) and a simulated one
-(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic9700, ft897, ft710, ftdx101, g90, digirig, aioc, busy, none).
+(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic9700, ic7610, ft897, ft710, ftdx101, g90, digirig, aioc, busy, none).
 """
 
 import sys
@@ -58,6 +58,7 @@ class Demo(Backend):
     RIGS = {"ft991a": (1035, "Yaesu FT-991A", "yaesu", 38400, 14074000),
             "ic7300": (3073, "Icom IC-7300", "icom", 115200, 14074000),
             "ic9700": (3081, "Icom IC-9700", "icom", 115200, 144174000),
+            "ic7610": (3078, "Icom IC-7610", "icom", 115200, 14074000),
             "ft710": (1049, "Yaesu FT-710", "yaesu", 38400, 14074000),
             "ftdx101": (1044, "Yaesu FTDX101MP", "yaesu", 38400, 14074000),
             "g90": (3088, "Xiegu G90", "serial", 19200, 14074000),
@@ -70,13 +71,14 @@ class Demo(Backend):
               1044: {"EX010413": 1, "EX010414": 0, "EX010416": 0, "EX010410": 0, "EX010415": 50, "EX010411": 50,
                      "EX010310": 0, "EX010312": 0, "EX010314": 0, "EX010308": 0, "EX010313": 50, "EX010309": 50},
               3073: {"1A050067": 3, "1A050078": 0, "1A050065": 128, "1A050060": 128, "1A050074": 1},
-              3081: {"1A050116": 3, "1A050120": 4, "1A050113": 128, "1A050106": 115, "1A050129": 1}}
+              3081: {"1A050116": 3, "1A050120": 4, "1A050113": 128, "1A050106": 115, "1A050129": 1},
+              3078: {"1A050092": 1, "1A050095": 0, "1A050089": 128, "1A050082": 128, "1A050115": 1}}
     # The same for the buttons outside the menu; DNF and AN are on until they are read for the second time
     KNOBS = {1035: {"SH0": 17, "NA0": 0, "NR0": 0, "BC0": 1, "BP00": 0, "CO00": 0, "PR0": 0, "PR1": 0, "NB0": 0, "ML0": 1,
                     "VX": 0, "GT0": 4, "PA0": 0, "RA0": 0},
              1049: {"SH0": 0, "NA0": 0, "NR0": 0, "BC0": 0, "BP00": 0, "CO00": 0, "VX": 0, "NB0": 0, "GT0": 4, "PA0": 1, "RA0": 0, "ML0": 0},
              1044: {"SH0": 0, "RF0": 9, "NA0": 0, "NR0": 0, "BC0": 0, "BP00": 0, "CO00": 0, "VX": 0, "NB0": 0, "GT0": 4, "PA0": 1, "RA0": 0, "ML0": 0},
-             **dict.fromkeys((3073, 3081), {"1A03": 34, "1640": 0, "1641": 1, "1648": 0, "1622": 0, "1645": 0,
+             **dict.fromkeys((3073, 3078, 3081), {"1A03": 34, "1640": 0, "1641": 1, "1648": 0, "1622": 0, "1645": 0,
                                               "1644": 0, "1646": 0, "1612": 1, "1602": 0, "11": 0,
                                               "04": 501, "1642": 0, "1643": 0, "0F": 10})}
     pause = 0.4

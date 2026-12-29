@@ -115,6 +115,9 @@ class TestWithHamlib(unittest.TestCase):
     def test_ic9700_with_echo(self):
         self.full_round("ic9700", 3081, "Icom IC-9700", "icom", 115200, ["USB SEND", "CI-V USB Port"], ["FILTER (BW)", "AN (auto notch)"])
 
+    def test_ic7610(self):
+        self.full_round("ic7610", 3078, "Icom IC-7610", "icom", 115200, ["DATA1 MOD"], ["FILTER (BW)", "AN (auto notch)"])
+
     def test_fm_d(self):
         port = self.start("ic9700", "fm")
         rig = {"model": 3081, "port": port, "baud": 115200, "handshake": ""}
