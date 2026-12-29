@@ -110,7 +110,7 @@ Mit TSQL empfängst du kein Packet, und mit DUP sendest du auf einer anderen Fre
 | DNF | AN (auto notch) | OFF | Hält ein digitales Signal für einen Pfeifton und entfernt es |
 | NOTCH | MN (manual notch) | OFF | Schneidet ein Stück aus dem Empfang |
 | CONTOUR | | OFF | Formt den Klang für Sprache |
-| PROC | COMP | OFF | Macht dein Signal breit und verzerrt |
+| PROC | | OFF | Macht dein Signal breit und verzerrt |
 | VOX | VOX | OFF | Sonst kann das Funkgerät bei jedem Ton von selbst senden |
 | MIC EQ | | OFF | Equalizer für das Mikrofon |
 | NB | NB | frei, am besten aus | Hilft nur bei tickenden Störungen |
@@ -122,7 +122,7 @@ Mit TSQL empfängst du kein Packet, und mit DUP sendest du auf einer anderen Fre
 Wo du sie findest, steht in RigReady klein darüber. Beim FT-991(A) sind sie hinter *F(M-LIST)*. Beim IC-7300 und IC-9700 haben NB, NR und NOTCH eine eigene Taste (NOTCH wechselt
 zwischen AN, MN und aus). Der Rest ist hinter *FUNCTION*. Beim FT-710 haben DNR, NAR, NB
 und VOX eine eigene Taste; DNF, AGC, IPO und ATT stehen unten auf dem Bildschirm. Beim FTDX101 sind WIDTH, NOTCH und CONTOUR Drehknöpfe,
-DNR, DNF, NB, MONI und VOX haben eine eigene Taste, und ATT, IPO, R.FIL und AGC stehen unten auf dem Bildschirm. Beim IC-7610 haben NR und NB eine eigene Taste, NOTCH und MONI sind auf dem Bildschirm hinter *MENU*, und ATT, P.AMP, AGC und VOX liegen bei den *Multi-function*-Tasten auf dem Bildschirm. Für die Filterbreite beim Icom berührst du das Filtersymbol (FIL) eine Sekunde und wählst *BW*.
+DNR, DNF, NB, MONI und VOX haben eine eigene Taste, und ATT, IPO, R.FIL und AGC stehen unten auf dem Bildschirm. Beim IC-7610 haben NR und NB eine eigene Taste, NOTCH und MONI sind auf dem Bildschirm hinter *MENU*, und ATT, P.AMP, AGC und VOX liegen bei den *Multi-function*-Tasten auf dem Bildschirm. COMP fehlt bei Icom: In USB-D lässt es sich nicht umschalten. Für die Filterbreite beim Icom berührst du das Filtersymbol (FIL) eine Sekunde und wählst *BW*.
 
 ### Daten von ied.nl
 
@@ -415,7 +415,6 @@ stammt aus der Anleitung und dem CI-V-Handbuch von Icom.
 - **Datenmodus:** Das Gerät hat drei: D1, D2 und D3. Stelle es auf *USB-D1*. RigReady prüft nur die Einstellung für D1.
 - **Menüs:** Sie stehen unter *MENU > SET > Connectors*. Achte vor allem auf *DATA1 MOD*: Es steht ab Werk auf ACC, und dann kommt der Ton vom Computer nicht
   beim Funkgerät an. Stelle es auf USB. *USB SEND* gehört auf OFF und *CI-V USB Port* auf Unlink from [REMOTE].
-- **COMP:** RigReady liest es bei diesem Gerät nicht aus. In USB-D ist es immer aus; das Gerät meldet dann die Einstellung für SSB.
 - **CI-V-Adresse:** ab Werk 98.
 - **SSTV in FM auf 10 und 6 Metern:** Auch dafür zählt DATA1 MOD. Die Tasten für FM liest RigReady bei diesem Gerät nicht aus.
 - **Namen in anderen Programmen:** Ob MSHV, OmniRig und flrig es genau so nennen, ist noch nicht geprüft.
