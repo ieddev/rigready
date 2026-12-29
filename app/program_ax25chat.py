@@ -42,7 +42,8 @@ def settings(program, rig):
     fields = [("Geluidskaart van de set", rig["card"])] if rig["card"] else []
     port = port_name(rig["port"])
     if cat.no_cat(rig):
-        fields += [("Besturing", "RTS: alleen PTT (DigiRig, SCU-17 poort B)"), ("PTT-poort", port), ("Modem", "1200 baud (VHF/UHF)"),
+        fields += [("Besturing", "AIOC: alleen PTT (DTR aan, RTS uit)" if rig["ptt"] == "DTR" else "RTS: alleen PTT (DigiRig, SCU-17 poort B)"),
+                   ("PTT-poort", port), ("Modem", "1200 baud (VHF/UHF)"),
                    ("TXDELAY", str(TXDELAY.get(rig["name"], 300)))]
     elif knows(rig):
         fields += [("Besturing", "CAT: AX25Chat bestuurt de set (Icom, Yaesu)"),

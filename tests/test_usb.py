@@ -46,6 +46,11 @@ ESP32 = [port("USB-serieel apparaat (COM7)", "USB\\VID_303A&PID_1001&MI_00\\1", 
 HRI200 = [port("HRI-200 Communication device A (COM4)", "USB\\VID_FFFF&PID_0001&MI_00\\7&2&0&0000", "USB\\VID_FFFF&PID_0001\\7&2", R + "#USB(4)#USB(1)"),
           sound("Microfoon (USB Audio Device)", 1, "USB\\VID_0D8C&PID_0001\\6&4&0&2", R + "#USB(4)#USB(2)")]
 
+# Not seen on a real computer: made from the USB descriptors in the firmware (github.com/skuep/AIOC, usb_descriptors.h)
+AIOC = [port("USB Serial Device (COM12)", "USB\\VID_1209&PID_7388&MI_04\\7&3&0&0004", "USB\\VID_1209&PID_7388\\1a2b3c4d", R + "#USB(7)"),
+        sound("Microfoon (AIOC Audio)", 1, "USB\\VID_1209&PID_7388\\1a2b3c4d", R + "#USB(7)"),
+        sound("Luidsprekers (AIOC Audio)", 0, "USB\\VID_1209&PID_7388\\1a2b3c4d", R + "#USB(7)")]
+
 
 class TestWindows(unittest.TestCase):
     def inventory(self, *devices):
@@ -81,6 +86,22 @@ class TestWindows(unittest.TestCase):
         g = self.inventory(IC705)[0]
         self.assertEqual((g["kind"], g["name"], g["card"], [usb.port_letter(usb.name(p)) for p, _ in g["ports"]]),
                          ("icom", "Icom IC-705", "IC-705", ["A", "B"]))
+
+    def test_aioc_is_never_searched(self):
+        """Every attempt would key the handheld for a moment. The owner may have given it another USB number."""
+        other_number = [dict(x, id=x["id"].replace("1209", "0D8C").replace("7388", "000C"), usb="USB\\VID_0D8C&PID_000C\\1a2b3c4d") for x in AIOC]
+        for aioc in (AIOC, other_number):
+            groups = {g["kind"]: g for g in self.inventory(aioc, IC9700, NOT_USB)}
+            self.assertEqual(sorted(groups), ["aioc", "icom"])
+            g = groups["aioc"]
+            self.assertEqual((g["card"], g["ports"], usb.cat_ports(g)), ("AIOC Audio", [("COM12", "aioc")], []))
+            self.assertEqual(usb.sound_names(g["card"]), {"in": "Microfoon (AIOC Audio)", "out": "Luidsprekers (AIOC Audio)"})
+            attempts = []
+            self.assertEqual(cat.search(g["ports"], attempts=attempts), ([], []))
+            self.assertEqual([x["result"] for x in attempts], ["skipped_no_cat"])
+        rig = cat.without_cat({"rigs": [], "groups": [g]}, "Quansheng UV-K5")
+        self.assertEqual((rig["ptt"], rig["kind"], cat.no_cat(rig)), ("DTR", "aioc", True))
+        self.assertEqual(cat.rigctl_cmd(rig, "T", "1")[1:], ["-m", "1", "-p", "\\\\.\\COM12", "-P", "DTR", "T", "1"])
 
     def test_hri200_is_never_opened(self):
         """WIRES-X: this box controls another transceiver, and with it connected the search never ended."""
@@ -147,6 +168,23 @@ class TestLinux(unittest.TestCase):
         self.assertEqual([p["port"] for p in raw["ports"]], ports)
         if sys.platform != "win32":
             self.assertEqual(usb.short_port(groups[0]["ports"][0][0]), "ttyUSB0")
+
+    def test_aioc(self):
+        root = tempfile.mkdtemp()
+        device = os.path.join(root, "devices", "usb1", "1-3")
+        for interface, *name in (("1-3:1.0", "class", "sound", "card1"), ("1-3:1.4", "class", "tty", "ttyACM0")):
+            where = os.path.join(device, interface if sys.platform != "win32" else interface.replace(":", "_"))
+            os.makedirs(where)
+            os.makedirs(os.path.join(root, *name))
+            os.symlink(where, os.path.join(root, *name, "device"))
+        os.makedirs(root + "/by-id")
+        open(root + "/ttyACM0", "w").close()
+        os.symlink(root + "/ttyACM0", root + "/by-id/usb-AIOC_All-In-One-Cable_1a2b3c4d-if04")
+        with open(root + "/cards", "w") as f:
+            f.write(" 1 [AllInOneCable  ]: USB-Audio - All-In-One-Cable\n                      AIOC All-In-One-Cable at usb-0000:00:14.0-3, full speed\n")
+        with mock.patch.multiple(usb, WINDOWS=False, SYS=root, SERIAL_BY_ID=root + "/by-id", ASOUND_CARDS=root + "/cards"):
+            groups = usb.inventory()
+        self.assertEqual([(g["kind"], g["card"], [k for _, k in g["ports"]]) for g in groups], [("aioc", "AllInOneCable", ["aioc"])])
 
 
 if __name__ == "__main__":

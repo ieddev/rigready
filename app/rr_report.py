@@ -60,7 +60,7 @@ def attachment(version, lang, wizard):
     if wizard.rig:
         r = wizard.rig
         lines += ["", "== Rig ==", f"{r['name']} (Hamlib {r['model']}) {r['port']} {r['baud']} baud, handshake "
-                  f"{r['handshake'] or 'default'}, card {r['card'] or '-'}{' (guessed)' if r.get('guessed') else ''}, {r['hz']} Hz{f', CI-V {cat.civ(r):02X}' if cat.civ(r) else ''}{', no CAT, PTT by RTS' if cat.no_cat(r) else ''}"]
+                  f"{r['handshake'] or 'default'}, card {r['card'] or '-'}{' (guessed)' if r.get('guessed') else ''}, {r['hz']} Hz{f', CI-V {cat.civ(r):02X}' if cat.civ(r) else ''}{', no CAT, PTT by ' + r['ptt'] if cat.no_cat(r) else ''}"]
         if r.get("unsure"):
             lines.append("Not told yet which of " + ", ".join(cat.FAMILY.values()))
     if wizard.menus:
@@ -92,9 +92,9 @@ def result(installation, version, wizard, program, firmware=""):
     """What we share about a transceiver that worked: the body for POST /melding (docs/API.md of setprofielen). The names of
     the fields are Dutch, because they are those of the server."""
     r, nocat = wizard.rig, cat.no_cat(wizard.rig)
-    settings = {"cat_model": r["model"], "ptt_methode": "RTS" if nocat else "CAT", "modem": "", "geluid": r["card"],
+    settings = {"cat_model": r["model"], "ptt_methode": r["ptt"] if nocat else "CAT", "modem": "", "geluid": r["card"],
                 "cat_mode": "FM" if nocat else (wizard.tests.get("control") or {}).get("mode", "")}
-    settings.update({"aansluiting": "digirig"} if nocat else
+    settings.update({"aansluiting": "digirig" if r["kind"] == "digirig" else "anders"} if nocat else      # the server has no name for an AIOC
                     {"cat_baud": r["baud"], "cat_handshake": "geen" if r.get("handshake") == "none" else ""})
     body = {"installatie": installation, "programma": "RigReady", "versie": version,
             "platform": "windows" if sys.platform == "win32" else "linux", "hamlib": cat.hamlib_version(),

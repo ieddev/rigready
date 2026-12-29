@@ -127,6 +127,10 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T118 | RigReady starten op een groot scherm (1920 × 1080) en op een kleine laptop, stap 1 met *FT8* gekozen | Het venster staat midden op het scherm (onder Wayland bepaalt Linux de plek) en valt nergens buiten beeld. Op het grote scherm staat stap 1 er helemaal in, zonder scrollen |
 | T119 | FTM-200D aan de DigiRig of FT-818, doel *Packet*: *Test zenden*, dan *Ja* | Bovenaan staat *Je … werkt!* en dat AX25Chat zelf om het delen vraagt, zonder deelknop. In AX25Chat staat dat blok bovenaan het tabblad *Set*, als je deze instellingen nog niet deelde |
 | T120 | Zoeken gaat sneller (0.30): een FT-818 aan een SCU-17 en een IC-9700 samen aan één Windows-pc | Beide gevonden, de FT-818 na ongeveer 20 seconden (eerst 40 of meer). Van de IC-9700 wordt eerst poort A geprobeerd |
+| T121 | Quansheng UV-K5 (of UV-5R) aan een AIOC, op Windows of Linux, doel *Packet* met AX25Chat (0.31): *Zoek mijn set* | Klaar binnen enkele seconden, en de set zendt daarbij niet. Er staat *Welke set hangt aan je AIOC?* met de Quansheng UV-K5, de Baofeng UV-5R en *Andere FM-set* |
+| T122 | T121, dan *Test ontvangen* met de squelch open en *Test zenden* | Er komt geluid binnen. De set zendt 2 seconden met een toon en stopt vanzelf; dat is op een andere ontvanger te horen |
+| T123 | T121, stap 4: vergelijk de namen van de menu's met het scherm van de Quansheng, en noteer de firmware | De namen kloppen, of je geeft door welke anders heten |
+| T124 | AIOC aangesloten, doel *FT8* of *SSTV* | RigReady zegt dat het de AIOC ziet, en dat die nu alleen voor packet kan |
 
 ## Met een echte set getest
 

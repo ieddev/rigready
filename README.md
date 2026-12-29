@@ -24,7 +24,7 @@ The [manual](docs/PROCEDURE.en.md) explains every screen.
 
 ## Without a transceiver
 
-`python3 app/rigready.py --demo` shows all screens with a simulated FT-991A (also: `ic7300`, `ic9700`, `ft897`, `ft710`, `ftdx101`, `g90`, `digirig`, `busy`, `none`).
+`python3 app/rigready.py --demo` shows all screens with a simulated FT-991A (also: `ic7300`, `ic9700`, `ft897`, `ft710`, `ftdx101`, `g90`, `digirig`, `aioc`, `busy`, `none`).
 
 ## Contents
 

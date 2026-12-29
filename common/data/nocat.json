@@ -1,6 +1,6 @@
 {
  "format": 1,
- "about": "Transceivers without CAT, on a cable with a sound card that keys them with RTS (DigiRig). The computer cannot see or read them, so the user chooses one and looks at the menus. See docs/MENUS.md.",
+ "about": "Transceivers without CAT, on a cable with a sound card that keys them (DigiRig with RTS, AIOC with DTR). The computer cannot see or read them, so the user chooses one and looks at the menus. See docs/MENUS.md.",
  "transceivers": [
   {
    "key": "ftm200d",
@@ -60,6 +60,10 @@
    "goals": [
     "Packet"
    ],
+   "cables": [
+    "digirig",
+    "aioc"
+   ],
    "tested_by": "PD3PAM, for packet with AX25Chat",
    "checks": [
     {
@@ -93,9 +97,9 @@
      "name": "4 VOX",
      "wanted": "OFF",
      "why": {
-      "nl": "De DigiRig laat de set zenden.",
-      "en": "The DigiRig keys the transceiver.",
-      "de": "Der DigiRig schaltet das Gerät auf Senden."
+      "nl": "De kabel laat de set zenden.",
+      "en": "The cable keys the transceiver.",
+      "de": "Das Kabel schaltet das Gerät auf Senden."
      }
     },
     {
@@ -130,6 +134,115 @@
     "nl": "Tik de frequentie in op VFO; een geheugenkanaal kan een toon bevatten. Zet de volumeknop laag: een klein stukje open is genoeg. Zendt de set steeds kort aan en uit, zet het uitvoervolume op de computer dan lager (rond 30%) en doe ferriet om de kabel.",
     "en": "Enter the frequency in VFO mode; a memory channel may contain a tone. Keep the volume low: slightly open is enough. If the transceiver keeps keying on and off, lower the output volume on the computer (around 30%) and put ferrite on the cable.",
     "de": "Gib die Frequenz im VFO-Betrieb ein; ein Speicherkanal kann einen Ton enthalten. Stelle die Lautstärke niedrig ein: ein kleines Stück offen genügt. Schaltet das Gerät ständig kurz auf Senden und zurück, stelle die Ausgabelautstärke am Computer niedriger (etwa 30%) und setze Ferrit auf das Kabel."
+   }
+  },
+  {
+   "key": "uvk5",
+   "name": "Quansheng UV-K5",
+   "goals": [
+    "Packet"
+   ],
+   "cables": [
+    "digirig",
+    "aioc"
+   ],
+   "source": "Names of the menus: wiki of the firmware by egzumer. Not tried with a real transceiver yet.",
+   "checks": [
+    {
+     "name": "W/N",
+     "wanted": "WIDE",
+     "verified": false,
+     "why": {
+      "nl": "Op smal vervormt het signaal en is packet slecht te lezen.",
+      "en": "On narrow the signal is distorted and packet is hard to read.",
+      "de": "Auf schmal wird das Signal verzerrt und Packet ist schlecht lesbar."
+     }
+    },
+    {
+     "name": "BatSav",
+     "wanted": "OFF",
+     "verified": false,
+     "why": {
+      "nl": "In de spaarstand mist de set het begin van een bericht.",
+      "en": "When saving power, the transceiver misses the start of a message.",
+      "de": "Im Sparbetrieb verpasst das Gerät den Anfang einer Nachricht."
+     }
+    },
+    {
+     "name": "RxMode",
+     "wanted": "MAIN ONLY",
+     "verified": false,
+     "why": {
+      "nl": "Anders luistert de set ook op de tweede frequentie en mist hij berichten.",
+      "en": "Otherwise the transceiver also listens on the second frequency and misses messages.",
+      "de": "Sonst hört das Gerät auch auf der zweiten Frequenz und verpasst Nachrichten."
+     }
+    },
+    {
+     "name": "VOX",
+     "wanted": "OFF",
+     "verified": false,
+     "why": {
+      "nl": "De kabel laat de set zenden.",
+      "en": "The cable keys the transceiver.",
+      "de": "Das Kabel schaltet das Gerät auf Senden."
+     }
+    },
+    {
+     "name": "RxCTCS / RxDCS",
+     "wanted": "OFF",
+     "verified": false,
+     "why": {
+      "nl": "Met een toon of code op ontvangst blijft de set stil bij packet.",
+      "en": "With a tone or code set for receiving, the transceiver stays silent on packet.",
+      "de": "Mit einem Ton oder Code beim Empfang bleibt das Gerät bei Packet stumm."
+     }
+    },
+    {
+     "name": "Compnd",
+     "wanted": "OFF",
+     "verified": false,
+     "why": {
+      "nl": "Dit vervormt het geluid van packet.",
+      "en": "This distorts the sound of packet.",
+      "de": "Das verzerrt den Ton von Packet."
+     }
+    },
+    {
+     "name": "Scramb",
+     "wanted": "OFF",
+     "verified": false,
+     "why": {
+      "nl": "Dit maakt packet onleesbaar voor anderen.",
+      "en": "This makes packet unreadable for others.",
+      "de": "Das macht Packet für andere unlesbar."
+     }
+    },
+    {
+     "name": "Roger",
+     "wanted": "OFF",
+     "verified": false,
+     "why": {
+      "nl": "Een piep na elk bericht houdt de frequentie onnodig bezet.",
+      "en": "A beep after every message keeps the frequency busy for nothing.",
+      "de": "Ein Piepton nach jeder Nachricht belegt die Frequenz unnötig."
+     }
+    },
+    {
+     "name": "Sql",
+     "wanted": "1",
+     "verified": false,
+     "why": {
+      "nl": "Dan komen ook zwakke stations binnen.",
+      "en": "Then weak stations come in too.",
+      "de": "Dann kommen auch schwache Stationen herein."
+     }
+    }
+   ],
+   "note": {
+    "nl": "De namen horen bij de firmware van egzumer; met andere firmware kunnen ze iets anders heten of ontbreken. Tik de frequentie in op VFO. Begin met de volumeknop laag en met laag vermogen. Blijft de set zenden of valt de USB-verbinding weg, dan stoort je eigen zendsignaal de kabel: gebruik minder vermogen, een losse antenne op afstand en ferriet om de kabel.",
+    "en": "The names are those of the firmware by egzumer; with other firmware they may differ or be missing. Enter the frequency in VFO mode. Start with the volume low and with low power. If the transceiver keeps transmitting or the USB connection drops, your own signal disturbs the cable: use less power, a separate antenna at a distance and ferrite on the cable.",
+    "de": "Die Namen gehören zur Firmware von egzumer; bei anderer Firmware können sie anders heißen oder fehlen. Gib die Frequenz im VFO-Betrieb ein. Beginne mit niedriger Lautstärke und wenig Leistung. Sendet das Gerät weiter oder bricht die USB-Verbindung ab, stört dein eigenes Signal das Kabel: Nimm weniger Leistung, eine abgesetzte Antenne und Ferrit am Kabel."
    }
   }
  ]
