@@ -541,6 +541,35 @@ class TestSharing(Site):
         self.assertIn("Bedankt voor het delen", self.page())
         self.assertIn("Bedankt voor het delen", (self.do("go", step="card"), self.page())[1])
 
+    def test_call_sign_only_if_typed(self):
+        page = self.tested()
+        self.assertRegex(page, r'<input name="call"[^>]* value="">')
+        self.wizard.backend.demo = ""
+        with mock.patch.object(report, "share", return_value=(False, "offline", "")) as share:
+            self.do("share", call="gert")
+            share.assert_not_called()
+            page = self.page()
+            self.assertIn("Dat lijkt geen roepnaam", page)
+            self.assertIn('value="gert"', page, "not typed for nothing")
+            self.do("share", call=" pd3pam/p ")
+            self.assertEqual(share.call_args.args[0]["roepnaam"], "PD3PAM")
+            self.assertNotIn("Dat lijkt geen roepnaam", self.page())
+            share.return_value = (True, "", "")
+            self.do("share", call="pd3pam")
+        self.assertIn("PD3PAM komt op de deelnemerslijst zodra", self.page())
+        self.assertNotIn("PD3PAM", json.dumps(self.app.settings).upper(), "not stored on this computer")
+        self.wizard.tests.pop("shared")
+        with mock.patch.object(report, "share", return_value=(True, "", "")) as share:
+            self.assertRegex(self.page(), r'<input name="call"[^>]* value="">')
+            self.do("share", call=" ")
+        self.assertNotIn("roepnaam", share.call_args.args[0])
+        self.assertNotIn("komt op de deelnemerslijst zodra", self.page())
+
+    def test_what_is_a_call_sign(self):
+        for typed, call in (("pd3pam", "PD3PAM"), ("PA7HS/P", "PA7HS"), ("4x1 abc", "4X1ABC"), ("NL13494", "NL13494"),
+                            ("gert", ""), ("12345", ""), ("a1", ""), ("PD3PAM<b>", ""), ("PD3PAM1234567", ""), ("", "")):
+            self.assertEqual(report.callsign(typed), call, typed)
+
     def test_without_cat(self):
         self.wizard.backend.demo = "digirig"
         self.choose("qsstv")
@@ -667,7 +696,8 @@ class TestUnshared(Site):
         self.assertNotIn("<dialog", self.page(), "not in the same session")
         page = self.start_again()
         self.assertIn("Je Yaesu FT-991A werkte de vorige keer", page)
-        self.assertIn("Je roepnaam, naam, e-mailadres en locatie gaan niet mee", page)
+        self.assertIn("Je naam, e-mailadres en locatie gaan niet mee", page)
+        self.assertRegex(page, r'<input name="call"[^>]* value="" form="late">')
         self.do("lang", lang="nl")
         self.assertIn("<dialog", self.page(), "it stays until the answer")
         self.assertNotIn("<dialog", self.start_again(), "but only in one start")
@@ -698,6 +728,19 @@ class TestUnshared(Site):
         self.assertNotIn("Bedankt voor het delen", (self.do("goal", goal="FT8"), self.page())[1])
         self.test_and_answer()
         self.assertIsNone(self.app.settings["unshared"], "it was shared before")
+
+    def test_late_with_call_sign(self):
+        self.test_and_answer()
+        body = self.app.to_share()
+        self.start_again()
+        with mock.patch.object(report, "share", return_value=(True, "", "")) as share:
+            self.do("unshared", answer="yes", call="gert")
+            share.assert_not_called()
+            self.assertIn("Dat lijkt geen roepnaam", self.page())
+            self.do("unshared", answer="yes", call="pd3pam")
+        share.assert_called_once_with({**body, "roepnaam": "PD3PAM"})
+        self.assertIn("PD3PAM komt op de deelnemerslijst zodra", self.page())
+        self.assertNotIn("PD3PAM", json.dumps(self.app.settings).upper())
 
     def test_nothing_to_ask(self):
         for answer in ("no", "nopower"):

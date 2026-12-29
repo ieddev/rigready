@@ -78,7 +78,10 @@ class App:
         self.share_error = None                            # None = sharing did not fail; otherwise what the server said
         self.unshared = rr_again.kept(self.settings.get("unshared"))      # worked last time, but was not shared
         self.unshared_error = None                         # the same as share_error, for that one
-        self.thanks = False                                # it was shared after all
+        self.thanks = ""                                   # it was shared after all: the text to thank with
+        self.call = ""                                     # typed for the list of participants; kept until sharing worked
+        self.call_wrong = False
+        self.joined = {}                                   # the call sign that went along with the last result, for the thanks
         self.last_seen = time.time()
 
     def start_background(self):
@@ -111,9 +114,9 @@ class App:
 
     # -------------------------------------------------------------- building blocks
 
-    def form(self, action, inner, cls="", **hidden):
+    def form(self, action, inner, cls="", form_id="", **hidden):
         fields = "".join(f'<input type="hidden" name="{k}" value="{e(str(v))}">' for k, v in hidden.items())
-        return (f'<form method="post" action="/do" class="{cls}"><input type="hidden" name="token" value="{self.token}">'
+        return (f'<form method="post" action="/do" class="{cls}"{f' id="{form_id}"' if form_id else ""}><input type="hidden" name="token" value="{self.token}">'
                 f'<input type="hidden" name="action" value="{action}">{fields}{inner}</form>')
 
     def button(self, action, text, cls="primary", **hidden):
@@ -167,23 +170,26 @@ class App:
             self.save(unshared=None)
         name = self.unshared["entry"]["name"]
         no = self.button("unshared", t("share.no"), "second", answer="no")
-        yes = self.button("unshared", t("share.do", name=name), "primary big", answer="yes")
+        yes = self.form("unshared", f'<button class="primary big">{t("share.do", name=name)}</button>', "inline", "late", answer="yes")
         return (f'<dialog class="share" aria-labelledby="unshared"><h2 id="unshared">{t("share.late", name=name)}</h2><p>{t("share.late_text")}</p>'
-                f'{self.what_is_shared(self.unshared["body"], self.unshared["entry"]["program"])}{self.share_failed(self.unshared_error)}<div class="right">{no}{yes}</div></dialog>')
+                f'{self.what_is_shared(self.unshared["body"], self.unshared["entry"]["program"])}{self.call_field("late")}{self.share_failed(self.unshared_error)}<div class="right">{no}{yes}</div></dialog>')
 
-    def do_unshared(self, yes):
+    def do_unshared(self, yes, call=""):
         """Send what worked last time, or forget it. If sending fails the question stays, also for the next start."""
         kept, self.unshared_error = self.unshared, None
         if yes:
-            ok, detail, reason = report.share(kept["body"])
+            along = self.with_call(call)
+            if along is None:
+                return
+            ok, detail, reason = report.share({**kept["body"], **along})
             print(f"result shared: {ok} {detail}", flush=True)
             if not ok:
                 self.unshared_error = reason
                 self.save(unshared=kept)
                 return
-            self.thanks = True
+            self.thanks = self.thank(along)
             self.save(shared=rr_again.add(self.settings["shared"], kept["entry"]))
-        self.unshared = None
+        self.unshared, self.call, self.call_wrong = None, "", False
         self.save(unshared=None)
 
     def again_note(self):
@@ -271,7 +277,7 @@ class App:
         chosen = "".join(self.button("goal", f'<b>{"FT8 / FT4" if goal == "FT8" else name}</b><small>{t("goal." + goal.lower())}</small>',
                                      "tile" + (" on" if w.goal == goal else ""), goal=goal) for goal, name in programs.GOALS.items())
         goals = (chosen + self.option("CW", t("goal.cw"), "off", later) + self.option("Phone", t("goal.phone"), "off", later))
-        thanks = self.note("good", t("share.done"), "status") if self.thanks else ""
+        thanks = self.note("good", self.thanks, "status") if self.thanks else ""
         body = f'{thanks}<h1>{t("goal.title")}</h1><p class="sub">{t("goal.sub")}</p><div class="tiles four">{goals}</div>'
         if w.goal:
             here = set(programs.PROGRAMS) if w.backend.demo else programs.installed(w.backend.programs())
@@ -652,6 +658,24 @@ class App:
     def share_failed(self, reason):
         return "" if reason is None else self.note("bad", self.t("share.failed") + (f"<br>{e(reason)}" if reason else ""), "alert")
 
+    def call_field(self, form=""):
+        """Empty unless the user wants to be on the public list of participants. form: the id of the form it belongs to."""
+        t = self.t
+        wrong = f'<p class="wrong" role="alert">{t("share.call_wrong")}</p>' if self.call_wrong else ""
+        return (f'<div class="join"><label class="field"><span>{t("share.call")}</span><input name="call" maxlength="14" autocomplete="off" '
+                f'autocapitalize="characters" spellcheck="false" aria-describedby="why" value="{e(self.call)}"{f' form="{form}"' if form else ""}></label>'
+                f'{wrong}<p id="why" class="sub">{t("share.call_why")}</p></div>')
+
+    def with_call(self, typed):
+        """What goes along for the list of participants: {} if nothing was typed, or None if it is not a call sign."""
+        self.call = typed.strip()[:14]
+        call = report.callsign(self.call)
+        self.call_wrong = bool(self.call and not call)
+        return None if self.call_wrong else {"roepnaam": call} if call else {}
+
+    def thank(self, along):
+        return self.t("share.done") + (" " + self.t("share.call_done", call=along["roepnaam"]) if along else "")
+
     def what_is_shared(self, body, program, extra=""):
         """In plain words what goes along and what does not, and behind a click exactly what is sent."""
         t = self.t
@@ -668,21 +692,25 @@ class App:
         if not self.may_share():
             return ""
         if self.wizard.tests.get("shared"):
-            return f'<div class="noprint">{self.note("good", t("share.done"), "status")}</div>'
+            return f'<div class="noprint">{self.note("good", self.thank(self.joined), "status")}</div>'
         firmware = f'<label class="field"><span>{t("share.firmware")}</span><input name="firmware" maxlength="40" autocomplete="off"></label>'
-        form = self.what_is_shared(self.to_share(), self.wizard.program, firmware) + f'<button class="primary big">{t("share.do", name=name)}</button>'
+        form = self.what_is_shared(self.to_share(), self.wizard.program, firmware) + self.call_field() + f'<button class="primary big">{t("share.do", name=name)}</button>'
         return (f'<section class="card share noprint"><h2>{t("share.title", name=name)}</h2><p>{t("share.text")}</p>'
                 f'{self.share_failed(self.share_error)}{self.form("share", form)}</section>')
 
-    def do_share(self, firmware):
-        if self.wizard.backend.demo:                       # the example only shows how it goes
-            self.wizard.tests["shared"] = True
+    def do_share(self, firmware, call=""):
+        along = self.with_call(call)
+        if along is None:
             return
-        ok, detail, reason = report.share(self.to_share(firmware))
+        self.joined = along
+        if self.wizard.backend.demo:                       # the example only shows how it goes
+            self.wizard.tests["shared"], self.call = True, ""
+            return
+        ok, detail, reason = report.share({**self.to_share(firmware), **along})
         print(f"result shared: {ok} {detail}", flush=True)
         self.share_error = None if ok else reason
         if ok:
-            self.wizard.tests["shared"] = True
+            self.wizard.tests["shared"], self.call = True, ""
             self.save(shared=rr_again.remember(self.settings["shared"], self.wizard, self.version))
             self.keep_unshared()
 
@@ -872,7 +900,7 @@ class App:
     def do(self, form):
         """Carry out an action. Returns the page to go to, or (file name, text) to download."""
         w, action = self.wizard, form.get("action", "")
-        self.thanks = self.thanks and action == "unshared"      # until the user goes on
+        self.thanks = self.thanks if action == "unshared" else ""      # until the user goes on
         if action == "go" and form.get("step") in STEPS:
             w.go(form["step"])
         elif action == "goal" and form.get("goal") in programs.GOALS and not w.busy():
@@ -901,11 +929,11 @@ class App:
         elif action == "model" and form.get("model", "").isdigit():
             w.choose_model(int(form["model"]))
         elif action == "share" and self.may_share() and not w.tests.get("shared") and not w.busy():
-            self.do_share(form.get("firmware", ""))
+            self.do_share(form.get("firmware", ""), form.get("call", ""))
         elif action == "again" and form.get("answer") in ("yes", "no"):
             self.do_again(form["answer"] == "yes")
         elif action == "unshared" and self.unshared and form.get("answer") in ("yes", "no"):
-            self.do_unshared(form["answer"] == "yes")
+            self.do_unshared(form["answer"] == "yes", form.get("call", ""))
         elif action == "later" and self.update.new:
             self.update.later = self.update.new["version"]
         elif action == "update" and self.update.new:

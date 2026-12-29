@@ -88,6 +88,12 @@ def send(installation, version, lang, kind, text, call="", mail="", extra="", ti
     return _post(URL, body, timeout)
 
 
+def callsign(text):
+    """'pd3pam/p' -> 'PD3PAM', or '' if it is not a call sign. The same rule as on the server (deelnemers.php of setprofielen)."""
+    call = re.sub(r"/(P|M|MM|AM|A|QRP)$", "", re.sub(r"\s+", "", text).upper())
+    return call if re.fullmatch(r"(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{3,10}", call) else ""
+
+
 def result(installation, version, wizard, program, firmware=""):
     """What we share about a transceiver that worked: the body for POST /melding (docs/API.md of setprofielen). The names of
     the fields are Dutch, because they are those of the server."""

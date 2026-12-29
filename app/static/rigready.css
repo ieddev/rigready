@@ -188,6 +188,11 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
 .tests + .share, .last + .share, .card + .share { margin-top: 1.2rem; }
 .share .field input { max-width: 16rem; }
 .share + .tests { margin-top: 1.2rem; }
+.join { margin: 1rem 0; }
+.join .field { margin: 0 0 .3rem; }
+.join .field input { text-transform: uppercase; }
+.join .sub { margin: 0; font-size: .92rem; }
+.join .wrong { margin: 0 0 .3rem; color: var(--bad); font-weight: 600; }
 dialog.share { max-width: 35rem; }
 .card.share { border: 2px solid var(--good); }
 .share h2 { font-size: 1.3rem; }

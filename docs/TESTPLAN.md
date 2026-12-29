@@ -131,6 +131,8 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T122 | T121, dan *Test ontvangen* met de squelch open en *Test zenden* | Er komt geluid binnen. De set zendt 2 seconden met een toon en stopt vanzelf; dat is op een andere ontvanger te horen |
 | T123 | T121, stap 4: vergelijk de namen van de menu's met het scherm van de Quansheng, en noteer de firmware | De namen kloppen, of je geeft door welke anders heten |
 | T124 | AIOC aangesloten, doel *FT8* of *SSTV* | RigReady zegt dat het de AIOC ziet, en dat die nu alleen voor packet kan |
+| T125 | T115 (echte set), nu met je roepnaam in het veld *Op de deelnemerslijst?* (0.32, plugin 0.23.0) | Er staat *Bedankt voor het delen!* en dat je roepnaam op de lijst komt zodra hij is nagekeken. In wp-admin staat hij geel op het tabblad *Deelnemers* en je krijgt een mail. Na *Goedkeuren* staat hij met de set op de pagina |
+| T126 | T125 met onzin in het veld (*gert*), en daarna met een leeg veld | Onzin: een rode regel, en er is niets gedeeld. Leeg: delen lukt en op het tabblad *Deelnemers* komt niets bij |
 
 ## Met een echte set getest
 
@@ -177,3 +179,6 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 25-12-2026 | Yaesu FTDX3000, met een SCU-20 aan USB | Windows, versie niet genoteerd | niet genoteerd | 0.25 | Set gevonden met de SCU-20 aangesloten. Windows noemt de SCU-20 *Prolific USB to serial*, dus geen Silicon Labs-chip zoals in de SCU-17. |
 | 26-12-2026 | Yaesu FT-991A, met twee SCU-17's aan USB (elk aan een FTM-400) | Windows 11 Home 26H2 (26300.10253) | niet genoteerd | 0.26 | T111: set direct gevonden, met beide SCU-17's aangesloten. Daarvoor, waarschijnlijk met 0.24, moesten ze los. Andersom ingestoken niet geprobeerd |
 | 28-12-2026 | Yaesu FT-818 en Yaesu FTM-200D aan DigiRig | Linux | niet genoteerd | 0.29-test1 | Werkt op allebei. Gevraagd was de uitleg over delen bij Packet (T119); doel en antwoorden zijn niet apart gemeld (PD3PAM) |
+| 28-12-2026 | Icom IC-9700 | Windows | niet genoteerd | niet genoteerd | Werkt; welke stappen en welk doel is niet gemeld (PD3PAM) |
+| 28-12-2026 | Yaesu FT-991 (zonder A, ID0570) | Windows | Fldigi | 0.29 | Eerste melding van een FT-991 via *Delen*, twee keer door hetzelfde station: zenden met vermogen werkt (Hamlib 4.7.2, CP2105). Menu 062 op OTHERS, 070 op REAR, 072 op USB en 073 op 50. Niet gemeld: ontvangen, en of Fldigi zelf werkt met de kaart |
+| 29-12-2026 | Icom IC-9700 | Linux | JTDX | 0.32-test1 | T125 deels: gedeeld met roepnaam vanuit stap 5. De roepnaam stond met deze set al op de lijst en kwam er niet dubbel bij. Goedkeuren van een nieuwe regel op ied.nl is nog niet geprobeerd (PD3PAM) |

@@ -167,8 +167,13 @@ that question is on the card too. Without an answer the transmit test does not c
 If you saw the transceiver transmit with power, step 5 shows *Your … works!* at the top for FT8 and SSTV, with the button *Share my …* and what is and is not sent.
 Nothing is sent before you click that button, and you may skip it.
 *See what is sent along* shows everything: transceiver, speed, mode, sound card, USB chip without serial number, menu settings that were read, your program, versions and the random
-number. You can enter the firmware of your transceiver there; that is then sent too. Your call sign is not. For packet, RigReady only says that your
+number. You can enter the firmware of your transceiver there; that is then sent too. For packet, RigReady only says that your
 transceiver works: AX25Chat asks you to share it, at the top of its tab *Set*, and there too nothing is sent before you click.
+
+**On the list of participants.** Above the share button is an empty field for your call sign. If you enter it, it will be shown with your transceiver on
+the list of participants on ied.nl, for everyone to read, after the maker has checked it. Leave the field empty and your call sign is not sent; your test
+counts just the same. RigReady leaves out `/P` and the like. RigReady does not store your call sign; for a next transceiver you enter it again. Did you
+share before, or do you want to be taken off the list? Send a message with the contact form on ied.nl.
 
 **Skipped it?** RigReady then asks once more at the next start, at step 1. *Share my …* sends what worked last time, without testing again. After *No, thanks*,
 or if you close RigReady, the question about that test does not come back. Until then the result is only on your own computer.
