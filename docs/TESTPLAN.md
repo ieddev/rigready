@@ -131,6 +131,8 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T122 | T121, dan *Test ontvangen* met de squelch open en *Test zenden* | Er komt geluid binnen. De set zendt 2 seconden met een toon en stopt vanzelf; dat is op een andere ontvanger te horen |
 | T123 | T121, stap 4: vergelijk de namen van de menu's met het scherm van de Quansheng, en noteer de firmware | De namen kloppen, of je geeft door welke anders heten |
 | T124 | AIOC aangesloten, doel *FT8* of *SSTV* | RigReady zegt dat het de AIOC ziet, en dat die nu alleen voor packet kan |
+| T125 | T115 (echte set), nu met je roepnaam in het veld *Op de deelnemerslijst?* (0.32, plugin 0.23.0) | Er staat *Bedankt voor het delen!* en dat je roepnaam op de lijst komt zodra hij is nagekeken. In wp-admin staat hij geel op het tabblad *Deelnemers* en je krijgt een mail. Na *Goedkeuren* staat hij met de set op de pagina |
+| T126 | T125 met onzin in het veld (*gert*), en daarna met een leeg veld | Onzin: een rode regel, en er is niets gedeeld. Leeg: delen lukt en op het tabblad *Deelnemers* komt niets bij |
 
 ## Met een echte set getest
 
