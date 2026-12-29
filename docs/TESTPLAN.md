@@ -62,7 +62,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T53 | FTX-1 met FT8, stap 3 en 4 (PA2CV) | Gevonden als FTX-1. MOD SOURCE, RPTT SELECT, USB MOD GAIN en USB OUT LEVEL zijn gelijk aan het scherm van de set |
 | T54 | FTDX3000 met FT8, stap 4 (PD3F) | Menu 067, 075 en 077 zijn gelijk aan het scherm van de set |
 | T55 | FT-897D met een interface, FT8 (PD0MJC) | RigReady vraagt welke set het is. Namen van menu 036 tot en met 040 kloppen. *Test besturing* toont DIG (USER-U); met menu 038 op RTTY-L toont het DIG (RTTY) en zendt de set niet |
-| T56 | In stap 1 *JS8* en *Hell, PSK, RTTY* kiezen, met en zonder JS8Call en Fldigi op de computer | Het programma staat op *gevonden*, of er staat een werkende downloadlink |
+| T56 | In stap 1 *JS8* en *Hell, PSK, RTTY* kiezen, met en zonder JS8Call en Fldigi op de computer | De tegel *Hell, PSK, RTTY* noemt Fldigi. Het programma staat op *gevonden*, of er staat een werkende downloadlink |
 | T57 | IC-7300, IC-9700 of FT-991A: de kaart overnemen in JS8Call, *Test CAT* en *Test PTT* (dummyload) | *Test CAT* wordt groen; de set zendt en stopt weer, in USB-D of DATA-USB. Alle namen van velden en tabbladen kloppen |
 | T58 | Met JS8Call een bericht zenden en ontvangen | Het bericht komt over; de set stopt na het zenden |
 | T59 | Stap 2 *Alleen Fldigi*: de kaart overnemen en op *Initialize* klikken | *Initialize* wordt grijs en Fldigi toont de frequentie van je set. De set zendt niet. Alle namen kloppen |
