@@ -23,6 +23,7 @@
  "update.check": "Check for updates",
  "update.none": "You have the latest version.",
  "update.no_check": "The check failed. See if you have internet.",
+ "update.no_cert": "A secure connection to GitHub failed: this computer got a certificate that is not valid or has expired. Check the date of the computer. A virus scanner that checks secure connections can cause this too. You can also get the new version with your browser: github.com/ieddev/rigready/releases",
  "crash": "**Something went wrong in RigReady itself.** It is not your transceiver or your cable. Try again; if it keeps happening, please send us the details.",
  "crash.send": "Send the details",
  "wine": "**This is RigReady for Windows, but your computer runs Linux.** It cannot find your transceiver this way. Remove this version and install the .deb file.",

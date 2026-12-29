@@ -23,6 +23,7 @@
  "update.check": "Controleren op updates",
  "update.none": "Je hebt de nieuwste versie.",
  "update.no_check": "Controleren lukte niet. Kijk of je internet hebt.",
+ "update.no_cert": "Een veilige verbinding met GitHub lukt niet: deze computer kreeg een certificaat dat niet klopt of verlopen is. Kijk of de datum van de computer goed staat. Een virusscanner die beveiligde verbindingen controleert, kan dit ook geven. Je kunt de nieuwe versie ook met je browser ophalen: github.com/ieddev/rigready/releases",
  "crash": "**Er ging iets mis in RigReady zelf.** Dit ligt niet aan je set of je kabel. Probeer het opnieuw; blijft het zo, stuur ons dan de gegevens.",
  "crash.send": "Stuur de gegevens",
  "wine": "**Dit is RigReady voor Windows, maar je computer draait op Linux.** Zo kan het je set niet vinden. Verwijder deze versie en installeer het .deb-bestand.",

@@ -140,6 +140,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T131 | IC-7610 op USB-D2, *Opnieuw uitlezen* | Noteer wat RigReady over de mode zegt, en of je programma de set daarna op D1 zet |
 | T132 | IC-7610 met een dummyload en laag vermogen: *Test zenden*, daarna de kaart overnemen in WSJT-X en zenden | De set zendt met vermogen en stopt weer. Noteer de naam van de set in MSHV, OmniRig of flrig als je die gebruikt |
 | T133 | IC-7300 of IC-9700, stap 4: USB MOD Level op een paar standen zetten (bijvoorbeeld 30, 50 en 75%) en telkens *Opnieuw uitlezen* (0.34) | RigReady toont hetzelfde percentage als de set |
+| T134 | Windows-pc waar bijwerken eerst *certificate has expired* gaf (0.36): *Over*, *Controleren op updates* | De controle lukt. Zo niet, dan staat er uitleg over het certificaat met het adres van de releasepagina |
 
 ## Met een echte set getest
 

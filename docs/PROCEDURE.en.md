@@ -513,6 +513,9 @@ Without internet nothing happens.
 
 - **Windows:** RigReady downloads the installer, closes and starts it.
 - **Linux:** RigReady downloads the `.deb` and Linux asks for your password. If that fails, you see the command to do it yourself.
+- **Message about a certificate:** the connection to GitHub could not be checked safely. Check the date of the computer. A virus scanner that checks
+  secure connections can cause this too. In that case get the new version with your browser from
+  [the releases page](https://github.com/ieddev/rigready/releases). Since 0.36 RigReady skips expired certificates that are still in Windows.
 
 ## Question or problem
 

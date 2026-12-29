@@ -512,6 +512,9 @@ Is er een nieuwe, dan krijg je een venster met *Bijwerken* en *Later*. Na *Later
 
 - **Windows:** RigReady haalt de installer op, sluit en start die.
 - **Linux:** RigReady haalt het `.deb` op en Linux vraagt om je wachtwoord. Lukt dat niet, dan zie je de opdracht om het zelf te doen.
+- **Melding over een certificaat:** de verbinding met GitHub kon niet veilig worden gecontroleerd. Kijk of de datum van de computer goed staat. Een
+  virusscanner die beveiligde verbindingen controleert, kan dit ook geven. Haal de nieuwe versie dan met je browser op van
+  [de releasepagina](https://github.com/ieddev/rigready/releases). Sinds 0.36 slaat RigReady verlopen certificaten over die nog in Windows staan.
 
 ## Vraag of probleem
 

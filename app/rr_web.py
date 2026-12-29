@@ -22,6 +22,7 @@ import companions
 import programs
 import rig_cat as cat
 import rig_hrd
+import rig_https
 import rig_menus
 import rig_profiles
 import rig_system as system
@@ -945,7 +946,7 @@ class App:
                 self.checked = "" if self.update.check() else "update.none"
             except Exception as error:                     # no internet, or an answer we do not understand
                 print(f"update check: {error}", flush=True)
-                self.checked = "update.no_check"
+                self.checked = "update.no_cert" if rig_https.is_certificate(error) else "update.no_check"
             return "/about"
         elif action == "restart" and not w.busy():
             w.reset()

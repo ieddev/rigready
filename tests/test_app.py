@@ -7,12 +7,14 @@ import json
 import os
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import unittest
+import urllib.error
 import urllib.parse
 from unittest import mock
 
@@ -350,6 +352,10 @@ class TestUpdate(Site):
         with mock.patch.object(rr_update, "get", side_effect=OSError("offline")):
             self.do("check")
         self.assertIn("Controleren lukte niet", self.page("/about"))
+        bad = urllib.error.URLError(ssl.SSLCertVerificationError(1, "certificate has expired"))
+        with mock.patch.object(rr_update, "get", side_effect=bad):
+            self.do("check")
+        self.assertIn("certificaat", self.page("/about"))
 
     def update(self, code, pkexec="/usr/bin/pkexec"):
         self.do("check")
