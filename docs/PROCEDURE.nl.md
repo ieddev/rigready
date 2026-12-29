@@ -73,6 +73,7 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
   USB; je hebt er een interface met CAT en geluid voor nodig, zoals een SCU-17.
 - **Yaesu FT-710:** aansluiten en instellen staat bij *Yaesu FT-710* verderop.
 - **Yaesu FTDX101D en FTDX101MP:** aansluiten en instellen staat bij *Yaesu FTDX101D en FTDX101MP* verderop.
+- **Icom IC-7610:** aansluiten en instellen staat bij *Icom IC-7610* verderop.
 - **Xiegu G90:** heeft geen eigen USB; lees *Xiegu G90* verderop voordat je de kabel aansluit.
 - **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
   DigiRig*. Een set die alleen FM doet, is niet geschikt voor FT8 op de gebruikelijke frequenties.
@@ -94,7 +95,7 @@ Bij *Test besturing* zie je wel of DIG MODE (menu 26 van de FT-817 en 818, menu 
 
 ### Knoppen buiten het menu
 
-Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300 en IC-9700, en voor FT8 en andere programma's in SSB alleen als de set op
+Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300, IC-7610 en IC-9700, en voor FT8 en andere programma's in SSB alleen als de set op
 DATA-USB, DATA-LSB, USB-D of LSB-D staat. Staat hij anders, dan vraagt RigReady om dat eerst te doen. RigReady verandert ze niet.
 Voor packet en SSTV in FM-D leest RigReady bij de IC-9700 een eigen lijst: FILTER op FIL1, en TSQL, TONE, DUP, NR, AN en VOX uit. P.AMP, ATT en MONI zijn vrij.
 Met TSQL aan ontvang je geen packet, en met DUP aan zend je op een andere frequentie. Bij de andere sets worden de knoppen voor FM nog niet uitgelezen. Geeft je set op een knop geen antwoord, dan staat er *zelf nakijken*.
@@ -120,7 +121,7 @@ Met TSQL aan ontvang je geen packet, en met DUP aan zend je op een andere freque
 Waar je ze vindt, staat er in RigReady klein boven. Op de FT-991(A) zitten ze achter *F(M-LIST)*. Op de IC-7300 en IC-9700 hebben NB, NR en NOTCH een eigen toets (NOTCH wisselt
 tussen AN, MN en uit). De rest zit achter *FUNCTION*. Op de FT-710 hebben DNR, NAR, NB en VOX een eigen
 toets; DNF, AGC, IPO en ATT staan onderaan op het scherm. Op de FTDX101 zijn WIDTH, NOTCH en CONTOUR
-draaiknoppen, hebben DNR, DNF, NB, MONI en VOX een eigen toets, en staan ATT, IPO, R.FIL en AGC onderaan op het scherm. Voor de filterbreedte op de Icom houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
+draaiknoppen, hebben DNR, DNF, NB, MONI en VOX een eigen toets, en staan ATT, IPO, R.FIL en AGC onderaan op het scherm. Op de IC-7610 hebben NR en NB een eigen toets, staan NOTCH en MONI op het scherm achter *MENU*, en zitten ATT, P.AMP, AGC, VOX en COMP bij de *Multi-function*-toetsen op het scherm. Voor de filterbreedte op de Icom houd je het filterpictogram (FIL) een seconde aan en kies je *BW*.
 
 ### Gegevens van ied.nl
 
@@ -402,6 +403,19 @@ de handleidingen van Yaesu, de broncode van Hamlib en gidsen van andere amateurs
 - **SSTV in FM op 10 en 6 meter:** daarvoor tellen dezelfde menu's bij *MODE FM*. RigReady toont ze als de set boven 28 MHz staat.
 - **Namen in andere programma's:** in flrig heet hij *FTdx101D* of *FTdx101MP*. Of MSHV en OmniRig hem precies zo noemen, is nog niet nagekeken.
 - **AX25Chat** kent de FTDX101 nog niet.
+
+### Icom IC-7610
+
+Een eerste IC-7610 is gevonden en zond op Windows via CAT. De menu's en knoppen zijn nog niet met een echte set vergeleken; wat hier staat, komt uit de
+handleiding en de CI-V-gids van Icom.
+
+- **Aansluiten:** installeer op Windows eerst de USB-driver van Icom. Gebruik achterop de aansluiting *USB 1*; geluid en besturing gaan over die ene kabel.
+- **Datamode:** de set heeft er drie: D1, D2 en D3. Zet hem op *USB-D1*. RigReady kijkt alleen de instelling voor D1 na.
+- **Menu's:** ze staan bij *MENU > SET > Connectors*. Let vooral op *DATA1 MOD*: die staat af fabriek op ACC, en dan komt het geluid van de computer niet bij
+  de set. Zet hem op USB. *USB SEND* hoort op OFF en *CI-V USB Port* op Unlink from [REMOTE].
+- **CI-V-adres:** af fabriek 98.
+- **SSTV in FM op 10 en 6 meter:** daarvoor geldt DATA1 MOD ook. De knoppen voor FM leest RigReady bij deze set niet uit.
+- **Namen in andere programma's:** of MSHV, OmniRig en flrig hem precies zo noemen, is nog niet nagekeken.
 
 ### Xiegu G90
 

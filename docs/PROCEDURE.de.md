@@ -74,6 +74,7 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
   du brauchst dafür ein Interface mit CAT und Ton, zum Beispiel ein SCU-17.
 - **Yaesu FT-710:** Anschluss und Einstellungen stehen weiter unten bei *Yaesu FT-710*.
 - **Yaesu FTDX101D und FTDX101MP:** Anschluss und Einstellungen stehen weiter unten bei *Yaesu FTDX101D und FTDX101MP*.
+- **Icom IC-7610:** Anschluss und Einstellungen stehen weiter unten bei *Icom IC-7610*.
 - **Xiegu G90:** hat kein eigenes USB; lies *Xiegu G90* weiter unten, bevor du das Kabel anschließt.
 - **DigiRig:** RigReady sieht den DigiRig, aber nicht, welches Funkgerät daran hängt. Für Packet und SSTV wählst du das Gerät selbst, siehe *Ein Funkgerät ohne
   CAT an einem DigiRig*. Ein Gerät, das nur FM kann, eignet sich nicht für FT8 auf den üblichen Frequenzen.
@@ -95,7 +96,7 @@ Beim Test der Steuerung siehst du aber, ob DIG MODE (Menü 26 des FT-817 und 818
 
 ### Tasten außerhalb des Menüs
 
-Auch Tasten auf dem Bildschirm oder an der Front deines Geräts zählen. RigReady liest sie beim FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300 und IC-9700 aus, und nur wenn das Gerät auf
+Auch Tasten auf dem Bildschirm oder an der Front deines Geräts zählen. RigReady liest sie beim FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300, IC-7610 und IC-9700 aus, und nur wenn das Gerät auf
 DATA-USB, DATA-LSB, USB-D oder LSB-D steht. Steht es anders, bittet RigReady dich, das zuerst zu ändern. RigReady verstellt sie nicht.
 Für Packet und SSTV in FM-D liest RigReady beim IC-9700 eine eigene Liste: FILTER auf FIL1, und TSQL, TONE, DUP, NR, AN und VOX aus. P.AMP, ATT und MONI sind frei.
 Mit TSQL empfängst du kein Packet, und mit DUP sendest du auf einer anderen Frequenz. Bei den anderen Geräten werden die Tasten für FM noch nicht ausgelesen. Antwortet dein Gerät bei einer Taste nicht, dann steht dort *selbst prüfen*.
@@ -121,7 +122,7 @@ Mit TSQL empfängst du kein Packet, und mit DUP sendest du auf einer anderen Fre
 Wo du sie findest, steht in RigReady klein darüber. Beim FT-991(A) sind sie hinter *F(M-LIST)*. Beim IC-7300 und IC-9700 haben NB, NR und NOTCH eine eigene Taste (NOTCH wechselt
 zwischen AN, MN und aus). Der Rest ist hinter *FUNCTION*. Beim FT-710 haben DNR, NAR, NB
 und VOX eine eigene Taste; DNF, AGC, IPO und ATT stehen unten auf dem Bildschirm. Beim FTDX101 sind WIDTH, NOTCH und CONTOUR Drehknöpfe,
-DNR, DNF, NB, MONI und VOX haben eine eigene Taste, und ATT, IPO, R.FIL und AGC stehen unten auf dem Bildschirm. Für die Filterbreite beim Icom berührst du das Filtersymbol (FIL) eine Sekunde und wählst *BW*.
+DNR, DNF, NB, MONI und VOX haben eine eigene Taste, und ATT, IPO, R.FIL und AGC stehen unten auf dem Bildschirm. Beim IC-7610 haben NR und NB eine eigene Taste, NOTCH und MONI sind auf dem Bildschirm hinter *MENU*, und ATT, P.AMP, AGC, VOX und COMP liegen bei den *Multi-function*-Tasten auf dem Bildschirm. Für die Filterbreite beim Icom berührst du das Filtersymbol (FIL) eine Sekunde und wählst *BW*.
 
 ### Daten von ied.nl
 
@@ -404,6 +405,19 @@ stammt aus den Anleitungen von Yaesu, dem Quellcode von Hamlib und Leitfäden an
 - **SSTV in FM auf 10 und 6 Metern:** Dafür zählen dieselben Menüs unter *MODE FM*. RigReady zeigt sie, wenn das Gerät über 28 MHz steht.
 - **Namen in anderen Programmen:** In flrig heißt es *FTdx101D* oder *FTdx101MP*. Ob MSHV und OmniRig es genau so nennen, ist noch nicht geprüft.
 - **AX25Chat** kennt den FTDX101 noch nicht.
+
+### Icom IC-7610
+
+Ein erster IC-7610 wurde gefunden und sendete unter Windows über CAT. Menüs und Tasten sind noch nicht mit einem echten Gerät verglichen; das Folgende
+stammt aus der Anleitung und dem CI-V-Handbuch von Icom.
+
+- **Anschließen:** Installiere unter Windows zuerst den USB-Treiber von Icom. Benutze auf der Rückseite die Buchse *USB 1*; Ton und Steuerung laufen über dieses eine Kabel.
+- **Datenmodus:** Das Gerät hat drei: D1, D2 und D3. Stelle es auf *USB-D1*. RigReady prüft nur die Einstellung für D1.
+- **Menüs:** Sie stehen unter *MENU > SET > Connectors*. Achte vor allem auf *DATA1 MOD*: Es steht ab Werk auf ACC, und dann kommt der Ton vom Computer nicht
+  beim Funkgerät an. Stelle es auf USB. *USB SEND* gehört auf OFF und *CI-V USB Port* auf Unlink from [REMOTE].
+- **CI-V-Adresse:** ab Werk 98.
+- **SSTV in FM auf 10 und 6 Metern:** Auch dafür zählt DATA1 MOD. Die Tasten für FM liest RigReady bei diesem Gerät nicht aus.
+- **Namen in anderen Programmen:** Ob MSHV, OmniRig und flrig es genau so nennen, ist noch nicht geprüft.
 
 ### Xiegu G90
 

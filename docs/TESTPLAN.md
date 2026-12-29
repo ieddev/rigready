@@ -133,6 +133,12 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T124 | AIOC aangesloten, doel *FT8* of *SSTV* | RigReady zegt dat het de AIOC ziet, en dat die nu alleen voor packet kan |
 | T125 | T115 (echte set), nu met je roepnaam in het veld *Op de deelnemerslijst?* (0.32, plugin 0.23.0) | Er staat *Bedankt voor het delen!* en dat je roepnaam op de lijst komt zodra hij is nagekeken. In wp-admin staat hij geel op het tabblad *Deelnemers* en je krijgt een mail. Na *Goedkeuren* staat hij met de set op de pagina |
 | T126 | T125 met onzin in het veld (*gert*), en daarna met een leeg veld | Onzin: een rode regel, en er is niets gedeeld. Leeg: delen lukt en op het tabblad *Deelnemers* komt niets bij |
+| T127 | IC-7610 met FT8, zoeken (Windows en Linux), kabel in USB 1 (0.33) | Gevonden als *Icom IC-7610*, geluidskaart *hoort bij deze set*. Tijdens het zoeken zendt de set niet |
+| T128 | IC-7610, stap 4 op USB-D1: elk menu vergelijken met *MENU > SET > Connectors* op het scherm | DATA1 MOD, USB SEND, USB MOD Level, AF Output Level (bij USB AF/IF Output) en CI-V USB Port zijn gelijk aan het scherm. De plek erboven klopt |
+| T129 | T128, dan DATA1 MOD op ACC zetten en *Opnieuw uitlezen*; daarna terug op USB | Bij ACC wordt DATA1 MOD oranje, bij USB weer goed |
+| T130 | IC-7610, stap 4: elke knop buiten het menu vergelijken (filterbreedte, NR, NOTCH op AN en op MN, VOX, COMP, NB, AGC, P.AMP, ATT, MONI) | De standen zijn gelijk aan het scherm en de plek erboven klopt |
+| T131 | IC-7610 op USB-D2, *Opnieuw uitlezen* | Noteer wat RigReady over de mode zegt, en of je programma de set daarna op D1 zet |
+| T132 | IC-7610 met een dummyload en laag vermogen: *Test zenden*, daarna de kaart overnemen in WSJT-X en zenden | De set zendt met vermogen en stopt weer. Noteer de naam van de set in MSHV, OmniRig of flrig als je die gebruikt |
 
 ## Met een echte set getest
 
@@ -182,3 +188,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 28-12-2026 | Icom IC-9700 | Windows | niet genoteerd | niet genoteerd | Werkt; welke stappen en welk doel is niet gemeld (PD3PAM) |
 | 28-12-2026 | Yaesu FT-991 (zonder A, ID0570) | Windows | Fldigi | 0.29 | Eerste melding van een FT-991 via *Delen*, twee keer door hetzelfde station: zenden met vermogen werkt (Hamlib 4.7.2, CP2105). Menu 062 op OTHERS, 070 op REAR, 072 op USB en 073 op 50. Niet gemeld: ontvangen, en of Fldigi zelf werkt met de kaart |
 | 29-12-2026 | Icom IC-9700 | Linux | JTDX | 0.32-test1 | T125 deels: gedeeld met roepnaam vanuit stap 5. De roepnaam stond met deze set al op de lijst en kwam er niet dubbel bij. Goedkeuren van een nieuwe regel op ied.nl is nog niet geprobeerd (PD3PAM) |
+| 29-12-2026 | Icom IC-7610 | Windows | WS | niet genoteerd | Eerste melding van een IC-7610 via *Delen* (Hamlib-model 3078): gevonden op 115200 baud, zenden met vermogen werkt via CAT in USB-D. De geluidskaart heet *USB Audio CODEC*. RigReady kende de menu's van deze set nog niet, dus T128 tot en met T132 staan nog open |
