@@ -95,7 +95,7 @@ class TestProfiles(unittest.TestCase):
         self.assertEqual([c["name"] for c in menus.profile(1035, "sstv", 144500000)["checks"]][:2], ["EX070", "by hand"], "SSTV builds on FT8")
         names = {t["name"]: t["checks"] for t in menus.without_cat("SSTV")}
         self.assertEqual((names["Yaesu FTM-200D"][0]["wanted"], names["Test New FM"][0]["wanted"]), ("B", "FM"))
-        self.assertEqual({t["name"] for t in menus.without_cat("Packet")}, {"Yaesu FTM-200D", "Baofeng UV-5R"}, "still built in")
+        self.assertEqual({t["name"] for t in menus.without_cat("Packet")}, {"Yaesu FTM-200D", "Baofeng UV-5R", "Quansheng UV-K5"}, "still built in")
         profiles.forget()
         self.assertEqual(len(menus.profile(1035)["checks"]), 4)
 

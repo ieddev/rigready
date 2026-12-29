@@ -1617,6 +1617,44 @@ class TestPacket(Site):
         for text in ("plaatje", "SSTV", "CAT-poort"):
             self.assertNotIn(text, page)
 
+    def test_aioc(self):
+        self.wizard.backend.demo = "aioc"
+        self.choose("ax25chat")
+        for step in ("link", "find"):
+            self.do("go", step=step)
+        self.do("search")
+        self.wait()
+        page = self.page()
+        self.assertIn("Welke set hangt aan je AIOC?", page)
+        for name in ("Quansheng UV-K5", "Baofeng UV-5R", "Andere FM-set"):
+            self.assertIn(name, page)
+        for name in ("FTM-200D", "Xiegu G90"):
+            self.assertNotIn(name, page, "no plug for that one")
+        self.do("nocat", name="Quansheng UV-K5")
+        self.assertIn("via de AIOC, DTR op", self.page())
+        for step, text in (("menus", "RxMode"), ("test", "squelch open"), ("card", "Het vindt je AIOC")):
+            self.do("go", step=step)
+            self.wait()
+            self.assertIn(text, self.page())
+        self.assertIn("AIOC: alleen PTT (DTR aan, RTS uit)", self.page())
+        self.assertEqual([c["verified"] for c in self.wizard.menus["checked"]], [False] * 9)
+        profile = report.result("x", "0.31", self.wizard, "AX25Chat")["profiel"]
+        self.assertEqual((profile["cat_model"], profile["aansluiting"], profile["ptt_methode"]), (0, "anders", "DTR"))
+
+    def test_aioc_not_for_other_goals(self):
+        self.wizard.backend.demo = "aioc"
+        for program in ("wsjtx", "qsstv"):
+            self.choose(program)
+            for step in ("link", "find"):
+                self.do("go", step=step)
+            self.do("search")
+            self.wait()
+            page = self.page()
+            self.assertIn("We zien je AIOC", page)
+            self.assertNotIn("Xiegu", page)
+            self.do("nocat", name="Quansheng UV-K5")
+            self.assertIsNone(self.wizard.rig)
+
     def test_only_sets_for_this_goal(self):
         self.assertEqual([x["name"] for x in rr_web.rig_menus.without_cat("SSTV")], ["Yaesu FTM-200D"])
 

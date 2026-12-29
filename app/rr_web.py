@@ -365,25 +365,37 @@ class App:
             keys = [f"{key}.{w.link}_{w.program}", f"{key}.{w.link}_{w.goal.lower()}", f"{key}.{w.link}"] + keys
         if self.without_cat():
             keys = [f"{key}.nocat_{w.program}", f"{key}.nocat"] + keys
-        return self.t(next(filter(self.t.has, keys)), program=self.program, goal=self.goal, **values)
+        return self.t(next(filter(self.t.has, keys)), program=self.program, goal=self.goal, cable=self.t.plain("kind." + self.cable()), **values)
 
     def without_cat(self):
         return bool(self.wizard.rig) and cat.no_cat(self.wizard.rig)
 
+    def cable(self):
+        """The cable without CAT that is connected: 'digirig' or 'aioc'."""
+        w = self.wizard
+        return ((w.rig if self.without_cat() else w.result and cat.without_cat(w.result, "")) or {}).get("kind") or "digirig"
+
+    def known_without_cat(self):
+        return rig_menus.without_cat(self.wizard.goal, self.cable())
+
     def on_digirig(self):
-        """Tiles to tell which transceiver hangs on the DigiRig, or '' if there is none or this goal has nothing for it."""
+        """Tiles to tell which transceiver hangs on the DigiRig or AIOC, or '' if there is none or this goal has nothing for it."""
         t, w = self.t, self.wizard
-        known = rig_menus.without_cat(w.goal)
+        known = self.known_without_cat()
         if not cat.without_cat(w.result, ""):
             return ""
+        aioc = self.cable() == "aioc"                      # the plug of a handheld: no G90 there
+        if aioc and not known:
+            return ""
+        title = t("find.digirig", cable=t.plain("kind." + self.cable()))
         g90 = self.button("digirig", f'<b>Xiegu G90</b><small>{t("find.digirig_g90")}</small>', "tile")
         if not known:
-            return f'<h2>{t("find.digirig")}</h2><div class="tiles three">{g90}</div>'
+            return f'<h2>{title}</h2><div class="tiles three">{g90}</div>'
         now = w.rig["name"] if self.without_cat() else ""
         names = [(k["name"], t("find.digirig_known")) for k in known] + [(t.plain("find.digirig_other"), t("find.digirig_other_sub"))]
         tiles = "".join(self.button("nocat", f"<b>{e(name)}</b><small>{sub}</small>", "tile" + (" on" if name == now else ""), name=name)
-                        for name, sub in names) + g90
-        return f'<h2>{t("find.digirig")}</h2><p class="sub">{t("find.digirig_sub")}</p><div class="tiles three">{tiles}</div>'
+                        for name, sub in names) + ("" if aioc else g90)
+        return f'<h2>{title}</h2><p class="sub">{t("find.digirig_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def working(self, title, more=""):
         """The screen while a job runs; rigready.js fills in the progress and reloads when it is done."""
@@ -423,9 +435,9 @@ class App:
             seen = (f'<h2>{t("find.seen")}</h2><table><tr><th>{t("find.part")}</th><th>{t("find.control")}</th>'
                     f'<th>{t("find.sound")}</th></tr>{rows}</table>') if rows else ""
             blocked = any(x["code"] in ("port_busy", "no_hamlib", "no_permission") for x in w.result["events"])
-            digirig = any(g["kind"] == "digirig" for g in w.result["groups"])
-            choice, suits = self.on_digirig(), bool(rig_menus.without_cat(w.goal))
-            text = self.own("find.none_silent" if silent else "find.none_digirig" if digirig else "find.none_usb")
+            digirig = next((g["kind"] for g in w.result["groups"] if g["kind"] in cat.NO_CAT), "")
+            choice, suits = self.on_digirig(), bool(self.known_without_cat())
+            text = self.own("find.none_silent" if silent else f"find.none_{digirig}" if digirig else "find.none_usb")
             if sys.platform == "win32" and not silent and not digirig:
                 text += " " + t("find.none_driver")
             why = "" if blocked or choice and suits else f'<p class="sub">{text}</p>'
@@ -445,7 +457,7 @@ class App:
         choice += self.which_model() + self.which_card() + self.on_digirig()
         port, later = usb.short_port(r["port"]), f'<td><span class="state">{t("find.test_later")}</span></td></tr>'
         control = (f'<tr><td>{t("find.control")}</td><td>{t("find.no_cat")}</td><td></td></tr>'
-                   f'<tr><td>{t("find.ptt")}</td><td>{t("find.via_rts", port=port)}</td>{later}' if self.without_cat() else
+                   f'<tr><td>{t("find.ptt")}</td><td>{t("find.via_rts", port=port, line=r["ptt"], cable=t.plain("kind." + self.cable()))}</td>{later}' if self.without_cat() else
                    f'<tr><td>{t("find.control")}</td><td>{t("find.baud", port=port, baud=r["baud"])}</td>'
                    f'<td>{ok}{t("find.answers")}</span></td></tr><tr><td>{t("find.ptt")}</td><td>{t("find.via_cat")}</td>{later}')
         table = (f'<table><tr><th>{t("find.part")}</th><th>{t("find.what")}</th><th></th></tr>{control}'
@@ -632,7 +644,7 @@ class App:
         itself. An unknown transceiver without CAT says nothing to others."""
         w = self.wizard
         return bool(w.tests.get("answer") == "yes" and programs.application(w.goal) in ("ft8", "sstv")
-                    and (not self.without_cat() or any(k["name"] == w.rig["name"] for k in rig_menus.without_cat(w.goal))))
+                    and (not self.without_cat() or any(k["name"] == w.rig["name"] for k in self.known_without_cat())))
 
     def to_share(self, firmware=""):
         return report.result(self.settings["installation"], self.version, self.wizard, self.program, firmware)
@@ -879,10 +891,10 @@ class App:
         elif action == "choose" and form.get("number", "").isdigit():
             w.choose(int(form["number"]))
         elif action == "nocat" and w.result:
-            names = [k["name"] for k in rig_menus.without_cat(w.goal)]
+            names = [k["name"] for k in self.known_without_cat()]
             if names and form.get("name") in names + [self.t.plain("find.digirig_other")]:
                 w.choose_without_cat(form["name"])
-        elif action == "digirig" and w.step == "find" and self.on_digirig():
+        elif action == "digirig" and w.step == "find" and self.cable() == "digirig" and self.on_digirig():
             w.search_digirig()
         elif action == "card" and w.rig:
             w.choose_card(form.get("card", ""))

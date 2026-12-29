@@ -159,7 +159,7 @@ class Wizard:
         return bool(self.result) and self.start("find", work)
 
     def choose_without_cat(self, name):
-        """The user tells which transceiver hangs on the DigiRig."""
+        """The user tells which transceiver hangs on the DigiRig or AIOC."""
         rig = cat.without_cat(self.result, name) if self.result and not self.busy() else None
         if rig:
             self.rig, self.menus, self.tests, self.link = rig, None, {}, "direct"      # nothing for HRD to control

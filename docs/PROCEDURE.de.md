@@ -77,6 +77,8 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
 - **Xiegu G90:** hat kein eigenes USB; lies *Xiegu G90* weiter unten, bevor du das Kabel anschließt.
 - **DigiRig:** RigReady sieht den DigiRig, aber nicht, welches Funkgerät daran hängt. Für Packet und SSTV wählst du das Gerät selbst, siehe *Ein Funkgerät ohne
   CAT an einem DigiRig*. Ein Gerät, das nur FM kann, eignet sich nicht für FT8 auf den üblichen Frequenzen.
+- **AIOC:** Auch den sieht RigReady, aber nicht, welches Handfunkgerät daran hängt. CAT probiert es dort nicht, denn davon kann das Gerät kurz senden.
+  Wähle Packet und gib dein Gerät selbst an, siehe *Ein Handfunkgerät an einem AIOC*.
 - **Wahrscheinlich von diesem Gerät:** Windows hat nicht mitgeteilt, zu welchem Gerät die Soundkarte gehört. Es ist die einzige, also stimmt es fast immer.
   Hat dein Gerät ein eigenes Kabel für die Steuerung und gibt es mehrere Soundkarten, wählst du selbst die richtige.
 
@@ -436,6 +438,18 @@ wurde.
 - **Testen:** RigReady kann die Frequenz nicht lesen. Prüfe also selbst, ob dein Gerät auf einer freien Amateurfrequenz steht; das bestätigst du mit dem
   Häkchen. Höre auf einem anderen Empfänger mit und sieh nach, ob das Gerät nach 2 Sekunden wieder aufhört.
 - **MMSSTV und YONIQ (Windows):** Wähle auf dem Reiter *TX* bei *Port* den Port des DigiRig. *Radio command* und *Omni-Rig* benutzt du nicht.
+
+### Ein Handfunkgerät an einem AIOC
+
+Der [AIOC](https://github.com/skuep/AIOC) (All-In-One-Cable) ist ein USB-Kabel mit Soundkarte und Sendeumschaltung für Handfunkgeräte wie das Quansheng UV-K5 und
+das Baofeng UV-5R. RigReady unterstützt ihn seit 0.31 für Packet mit AX25Chat. Mit einem echten AIOC ist das noch nicht getestet.
+
+- **Senden:** Der AIOC sendet, wenn an seinem Port DTR an und RTS aus ist. Ein Programm, das nur RTS schaltet oder DTR und RTS zugleich einschaltet, bringt ihn
+  nicht zum Senden. Das gilt ab Firmware 1.2.0 des AIOC. Hast du diese Einstellung im AIOC selbst geändert, stelle sie zurück.
+- **SSTV:** geht mit RigReady noch nicht. MMSSTV schaltet DTR und RTS zugleich ein, dann sendet der AIOC nicht. QSSTV kann RTS nicht getrennt ausschalten, ohne dass das Gerät auf Senden bleibt.
+- **Quansheng UV-K5:** RigReady nennt die Menüs, die zählen, mit den Namen aus der Firmware von egzumer. Andere Firmware kann andere Namen haben.
+- **Das Gerät sendet weiter oder die USB-Verbindung bricht ab:** Dein eigenes Signal kommt auf das USB-Kabel. Nimm wenig Leistung, eine abgesetzte Antenne
+  und Ferrit am Kabel.
 
 ### MMSSTV über Ham Radio Deluxe
 

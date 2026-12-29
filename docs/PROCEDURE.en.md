@@ -77,6 +77,8 @@ speed and the sound card. If there are more transceivers, you choose one.
 - **Xiegu G90:** has no USB of its own; read *Xiegu G90* below before you connect the cable.
 - **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For packet and SSTV you choose the transceiver yourself, see *A transceiver without
   CAT on a DigiRig*. A transceiver that only does FM is not suitable for FT8 on the usual frequencies.
+- **AIOC:** RigReady sees that too, but not which handheld is on it. It does not try CAT there, because that may key the handheld for a moment.
+  Choose packet and point out your transceiver yourself, see *A handheld on an AIOC*.
 - **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.
   If your transceiver has a separate cable for control and there are more sound cards, you can choose the right one yourself.
 
@@ -435,6 +437,18 @@ with CAT was found as well.
 - **Testing:** RigReady cannot read the frequency. So check yourself that your transceiver is on a free amateur frequency; you confirm that with the
   tick. Listen on another receiver and check that the transceiver stops after 2 seconds.
 - **MMSSTV and YONIQ (Windows):** on the tab *TX*, choose the port of the DigiRig at *Port*. You do not use *Radio command* and *Omni-Rig*.
+
+### A handheld on an AIOC
+
+The [AIOC](https://github.com/skuep/AIOC) (All-In-One-Cable) is a USB cable with a sound card and PTT for handhelds such as the Quansheng UV-K5 and the
+Baofeng UV-5R. RigReady supports it since 0.31 for packet with AX25Chat. This has not been tested with a real AIOC yet.
+
+- **Transmitting:** the AIOC keys while DTR on its port is on and RTS is off. A program that only switches RTS, or turns on DTR and RTS together, does not make it
+  transmit. This is so from firmware 1.2.0 of the AIOC on. If you changed that setting in the AIOC itself, change it back.
+- **SSTV:** not possible through RigReady yet. MMSSTV turns on DTR and RTS together, so the AIOC does not key. QSSTV cannot turn RTS off separately without the transceiver staying on transmit.
+- **Quansheng UV-K5:** RigReady lists the menus that matter, with the names of the firmware by egzumer. Other firmware may have other names.
+- **The transceiver keeps transmitting, or the USB connection drops:** your own signal gets onto the USB cable. Use low power, a separate antenna at a distance
+  and ferrite on the cable.
 
 ### MMSSTV through Ham Radio Deluxe
 
