@@ -43,7 +43,7 @@
  "goal.sstv": "Sending and receiving pictures",
  "goal.packet": "Chat, BBS and APRS",
  "goal.js8": "Type and relay messages, even with weak signals",
- "goal.digi": "Type text in Hell 105, PSK31, RTTY and more",
+ "goal.digi": "Type text in Hell 105, PSK31, RTTY and more, with the program Fldigi",
  "goal.kogge": "Type free text, even with weak signals",
  "goal.cw": "Morse code with the computer",
  "goal.phone": "Voice, controlling the rig from the computer",
