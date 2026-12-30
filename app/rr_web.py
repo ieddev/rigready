@@ -634,8 +634,14 @@ class App:
                 answer = tests.get("answer")
                 name = answer + ("_linux" if answer == "nopower" and sys.platform != "win32" and not w.backend.demo else "") if answer else ""
                 text = self.own("test.answer_" + name) if answer else t("test.sent")
-                power = (s.get("meters") or {}).get("power")
-                if answer == "nopower" and (power or 0) >= 0.02:       # the sound does arrive, so advice about the sound would mislead
+                meters = s.get("meters") or {}
+                power = meters.get("power")
+                if answer == "nopower" and w.rig["model"] == 1035 and (meters.get("alc") or 0) < 0.02 \
+                        and (tests.get("control") or {}).get("mode") in ("PKTUSB", "PKTLSB"):
+                    # Its input level for DATA is not in the menu and cannot be read via CAT. Too low: ALC at zero, little power,
+                    # while everything we read looks right and the same sound card works in USB.
+                    text, name = t("test.answer_nopower_dtgain"), ""
+                elif answer == "nopower" and (power or 0) >= 0.02:     # the sound does arrive, so advice about the sound would mislead
                     text, name = t("test.answer_nopower_meter"), ""
                 if power is not None:
                     text += " " + t("test.meter" if power >= 0.005 else "test.meter_zero", percent=max(1, round(power * 100)))
@@ -650,7 +656,7 @@ class App:
                 say("send", "bad" if error == "stuck" else "warn", t(
                     "test." + error, mode=self.mode_name(s.get("mode", "")), wanted=self.wanted(s.get("hz") or 0), mhz=t.mhz(s.get("hz") or 0))
                     + (self.pkt_is_fm(s["mode"], s["hz"]) if error == "not_mode" else ""))
-        warn = "".join(f"<li>{t('test.warn' + n)}</li>" for n in "123")
+        warn = "".join(f"<li>{t('test.warn' + n)}</li>" for n in "1234")
         send = self.form("send", f'<div class="before"><b>{t("test.warn")}</b><ul>{warn}</ul></div><label class="tick"><input type="checkbox" '
                          f'name="confirmed" value="1" required{off}><span>{self.own("test.confirm")}</span></label>'
                          f'<button class="danger"{off}>{t("test.do_send")}</button>')

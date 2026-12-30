@@ -154,6 +154,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T145 | Windows-pc met een ingebouwde COM-poort en een set met een eigen RS-232-aansluiting (bijv. FTDX1200) daarop (0.43): *Zoek mijn set* | De set wordt gevonden op die COM-poort; de USB-geluidskaart staat er als *waarschijnlijk van deze set* bij |
 | T146 | Windows, alleen een SignaLink of andere USB-geluidskaart aangesloten, doel FT8 met MSHV en met WSJT-X (0.43) | RigReady legt uit dat CAT ontbreekt en hoe je het programma zonder CAT gebruikt. *Vraag of probleem* zet een ingebouwde COM-poort en overgeslagen poorten in het logboek |
 | T147 | MSHV met een FTDX3000, FTDX10 of FT-818 (0.43) | De naam bij *RIG* op de kaart staat precies zo in de lijst van MSHV |
+| T148 | FT-991A in DATA-USB met DT GAIN heel laag (0.44): *Test zenden* en *Ja, maar geen vermogen* antwoorden. Daarna DT GAIN hoger en opnieuw | Eerst de tip over DT GAIN; de weg via *F*, *DT GAIN* en *MULTI* klopt met de set. Daarna zendt de set met vermogen en beweegt de ALC |
 
 ## Met een echte set getest
 
@@ -216,3 +217,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 30-12-2026 | Icom IC-7300 of IC-9700 (niet genoteerd welke) | niet genoteerd | niet genoteerd | 0.41 | T142 op laag vermogen: set op 5%, meter van de set en RigReady allebei 5%. Ontvangen 62 dB, ALC vol. Telt niet: 0.41 las de cijfers bij een ALC van nul of vol verkeerd, dus die 5% kan ook het ingestelde vermogen zijn. T142 opnieuw doen met 0.42, het liefst ook op half vermogen (PD3PAM) |
 | 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | 0.41 | T143: de set zendt, maar RigReady meldde ten onrechte dat hij de opdracht niet aannam. Hamlib 4.7.2 schrijft een ALC van nul als 0, en dat las RigReady als PTT uit. Goed gelezen: ALC 0, vermogensmeter ongeveer 9%, ingesteld op 15%. De set geeft dus vermogen; waarom dat niet te zien was, is nog niet bekend. Opgelost in 0.42, zie T144 |
 | 30-12-2026 | Icom IC-9700 | niet genoteerd | niet genoteerd | niet genoteerd (0.42 was net uit) | T142 goed: vermogen ingesteld op 20, 30 en 50%, RigReady gaf 17, 25 en 50% aan. Dat wijkt iets af van de instelling, dus het is echt de meter. De stand van de PO-meter op de set zelf is niet gemeld (PD3PAM) |
+| 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | niet genoteerd | Oorzaak van *geen vermogen* gevonden: DT GAIN stond te laag. In USB werkte het wel, in DATA-USB niet. Menu 070, 072, 106 en 109 stonden goed. Tip in 0.44, zie T148 |
