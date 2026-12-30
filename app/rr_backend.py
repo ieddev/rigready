@@ -53,7 +53,7 @@ class Backend:
         with audio.Tone(rig["card"]) as tone:
             if tone.error:
                 return {"error": tone.error, "detail": tone.detail}
-            result = cat.key(rig, 2)
+            result = cat.key(rig, 2, tone.quiet)
             return dict(result, sound=tone.about())
 
     def hrd(self, rig):

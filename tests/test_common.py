@@ -317,7 +317,8 @@ class TestKey(unittest.TestCase):
 
     def key(self, *outputs):
         with mock.patch.object(cat.system, "run", side_effect=list(outputs)) as run:
-            return cat.key(self.RIG, 2), [c.args[0] for c in run.call_args_list]
+            with mock.patch.object(cat, "_let_go") as self.let_go:
+                return cat.key(self.RIG, 2), [c.args[0] for c in run.call_args_list]
 
     def test_off_is_part_of_the_same_call(self):
         result, calls = self.key(Result("0.250000\n0.100000\n1\n0\n0.500000\n"))
@@ -430,6 +431,19 @@ class TestAudio(unittest.TestCase):
         t._fill(out, 50)
         samples = array.array("h", bytes(out))
         self.assertEqual((samples[16], samples[17], t.phase), (1000, 1000, 50))
+
+    def test_tone_is_never_long(self):
+        t = audio.Tone("x", 1)
+        t.table, t.channels = [1000] * 32, 1
+        out = bytearray(2 * 72000)
+        t._fill(out, 72000)
+        samples = array.array("h", bytes(out))
+        self.assertEqual((samples[47999], samples[48000], t.phase), (1000, 0, 48000))
+        t = audio.Tone("x")
+        t.table, t.channels = [1000] * 32, 1
+        t.quiet()
+        t._fill(out, 72000)
+        self.assertEqual((set(out), t.phase), ({0}, 0))
 
     def test_tone_tells_what_was_played(self):
         t = audio.Tone("x")

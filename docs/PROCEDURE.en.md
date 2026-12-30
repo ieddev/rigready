@@ -148,6 +148,9 @@ many people use RigReady. *About* shows which list you have.
    tick the box, the transceiver is in the right mode, the frequency is in an amateur band and there is a sound card. The command to stop is
    given beforehand, so the transceiver also stops if RigReady is closed halfway. If RigReady says it is not sure that the transceiver has
    stopped, look at the transceiver and switch it off if necessary.
+   If the control drops out while transmitting, RigReady stops the tone and gives the command to stop once more. The tone never lasts longer than 8 seconds.
+   One cause may be radio waves on the cables: try less power, a dummy load or a ferrite core around the CAT cable. An interface that transmits by itself as soon
+   as there is sound, such as a SignaLink, does not need PTT via CAT: choose VOX in your program, or *PTT OFF* in MSHV.
    The tone is about as loud as the sound of Fldigi. If the transceiver transmits without power, turn up the output volume of the sound card in Windows
    (Windows+R, `mmsys.cpl`, tab *Playback*, double-click the sound card of your transceiver, tab *Levels*) and check in the Volume mixer that RigReady is
    not turned down or muted. During the test the ALC meter may move. With the FT-991(A), FTDX3000, IC-7300 and IC-9700, RigReady also reads the power meter and the ALC while transmitting. The power meter
