@@ -212,6 +212,8 @@ def candidates(port_name, kind=""):
     if kind in ("digirig", "aioc", "ptt", "other") or ("cp2105" in n and "if01" in n):
         # AIOC: PTT only. Every attempt would key the handheld: Hamlib turns RTS off a moment before DTR.
         return []          # DigiRig: PTT only. CP2105 port B: the PTT port (RTS = transmit), never open. Other: no radio.
+    if kind == "com":       # inside the computer: no Icom on USB, and first the Yaesu and Kenwood that have an RS-232 plug
+        return [YAESU_SEARCH, FAMILY_SEARCH, 1001, 2014, 2034, 2035, 2007, 3070, 3068, 3044, 3071, G90]
     for m, _, model, _ in BY_NAME + MODELS:
         if model.lower() in n or model.lower().replace("-", "") in n:
             return [YAESU_SEARCH if m in YAESU_NEWCAT else m]
@@ -448,7 +450,7 @@ def find(preferred=None, attempts=None, progress=None):
     for a transceiver on a separate cable also the sound cards inside the computer (kind 'builtin')."""
     groups = usb.inventory()
     ports = [p for g in groups for p in g["ports"]]
-    loose = [p for g in groups if g["kind"] == "serial" and not g["card"] for p, _ in g["ports"]]
+    loose = [p for g in groups if g["kind"] in ("serial", "com") and not g["card"] for p, _ in g["ports"]]
     found, events = search(ports, loose, preferred, attempts, progress, together=[[p for p, _ in g["ports"]] for g in groups])
     if any(f["port"] in [p for p, _ in g["ports"]] and not g["card"] for f in found for g in groups):
         groups += usb.builtin_groups()                    # last, so that a USB sound card is the first guess

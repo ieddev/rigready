@@ -58,7 +58,7 @@ not use OmniRig and HRD at the same time.
 ## 3 Find my rig
 
 Switch the transceiver on and connect an antenna or dummy load: some transceivers transmit very briefly when a program opens the port.
-RigReady tries the known rigs and speeds on every USB port and stops after a minute and a half. Then you see the transceiver, the port, the
+RigReady tries the known rigs and speeds on every USB port (on Windows also on a COM port inside the computer) and stops after a minute and a half. Then you see the transceiver, the port, the
 speed and the sound card. If there are more transceivers, you choose one.
 
 - **Port is in use:** close the program that is named and click *Search again*.
@@ -67,7 +67,10 @@ speed and the sound card. If there are more transceivers, you choose one.
 - **That is the one, continue:** if your transceiver was found while RigReady is still trying other ports, you do not have to wait for that.
 - **Port does not respond:** a USB device held up the search and RigReady skipped it. If it is not your transceiver, unplug it and search again.
 - **Yaesu HRI-200 (WIRES-X):** RigReady recognises this box by its name and sends nothing to it, because another transceiver hangs on it. You can leave it connected.
-- **No transceiver found:** you see what is on USB. Check that the transceiver is on and that the driver is installed.
+- **No transceiver found:** you see what was found. Check that the transceiver is on and that the driver is installed.
+- **Only a sound card (SignaLink):** a SignaLink takes care of the sound and of transmitting, but not of control (CAT). Connect the CAT cable of your transceiver
+  too. On Windows that may also be a COM port inside the computer. Without CAT, RigReady does not set up your transceiver, but it tells how to use WSJT-X, JTDX,
+  JS8Call or MSHV all the same.
 - **See what we tried:** every attempt, with the answer of your transceiver or the computer. Useful to send along.
 - **Something went wrong in RigReady itself:** our mistake, not your transceiver. Click *Send the details* so we can fix it.
 - **Which transceiver is it?** The FT-817, 818, 857 and 897 give the computer the same answer. Choose the one you have. They have no USB of their own;

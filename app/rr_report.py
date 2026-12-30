@@ -51,6 +51,9 @@ def attachment(version, lang, wizard):
         for g in wizard.result["groups"]:
             ports = ", ".join(f"{p} [{k}] {cat.usb.usb_id(p)}".strip() for p, k in g["ports"])
             lines.append(f"{g['kind']} {g['name']}: card {g['card'] or '-'}{' (guessed)' if g['guessed'] else ''}; {ports or '-'}")
+        skipped = usb.skipped_ports()
+        if skipped:
+            lines.append("Ports not searched: " + ", ".join(f"{p} ({where or '?'})" for p, where in sorted(skipped.items())))
         lines += ["", "== Search =="] + [f"event: {e}" for e in wizard.result["events"]]
     if wizard.attempts:                                  # also if the search crashed halfway
         lines += [""]
