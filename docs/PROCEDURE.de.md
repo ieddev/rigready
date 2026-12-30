@@ -148,13 +148,16 @@ Nummer gesendet, um zu zählen, wie viele RigReady benutzen. Unter *Über* siehs
    Häkchen setzt, das Gerät in der richtigen Betriebsart ist, die Frequenz in einem Amateurband liegt und eine Soundkarte da ist. Der Befehl
    zum Aufhören wird schon vorher mitgegeben, also hört das Gerät auch auf, wenn RigReady mittendrin beendet wird. Meldet RigReady, dass
    es nicht sicher ist, ob das Gerät aufgehört hat, sieh am Gerät nach und schalte es notfalls aus.
+   Fällt die Steuerung beim Senden aus, stoppt RigReady den Ton und gibt den Befehl zum Aufhören noch einmal. Der Ton dauert nie länger als 8 Sekunden.
+   Eine Ursache kann Hochfrequenz auf den Kabeln sein: Versuche weniger Leistung, eine Dummyload oder einen Ferritkern um das CAT-Kabel. Ein Interface, das bei
+   Ton selbst sendet, wie ein SignaLink, braucht kein PTT über CAT: Wähle in deinem Programm VOX, oder in MSHV *PTT OFF*.
    Der Ton ist ungefähr so laut wie der von Fldigi. Sendet das Gerät ohne Leistung, stelle in Windows die Ausgabelautstärke der Soundkarte höher
    (Windows+R, `mmsys.cpl`, Reiter *Wiedergabe*, Doppelklick auf die Soundkarte des Geräts, Reiter *Pegel*) und prüfe im Lautstärkemixer, ob RigReady nicht
    leise oder stumm gestellt ist. Beim Test darf die ALC-Anzeige ausschlagen. Bei FT-991(A), FTDX3000, IC-7300 und IC-9700 liest RigReady beim Senden auch die Leistungsanzeige und die ALC. Die Leistungsanzeige
    steht beim Ergebnis, und alles kommt ins Protokoll, wenn du ein Problem meldest.
    Siehst du selbst keine Leistung, RigReady aber schon, prüfe, ob die Anzeige am Gerät auf PO steht und ob ein separates Messgerät am richtigen Antennenanschluss sitzt.
    **FT-991 und FT-991A:** Bleibt die ALC in DATA-USB auf null und kommt wenig oder keine Leistung, während es in normalem USB geht, stelle *DT GAIN* höher:
-   Taste *F*, *DT GAIN*, an *MULTI* drehen. Das ist der Eingangspegel in DATA. RigReady kann ihn nicht auslesen. Drehe, bis die ALC sich gerade bewegt.
+   Taste *F (M-LIST)*, mit *FWD* oder *BACK* zu *DT GAIN* blättern, auf *DT GAIN* tippen und an *MULTI* drehen. Das ist der Eingangspegel in DATA. RigReady kann ihn nicht auslesen. Drehe, bis die ALC sich gerade bewegt.
    Hängt eine Endstufe hinter deinem Gerät, schalte sie während des Tests auf Standby. Stelle den Sendepegel danach in dem Programm ein, das du benutzen wirst.
 
 ### Audioverbesserungen in Windows

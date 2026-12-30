@@ -655,7 +655,8 @@ class App:
             else:
                 say("send", "bad" if error == "stuck" else "warn", t(
                     "test." + error, mode=self.mode_name(s.get("mode", "")), wanted=self.wanted(s.get("hz") or 0), mhz=t.mhz(s.get("hz") or 0))
-                    + (self.pkt_is_fm(s["mode"], s["hz"]) if error == "not_mode" else ""))
+                    + (self.pkt_is_fm(s["mode"], s["hz"]) if error == "not_mode" else "")
+                    + (" " + t("test.lost_why") if s.get("lost") else ""))
         warn = "".join(f"<li>{t('test.warn' + n)}</li>" for n in "1234")
         send = self.form("send", f'<div class="before"><b>{t("test.warn")}</b><ul>{warn}</ul></div><label class="tick"><input type="checkbox" '
                          f'name="confirmed" value="1" required{off}><span>{self.own("test.confirm")}</span></label>'

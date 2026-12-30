@@ -126,11 +126,17 @@ def listen(card, seconds=10, progress=None, fm=False):
 
 
 class Tone:
-    """'with Tone(card) as t:' plays a tone until the block ends. t.error is '' or a code, t.detail the reason."""
+    """'with Tone(card) as t:' plays a tone until the block ends, or t.quiet(), but never longer than seconds: an interface that
+    keys on sound (SignaLink) transmits as long as it plays. t.error is '' or a code, t.detail the reason."""
 
-    def __init__(self, card):
+    def __init__(self, card, seconds=8):
+        self.left = int(seconds * RATE)                    # samples that may still sound
         self.card, self.stream, self.error, self.detail, self.phase = card, None, "", "", 0
         self.name, self.gaps = "", 0
+
+    def quiet(self):
+        """Silence from now on."""
+        self.left = 0
 
     def about(self):
         """For the log: where the tone went, and how much of it the sound card really took."""
@@ -141,9 +147,11 @@ class Tone:
         n = self.channels
         # 1500 Hz at 48000/s repeats every 32 samples, so a small table is exact
         block = array.array("h", bytes(2 * frames * n))
-        for i in range(frames):
+        loud = min(frames, self.left)
+        for i in range(loud):
             block[i * n:i * n + n] = array.array("h", [self.table[(self.phase + i) % 32]] * n)
-        self.phase += frames
+        self.phase += loud
+        self.left = max(0, self.left - loud)
         out[:] = block.tobytes()
 
     def __enter__(self):
