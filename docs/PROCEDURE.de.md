@@ -175,7 +175,7 @@ beantwortet, steht diese Frage auch auf der Karte. Ohne Antwort zählt der Sende
 ### Teilen, was funktioniert hat
 
 Hast du gesehen, dass das Gerät mit Leistung sendet, steht bei FT8 und SSTV oben *Dein … funktioniert!*, mit dem Knopf *Mein … teilen* und was gesendet wird und
-was nicht. Nichts wird gesendet, bevor du auf diesen Knopf klickst, und du darfst es überspringen. *Ansehen, was mitgeschickt wird* zeigt alles: Gerät, Geschwindigkeit, Betriebsart, Soundkarte, USB-Chip ohne Seriennummer, ausgelesene Menüeinstellungen, dein
+was nicht. Nichts wird gesendet, bevor du auf diesen Knopf klickst, und du darfst es überspringen. Sind alle Tests gut, geht RigReady nach dem Teilen weiter zu Schritt 6, mit dem Dank oben. *Ansehen, was mitgeschickt wird* zeigt alles: Gerät, Geschwindigkeit, Betriebsart, Soundkarte, USB-Chip ohne Seriennummer, ausgelesene Menüeinstellungen, dein
 Programm, Versionen und die zufällige Nummer. Dort kannst du auch die Firmware deines Geräts eintragen; dann geht sie mit. Bei Packet sagt
 RigReady nur, dass dein Gerät funktioniert: AX25Chat fragt selbst nach dem Teilen, oben im Tab *Set*, und auch dort wird erst nach deinem Klick etwas gesendet.
 
