@@ -116,16 +116,16 @@ class TestAudioEnhancements(Site):
     def test_warns_also_with_a_good_level(self):
         self.until_test()
         page = self.page()
-        self.assertIn("Zet Geluidsverbetering van Windows uit", page)
+        self.assertIn("Zet Audioverbeteringen van Windows uit", page)
         self.assertIn("zwakke signalen", page)
         self.do("receive")
         self.wait()
         self.assertIn("Het geluid komt goed binnen", self.page())
-        self.assertIn("Geluidsverbetering van Windows uit", self.page())
+        self.assertIn("Audioverbeteringen van Windows uit", self.page())
         self.assertIn("Audio enhancements in Windows: in default, out default", self.app.attachment())
         self.do("sound")                                   # the demo then has it off
         page = self.page()
-        self.assertNotIn("Geluidsverbetering van Windows uit", page)
+        self.assertNotIn("Audioverbeteringen van Windows uit", page)
         self.assertIn("Test ontvangen opnieuw", page)
         self.do("go", step="card")
         self.assertRegex(self.page(), "Nog niet getest: [^<]*ontvangen")
@@ -139,8 +139,8 @@ class TestAudioEnhancements(Site):
         backend = self.wizard.backend
         for state, result, there, not_there in (
                 ("on", "soft", "Dit niveau zegt nog niets", "uitgangsniveau"), ("on", "loud", "Dit niveau zegt nog niets", "vervormd"),
-                ("default", "soft", "Is er geen keuze Geluidsverbetering, dan geldt dit: Het geluid is zacht", "bij Systeem, Geluid ook"),
-                ("off", "soft", "uitgangsniveau", "Geluidsverbetering"), (None, "soft", "Geluidsverbetering uit voor deze microfoon", "Dit niveau")):
+                ("default", "soft", "Is er geen keuze Audioverbeteringen, dan geldt dit: Het geluid is zacht", "bij Systeem, Geluid ook"),
+                ("off", "soft", "uitgangsniveau", "Audioverbeteringen"), (None, "soft", "Audioverbeteringen uit voor deze microfoon", "Dit niveau")):
             backend.enhanced = state
             backend.listen = lambda rig, progress, fm=False: {"result": result, "db": 5, "peak": 1}
             self.do("receive")
@@ -153,7 +153,7 @@ class TestAudioEnhancements(Site):
         self.until_test()
         self.wizard.backend.enhancements = lambda rig: {"in": "off", "out": "on"}
         page = self.page()
-        self.assertIn("Die staat nu aan bij uitvoer (zenden)", page)
+        self.assertIn("Ze staan nu aan bij uitvoer (zenden)", page)
         self.assertNotIn("zwakke signalen", page)
 
 
