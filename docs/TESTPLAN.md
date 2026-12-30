@@ -146,6 +146,8 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T137 | Dezelfde band een kwartier FT8 met Audioverbeteringen aan en een kwartier uit | Noteer het aantal gelezen stations en de zwakste (dB): zo weten we hoeveel het scheelt |
 | T138 | Windows 11 23H2, IC-7300 (0.38): de microfoon heeft daar geen keuze Audioverbeteringen | Geen waarschuwing over de invoer. Staan ze bij de uitvoer uit, dan is er helemaal geen waarschuwing |
 | T139 | T115 met alle drie de tests goed (0.39): delen vanuit stap 5. Daarna met een nieuwe test nog eens, nu delen vanuit stap 6 | Beide keren sta je na het delen op stap 6, *Klaar*, met *Bedankt voor het delen!* bovenaan |
+| T140 | FT-991A met een dummyload (0.40): dezelfde set waarbij *Test zenden* geen vermogen gaf en Fldigi wel; niets anders veranderen | De set zendt 2 seconden met vermogen en stopt. Zo niet: het uitvoervolume van de geluidskaart en RigReady in de Volumemixer noteren |
+| T141 | IC-7300 of IC-9700 met een dummyload en laag vermogen (0.40): *Test zenden* | Zendt met vermogen en stopt vanzelf. De ALC-meter mag uitslaan |
 
 ## Met een echte set getest
 
@@ -201,3 +203,5 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 29-12-2026 | Icom IC-7300 en IC-9700 | niet genoteerd | geen | niet van toepassing | T75, op de set zelf bekeken in USB-D: de IC-7300 toont COMP, maar hij is niet te schakelen; de IC-9700 toont hem niet. Bij beide weggehaald in 0.35 (PD3PAM) |
 | 30-12-2026 | Icom IC-9700 | Windows 11 25H2 | WS | 0.38 | FT8, T135 en T136 goed voor de invoer: met Voice Clarity aan komt de waarschuwing, de knop opent het goede scherm in Windows. Stond de set op FM-D, dan meldt RigReady dat uitlezen niet lukt; op USB-D wel. Besturing goed, ontvangen 60 dB, zenden met vermogen, gedeeld met roepnaam. Punt: na het delen was niet duidelijk in welke stap je was; aangepast in 0.39 (T139) (PD3PAM) |
 | 30-12-2026 | Icom IC-7300 | Windows 11 23H2 | WS | 0.38 | FT8, T138 goed voor de invoer: geen waarschuwing, want deze Windows heeft de keuze bij de microfoon niet. Set gevonden, menu's goed, besturing goed, ontvangen 55 dB, zenden met vermogen, gedeeld met roepnaam. Ook hier was na het delen niet duidelijk in welke stap je was (T139, 0.39) (PD3PAM) |
+| 30-12-2026 | niet genoteerd | Windows | niet genoteerd | 0.39 | T139 goed: na het delen springt het scherm niet meer heen en weer tussen stap 5 en 6 (PD3PAM) |
+| 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | 0.39 | Set gevonden, menu's goed, ontvangen 63 dB, maar *Test zenden* gaf geen vermogen; Fldigi met de instellingen van de kaart wel. De testtoon was 9 dB zachter dan Fldigi standaard zendt. Aangepast in 0.40; T140 moet uitwijzen of dat de oorzaak was |

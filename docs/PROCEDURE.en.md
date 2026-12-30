@@ -141,10 +141,13 @@ many people use RigReady. *About* shows which list you have.
    Above that it still works, but with little room for strong stations; from 80 dB, or if the sound keeps hitting the limit, it is too
    loud. First lower the level in the menu of your transceiver (on a Yaesu often DATA OUT LEVEL). If that is low already, lower the input volume in
    Windows: Windows+R, `mmsys.cpl`, tab *Recording*, double-click the sound card of your transceiver, tab *Levels*.
-3. **Transmit** makes the transceiver transmit a soft 1500 Hz tone for 2 seconds, on the frequency it is on. This is only possible if you
+3. **Transmit** makes the transceiver transmit a 1500 Hz tone for 2 seconds, on the frequency it is on. This is only possible if you
    tick the box, the transceiver is in the right mode, the frequency is in an amateur band and there is a sound card. The command to stop is
    given beforehand, so the transceiver also stops if RigReady is closed halfway. If RigReady says it is not sure that the transceiver has
    stopped, look at the transceiver and switch it off if necessary.
+   The tone is about as loud as the sound of Fldigi. If the transceiver transmits without power, turn up the output volume of the sound card in Windows
+   (Windows+R, `mmsys.cpl`, tab *Playback*, double-click the sound card of your transceiver, tab *Levels*) and check in the Volume mixer that RigReady is
+   not turned down or muted. During the test the ALC meter may move. Set the transmit level afterwards in the program you are going to use.
 
 ### Audio enhancements in Windows
 

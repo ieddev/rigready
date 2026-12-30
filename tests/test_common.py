@@ -425,6 +425,10 @@ class TestAudio(unittest.TestCase):
         samples = array.array("h", bytes(out))
         self.assertEqual((samples[16], samples[17], t.phase), (1000, 1000, 50))
 
+    def test_tone_is_as_loud_as_a_program(self):
+        """Fldigi sends at -3 dB by default. A much softer tone showed no power on an FT-991A that worked with Fldigi."""
+        self.assertAlmostEqual(20 * math.log10(audio.TONE_LEVEL), -3, delta=0.5)
+
 
 class TestAudioEnhancements(unittest.TestCase):
     CLARITY = {"{9e6136e0-57ab-4949-b57a-3627be142855},100": r"SWD\DRIVERENUM\{96bedf2c-18cb-4a15-b821-5e95ed0fea61}#VocaEffectPack&1&8e13a12&0"}

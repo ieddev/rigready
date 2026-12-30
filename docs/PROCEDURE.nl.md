@@ -140,10 +140,13 @@ Linux en een willekeurig nummer mee, om te tellen hoeveel mensen RigReady gebrui
    Daarboven werkt het nog, maar is er weinig ruimte voor sterke stations; vanaf 80 dB, of als het geluid telkens tegen de grens
    zit, is het te hard. Zet dan eerst het niveau in het menu van je set lager (bij een Yaesu vaak DATA OUT LEVEL). Staat dat al laag, zet dan in
    Windows het invoervolume lager: Windows+R, `mmsys.cpl`, tabblad *Opnemen*, dubbelklik op de geluidskaart van je set, tabblad *Niveaus*.
-3. **Zenden** laat de set 2 seconden zenden met een zachte toon van 1500 Hz, op de frequentie waar hij staat. Dat kan alleen als je het vinkje zet,
+3. **Zenden** laat de set 2 seconden zenden met een toon van 1500 Hz, op de frequentie waar hij staat. Dat kan alleen als je het vinkje zet,
    de set in de goede mode staat, de frequentie in een amateurband ligt en er een geluidskaart is. De opdracht om te stoppen wordt
    vooraf al meegegeven, dus de set stopt ook als RigReady halverwege wordt afgesloten. Zie je de melding dat we niet zeker weten of
    de set gestopt is, kijk dan op de set en zet hem zo nodig uit.
+   De toon is ongeveer even hard als het geluid van Fldigi. Zendt de set zonder vermogen, zet dan in Windows het uitvoervolume van de geluidskaart
+   hoger (Windows+R, `mmsys.cpl`, tabblad *Afspelen*, dubbelklik op de geluidskaart van je set, tabblad *Niveaus*) en kijk in de Volumemixer of RigReady
+   niet zacht of gedempt staat. Bij de test mag de ALC-meter uitslaan. Stel het zendniveau daarna af in het programma dat je gaat gebruiken.
 
 ### Audioverbeteringen in Windows
 
