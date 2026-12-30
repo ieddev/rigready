@@ -515,6 +515,9 @@ kannst du unter *Über*. Ohne Internet passiert nichts.
 
 - **Windows:** RigReady lädt das Installationsprogramm herunter, schließt sich und startet es.
 - **Linux:** RigReady lädt die `.deb` herunter und Linux fragt nach deinem Passwort. Klappt das nicht, siehst du den Befehl, um es selbst zu tun.
+- **Meldung über ein Zertifikat:** Die Verbindung zu GitHub ließ sich nicht sicher prüfen. Prüfe das Datum des Computers. Auch ein Virenscanner,
+  der sichere Verbindungen prüft, kann das auslösen. Lade die neue Version dann mit dem Browser von
+  [der Release-Seite](https://github.com/ieddev/rigready/releases). Seit 0.36 überspringt RigReady abgelaufene Zertifikate, die noch in Windows stehen.
 
 ## Frage oder Problem
 

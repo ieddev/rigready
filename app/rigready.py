@@ -21,6 +21,7 @@ import webbrowser
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "common")]
 
+import rig_https  # noqa: E402
 import rr_backend  # noqa: E402
 import rr_text  # noqa: E402
 import rr_web  # noqa: E402
@@ -186,6 +187,7 @@ def main():
     p.add_argument("--demo", nargs="?", const="ft991a", choices=["ft991a", "ic7300", "ic9700", "ic7610", "ft897", "ft710", "ftdx101", "g90", "digirig", "aioc", "busy", "none"])
     p.add_argument("--port", type=int, default=0)
     args = p.parse_args()
+    rig_https.install()
     wizard = Wizard(rr_backend.Demo(args.demo) if args.demo else rr_backend.Backend())
     app = rr_web.App(wizard, version())
     if not args.demo:

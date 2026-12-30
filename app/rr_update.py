@@ -16,6 +16,7 @@ import threading
 import time
 import urllib.request
 
+import rig_https
 import rig_system as system
 
 REPO = "ieddev/rigready"
@@ -106,7 +107,7 @@ class Update:
                     progress(min(1, done / new["size"]) if new["size"] else 0)
         except OSError as error:
             shutil.rmtree(folder, ignore_errors=True)
-            raise Failed("no_download", str(error)) from error
+            raise Failed("no_cert" if rig_https.is_certificate(error) else "no_download", str(error)) from error
         if seen.hexdigest() != new["sha256"]:
             shutil.rmtree(folder, ignore_errors=True)
             raise Failed("damaged", f"{new['name']}: {done} bytes")

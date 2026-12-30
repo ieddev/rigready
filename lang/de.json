@@ -23,6 +23,7 @@
  "update.check": "Nach Updates suchen",
  "update.none": "Du hast die neueste Version.",
  "update.no_check": "Die Suche ist fehlgeschlagen. Prüfe, ob du Internet hast.",
+ "update.no_cert": "Eine sichere Verbindung zu GitHub ist nicht möglich: Dieser Computer hat ein Zertifikat erhalten, das ungültig oder abgelaufen ist. Prüfe das Datum des Computers. Auch ein Virenscanner, der sichere Verbindungen prüft, kann das auslösen. Du kannst die neue Version auch mit dem Browser laden: github.com/ieddev/rigready/releases",
  "crash": "**In RigReady selbst ist etwas schiefgegangen.** Es liegt nicht an deinem Funkgerät oder Kabel. Versuche es noch einmal; bleibt es so, schick uns bitte die Angaben.",
  "crash.send": "Angaben senden",
  "wine": "**Das ist RigReady für Windows, aber dein Computer läuft mit Linux.** So findet es dein Funkgerät nicht. Entferne diese Version und installiere die .deb-Datei.",
