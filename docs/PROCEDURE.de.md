@@ -148,7 +148,14 @@ Nummer gesendet, um zu zählen, wie viele RigReady benutzen. Unter *Über* siehs
 
 ### Audioverbesserungen in Windows
 
-Windows kann den Ton selbst bearbeiten. Das ist für Sprache und Musik gedacht und kann das Signal deines Funkgeräts sehr leise machen oder ganz entfernen.
+Windows kann den Ton selbst bearbeiten, in Windows 11 zum Beispiel mit Voice Clarity. Das ist für Sprache und Musik gedacht und kann das Signal deines
+Funkgeräts sehr leise machen oder ganz entfernen. Bei FT8 und FT4 merkst du das nicht immer: Starke Stationen kommen normal an, während du schwache verpasst.
+
+RigReady liest unter Windows, ob die Audioverbesserungen für die Soundkarte deines Funkgeräts aus sind. Sind sie eingeschaltet oder hast du nie etwas gewählt,
+siehst du in Schritt 5 und auf der Karte eine Warnung, auch wenn der Pegel gut ist. *Sound in Windows öffnen* führt dich an die richtige Stelle; mit
+*Noch einmal nachsehen* liest RigReady die Einstellung erneut. Schalte zuerst die Audioverbesserungen aus und stelle erst danach den Pegel ein: Ohne den
+Filter kann er viel höher sein. Kann RigReady die Einstellung nicht lesen, siehst du keine Warnung. Sieh dann selbst nach. Linux betrifft das nicht.
+
 Schalte es für die Soundkarte deines Funkgeräts aus, bei der Eingabe (Empfang) und bei der Ausgabe (Senden):
 
 - **Windows 11:** *Einstellungen*, *System*, *Sound*. Klicke unter *Eingabe* auf die Soundkarte deines Funkgeräts, oft *USB Audio CODEC*, und stelle
@@ -156,7 +163,8 @@ Schalte es für die Soundkarte deines Funkgeräts aus, bei der Eingabe (Empfang)
 - **Windows 10 und 11:** Drücke Windows+R, gib `mmsys.cpl` ein und drücke Enter. Doppelklicke auf dem Reiter *Aufnahme* auf die Soundkarte deines Funkgeräts. Schalte auf dem
   Reiter *Verbesserungen* oder *Erweitert* die Verbesserungen aus. Mache auf dem Reiter *Wiedergabe* dasselbe. Gibt es diese Wahl nicht, hat diese Karte keine Verbesserungen.
 
-Teste danach noch einmal. RigReady ändert diese Einstellung nicht selbst.
+Teste danach noch einmal. RigReady ändert diese Einstellung nicht selbst. Steckst du das Funkgerät an einen anderen USB-Anschluss, prüfe es erneut: Windows sieht es
+oft als neue Soundkarte und schaltet die Audioverbesserungen wieder ein.
 
 ### Tests überspringen
 

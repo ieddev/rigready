@@ -63,6 +63,9 @@ def attachment(version, lang, wizard):
                   f"{r['handshake'] or 'default'}, card {r['card'] or '-'}{' (guessed)' if r.get('guessed') else ''}, {r['hz']} Hz{f', CI-V {cat.civ(r):02X}' if cat.civ(r) else ''}{', no CAT, PTT by ' + r['ptt'] if cat.no_cat(r) else ''}"]
         if r.get("unsure"):
             lines.append("Not told yet which of " + ", ".join(cat.FAMILY.values()))
+        enhanced = wizard.backend.enhancements(r)
+        if any(enhanced.values()):
+            lines.append("Audio enhancements in Windows: " + ", ".join(f"{k} {v or 'unknown'}" for k, v in enhanced.items()))
     if wizard.menus:
         lines += ["", f"== Menus == {wizard.menus['error']} {wizard.menus['detail']}".rstrip()]
         if wizard.menus.get("mode"):

@@ -148,15 +148,23 @@ many people use RigReady. *About* shows which list you have.
 
 ### Audio enhancements in Windows
 
-Windows can process the sound itself. That is meant for speech and music, and it can make the signal of your transceiver very soft or remove it. Switch it
-off for the sound card of your transceiver, for the input (receive) and for the output (transmit):
+Windows can process the sound itself, in Windows 11 for example with Voice Clarity. That is meant for speech and music, and it can make the signal of your
+transceiver very soft or remove it. With FT8 and FT4 you do not always notice: strong stations come in normally, while you miss weak ones.
+
+On Windows, RigReady reads whether Audio enhancements are off for the sound card of your transceiver. If they are on, or if you never chose anything, you see
+a warning in step 5 and on the card, even if the level is good. *Open Sound in Windows* takes you to the right place; *Look again* reads the setting once
+more. Switch Audio enhancements off first and only then adjust the level: without the filter it can be much higher. If RigReady cannot read the setting,
+there is no warning. Then look yourself. This does not concern Linux.
+
+Switch it off for the sound card of your transceiver, for the input (receive) and for the output (transmit):
 
 - **Windows 11:** *Settings*, *System*, *Sound*. Under *Input*, click the sound card of your transceiver, often *USB Audio CODEC*, and set *Audio enhancements* to
   off. Do the same under *Output*.
 - **Windows 10 and 11:** press Windows+R, type `mmsys.cpl` and press Enter. On the tab *Recording*, double-click the sound card of your transceiver. On the tab
   *Enhancements* or *Advanced*, switch the enhancements off. Do the same on the tab *Playback*. If there is no such choice, this card has no enhancements.
 
-Then test again. RigReady does not change this setting itself.
+Then test again. RigReady does not change this setting itself. If you plug the transceiver into another USB port, check it again: Windows often sees it as a new
+sound card and switches Audio enhancements on again.
 
 ### Skipping tests
 

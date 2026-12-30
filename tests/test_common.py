@@ -17,6 +17,7 @@ import rig_audio as audio  # noqa: E402
 import rig_cat as cat  # noqa: E402
 import rig_menus as menus  # noqa: E402
 import rig_profiles as profiles  # noqa: E402
+import rig_winsound as winsound  # noqa: E402
 
 YAESU = "usb-Silicon_Labs_CP2105_X-if00-port0"
 
@@ -423,6 +424,41 @@ class TestAudio(unittest.TestCase):
         t._fill(out, 50)
         samples = array.array("h", bytes(out))
         self.assertEqual((samples[16], samples[17], t.phase), (1000, 1000, 50))
+
+
+class TestAudioEnhancements(unittest.TestCase):
+    IDS = {("CODEC", "in"): "{a}", ("CODEC", "out"): "{b}"}
+
+    def read(self, values, card="CODEC"):
+        with mock.patch.object(winsound.usb, "_WIN_ENDPOINTS", self.IDS), mock.patch.object(winsound.sys, "platform", "win32"), \
+                mock.patch.object(winsound, "_value", lambda path, name: values.get((path[len(winsound.DEVICES) + 1:], name))):
+            return winsound.enhancements(card)
+
+    def test_states(self):
+        for value, state in ((1, "off"), (0, "on"), (None, "default")):
+            self.assertEqual(self.read({(r"Capture\{a}", "DeviceState"): 0x10000001, (r"Capture\{a}\FxProperties", winsound.DISABLED): value,
+                                        (r"Render\{b}", "DeviceState"): 4}), {"in": state, "out": None})     # out: unplugged
+
+    def test_unknown(self):
+        nothing = {"in": None, "out": None}
+        self.assertEqual(self.read({}), nothing)
+        self.assertEqual(self.read({}, "another card"), nothing)
+        with mock.patch.object(winsound, "_state", side_effect=ValueError), mock.patch.object(winsound.sys, "platform", "win32"), \
+                mock.patch("builtins.print"):
+            self.assertEqual(winsound.enhancements("CODEC"), nothing)
+        with mock.patch.object(winsound.sys, "platform", "linux"):
+            self.assertEqual(winsound.enhancements("CODEC"), nothing)
+
+    @unittest.skipUnless(sys.platform == "win32", "the real registry")
+    def test_real_registry(self):
+        import winreg
+        base = r"Software\RigReady-test"
+        for path, name, value in ((r"\Capture\{a}", "DeviceState", 1), (r"\Capture\{a}\FxProperties", winsound.DISABLED, 1), (r"\Render\{b}", "DeviceState", 1)):
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, base + path) as key:
+                winreg.SetValueEx(key, name, 0, winreg.REG_DWORD, value)
+        with mock.patch.object(winreg, "HKEY_LOCAL_MACHINE", winreg.HKEY_CURRENT_USER), mock.patch.object(winsound, "DEVICES", base), \
+                mock.patch.object(winsound.usb, "_WIN_ENDPOINTS", self.IDS):
+            self.assertEqual(winsound.enhancements("CODEC"), {"in": "off", "out": "default"})
 
 
 if __name__ == "__main__":

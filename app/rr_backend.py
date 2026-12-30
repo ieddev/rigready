@@ -13,6 +13,7 @@ import rig_hrd as hrd
 import rig_menus as menus
 import rig_profiles as profiles
 import rig_system as system
+import rig_winsound as winsound
 
 
 class Backend:
@@ -36,6 +37,12 @@ class Backend:
 
     def listen(self, rig, progress, fm=False):
         return audio.listen(rig["card"], 10, progress, fm)
+
+    def enhancements(self, rig):
+        return winsound.enhancements(rig["card"])
+
+    def open_sound(self):
+        winsound.open_settings()
 
     def send(self, rig):
         """Key the transceiver for 2 seconds with a soft tone. The tone starts first: without sound we do not key."""
@@ -88,6 +95,7 @@ class Demo(Backend):
         self.demo = kind if kind in (*self.RIGS, "digirig", "aioc", "busy", "none") else "ft991a"
         self.values = {m: {**v, **self.KNOBS[m]} for m, v in self.VALUES.items()}
         self.first_search = self.first_menus = True
+        self.enhanced = "default"
 
     def programs(self):
         return ["Ham Radio Deluxe"] if self.demo == "busy" and self.first_search else []
@@ -149,6 +157,12 @@ class Demo(Backend):
             time.sleep(self.pause)
             progress((i + 1) / 6, 38 + i % 3)
         return {"result": "good", "db": 39, "peak": 900}
+
+    def enhancements(self, rig):
+        return {"in": self.enhanced, "out": self.enhanced}
+
+    def open_sound(self):                                  # "the user switches it off"
+        self.enhanced = "off"
 
     def send(self, rig):
         time.sleep(self.pause * 3)

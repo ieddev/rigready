@@ -99,6 +99,8 @@ label.tile:hover, button.tile:hover { border-color: var(--accent); }
 .note.good { background: var(--good-bg); color: var(--good); }
 .note.warn { background: var(--warn-bg); color: var(--warn); }
 .note.bad { background: var(--bad-bg); color: var(--bad); }
+.note .pair { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .7rem; }
+.note ol { margin: .4rem 0; padding-left: 1.4rem; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.3rem; box-shadow: var(--shadow); }
 .card h2:first-child { margin-top: 0; }
 .todo, .last { margin: 0; padding-left: 1.3rem; }

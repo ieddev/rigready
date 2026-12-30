@@ -180,14 +180,22 @@ class Wizard:
             if not self.rig["card"]:
                 self.tests["receive"] = {"result": "no_card"}
                 return
+            enhanced = self.backend.enhancements(self.rig)["in"]
             self.tests["receive"] = self.backend.listen(
                 self.rig, lambda part, db: self.tell("test.level", part, db=round(db)), self._fm())
+            if enhanced:                                   # the level only counts for this setting of Windows
+                self.tests["receive"]["enhancements"] = enhanced
         return self.start("receive", work)
 
     def _fm(self):
         """Is the transceiver (meant to be) on FM? Without CAT it always is; otherwise the frequency tells."""
         hz = (self.tests.get("control") or {}).get("hz") or self.rig.get("hz") or 0
         return cat.no_cat(self.rig) or programs.modes(self.goal, hz)[0] == "PKTFM"
+
+    def receive_outdated(self):
+        """Was the sound tested with the Audio enhancements of Windows on, and are they off now? Then the level is another one."""
+        return ((self.tests.get("receive") or {}).get("enhancements") in ("on", "default")
+                and self.backend.enhancements(self.rig)["in"] == "off")
 
     def test_hrd(self):
         def work():

@@ -145,17 +145,25 @@ Linux en een willekeurig nummer mee, om te tellen hoeveel mensen RigReady gebrui
    vooraf al meegegeven, dus de set stopt ook als RigReady halverwege wordt afgesloten. Zie je de melding dat we niet zeker weten of
    de set gestopt is, kijk dan op de set en zet hem zo nodig uit.
 
-### Audioverbeteringen in Windows
+### Geluidsverbetering in Windows
 
-Windows kan het geluid zelf bewerken. Dat is bedoeld voor spraak en muziek en kan het signaal van je set heel zacht maken of laten wegvallen. Zet het
-uit voor de geluidskaart van je set, bij de invoer (ontvangen) en bij de uitvoer (zenden):
+Windows kan het geluid zelf bewerken, in Windows 11 bijvoorbeeld met Voice Clarity. Dat is bedoeld voor spraak en muziek en kan het signaal van je set
+heel zacht maken of laten wegvallen. Bij FT8 en FT4 merk je dat niet altijd: sterke stations komen gewoon binnen, terwijl je zwakke stations mist.
 
-- **Windows 11:** *Instellingen*, *Systeem*, *Geluid*. Klik bij *Invoer* op de geluidskaart van je set, vaak *USB Audio CODEC*, en zet *Audioverbeteringen* op
-  uit. Doe bij *Uitvoer* hetzelfde.
+RigReady leest op Windows of Geluidsverbetering uit staat voor de geluidskaart van je set. Staat die aan, of heb je er nooit iets gekozen, dan zie je in stap 5
+en op de kaart een waarschuwing, ook als het niveau goed is. Met *Geluid in Windows openen* ga je naar de goede plek; met *Kijk opnieuw* leest RigReady
+de stand nog eens. Zet Geluidsverbetering eerst uit en regel daarna pas het niveau: dat kan zonder het filter veel hoger zijn. Kan RigReady de stand niet
+lezen, dan zie je geen waarschuwing. Kijk dan zelf. Op Linux speelt dit niet.
+
+Zet het uit voor de geluidskaart van je set, bij de invoer (ontvangen) en bij de uitvoer (zenden):
+
+- **Windows 11:** *Instellingen*, *Systeem*, *Geluid*. Klik bij *Invoer* op de geluidskaart van je set, vaak *USB Audio CODEC*, en zet *Geluidsverbetering*
+  (soms *Audioverbeteringen*) op uit. Doe bij *Uitvoer* hetzelfde.
 - **Windows 10 en 11:** druk op Windows+R, typ `mmsys.cpl` en druk op Enter. Dubbelklik op het tabblad *Opnemen* op de geluidskaart van je set. Zet op het tabblad
   *Verbeteringen* of *Geavanceerd* de verbeteringen uit. Doe op het tabblad *Afspelen* hetzelfde. Zie je zo'n keuze niet, dan heeft deze kaart geen verbeteringen.
 
-Test daarna opnieuw. RigReady verandert deze instelling niet zelf.
+Test daarna opnieuw. RigReady verandert deze instelling niet zelf. Steek je de set in een andere USB-poort, kijk het dan opnieuw na: Windows ziet hem vaak als een
+nieuwe geluidskaart en zet Geluidsverbetering weer aan.
 
 ### Tests overslaan
 
