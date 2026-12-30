@@ -627,6 +627,8 @@ class App:
                 name = answer + ("_linux" if answer == "nopower" and sys.platform != "win32" and not w.backend.demo else "") if answer else ""
                 text = self.own("test.answer_" + name) if answer else t("test.sent")
                 power = (s.get("meters") or {}).get("power")
+                if answer == "nopower" and (power or 0) >= 0.02:       # the sound does arrive, so advice about the sound would mislead
+                    text, name = t("test.answer_nopower_meter"), ""
                 if power is not None:
                     text += " " + t("test.meter" if power >= 0.005 else "test.meter_zero", percent=max(1, round(power * 100)))
                 if name == "nopower":

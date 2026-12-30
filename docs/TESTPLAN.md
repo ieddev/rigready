@@ -150,6 +150,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T141 | IC-7300 of IC-9700 met een dummyload en laag vermogen (0.40): *Test zenden* | Zendt met vermogen en stopt vanzelf. De ALC-meter mag uitslaan |
 | T142 | IC-7300 of IC-9700 met een dummyload (0.41): *Test zenden*, een keer op laag en een keer op half vermogen | RigReady toont na het zenden ongeveer het percentage van de vermogensmeter op de set; de set zendt niet langer dan voorheen en stopt vanzelf |
 | T143 | FT-991A waarbij *Test zenden* geen vermogen gaf (0.41): *Test zenden*, antwoorden en dan *Vraag of probleem* | In het logboek staan bij *send* de vermogensmeter, de ALC, het ingestelde vermogen en de gebruikte uitvoer |
+| T144 | FT-991A (0.42): *Test zenden*, en daarna *Ja, maar geen vermogen* antwoorden | Geen melding meer dat de set de opdracht niet aannam. RigReady noemt het vermogen dat de set aangeeft en vraagt om de meter en de antenneaansluiting na te kijken |
 
 ## Met een echte set getest
 
@@ -209,3 +210,5 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | 0.39 | Set gevonden, menu's goed, ontvangen 63 dB, maar *Test zenden* gaf geen vermogen; Fldigi met de instellingen van de kaart wel. De testtoon was 9 dB zachter dan Fldigi standaard zendt. Aangepast in 0.40; T140 moet uitwijzen of dat de oorzaak was |
 | 30-12-2026 | Icom IC-7300 | niet genoteerd | niet genoteerd | 0.40 | T141: *Test zenden* geeft vermogen, 50% van 100 watt. ALC niet gemeld (PD3PAM) |
 | 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | 0.40 | T140 niet goed: ook met de hardere toon, en RigReady op 100 in de Volumemixer, geeft *Test zenden* geen vermogen; Fldigi wel. De oorzaak is nog niet bekend. In 0.41 leest RigReady daarom de meters van de set tijdens het zenden, zie T143 |
+| 30-12-2026 | Icom IC-7300 of IC-9700 (niet genoteerd welke) | niet genoteerd | niet genoteerd | 0.41 | T142 op laag vermogen: set op 5%, meter van de set en RigReady allebei 5%. Ontvangen 62 dB, ALC vol. Telt niet: 0.41 las de cijfers bij een ALC van nul of vol verkeerd, dus die 5% kan ook het ingestelde vermogen zijn. T142 opnieuw doen met 0.42, het liefst ook op half vermogen (PD3PAM) |
+| 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | 0.41 | T143: de set zendt, maar RigReady meldde ten onrechte dat hij de opdracht niet aannam. Hamlib 4.7.2 schrijft een ALC van nul als 0, en dat las RigReady als PTT uit. Goed gelezen: ALC 0, vermogensmeter ongeveer 9%, ingesteld op 15%. De set geeft dus vermogen; waarom dat niet te zien was, is nog niet bekend. Opgelost in 0.42, zie T144 |

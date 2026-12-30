@@ -270,6 +270,7 @@
  "test.answer_yes": "Good, then everything works.",
  "test.answer_nopower": "Your transceiver transmits, but too little sound arrives. On the computer, turn up the output volume of this sound card, for example to 50, and check in the Volume mixer of Windows that RigReady is not turned down or muted. If the power on the transceiver is very low, turn it up a little. Then test again. If that does not help, go through the menus in step 4 again.",
  "test.answer_nopower_linux": "Your transceiver transmits, but too little sound arrives. On the computer, turn up the output volume of this sound card, for example to 50. If the power on the transceiver is very low, turn it up a little. Then test again. If that does not help, go through the menus in step 4 again.",
+ "test.answer_nopower_meter": "Your transceiver does transmit with power, because its own meter moved. Check that the meter on your transceiver is set to PO. If you use a separate meter, check that it is on the antenna connector of this band; many transceivers have a separate one for 2 metres.",
  "test.answer_no": "Go through the menus in step 4 again. If it still does not work, send us a message; what we found is sent along.",
  "test.answer_no.nocat": "Check that the cable of the {cable} is firmly in the transceiver and in the computer, and that it is the right cable for this transceiver. If it still does not work, send us a message; what we found is sent along.",
  "card.title": "Enter this in {program}",

@@ -57,7 +57,9 @@ class TestWithHamlib(unittest.TestCase):
         k = cat.key(rig, 1)
         self.assertEqual((k["ok"], k["off"]), (True, True), k)
         if model in cat.METERS:
-            self.assertTrue(all((k["meters"][x] or 0) > 0 for x in ("alc", "power", "set")), k)
+            self.assertTrue(k["meters"]["alc"] is not None and k["meters"]["power"] > 0 and k["meters"]["set"] > 0, k)
+            if port_kind == "yaesu":                       # an ALC of 0 looks like PTT off
+                self.assertEqual((k["meters"]["alc"], k["meters"]["set"]), (0, 0.15), k)
         ptt = [x for x in self.lines() if x.startswith("PTT")]
         self.assertEqual((ptt[0], ptt[-1]), ("PTT 1", "PTT 0"))
         self.assertIsNone(self.fake.poll(), "the simulated transceiver stops when a menu is written")

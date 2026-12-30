@@ -438,8 +438,16 @@ class TestAudio(unittest.TestCase):
         self.assertEqual(t.about(), {"device": "Speakers [MME]", "channels": 1, "seconds": 1.0, "gaps": 1})
 
     def test_meters(self):
-        self.assertEqual(cat._meters("0.250000\n0.100000\n1\n0\n0.500000\n"), {"alc": 0.25, "power": 0.1, "set": 0.5})
-        self.assertEqual(cat._meters("get_level: error = no\n0.000000\n1\n0\n"), {"alc": None, "power": 0.0, "set": None})
+        for out, alc, power, chosen in (("0.250000\n0.100000\n1\n0\n0.500000\n", 0.25, 0.1, 0.5),
+                                        ("0\n0.0944\n1\n0\n0.15\n", 0, 0.094, 0.15),      # Hamlib 4.7 with a real FT-991A
+                                        ("1\n1\n1\n0\n1\n", 1, 1, 1), ("0\n0\n1\n0\n1\n", 0, 0, 1),
+                                        ("get_level: error = no\n1e-05\n1\n0\n", None, 0, None)):
+            self.assertEqual(cat._answers(out, True), ({"meters": {"alc": alc, "power": power, "set": chosen}}, ["1", "0"]), out)
+
+    def test_meters_do_not_hide_that_it_still_transmits(self):
+        self.assertEqual(cat._answers("0\n0\n1\n1\n0\n", True)[1], ["1", "1"])
+        self.assertEqual(cat._answers("0\n0\n", True)[1], [])
+        self.assertEqual(cat._answers("1\nget_ptt: error = no\n", False), ({}, ["1"]))
 
     def test_tone_is_as_loud_as_a_program(self):
         """Fldigi sends at -3 dB by default. A much softer tone showed no power on an FT-991A that worked with Fldigi."""
