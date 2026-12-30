@@ -449,6 +449,22 @@ class TestAudioEnhancements(unittest.TestCase):
         with mock.patch.object(winsound.sys, "platform", "linux"):
             self.assertEqual(winsound.enhancements("CODEC"), nothing)
 
+    def test_page_of_the_card_itself(self):
+        opened, fail = [], []
+
+        def start(page):
+            if fail:
+                raise OSError(fail.pop())
+            opened.append(page)
+        with mock.patch.object(winsound.usb, "_WIN_ENDPOINTS", self.IDS), mock.patch.object(winsound.sys, "platform", "win32"), \
+                mock.patch.object(winsound, "_value", lambda path, name: 1 if "Capture" in path else 4), \
+                mock.patch.object(winsound.os, "startfile", start, create=True), mock.patch("builtins.print"):
+            winsound.open_settings("CODEC", "in")
+            winsound.open_settings("CODEC", "out")         # unplugged
+            fail.append("unknown page")
+            winsound.open_settings("CODEC", "in")
+        self.assertEqual(opened, ["ms-settings:sound-properties?endpointId={0.0.1.00000000}.{a}", "ms-settings:sound", "ms-settings:sound"])
+
     @unittest.skipUnless(sys.platform == "win32", "the real registry")
     def test_real_registry(self):
         import winreg

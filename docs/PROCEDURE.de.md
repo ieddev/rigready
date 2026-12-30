@@ -152,7 +152,7 @@ Windows kann den Ton selbst bearbeiten, in Windows 11 zum Beispiel mit Voice Cla
 Funkgeräts sehr leise machen oder ganz entfernen. Bei FT8 und FT4 merkst du das nicht immer: Starke Stationen kommen normal an, während du schwache verpasst.
 
 RigReady liest unter Windows, ob die Audioverbesserungen für die Soundkarte deines Funkgeräts aus sind. Sind sie eingeschaltet oder hast du nie etwas gewählt,
-siehst du in Schritt 5 und auf der Karte eine Warnung, auch wenn der Pegel gut ist. *Sound in Windows öffnen* führt dich an die richtige Stelle; mit
+siehst du in Schritt 5 und auf der Karte eine Warnung, auch wenn der Pegel gut ist. *Eingabe in Windows öffnen* und *Ausgabe in Windows öffnen* führen zur Seite deiner Soundkarte (sonst zu *Sound*); mit
 *Noch einmal nachsehen* liest RigReady die Einstellung erneut. Schalte zuerst die Audioverbesserungen aus und stelle erst danach den Pegel ein: Ohne den
 Filter kann er viel höher sein. Kann RigReady die Einstellung nicht lesen, siehst du keine Warnung. Sieh dann selbst nach. Linux betrifft das nicht.
 

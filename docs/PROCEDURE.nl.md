@@ -151,7 +151,7 @@ Windows kan het geluid zelf bewerken, in Windows 11 bijvoorbeeld met Voice Clari
 heel zacht maken of laten wegvallen. Bij FT8 en FT4 merk je dat niet altijd: sterke stations komen gewoon binnen, terwijl je zwakke stations mist.
 
 RigReady leest op Windows of Audioverbeteringen uit staan voor de geluidskaart van je set. Staan ze aan, of heb je er nooit iets gekozen, dan zie je in stap 5
-en op de kaart een waarschuwing, ook als het niveau goed is. Met *Geluid in Windows openen* ga je naar de goede plek; met *Kijk opnieuw* leest RigReady
+en op de kaart een waarschuwing, ook als het niveau goed is. Met *Invoer in Windows openen* en *Uitvoer in Windows openen* ga je naar het scherm van je geluidskaart (lukt dat niet, dan naar *Geluid*); met *Kijk opnieuw* leest RigReady
 de stand nog eens. Zet Audioverbeteringen eerst uit en regel daarna pas het niveau: dat kan zonder het filter veel hoger zijn. Kan RigReady de stand niet
 lezen, dan zie je geen waarschuwing. Kijk dan zelf. Op Linux speelt dit niet.
 

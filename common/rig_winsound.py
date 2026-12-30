@@ -17,6 +17,8 @@ DEVICES = r"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio"
 FOLDER = {"in": "Capture", "out": "Render"}
 DISABLED = "{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5"        # 1 = the user switched the enhancements off
 ACTIVE = 1
+PREFIX = {"in": "{0.0.1.00000000}.", "out": "{0.0.0.00000000}."}
+SOUND = "ms-settings:sound"
 
 
 def _value(path, name):
@@ -29,12 +31,18 @@ def _value(path, name):
         return None
 
 
-def _state(card, direction):
+def _path(card, direction):
+    """Where the registry keeps this microphone or speaker, or '' if it is not there (any more), as in another USB port."""
     endpoint = usb.endpoint(card, direction)
     path = "\\".join((DEVICES, FOLDER[direction], endpoint))
     state = _value(path, "DeviceState") if endpoint else None
-    if not isinstance(state, int) or state & 0xF != ACTIVE:      # the higher bits may be in use
-        return None                                         # unplugged or in another USB port by now
+    return path if isinstance(state, int) and state & 0xF == ACTIVE else ""        # the higher bits may be in use
+
+
+def _state(card, direction):
+    path = _path(card, direction)
+    if not path:
+        return None
     disabled = _value(path + r"\FxProperties", DISABLED)
     return "default" if disabled is None else "off" if disabled == 1 else "on"
 
@@ -52,10 +60,21 @@ def enhancements(card):
     return result
 
 
-def open_settings():
-    """Open the page Sound in the settings of Windows."""
-    if sys.platform == "win32":
+def settings_page(card, direction):
+    """The address of the page with the settings of this microphone or speaker itself (Microsoft, 'Launch Windows Settings'),
+    otherwise that of the page Sound."""
+    if direction in FOLDER and _path(card, direction):
+        return f"ms-settings:sound-properties?endpointId={PREFIX[direction]}{usb.endpoint(card, direction)}"
+    return SOUND
+
+
+def open_settings(card, direction):
+    """Open that page in the settings of Windows."""
+    if sys.platform != "win32":
+        return
+    for page in dict.fromkeys((settings_page(card, direction), SOUND)):
         try:
-            os.startfile("ms-settings:sound")
+            os.startfile(page)
+            return
         except OSError as error:
             print(f"sound settings: {error}", flush=True)

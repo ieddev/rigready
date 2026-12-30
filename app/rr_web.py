@@ -662,9 +662,10 @@ class App:
         now = "enh.on" if all(state[d] == "on" for d in wrong) else "enh.default"
         why = f' {self.own("enh.why")}' if "in" in wrong else ""
         steps = "".join(f'<li>{t("enh.how_" + d, card=names[d])}</li>' for d in wrong)
+        buttons = "".join(self.button("sound", t("enh.open_" + d), "second", direction=d) for d in wrong)
         return self.note("warn", f'<b>{t("enh.title")}</b> {t(now, where=where)}{why}'
                          f'<details><summary>{t("enh.how")}</summary><ol><li>{t("enh.how_open")}</li>{steps}</ol><p>{t("enh.how_rest")}</p></details>'
-                         f'<div class="pair noprint">{self.button("sound", t("enh.open"), "second")}{self.button("look", t("enh.look"), "second")}</div>')
+                         f'<div class="pair noprint">{buttons}{self.button("look", t("enh.look"), "second")}</div>')
 
     def question(self):
         """'' or the question whether the transceiver transmitted; only the user can see that. Also on the card, for who went on without."""
@@ -989,8 +990,8 @@ class App:
             w.test_control()
         elif w.rig and action == "hrd":
             w.test_hrd()
-        elif w.rig and action == "sound":                  # "look" does nothing: the page reads the setting again
-            w.backend.open_sound()
+        elif w.rig and action == "sound" and form.get("direction") in ("in", "out"):      # "look" does nothing: the page reads the setting again
+            w.backend.open_sound(w.rig, form["direction"])
         elif w.rig and action == "receive":
             w.test_receive()
         elif w.rig and action == "send":

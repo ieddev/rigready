@@ -123,7 +123,10 @@ class TestAudioEnhancements(Site):
         self.assertIn("Het geluid komt goed binnen", self.page())
         self.assertIn("Audioverbeteringen van Windows uit", self.page())
         self.assertIn("Audio enhancements in Windows: in default, out default", self.app.attachment())
-        self.do("sound")                                   # the demo then has it off
+        self.do("sound", direction="in")                   # the demo then has it off
+        self.assertIn("bij uitvoer (zenden)", self.page())
+        self.assertNotIn("Invoer in Windows openen", self.page())
+        self.do("sound", direction="out")
         page = self.page()
         self.assertNotIn("Audioverbeteringen van Windows uit", page)
         self.assertIn("Test ontvangen opnieuw", page)
@@ -141,7 +144,7 @@ class TestAudioEnhancements(Site):
                 ("on", "soft", "Dit niveau zegt nog niets", "uitgangsniveau"), ("on", "loud", "Dit niveau zegt nog niets", "vervormd"),
                 ("default", "soft", "Is er geen keuze Audioverbeteringen, dan geldt dit: Het geluid is zacht", "bij Systeem, Geluid ook"),
                 ("off", "soft", "uitgangsniveau", "Audioverbeteringen"), (None, "soft", "Audioverbeteringen uit voor deze microfoon", "Dit niveau")):
-            backend.enhanced = state
+            backend.enhanced = {"in": state, "out": "off"}
             backend.listen = lambda rig, progress, fm=False: {"result": result, "db": 5, "peak": 1}
             self.do("receive")
             self.wait()

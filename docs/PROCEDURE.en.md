@@ -152,7 +152,7 @@ Windows can process the sound itself, in Windows 11 for example with Voice Clari
 transceiver very soft or remove it. With FT8 and FT4 you do not always notice: strong stations come in normally, while you miss weak ones.
 
 On Windows, RigReady reads whether Audio enhancements are off for the sound card of your transceiver. If they are on, or if you never chose anything, you see
-a warning in step 5 and on the card, even if the level is good. *Open Sound in Windows* takes you to the right place; *Look again* reads the setting once
+a warning in step 5 and on the card, even if the level is good. *Open Input in Windows* and *Open Output in Windows* take you to the page of your sound card (or to *Sound* if that fails); *Look again* reads the setting once
 more. Switch Audio enhancements off first and only then adjust the level: without the filter it can be much higher. If RigReady cannot read the setting,
 there is no warning. Then look yourself. This does not concern Linux.
 
