@@ -60,6 +60,9 @@ def yaesu(cmd):
         YAESU_MENU["032"] = cmd[5]
         log("CAT TOT " + cmd[5])
         return ""
+    if cmd in ("RM4", "RM5", "PC") and state["id"] in ("0670", "0462"):
+        log(f"{cmd} with PTT {state['ptt']}")
+        return {"RM4": "RM4120;" if state["ptt"] else "RM4000;", "RM5": "RM5100;" if state["ptt"] else "RM5000;", "PC": "PC050;"}[cmd]
     if cmd in YAESU_KNOBS:
         return cmd + YAESU_KNOBS[cmd] + ";"
     if cmd[:2] in ("SH", "NA", "NR", "BC", "BP", "CO", "PR", "NB", "ML", "VX", "GT", "PA", "RA") and len(cmd) > 2:
@@ -115,6 +118,9 @@ def icom(cmd, data, menu):
         return bytes([0x1A, 3]) + bytes.fromhex(ICOM_KNOBS["03"])
     if cmd == 0x0F and not data:
         return b"\x0f\x11"                                 # DUP-
+    if cmd == 0x15 and data in (b"\x11", b"\x13") or cmd == 0x14 and data == b"\x0a":
+        log(f"meter {data.hex()} with PTT {state['ptt']}")
+        return bytes([cmd]) + data + (b"\x01\x28" if cmd == 0x14 or state["ptt"] else b"\x00\x00")
     if cmd == 0x16 and data[:1] == b"\x5a":               # satellite mode: Hamlib asks an IC-9700 when it opens it
         return b"\xfb"
     if cmd == 0x16 and data == b"\x59":                   # dual watch: Hamlib 4.6 and later asks an IC-9700

@@ -15,8 +15,7 @@ import rig_usb as usb
 
 RATE = 48000
 TONE_HZ = 1500
-# Part of full scale, about -3 dB: as loud as Fldigi sends by default. It was 0.25 (-12 dB), and an FT-991A that transmits well with
-# Fldigi then showed no power: 9 dB less sound is an eighth of the power.
+# Part of full scale, about -3 dB: as loud as Fldigi sends by default. With much less, some transceivers hardly show any power.
 TONE_LEVEL = 0.7
 
 # Level like the meter of WSJT-X: 20*log10(rms) of 16-bit samples, 0 to 90 dB. The WSJT-X guide advises about 30 dB
@@ -131,8 +130,14 @@ class Tone:
 
     def __init__(self, card):
         self.card, self.stream, self.error, self.detail, self.phase = card, None, "", "", 0
+        self.name, self.gaps = "", 0
 
-    def _fill(self, out, frames, *_):
+    def about(self):
+        """For the log: where the tone went, and how much of it the sound card really took."""
+        return {"device": self.name, "channels": self.channels, "seconds": round(self.phase / RATE, 1), "gaps": self.gaps}
+
+    def _fill(self, out, frames, _time=None, status=None):
+        self.gaps += bool(status)                          # the sound card had to wait for us
         n = self.channels
         # 1500 Hz at 48000/s repeats every 32 samples, so a small table is exact
         block = array.array("h", bytes(2 * frames * n))
@@ -148,7 +153,9 @@ class Tone:
             return self
         try:
             sd, index = _device(self.card, "out")
-            self.channels = min(2, sd.query_devices(index)["max_output_channels"])
+            device = sd.query_devices(index)
+            self.channels = min(2, device["max_output_channels"])
+            self.name = f'{device["name"]} [{sd.query_hostapis(device["hostapi"])["name"]}]'
             self.stream = sd.RawOutputStream(samplerate=RATE, device=index, channels=self.channels, dtype="int16",
                                              callback=self._fill)
             self.stream.start()

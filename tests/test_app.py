@@ -540,6 +540,11 @@ class TestSharing(Site):
         self.do("answer", answer=answer)
         return self.page()
 
+    def test_shows_the_power_meter(self):
+        self.assertIn("ongeveer 10% aan", self.tested("nopower"))
+        self.wizard.tests["send"]["meters"]["power"] = 0.0
+        self.assertIn("bleef op nul", self.page())
+
     def test_not_if_it_did_not_work(self):
         for answer in ("no", "nopower"):
             self.assertNotIn("Deel mijn", self.tested(answer))

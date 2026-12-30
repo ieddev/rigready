@@ -320,8 +320,14 @@ class TestKey(unittest.TestCase):
             return cat.key(self.RIG, 2), [c.args[0] for c in run.call_args_list]
 
     def test_off_is_part_of_the_same_call(self):
-        result, calls = self.key(Result("1\n0\n"))
+        result, calls = self.key(Result("0.250000\n0.100000\n1\n0\n0.500000\n"))
         self.assertEqual((result["ok"], result["off"]), (True, True))
+        self.assertEqual(result["meters"], {"alc": 0.25, "power": 0.1, "set": 0.5})
+        self.assertEqual(calls[0][-18:], ["T", "1", "pause", "1", "l", "ALC", "l", "RFPOWER_METER", "pause", "1", "t",
+                                          "T", "0", "pause", "1", "t", "l", "RFPOWER"])
+        with mock.patch.dict(self.RIG, model=3081 + 7):
+            result, calls = self.key(Result("1\n0\n"))
+        self.assertNotIn("meters", result, "only transceivers of which we know that they answer")
         self.assertEqual(calls[0][-10:], ["T", "1", "pause", "2", "t", "T", "0", "pause", "1", "t"])
 
     def test_without_cat_only_rts(self):
@@ -424,6 +430,16 @@ class TestAudio(unittest.TestCase):
         t._fill(out, 50)
         samples = array.array("h", bytes(out))
         self.assertEqual((samples[16], samples[17], t.phase), (1000, 1000, 50))
+
+    def test_tone_tells_what_was_played(self):
+        t = audio.Tone("x")
+        t.table, t.channels, t.name = [0] * 32, 1, "Speakers [MME]"
+        t._fill(bytearray(2 * 48000), 48000, None, "underflow")
+        self.assertEqual(t.about(), {"device": "Speakers [MME]", "channels": 1, "seconds": 1.0, "gaps": 1})
+
+    def test_meters(self):
+        self.assertEqual(cat._meters("0.250000\n0.100000\n1\n0\n0.500000\n"), {"alc": 0.25, "power": 0.1, "set": 0.5})
+        self.assertEqual(cat._meters("get_level: error = no\n0.000000\n1\n0\n"), {"alc": None, "power": 0.0, "set": None})
 
     def test_tone_is_as_loud_as_a_program(self):
         """Fldigi sends at -3 dB by default. A much softer tone showed no power on an FT-991A that worked with Fldigi."""
