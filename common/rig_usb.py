@@ -50,10 +50,17 @@ AIOC = "1209:7388"    # All-In-One-Cable for handhelds (github.com/skuep/AIOC). 
 AIOC_NAME = re.compile(r"all[-_ ]?in[-_ ]?one[-_ ]?cable|\baioc\b", re.I)
 ICOM_VID = "0c26"     # Icom with its own USB chip (IC-705, IC-905, ID-52, ID-50): ports are called 'IC-705 Serial Port A'
 
+# Serial ports inside a Windows computer, by the start of their id: on the main board (ACPI) or on a card (PCI, MF). Not
+# Bluetooth, whose ports can take very long to open, not the virtual ports of other programs, and not Intel AMT (SOL).
+NATIVE = re.compile(r"^(ACPI|PCI|MF)\\", re.I)
+NOT_NATIVE = re.compile(r"\bSOL\b|active management", re.I)
+
 _NAMES = {}           # Windows: "COM5" -> name like the ones in /dev/serial/by-id
 _VIDPID = {}          # Windows: "COM5" -> "10c4:ea70"
 _WIN_LABELS = {}      # Windows: "COM5" -> name in the Device Manager
 _CARD_LABELS = {}     # Linux: sound card id -> readable name
+_WIN_NATIVE = []      # Windows: serial ports inside the computer, "COM1"
+_WIN_SKIPPED = {}     # Windows: ports we leave alone -> where they come from, such as "BTHENUM" (Bluetooth)
 _WIN_ENDPOINTS = {}   # Windows: (sound card, "in" or "out") -> id of that microphone or speaker, "{guid}"
 _WIN_CARDS = {}       # Windows: sound card (text between brackets) -> {"in": full name, "out": full name}
 
@@ -204,7 +211,7 @@ def not_a_radio(port):
 
 
 def port_kind(port, card_text=""):
-    """'icom', 'yaesu', 'ptt' (CP2105 port B), 'digirig', 'aioc', 'other' (not a transceiver) or 'serial'."""
+    """'icom', 'yaesu', 'ptt' (CP2105 port B), 'digirig', 'aioc', 'other' (not a transceiver) or 'serial'. inventory() adds 'com'."""
     n = name(port).lower()
     if not_a_radio(port):
         return "other"
@@ -229,7 +236,7 @@ def inventory():
     """All USB transceivers, grouped per hub: [{hub, card, card_text, ports: [(port, kind)], kind, name, guessed}].
 
     kind of the group: 'icom', 'yaesu', 'digirig', 'aioc', 'sound' (only a sound card), 'serial' (only a port) or 'other'
-    (not a transceiver). name: the transceiver if USB tells it, otherwise ''. guessed: the sound card was chosen
+    (not a transceiver); 'com': a serial port inside a Windows computer, for a transceiver with its own RS-232 plug. name: the transceiver if USB tells it, otherwise ''. guessed: the sound card was chosen
     because it is the only one; Windows did not tell what hangs on the same hub."""
     if WINDOWS:
         cards, ports = _windows()
@@ -270,7 +277,15 @@ def inventory():
         g["name"] = next((rig_name(p) for p, _ in g["ports"] if rig_name(p)), "")
         if g["kind"] == "other":
             g["name"] = not_a_radio(g["ports"][0][0])
+    if WINDOWS:                                           # last, so that they do not disturb the guessing above
+        groups += [{"hub": "", "card": "", "card_text": "", "guessed": False, "ports": [(p, "com")], "kind": "com", "name": ""}
+                   for p in _WIN_NATIVE]
     return groups
+
+
+def skipped_ports():
+    """{port: where it comes from} of the ports that inventory() left out, for the log. Only on Windows."""
+    return dict(_WIN_SKIPPED) if WINDOWS else {}
 
 
 # For a program where the user can also choose by hand, and for its log. inventory() always asks Windows again; these use its last
@@ -527,6 +542,8 @@ def _windows(fresh=True):
         _WIN_LABELS.clear()
         _WIN_CARDS.clear()
         _WIN_ENDPOINTS.clear()
+        _WIN_NATIVE.clear()
+        _WIN_SKIPPED.clear()
         loose = []                                          # sound without a known USB parent
         for x in devices:
             if x.get("class") == "Ports":
@@ -542,6 +559,10 @@ def _windows(fresh=True):
                     if vp:
                         _VIDPID[m.group(1)] = f"{vp.group(1)}:{vp.group(2)}".lower()
                     ports.append((m.group(1), path))
+                elif m and NATIVE.search(x.get("id", "")) and not NOT_NATIVE.search(x.get("name", "")):
+                    _WIN_NATIVE.append(m.group(1))
+                elif m:
+                    _WIN_SKIPPED[m.group(1)] = x.get("id", "").split("\\")[0]
             elif x.get("class") == "AudioEndpoint":
                 if not x.get("usb"):
                     loose.append(x)
@@ -555,6 +576,7 @@ def _windows(fresh=True):
             if cid in _WIN_CARDS:
                 _WIN_CARDS[cid].setdefault(_direction(x), x.get("name", ""))
                 _WIN_ENDPOINTS.setdefault((cid, _direction(x)), _endpoint(x))
+        _WIN_NATIVE.sort(key=lambda p: int(p[3:]))
         return list(cards.values()), sorted(ports, key=lambda p: int(p[0][3:]))
 
 

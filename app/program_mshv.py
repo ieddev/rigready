@@ -9,6 +9,10 @@ import rig_cat as cat
 import rig_hrd as hrd
 import rig_usb as usb
 
+# The name in its list RIG, where it differs from ours (HvRigCat/yaesu/yaesu_def.h). An FT-818 is not in there; it answers like an FT-817.
+RIG_NAMES = {1035: "Yaesu FT-991", 1034: "Yaesu FT-DX1200", 1037: "Yaesu FT-DX3000", 1032: "Yaesu FT-DX5000", 1042: "Yaesu FT-DX10",
+             1040: "Yaesu FT-DX101", 1044: "Yaesu FT-DX101", 1041: "Yaesu FT-817", 1043: "Yaesu FT-897"}
+
 
 def places(drive, program_files):
     """It is also distributed as a zip that can be unpacked anywhere; then only a running MSHV gives it away."""
@@ -23,7 +27,7 @@ def kind(path):
 def settings(program, rig):
     """[(menu, [(field, value)])]. The order counts: choosing a RIG changes the Baud Rate, and choosing the Port opens it."""
     yaesu = cat.MODEL_NAME[rig["model"]].startswith("Yaesu")
-    control = [("RIG", "Yaesu FT-991" if rig["model"] == 1035 else cat.MODEL_NAME[rig["model"]]),
+    control = [("RIG", RIG_NAMES.get(rig["model"]) or cat.MODEL_NAME[rig["model"]]),
                ("RIG Mode", "None" if rig["model"] == cat.G90 else "DIGU"),          # see program_wsjtx.py
                ("PTT Method", "PTT Via CAT COMMAND"),
                ("Baud Rate", str(rig["baud"]))]
