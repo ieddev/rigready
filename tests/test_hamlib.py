@@ -56,6 +56,8 @@ class TestWithHamlib(unittest.TestCase):
         self.assertNotIn("PTT 1", self.lines(), "searching and reading menus must never transmit")
         k = cat.key(rig, 1)
         self.assertEqual((k["ok"], k["off"]), (True, True), k)
+        if model in cat.METERS:
+            self.assertTrue(all((k["meters"][x] or 0) > 0 for x in ("alc", "power", "set")), k)
         ptt = [x for x in self.lines() if x.startswith("PTT")]
         self.assertEqual((ptt[0], ptt[-1]), ("PTT 1", "PTT 0"))
         self.assertIsNone(self.fake.poll(), "the simulated transceiver stops when a menu is written")

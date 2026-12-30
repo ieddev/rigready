@@ -257,6 +257,8 @@
  "test.not_band": "Nicht gesendet: {mhz} liegt nicht in einem Amateurband.",
  "test.not_keyed": "Dein Funkgerät hat den Sendebefehl nicht angenommen.",
  "test.sent": "Der Sendebefehl ist angekommen.",
+ "test.meter": "Die Leistungsanzeige deines Geräts zeigte etwa {percent}%.",
+ "test.meter_zero": "Die Leistungsanzeige deines Geräts blieb auf null.",
  "test.stuck": "Wir wissen nicht sicher, ob dein Funkgerät aufgehört hat zu senden. Sieh am Gerät nach. Sendet es noch, schalte es aus.",
  "test.question": "Hat dein Funkgerät gesendet?",
  "test.question_why": "Das kann RigReady nicht selbst sehen. Erst nach deiner Antwort zählt der Test.",

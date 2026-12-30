@@ -546,9 +546,20 @@ def status(rig):
         return {"error": "no_answer", "detail": str(error)}
 
 
+# Transceivers of which we also read the meters while they transmit. Only these: with others it is not known how long an answer takes.
+METERS = {1035, 1037, 3073, 3081}            # FT-991/991A, FTDX3000, IC-7300, IC-9700
+
+
+def _meters(out):
+    """{alc, power, set} from what rigctl prints for the levels in key(): 0 to 1, None = no answer. power: the power meter while
+    transmitting; set: the power the user chose."""
+    found = [None if x.startswith("get") else round(float(x), 3) for x in re.findall(r"get_level: error|^-?\d+\.\d+$", out, re.M)]
+    return dict(zip(("alc", "power", "set"), found + [None] * 3))
+
+
 def key(rig, seconds=2):
     """Transmit for a few seconds. Returns {ok, off, detail}: ok = the transceiver accepted the command,
-    off = we know for sure that it stopped transmitting.
+    off = we know for sure that it stopped transmitting. With a transceiver in METERS also meters, see _meters().
 
     All commands go to rigctl at once, including the pause and PTT off. So it also stops transmitting if the caller
     crashes or is closed halfway. If it is not certain that PTT is off, it is switched off again, up to three times.
@@ -556,12 +567,18 @@ def key(rig, seconds=2):
 
     An FT-817, 818, 857 or 897 tells only a moment later that it transmits. Without retry Hamlib calls that an error and opens the
     port again, which takes 2.5 seconds, twice: the transceiver transmits too long and the question comes late."""
-    ok, off, detail = False, False, ""
+    ok, off, detail, more = False, False, "", {}
     slow = rig["model"] in FAMILY
     retry = 3 if slow else 0
+    meters = rig["model"] in METERS and not no_cat(rig)
+    # Halfway, because the meters need a moment. An error there does not stop rigctl: it goes on to PTT off.
+    first = int(seconds) - int(seconds) // 2 if meters else int(seconds)
+    during = ["l", "ALC", "l", "RFPOWER_METER", "pause", str(int(seconds) - first)] if meters else []
     try:
-        r = system.run(rigctl_cmd(rig, "T", "1", "pause", str(int(seconds)), "t", "T", "0", "pause", "1", "t", retry=retry),
+        r = system.run(rigctl_cmd(rig, "T", "1", "pause", str(first), *during, "t", "T", "0", "pause", "1", "t",
+                                  *(["l", "RFPOWER"] if meters else []), retry=retry),
                        timeout=seconds + (20 if slow else 11), errors="replace")
+        more = {"meters": _meters(r.stdout)} if meters else {}
         ptt = re.findall(r"^[01]$", r.stdout, re.M)         # rigctl gives exit code 0 even if a command failed
         ok, off = ptt[:1] == ["1"], len(ptt) == 2 and ptt[1] == "0"
         detail = last_line(r.stderr)
@@ -575,4 +592,4 @@ def key(rig, seconds=2):
             off = re.findall(r"^[01]$", r.stdout, re.M) == ["0"]
         except (OSError, subprocess.SubprocessError) as error:
             detail = detail or str(error)
-    return {"ok": ok, "off": off, "detail": detail}
+    return {"ok": ok, "off": off, "detail": detail, **more}

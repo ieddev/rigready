@@ -148,6 +148,8 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T139 | T115 met alle drie de tests goed (0.39): delen vanuit stap 5. Daarna met een nieuwe test nog eens, nu delen vanuit stap 6 | Beide keren sta je na het delen op stap 6, *Klaar*, met *Bedankt voor het delen!* bovenaan |
 | T140 | FT-991A met een dummyload (0.40): dezelfde set waarbij *Test zenden* geen vermogen gaf en Fldigi wel; niets anders veranderen | De set zendt 2 seconden met vermogen en stopt. Zo niet: het uitvoervolume van de geluidskaart en RigReady in de Volumemixer noteren |
 | T141 | IC-7300 of IC-9700 met een dummyload en laag vermogen (0.40): *Test zenden* | Zendt met vermogen en stopt vanzelf. De ALC-meter mag uitslaan |
+| T142 | IC-7300 of IC-9700 met een dummyload (0.41): *Test zenden*, een keer op laag en een keer op half vermogen | RigReady toont na het zenden ongeveer het percentage van de vermogensmeter op de set; de set zendt niet langer dan voorheen en stopt vanzelf |
+| T143 | FT-991A waarbij *Test zenden* geen vermogen gaf (0.41): *Test zenden*, antwoorden en dan *Vraag of probleem* | In het logboek staan bij *send* de vermogensmeter, de ALC, het ingestelde vermogen en de gebruikte uitvoer |
 
 ## Met een echte set getest
 
@@ -206,3 +208,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 30-12-2026 | niet genoteerd | Windows | niet genoteerd | 0.39 | T139 goed: na het delen springt het scherm niet meer heen en weer tussen stap 5 en 6 (PD3PAM) |
 | 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | 0.39 | Set gevonden, menu's goed, ontvangen 63 dB, maar *Test zenden* gaf geen vermogen; Fldigi met de instellingen van de kaart wel. De testtoon was 9 dB zachter dan Fldigi standaard zendt. Aangepast in 0.40; T140 moet uitwijzen of dat de oorzaak was |
 | 30-12-2026 | Icom IC-7300 | niet genoteerd | niet genoteerd | 0.40 | T141: *Test zenden* geeft vermogen, 50% van 100 watt. ALC niet gemeld (PD3PAM) |
+| 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | 0.40 | T140 niet goed: ook met de hardere toon, en RigReady op 100 in de Volumemixer, geeft *Test zenden* geen vermogen; Fldigi wel. De oorzaak is nog niet bekend. In 0.41 leest RigReady daarom de meters van de set tijdens het zenden, zie T143 |

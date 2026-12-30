@@ -146,7 +146,8 @@ Linux en een willekeurig nummer mee, om te tellen hoeveel mensen RigReady gebrui
    de set gestopt is, kijk dan op de set en zet hem zo nodig uit.
    De toon is ongeveer even hard als het geluid van Fldigi. Zendt de set zonder vermogen, zet dan in Windows het uitvoervolume van de geluidskaart
    hoger (Windows+R, `mmsys.cpl`, tabblad *Afspelen*, dubbelklik op de geluidskaart van je set, tabblad *Niveaus*) en kijk in de Volumemixer of RigReady
-   niet zacht of gedempt staat. Bij de test mag de ALC-meter uitslaan. Stel het zendniveau daarna af in het programma dat je gaat gebruiken.
+   niet zacht of gedempt staat. Bij de test mag de ALC-meter uitslaan. Bij de FT-991(A), FTDX3000, IC-7300 en IC-9700 leest RigReady tijdens het zenden ook de vermogensmeter en de ALC. De stand van de vermogensmeter
+   staat bij de uitslag, en alles gaat mee in het logboek als je een probleem meldt. Stel het zendniveau daarna af in het programma dat je gaat gebruiken.
 
 ### Audioverbeteringen in Windows
 

@@ -53,7 +53,8 @@ class Backend:
         with audio.Tone(rig["card"]) as tone:
             if tone.error:
                 return {"error": tone.error, "detail": tone.detail}
-            return cat.key(rig, 2)
+            result = cat.key(rig, 2)
+            return dict(result, sound=tone.about())
 
     def hrd(self, rig):
         """What Ham Radio Deluxe sees. Only asks; we never transmit through HRD, because we cannot give it the command to stop
@@ -166,7 +167,7 @@ class Demo(Backend):
 
     def send(self, rig):
         time.sleep(self.pause * 3)
-        return {"ok": True, "off": True, "detail": ""}
+        return {"ok": True, "off": True, "detail": "", **({} if cat.no_cat(rig) else {"meters": {"alc": 0.1, "power": 0.1, "set": 0.1}})}
 
     def hrd(self, rig):
         time.sleep(self.pause)

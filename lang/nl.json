@@ -257,6 +257,8 @@
  "test.not_band": "Niet gezonden: {mhz} ligt niet in een amateurband.",
  "test.not_keyed": "Je set nam de opdracht om te zenden niet aan.",
  "test.sent": "De opdracht om te zenden is aangekomen.",
+ "test.meter": "De vermogensmeter van je set gaf ongeveer {percent}% aan.",
+ "test.meter_zero": "De vermogensmeter van je set bleef op nul.",
  "test.stuck": "We weten niet zeker of je set gestopt is met zenden. Kijk op de set. Zendt hij nog, zet hem dan uit.",
  "test.question": "Ging je set zenden?",
  "test.question_why": "Dat kan RigReady niet zelf zien. Pas na je antwoord telt de test.",

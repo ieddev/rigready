@@ -147,7 +147,8 @@ Nummer gesendet, um zu zählen, wie viele RigReady benutzen. Unter *Über* siehs
    es nicht sicher ist, ob das Gerät aufgehört hat, sieh am Gerät nach und schalte es notfalls aus.
    Der Ton ist ungefähr so laut wie der von Fldigi. Sendet das Gerät ohne Leistung, stelle in Windows die Ausgabelautstärke der Soundkarte höher
    (Windows+R, `mmsys.cpl`, Reiter *Wiedergabe*, Doppelklick auf die Soundkarte des Geräts, Reiter *Pegel*) und prüfe im Lautstärkemixer, ob RigReady nicht
-   leise oder stumm gestellt ist. Beim Test darf die ALC-Anzeige ausschlagen. Stelle den Sendepegel danach in dem Programm ein, das du benutzen wirst.
+   leise oder stumm gestellt ist. Beim Test darf die ALC-Anzeige ausschlagen. Bei FT-991(A), FTDX3000, IC-7300 und IC-9700 liest RigReady beim Senden auch die Leistungsanzeige und die ALC. Die Leistungsanzeige
+   steht beim Ergebnis, und alles kommt ins Protokoll, wenn du ein Problem meldest. Stelle den Sendepegel danach in dem Programm ein, das du benutzen wirst.
 
 ### Audioverbesserungen in Windows
 
