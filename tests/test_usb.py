@@ -66,7 +66,7 @@ class TestWindows(unittest.TestCase):
 
     def test_ic9700_and_digirig(self):
         groups = {g["kind"]: g for g in self.inventory(IC9700, DIGIRIG, NOT_USB)}
-        self.assertEqual(sorted(groups), ["digirig", "icom"])
+        self.assertEqual(sorted(groups), ["com", "digirig", "icom"])
         g = groups["icom"]
         self.assertEqual((g["name"], g["card"], [p for p, _ in g["ports"]]), ("Icom IC-9700", "USB Audio CODEC", ["COM5", "COM6"]))
         self.assertEqual(usb.sound_names(g["card"]), {"in": "Microfoon (USB Audio CODEC)", "out": "Luidsprekers (USB Audio CODEC)"})
@@ -78,7 +78,7 @@ class TestWindows(unittest.TestCase):
 
     def test_ft991a_without_parents(self):
         groups = self.inventory(FT991A, NOT_USB)
-        self.assertEqual(len(groups), 1)
+        self.assertEqual([g["kind"] for g in groups], ["yaesu", "com"], "COM1 must not disturb the guess")
         g = groups[0]
         self.assertEqual((g["kind"], g["card"], g["guessed"]), ("yaesu", "3- USB Audio CODEC", True))
         self.assertEqual(dict(g["ports"]), {"COM3": "yaesu", "COM4": "ptt"})
@@ -96,7 +96,7 @@ class TestWindows(unittest.TestCase):
         other_number = [dict(x, id=x["id"].replace("1209", "0D8C").replace("7388", "000C"), usb="USB\\VID_0D8C&PID_000C\\1a2b3c4d") for x in AIOC]
         for aioc in (AIOC, other_number):
             groups = {g["kind"]: g for g in self.inventory(aioc, IC9700, NOT_USB)}
-            self.assertEqual(sorted(groups), ["aioc", "icom"])
+            self.assertEqual(sorted(groups), ["aioc", "com", "icom"])
             g = groups["aioc"]
             self.assertEqual((g["card"], g["ports"], usb.cat_ports(g)), ("AIOC Audio", [("COM12", "aioc")], []))
             self.assertEqual(usb.sound_names(g["card"]), {"in": "Microfoon (AIOC Audio)", "out": "Luidsprekers (AIOC Audio)"})
@@ -121,6 +121,24 @@ class TestWindows(unittest.TestCase):
         self.assertEqual(usb.all_ports(), ["COM5", "COM6", "COM7", "COM11"], "also what cannot be a transceiver, not COM1")
         self.assertEqual([cid for _, cid, _ in usb.all_cards()], ["USB Audio CODEC", "2- USB PnP Sound Device"])
         self.assertIn("ACPI\\PNP0501\\0", [x["id"] for x in usb.raw()["devices"]], "the log has everything")
+
+    def test_port_inside_the_computer(self):
+        """An FTDX1200 on COM1, with a SignaLink for the sound. Bluetooth, AMT and virtual ports stay closed."""
+        signalink = [sound("Line (USB Audio CODEC)", 1, "USB\\VID_08BB&PID_2904\\5", R + "#USB(2)")]
+        others = [port("Standard Serial over Bluetooth link (COM4)", "BTHENUM\\{00001101}\\7", ""), port("com0com (COM9)", "COM0COM\\PORT\\CNCA0", ""),
+                  port("Intel(R) Active Management Technology - SOL (COM3)", "PCI\\VEN_8086&DEV_A13D\\3", "")]
+        groups = self.inventory(signalink, NOT_USB, others)
+        self.assertEqual([(g["kind"], g["ports"]) for g in groups], [("sound", []), ("com", [("COM1", "com")])])
+        self.assertEqual(usb.skipped_ports(), {"COM3": "PCI", "COM4": "BTHENUM", "COM9": "COM0COM"})
+        self.assertEqual(cat.candidates("COM1", "com")[0], cat.YAESU_SEARCH)
+
+        def probe(model, port, baud, handshake="", **_):
+            hz = 14074000 if (port, model, baud) == ("COM1", cat.YAESU_SEARCH, 38400) else None
+            return {"model": 1034 if hz else model, "name": "Yaesu FTDX1200", "port": port, "baud": baud, "handshake": handshake, "hz": hz,
+                    "result": "found" if hz else "silent", "detail": ""}
+        with mock.patch.object(cat, "probe", side_effect=probe), mock.patch.object(cat.system, "port_busy", return_value=None):
+            rig = cat.find()["rigs"][0]
+        self.assertEqual((rig["port"], rig["model"], rig["card"], rig["guessed"]), ("COM1", 1034, "USB Audio CODEC", True))
 
     def test_windows_is_not_asked_again_and_again(self):
         answers = [IC9700, None, DIGIRIG]

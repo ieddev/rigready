@@ -1037,6 +1037,11 @@ class TestPrograms(unittest.TestCase):
         self.assertEqual(len(sound), 2)
         self.assertNotIn("Enable Read RTS ON", dict(programs.settings("mshv", dict(rig, model=3073))[0][1]))
 
+    def test_mshv_names(self):
+        for model, name in ((1034, "Yaesu FT-DX1200"), (1037, "Yaesu FT-DX3000"), (1035, "Yaesu FT-991"), (1041, "Yaesu FT-817"), (3073, "Icom IC-7300")):
+            rig = {"model": model, "port": "COM3", "baud": 38400, "handshake": "", "card": ""}
+            self.assertEqual(dict(programs.settings("mshv", rig)[0][1])["RIG"], name)
+
     def test_mshv_next_to_its_uninstaller_or_running(self):
         folder = tempfile.mkdtemp()
         for name in ("uninstall.exe", "MSHV_WIN64.exe"):
@@ -1914,6 +1919,24 @@ class TestCompanions(Site):
 
 
 class TestDigirig(Site):
+    def test_only_a_sound_card(self):
+        """A SignaLink: it is not true that nothing was seen, and the program can do without CAT."""
+        group = {"card": "USB Audio CODEC", "kind": "sound", "name": "", "guessed": False, "ports": []}
+        com = {"card": "", "kind": "com", "name": "", "guessed": False, "ports": [("COM1", "com")]}
+        for program, wanted in (("mshv", "PTT OFF"), ("wsjtx", "VOX,")):
+            for groups in ([group], [group, com]):
+                self.wizard.backend.find = lambda *_, g=groups: {"rigs": [], "groups": g, "events": []}
+                self.choose(program=program)
+                self.do("go", step="link")
+                self.do("go", step="find")
+                self.do("search")
+                self.wait()
+                page = self.page()
+                self.assertIn(self.app.t("find.none_sound"), page)
+                self.assertIn(wanted, page)
+                self.assertNotIn("geen enkele set", page)
+                self.assertEqual("Ook op COM1" in page, com in groups)
+
     def test_says_what_it_sees(self):
         name = "usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_9855-if00-port0"
         group = {"card": "Device", "kind": "digirig", "name": "", "guessed": False, "ports": [("/dev/serial/by-id/" + name, "digirig")]}

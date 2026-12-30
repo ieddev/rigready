@@ -37,6 +37,7 @@ from rr_wizard import STEPS
 STATIC = os.path.join(rr_text.BASE, "app", "static")
 GITHUB = "https://github.com/ieddev/rigready"
 HRDPTT = "https://github.com/ja7ude/HRDPTT_vs2026"      # 0.60: the first that works with HRD 6.10
+WITHOUT_CAT = ("wsjtx", "ws", "wsjtz", "jtdx", "js8call", "mshv")      # can do without control if the interface keys by itself
 OMNIRIG = "https://dxatlas.com/omnirig/"
 FILES = {"rigready.css": "text/css", "rigready.js": "text/javascript", "rigready.svg": "image/svg+xml"}
 e = html.escape
@@ -441,13 +442,20 @@ class App:
                            for g in w.result["groups"])
             seen = (f'<h2>{t("find.seen")}</h2><table><tr><th>{t("find.part")}</th><th>{t("find.control")}</th>'
                     f'<th>{t("find.sound")}</th></tr>{rows}</table>') if rows else ""
+            inside = [p for g in w.result["groups"] if g["kind"] == "com" for p, _ in g["ports"]]
+            only_sound = not silent and any(g["kind"] == "sound" for g in w.result["groups"])
             blocked = any(x["code"] in ("port_busy", "no_hamlib", "no_permission") for x in w.result["events"])
             digirig = next((g["kind"] for g in w.result["groups"] if g["kind"] in cat.NO_CAT), "")
             choice, suits = self.on_digirig(), bool(self.known_without_cat())
-            text = self.own("find.none_silent" if silent else f"find.none_{digirig}" if digirig else "find.none_usb")
+            text = self.own("find.none_silent" if silent else f"find.none_{digirig}" if digirig else
+                            "find.none_sound" if only_sound else "find.none_usb")
             if sys.platform == "win32" and not silent and not digirig:
                 text += " " + t("find.none_driver")
+            if inside:
+                text += " " + t("find.none_com", port=", ".join(inside))
             why = "" if blocked or choice and suits else f'<p class="sub">{text}</p>'
+            if why and only_sound and not digirig and w.link == "direct" and w.program in WITHOUT_CAT:
+                why += self.note("info", self.own("find.without_cat"))
             log = f'<details><summary>{t("find.log")}</summary><pre>{e(self.attachment())}</pre></details>'
             return (f'<h1>{t("find.none_cat" if choice and suits else "find.none")}</h1>{why}{self.events()}{choice}{seen}{log}'
                     + self.foot("link", self.link_ask(t("find.help"), "problem"), self.button("search", t("find.again"))))

@@ -58,7 +58,7 @@ OmniRig und HRD nicht gleichzeitig.
 ## 3 Gerät suchen
 
 Schalte das Funkgerät ein und schließe eine Antenne oder Dummyload an: Manche Geräte senden ganz kurz, wenn ein Programm den Port öffnet.
-RigReady probiert die bekannten Geräte und Geschwindigkeiten an jedem USB-Port und hört nach anderthalb Minuten auf. Danach siehst du
+RigReady probiert die bekannten Geräte und Geschwindigkeiten an jedem USB-Port (unter Windows auch an einem eingebauten COM-Port) und hört nach anderthalb Minuten auf. Danach siehst du
 Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen, wählst du eines aus.
 
 - **Port ist belegt:** Schließe das genannte Programm und klicke auf *Erneut suchen*.
@@ -67,7 +67,10 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
 - **Das reicht, weiter:** ist dein Gerät schon gefunden, während RigReady noch andere Ports probiert, musst du darauf nicht warten.
 - **Port reagiert nicht:** ein USB-Gerät hielt die Suche auf und RigReady hat es übersprungen. Gehört es nicht zu deinem Funkgerät, ziehe es ab und suche noch einmal.
 - **Yaesu HRI-200 (WIRES-X):** RigReady erkennt dieses Kästchen am Namen und sendet nichts dorthin, denn daran hängt ein anderes Funkgerät. Es darf angeschlossen bleiben.
-- **Kein Funkgerät gefunden:** Du siehst, was an USB hängt. Prüfe, ob das Gerät eingeschaltet und der Treiber installiert ist.
+- **Kein Funkgerät gefunden:** Du siehst, was gefunden wurde. Prüfe, ob das Gerät eingeschaltet und der Treiber installiert ist.
+- **Nur eine Soundkarte (SignaLink):** Ein SignaLink regelt den Ton und das Senden, aber nicht die Steuerung (CAT). Schließe auch das CAT-Kabel deines Geräts an.
+  Unter Windows darf das auch ein eingebauter COM-Port sein. Ohne CAT richtet RigReady dein Gerät nicht ein, es sagt aber, wie du WSJT-X, JTDX, JS8Call oder
+  MSHV trotzdem benutzt.
 - **Ansehen, was wir versucht haben:** jeder Versuch, mit der Antwort deines Funkgeräts oder des Computers. Nützlich zum Mitschicken.
 - **In RigReady selbst ist etwas schiefgegangen:** unser Fehler, nicht dein Funkgerät. Klicke auf *Angaben senden*, dann können wir es beheben.
 - **Welches Funkgerät ist es?** FT-817, 818, 857 und 897 geben dem Computer dieselbe Antwort. Wähle selbst, welches du hast. Sie haben kein eigenes USB;

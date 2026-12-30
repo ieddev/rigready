@@ -57,7 +57,7 @@ HRD tegelijk.
 ## 3 Zoek mijn set
 
 Zet de set aan en sluit een antenne of dummyload aan: sommige sets zenden heel even als een programma de poort opent. RigReady
-probeert de bekende sets en snelheden op elke USB-poort en stopt na anderhalve minuut. Daarna zie je de set, de poort, de
+probeert de bekende sets en snelheden op elke USB-poort (op Windows ook op een ingebouwde COM-poort) en stopt na anderhalve minuut. Daarna zie je de set, de poort, de
 snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 
 - **Poort is bezet:** sluit het genoemde programma en klik op *Opnieuw zoeken*.
@@ -66,7 +66,10 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Genoeg, ga verder:** is je set al gevonden terwijl RigReady nog andere poorten probeert, dan hoef je daar niet op te wachten.
 - **Poort reageert niet:** een USB-apparaat hield het zoeken op, en RigReady sloeg het over. Is het je set niet, trek het dan los en zoek opnieuw.
 - **Yaesu HRI-200 (WIRES-X):** RigReady herkent dit kastje aan zijn naam en stuurt er niets naartoe, want er hangt een andere set aan. Je mag het aangesloten laten.
-- **Geen set gevonden:** je ziet wat er wel op USB zit. Kijk of de set aan staat en of de driver geïnstalleerd is.
+- **Geen set gevonden:** je ziet wat er wel gevonden is. Kijk of de set aan staat en of de driver geïnstalleerd is.
+- **Alleen een geluidskaart (SignaLink):** een SignaLink regelt het geluid en het zenden, maar niet de besturing (CAT). Sluit ook de CAT-kabel van je set aan.
+  Die mag op Windows ook in een ingebouwde COM-poort. Zonder CAT stelt RigReady je set niet in; het zegt dan wel hoe je WSJT-X, JTDX, JS8Call of MSHV
+  toch gebruikt.
 - **Bekijk wat we geprobeerd hebben:** hier staat elke poging, met het antwoord van je set of van de computer. Handig om mee te sturen.
 - **Er ging iets mis in RigReady zelf:** een fout van ons, niet van je set. Klik op *Stuur de gegevens*; dan kunnen we het oplossen.
 - **Welke set is het?** De FT-817, 818, 857 en 897 geven de computer hetzelfde antwoord. Kies zelf welke je hebt. Zulke sets hebben geen eigen

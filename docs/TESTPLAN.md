@@ -151,6 +151,9 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T142 | IC-7300 of IC-9700 met een dummyload (0.41): *Test zenden*, een keer op laag en een keer op half vermogen | RigReady toont na het zenden ongeveer het percentage van de vermogensmeter op de set; de set zendt niet langer dan voorheen en stopt vanzelf |
 | T143 | FT-991A waarbij *Test zenden* geen vermogen gaf (0.41): *Test zenden*, antwoorden en dan *Vraag of probleem* | In het logboek staan bij *send* de vermogensmeter, de ALC, het ingestelde vermogen en de gebruikte uitvoer |
 | T144 | FT-991A (0.42): *Test zenden*, en daarna *Ja, maar geen vermogen* antwoorden | Geen melding meer dat de set de opdracht niet aannam. RigReady noemt het vermogen dat de set aangeeft en vraagt om de meter en de antenneaansluiting na te kijken |
+| T145 | Windows-pc met een ingebouwde COM-poort en een set met een eigen RS-232-aansluiting (bijv. FTDX1200) daarop (0.43): *Zoek mijn set* | De set wordt gevonden op die COM-poort; de USB-geluidskaart staat er als *waarschijnlijk van deze set* bij |
+| T146 | Windows, alleen een SignaLink of andere USB-geluidskaart aangesloten, doel FT8 met MSHV en met WSJT-X (0.43) | RigReady legt uit dat CAT ontbreekt en hoe je het programma zonder CAT gebruikt. *Vraag of probleem* zet een ingebouwde COM-poort en overgeslagen poorten in het logboek |
+| T147 | MSHV met een FTDX3000, FTDX10 of FT-818 (0.43) | De naam bij *RIG* op de kaart staat precies zo in de lijst van MSHV |
 
 ## Met een echte set getest
 
