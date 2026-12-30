@@ -112,6 +112,54 @@ class Site(unittest.TestCase):
         self.do("go", step="test")
 
 
+class TestAudioEnhancements(Site):
+    def test_warns_also_with_a_good_level(self):
+        self.until_test()
+        page = self.page()
+        self.assertIn("Zet Audioverbeteringen van Windows uit", page)
+        self.assertIn("zwakke signalen", page)
+        self.do("receive")
+        self.wait()
+        self.assertIn("Het geluid komt goed binnen", self.page())
+        self.assertIn("Audioverbeteringen van Windows uit", self.page())
+        self.assertIn("Audio enhancements in Windows: in default, out default", self.app.attachment())
+        self.do("sound", direction="in")                   # the demo then has it off
+        self.assertIn("bij uitvoer (zenden)", self.page())
+        self.assertNotIn("Invoer in Windows openen", self.page())
+        self.do("sound", direction="out")
+        page = self.page()
+        self.assertNotIn("Audioverbeteringen van Windows uit", page)
+        self.assertIn("Test ontvangen opnieuw", page)
+        self.do("go", step="card")
+        self.assertRegex(self.page(), "Nog niet getest: [^<]*ontvangen")
+        self.do("go", step="test")
+        self.do("receive")
+        self.wait()
+        self.assertNotIn("Test ontvangen opnieuw", self.page())
+
+    def test_no_advice_about_the_level_before_it_is_off(self):
+        self.until_test()
+        backend = self.wizard.backend
+        for state, result, there, not_there in (
+                ("on", "soft", "Dit niveau zegt nog niets", "uitgangsniveau"), ("on", "loud", "Dit niveau zegt nog niets", "vervormd"),
+                ("default", "soft", "Is er geen keuze Audioverbeteringen, dan geldt dit: Het geluid is zacht", "bij Systeem, Geluid ook"),
+                ("off", "soft", "uitgangsniveau", "Audioverbeteringen"), (None, "soft", "Audioverbeteringen uit voor deze microfoon", "Dit niveau")):
+            backend.enhanced = {"in": state, "out": "off"}
+            backend.listen = lambda rig, progress, fm=False: {"result": result, "db": 5, "peak": 1}
+            self.do("receive")
+            self.wait()
+            shown = re.search('<p class="outcome.*?</p>', self.page()).group()
+            self.assertIn(there, shown, (state, result))
+            self.assertNotIn(not_there, shown, (state, result))
+
+    def test_card_of_the_output(self):
+        self.until_test()
+        self.wizard.backend.enhancements = lambda rig: {"in": "off", "out": "on"}
+        page = self.page()
+        self.assertIn("Ze staan nu aan bij uitvoer (zenden)", page)
+        self.assertNotIn("zwakke signalen", page)
+
+
 class TestLeaveExample(Site):
     """The example must not pass for a real search, and there is a way out of it."""
     def leave(self):

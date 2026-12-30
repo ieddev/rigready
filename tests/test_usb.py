@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+import uuid
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +22,7 @@ def port(name, id_, usb_=None, path=""):
 
 
 def sound(name, direction, usb_, path):
-    return {"class": "AudioEndpoint", "name": name, "id": "SWD\\MMDEVAPI\\{0.0.%d.00000000}.{x}" % direction, "usb": usb_, "path": path}
+    return {"class": "AudioEndpoint", "name": name, "id": "SWD\\MMDEVAPI\\{0.0.%d.00000000}.{%s}" % (direction, str(uuid.uuid5(uuid.NAMESPACE_DNS, name)).upper()), "usb": usb_, "path": path}
 
 
 IC9700 = [port("Silicon Labs CP210x USB to UART Bridge (COM5)", "USB\\VID_10C4&PID_EA60\\IC-9700 12345678 A", path=R + "#USB(3)#USB(1)"),
@@ -69,6 +70,9 @@ class TestWindows(unittest.TestCase):
         g = groups["icom"]
         self.assertEqual((g["name"], g["card"], [p for p, _ in g["ports"]]), ("Icom IC-9700", "USB Audio CODEC", ["COM5", "COM6"]))
         self.assertEqual(usb.sound_names(g["card"]), {"in": "Microfoon (USB Audio CODEC)", "out": "Luidsprekers (USB Audio CODEC)"})
+        self.assertRegex(usb.endpoint(g["card"], "in"), r"^\{[0-9a-f-]+\}$")
+        self.assertNotEqual(usb.endpoint(g["card"], "in"), usb.endpoint(g["card"], "out"))
+        self.assertEqual(usb.endpoint("something else", "in"), "")
         self.assertEqual(usb.cat_ports(groups["digirig"]), [])
         self.assertEqual(cat.candidates(usb.name("COM5"), "icom"), [3081])
 

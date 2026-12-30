@@ -141,6 +141,10 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T132 | IC-7610 met een dummyload en laag vermogen: *Test zenden*, daarna de kaart overnemen in WSJT-X en zenden | De set zendt met vermogen en stopt weer. Noteer de naam van de set in MSHV, OmniRig of flrig als je die gebruikt |
 | T133 | IC-7300 of IC-9700, stap 4: USB MOD Level op een paar standen zetten (bijvoorbeeld 30, 50 en 75%) en telkens *Opnieuw uitlezen* (0.34) | RigReady toont hetzelfde percentage als de set |
 | T134 | Windows-pc waar bijwerken eerst *certificate has expired* gaf (0.36): *Over*, *Controleren op updates* | De controle lukt. Zo niet, dan staat er uitleg over het certificaat met het adres van de releasepagina |
+| T135 | Windows 11, FT8 (0.37): Audioverbeteringen bij Invoer aan op de geluidskaart van de set, stap 5 openen | Bovenaan staat de waarschuwing met de goede naam van de geluidskaart. Ook als *Test ontvangen* goed is, blijft hij staan |
+| T136 | Daarna *Invoer in Windows openen* en *Uitvoer in Windows openen*, op beide schermen Audioverbeteringen uit, terug naar RigReady en *Kijk opnieuw* | Windows opent meteen het scherm van de goede geluidskaart, ook met twee sets aan de pc. De waarschuwing is weg en RigReady vraagt om *Test ontvangen* opnieuw te doen |
+| T137 | Dezelfde band een kwartier FT8 met Audioverbeteringen aan en een kwartier uit | Noteer het aantal gelezen stations en de zwakste (dB): zo weten we hoeveel het scheelt |
+| T138 | Windows 10, of een geluidskaart zonder keuze Audioverbeteringen | Noteer of de waarschuwing er staat en of het lukt om hem weg te krijgen |
 
 ## Met een echte set getest
 

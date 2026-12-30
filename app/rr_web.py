@@ -609,7 +609,15 @@ class App:
             if name in ("nothing", "soft") and sys.platform != "win32" and not w.backend.demo:
                 name += "_linux"
             level = f' <small>{t("test.level", db=r["db"])}</small>' if "db" in r else ""
-            say("receive", "good" if name in ("good", "high") else "warn", t("test." + name) + level)
+            text, enhanced = t("test." + name), w.backend.enhancements(w.rig)["in"]
+            if w.receive_outdated():
+                say("receive", "warn", t("enh.changed"))
+            else:
+                if name in ("nothing", "soft", "loud") and enhanced in ("on", "default"):
+                    text = t("enh.first") + (f' {t("enh.first_no_choice")} {text}' if enhanced == "default" else "")
+                elif name in ("nothing", "soft") and not enhanced:
+                    text += " " + t("enh.unknown_in")
+                say("receive", "good" if name in ("good", "high") else "warn", text + level)
         s = tests.get("send")
         question = ""
         if s:
@@ -617,7 +625,11 @@ class App:
             if not error:
                 answer = tests.get("answer")
                 name = answer + ("_linux" if answer == "nopower" and sys.platform != "win32" and not w.backend.demo else "") if answer else ""
-                say("send", {"yes": "good", None: ""}.get(answer, "warn"), self.own("test.answer_" + name) if answer else t("test.sent"))
+                text = self.own("test.answer_" + name) if answer else t("test.sent")
+                if name == "nopower":
+                    out = w.backend.enhancements(w.rig)["out"]
+                    text += "" if out == "off" else " " + t("enh.first_out" if out else "enh.unknown_out")
+                say("send", {"yes": "good", None: ""}.get(answer, "warn"), text)
                 question = self.question()
             elif error == "port_busy":
                 say("send", "warn", f'{t("busy.title", port=usb.short_port(w.rig["port"]))}. {t("busy.do")}')
@@ -634,8 +646,26 @@ class App:
                        state.get("control", "")) if n else ""
         cards = (control + card(n + 1, "receive", self.form("receive", f'<button class="second"{off}>{t("test.do_receive")}</button>'), state.get("receive", ""))
                  + card(n + 2, "send", question or send, state.get("send", "")))
-        return (f'<h1>{t("test.title")}</h1><p class="sub">{self.own("test.sub")}</p>{"" if job else self.share_card()}<div class="tests">{cards}</div>'
+        return (f'<h1>{t("test.title")}</h1><p class="sub">{self.own("test.sub")}</p>{"" if job else self.enhancements_note() + self.share_card()}<div class="tests">{cards}</div>'
                 + self.foot("menus", "" if job else self.button("go", t("next"), "second" if self.may_share() and not tests.get("shared") else "primary", step="card")))
+
+    def enhancements_note(self):
+        """'' or: Windows processes the sound of the transceiver itself. Also with a good level, because then weak stations
+        disappear without anyone noticing."""
+        t, w = self.t, self.wizard
+        state = w.backend.enhancements(w.rig)
+        wrong = [d for d in ("in", "out") if state[d] in ("on", "default")]
+        if not wrong:
+            return ""
+        names = usb.sound_names(w.rig["card"])
+        where = t.plain("enh.both" if wrong[1:] else "enh." + wrong[0])
+        now = "enh.on" if all(state[d] == "on" for d in wrong) else "enh.default"
+        why = f' {self.own("enh.why")}' if "in" in wrong else ""
+        steps = "".join(f'<li>{t("enh.how_" + d, card=names[d])}</li>' for d in wrong)
+        buttons = "".join(self.button("sound", t("enh.open_" + d), "second", direction=d) for d in wrong)
+        return self.note("warn", f'<b>{t("enh.title")}</b> {t(now, where=where)}{why}'
+                         f'<details><summary>{t("enh.how")}</summary><ol><li>{t("enh.how_open")}</li>{steps}</ol><p>{t("enh.how_rest")}</p></details>'
+                         f'<div class="pair noprint">{buttons}{self.button("look", t("enh.look"), "second")}</div>')
 
     def question(self):
         """'' or the question whether the transceiver transmitted; only the user can see that. Also on the card, for who went on without."""
@@ -821,9 +851,10 @@ class App:
         elif w.rig["port"].startswith("/dev/serial/") and not through and w.program != "ax25chat":
             parts += self.note("info", t("card.linux_port", port=usb.short_port(w.rig["port"]), fixed=w.rig["port"]))
         open_ = [t.plain("test." + n) for n, ok in (
-            ("control", self.without_cat() or "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") in ("good", "high")),
+            ("control", self.without_cat() or "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") in ("good", "high") and not w.receive_outdated()),
             ("send", w.tests.get("answer") == "yes")) if not ok]
         notes = self.note("warn", t("card.open_test", what=", ".join(open_).lower() if t.lang != "de" else ", ".join(open_))) if open_ else ""
+        notes += self.enhancements_note()
         question = self.question()
         if question:
             notes += f'<section class="card noprint">{question}</section>'
@@ -959,6 +990,8 @@ class App:
             w.test_control()
         elif w.rig and action == "hrd":
             w.test_hrd()
+        elif w.rig and action == "sound" and form.get("direction") in ("in", "out"):      # "look" does nothing: the page reads the setting again
+            w.backend.open_sound(w.rig, form["direction"])
         elif w.rig and action == "receive":
             w.test_receive()
         elif w.rig and action == "send":

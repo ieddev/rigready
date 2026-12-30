@@ -54,6 +54,7 @@ _NAMES = {}           # Windows: "COM5" -> name like the ones in /dev/serial/by-
 _VIDPID = {}          # Windows: "COM5" -> "10c4:ea70"
 _WIN_LABELS = {}      # Windows: "COM5" -> name in the Device Manager
 _CARD_LABELS = {}     # Linux: sound card id -> readable name
+_WIN_ENDPOINTS = {}   # Windows: (sound card, "in" or "out") -> id of that microphone or speaker, "{guid}"
 _WIN_CARDS = {}       # Windows: sound card (text between brackets) -> {"in": full name, "out": full name}
 
 
@@ -330,6 +331,11 @@ def sound_names(card):
     return {"in": c.get("in") or card, "out": c.get("out") or card}
 
 
+def endpoint(card, direction):
+    """Windows: the id under which the registry keeps the settings of this microphone ('in') or speaker ('out'), or ''."""
+    return _WIN_ENDPOINTS.get((card, direction), "")
+
+
 def _card_number(card):
     """Linux: 'CODEC' -> '2', its number in /proc/asound/cards, or ''."""
     m = re.search(rf"^\s*(\d+)\s+\[{re.escape(card)}\s*\]:", _read(*os.path.split(ASOUND_CARDS)), re.M) if card else None
@@ -520,6 +526,7 @@ def _windows(fresh=True):
         _VIDPID.clear()
         _WIN_LABELS.clear()
         _WIN_CARDS.clear()
+        _WIN_ENDPOINTS.clear()
         loose = []                                          # sound without a known USB parent
         for x in devices:
             if x.get("class") == "Ports":
@@ -542,15 +549,23 @@ def _windows(fresh=True):
                 cid = _between_brackets(x.get("name"))
                 cards.setdefault(x["usb"], (cid, cid, x.get("path", "")))
                 _WIN_CARDS.setdefault(cid, {})[_direction(x)] = x.get("name", "")
+                _WIN_ENDPOINTS[cid, _direction(x)] = _endpoint(x)
         for x in loose:                                     # e.g. the microphone of a USB card of which only the
             cid = _between_brackets(x.get("name"))          # speaker got a parent: same name = same card
             if cid in _WIN_CARDS:
                 _WIN_CARDS[cid].setdefault(_direction(x), x.get("name", ""))
+                _WIN_ENDPOINTS.setdefault((cid, _direction(x)), _endpoint(x))
         return list(cards.values()), sorted(ports, key=lambda p: int(p[0][3:]))
 
 
 def _direction(x):
     return "in" if "{0.0.1." in x.get("id", "") else "out"
+
+
+def _endpoint(x):
+    """SWD\\MMDEVAPI\\{0.0.1.00000000}.{GUID} -> {guid}"""
+    m = re.search(r"\{0\.0\.[01]\.0+\}\.(\{[0-9A-F-]+\})$", x.get("id", ""), re.I)
+    return m.group(1).lower() if m else ""
 
 
 def _made_up_path(instance_id):
