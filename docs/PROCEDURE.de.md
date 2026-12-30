@@ -154,7 +154,8 @@ Funkgeräts sehr leise machen oder ganz entfernen. Bei FT8 und FT4 merkst du das
 RigReady liest unter Windows, ob die Audioverbesserungen für die Soundkarte deines Funkgeräts aus sind. Sind sie eingeschaltet oder hast du nie etwas gewählt,
 siehst du in Schritt 5 und auf der Karte eine Warnung, auch wenn der Pegel gut ist. *Eingabe in Windows öffnen* und *Ausgabe in Windows öffnen* führen zur Seite deiner Soundkarte (sonst zu *Sound*); mit
 *Noch einmal nachsehen* liest RigReady die Einstellung erneut. Schalte zuerst die Audioverbesserungen aus und stelle erst danach den Pegel ein: Ohne den
-Filter kann er viel höher sein. Kann RigReady die Einstellung nicht lesen, siehst du keine Warnung. Sieh dann selbst nach. Linux betrifft das nicht.
+Filter kann er viel höher sein. Findet RigReady keinen Filter bei deiner Soundkarte, siehst du keine Warnung.
+In Windows 11 23H2 gibt es diese Wahl beim Mikrofon zum Beispiel oft nicht; seit 24H2 gehört Voice Clarity zu Windows. Linux betrifft das nicht.
 
 Schalte es für die Soundkarte deines Funkgeräts aus, bei der Eingabe (Empfang) und bei der Ausgabe (Senden):
 

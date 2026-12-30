@@ -427,17 +427,29 @@ class TestAudio(unittest.TestCase):
 
 
 class TestAudioEnhancements(unittest.TestCase):
+    CLARITY = {"{9e6136e0-57ab-4949-b57a-3627be142855},100": r"SWD\DRIVERENUM\{96bedf2c-18cb-4a15-b821-5e95ed0fea61}#VocaEffectPack&1&8e13a12&0"}
     IDS = {("CODEC", "in"): "{a}", ("CODEC", "out"): "{b}"}
 
     def read(self, values, card="CODEC"):
         with mock.patch.object(winsound.usb, "_WIN_ENDPOINTS", self.IDS), mock.patch.object(winsound.sys, "platform", "win32"), \
-                mock.patch.object(winsound, "_value", lambda path, name: values.get((path[len(winsound.DEVICES) + 1:], name))):
+                mock.patch.object(winsound, "_value", lambda path, name: values.get((path[len(winsound.DEVICES) + 1:], name))), \
+                mock.patch.object(winsound, "_values", lambda path: values.get(path[len(winsound.DEVICES) + 1:], {})):
             return winsound.enhancements(card)
 
     def test_states(self):
-        for value, state in ((1, "off"), (0, "on"), (None, "default")):
-            self.assertEqual(self.read({(r"Capture\{a}", "DeviceState"): 0x10000001, (r"Capture\{a}\FxProperties", winsound.DISABLED): value,
+        for value, state in (({winsound.DISABLED: 1}, "off"), ({winsound.DISABLED: 0}, "on"), ({}, "default")):
+            self.assertEqual(self.read({(r"Capture\{a}", "DeviceState"): 0x10000001, r"Capture\{a}\FxProperties": {**self.CLARITY, **value},
                                         (r"Render\{b}", "DeviceState"): 4}), {"in": state, "out": None})     # out: unplugged
+
+    def test_no_choice_in_windows(self):
+        """As read on two computers of Gert: an IC-7300 on 23H2 has no filter on the microphone, a DigiRig on 25H2 has."""
+        fx = "{d04e05a6-594b-4fb6-a80d-01af5eed7d1d},"
+        speaker = {"{b725f130-47ef-101a-a5f1-02608c9eebac},10": "Microsoft Audio Home Theater Effects", fx + "5": "{C9453E73-8C5C-4463-9984-AF8BAB2F5447}",
+                   fx + "3": "{5860E1C5-F95C-4a7a-8EC8-8AEF24F379A1}"}
+        active = {(r"Capture\{a}", "DeviceState"): 1, (r"Render\{b}", "DeviceState"): 1}
+        self.assertEqual(self.read({**active, r"Render\{b}\FxProperties": speaker}), {"in": None, "out": "default"})
+        for values in ({}, {winsound.DISABLED: 0}, {fx + "0": "{x}", fx + "3": "{x}"}, {fx + "5": ""}):
+            self.assertIsNone(self.read({**active, r"Capture\{a}\FxProperties": values})["in"], values)
 
     def test_unknown(self):
         nothing = {"in": None, "out": None}
@@ -472,6 +484,8 @@ class TestAudioEnhancements(unittest.TestCase):
         for path, name, value in ((r"\Capture\{a}", "DeviceState", 1), (r"\Capture\{a}\FxProperties", winsound.DISABLED, 1), (r"\Render\{b}", "DeviceState", 1)):
             with winreg.CreateKey(winreg.HKEY_CURRENT_USER, base + path) as key:
                 winreg.SetValueEx(key, name, 0, winreg.REG_DWORD, value)
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, base + r"\Render\{b}\FxProperties") as key:
+            winreg.SetValueEx(key, *next((name, 0, winreg.REG_SZ, value) for name, value in self.CLARITY.items()))
         with mock.patch.object(winreg, "HKEY_LOCAL_MACHINE", winreg.HKEY_CURRENT_USER), mock.patch.object(winsound, "DEVICES", base), \
                 mock.patch.object(winsound.usb, "_WIN_ENDPOINTS", self.IDS):
             self.assertEqual(winsound.enhancements("CODEC"), {"in": "off", "out": "default"})

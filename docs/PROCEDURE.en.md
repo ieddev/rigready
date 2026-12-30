@@ -153,8 +153,8 @@ transceiver very soft or remove it. With FT8 and FT4 you do not always notice: s
 
 On Windows, RigReady reads whether Audio enhancements are off for the sound card of your transceiver. If they are on, or if you never chose anything, you see
 a warning in step 5 and on the card, even if the level is good. *Open Input in Windows* and *Open Output in Windows* take you to the page of your sound card (or to *Sound* if that fails); *Look again* reads the setting once
-more. Switch Audio enhancements off first and only then adjust the level: without the filter it can be much higher. If RigReady cannot read the setting,
-there is no warning. Then look yourself. This does not concern Linux.
+more. Switch Audio enhancements off first and only then adjust the level: without the filter it can be much higher. If RigReady finds no filter
+for your sound card, there is no warning. In Windows 11 23H2, for example, the microphone often has no such choice; since 24H2 Voice Clarity is part of Windows. This does not concern Linux.
 
 Switch it off for the sound card of your transceiver, for the input (receive) and for the output (transmit):
 
