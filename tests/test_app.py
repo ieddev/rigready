@@ -541,13 +541,27 @@ class TestSharing(Site):
         return self.page()
 
     def test_shows_the_power_meter(self):
-        page = self.tested("nopower")
+        page = self.tested("nopower")                      # the ALC of the example moves, so it is not DT GAIN
         self.assertIn("ongeveer 10% aan", page)
         self.assertIn("op PO staat", page)
+        self.assertNotIn("DT GAIN", page)
         self.assertNotIn("te weinig geluid", page)
         self.wizard.tests["send"]["meters"]["power"] = 0.0
         self.assertIn("bleef op nul", self.page())
         self.assertIn("te weinig geluid", self.page())
+
+    def test_dt_gain_of_the_ft991(self):
+        page = self.tested("nopower")
+        self.assertEqual((self.wizard.rig["model"], self.wizard.tests["control"]["mode"]), (1035, "PKTUSB"))
+        self.wizard.tests["send"]["meters"].update(alc=0.0, power=0.094)
+        self.assertIn("DT GAIN", self.page())
+        self.assertIn("ongeveer 9% aan", self.page())
+        self.wizard.tests["send"].pop("meters")
+        self.assertIn("DT GAIN", self.page())
+        self.wizard.tests["control"]["mode"] = "PKTFM"
+        self.assertNotIn("DT GAIN", self.page())
+        self.wizard.tests["control"]["mode"], self.wizard.rig["model"] = "PKTUSB", 1037
+        self.assertNotIn("DT GAIN", self.page())
 
     def test_not_if_it_did_not_work(self):
         for answer in ("no", "nopower"):

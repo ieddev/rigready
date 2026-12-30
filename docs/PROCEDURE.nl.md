@@ -151,7 +151,10 @@ Linux en een willekeurig nummer mee, om te tellen hoeveel mensen RigReady gebrui
    hoger (Windows+R, `mmsys.cpl`, tabblad *Afspelen*, dubbelklik op de geluidskaart van je set, tabblad *Niveaus*) en kijk in de Volumemixer of RigReady
    niet zacht of gedempt staat. Bij de test mag de ALC-meter uitslaan. Bij de FT-991(A), FTDX3000, IC-7300 en IC-9700 leest RigReady tijdens het zenden ook de vermogensmeter en de ALC. De stand van de vermogensmeter
    staat bij de uitslag, en alles gaat mee in het logboek als je een probleem meldt.
-   Zie je zelf geen vermogen en RigReady wel, kijk dan of de meter op je set op PO staat, en bij een losse meter of hij op de goede antenneaansluiting zit. Stel het zendniveau daarna af in het programma dat je gaat gebruiken.
+   Zie je zelf geen vermogen en RigReady wel, kijk dan of de meter op je set op PO staat, en bij een losse meter of hij op de goede antenneaansluiting zit.
+   **FT-991 en FT-991A:** blijft de ALC in DATA-USB op nul en komt er weinig of geen vermogen, terwijl het in gewoon USB wel werkt, zet dan *DT GAIN* hoger: knop
+   *F*, *DT GAIN*, draaien aan *MULTI*. Dat is het ingangsniveau in DATA. RigReady kan het niet uitlezen. Draai tot de ALC net beweegt.
+   Staat er een eindtrap achter je set, zet die dan tijdens de test op stand-by. Stel het zendniveau daarna af in het programma dat je gaat gebruiken.
 
 ### Audioverbeteringen in Windows
 
