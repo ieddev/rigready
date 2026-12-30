@@ -1,11 +1,13 @@
 """Finding, reading menus and keying simulated transceivers, through the real rigctl (sudo apt install libhamlib-utils)."""
 
 import os
+import select
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import tty
 import unittest
 from unittest import mock
 
@@ -79,6 +81,25 @@ class TestWithHamlib(unittest.TestCase):
         self.assertEqual((found[0]["model"], found[0]["name"], found[0]["hz"]), (1037, "Yaesu FTDX3000", 14074000))
         self.assertEqual(cat.status(found[0]), {"hz": 14074000, "mode": "PKTUSB"})
         self.assertIsNone(self.fake.poll(), self.lines())
+
+    def test_silent_while_transmitting(self):
+        """An FTDX1200 with a SignaLink: control was gone while transmitting, the tone went on for 34 seconds and T 0 was never sent."""
+        rig = {"model": 1034, "name": "Yaesu FTDX1200", "port": self.start("ftdx1200"), "baud": 38400, "handshake": "", "hz": 14074000}
+        quiet = []
+        k = cat.key(rig, 1, lambda: quiet.append(self.lines()[-1]))
+        self.assertEqual((k["ok"], k["off"], k["lost"]), (False, True, True), k)
+        self.assertEqual(len(quiet), 1, "the sound must stop before anything else is tried")
+        self.assertEqual([x for x in self.lines() if x.startswith("PTT")][-1], "PTT 0")
+
+    def test_let_go_sends_only_that(self):
+        for model, wanted in ((1034, b";TX0;"), (2014, b";RX;"), (3073, bytes.fromhex("fefe94e01c0000fd")), (1041, b"")):
+            master, slave = os.openpty()
+            tty.setraw(slave)
+            cat._let_go({"model": model, "port": os.ttyname(slave), "baud": 115200, "handshake": ""})
+            got = os.read(master, 99) if select.select([master], [], [], 0)[0] else b""
+            os.close(master)
+            os.close(slave)
+            self.assertEqual(got, wanted)
 
     def test_ftx1(self):
         self.full_round("ftx1", 1051, "Yaesu FTX-1", "yaesu", 4800, ["RPTT SELECT"])

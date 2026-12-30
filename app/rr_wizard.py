@@ -235,4 +235,4 @@ class Wizard:
             return result
         # Uncertain whether it stopped is always worth a warning, also if the command itself seemed to fail
         return dict(result, error="" if result["ok"] and result["off"] else
-                    "stuck" if not result["off"] else "not_keyed")
+                    "stuck" if not result["off"] else "lost" if result.get("lost") else "not_keyed")

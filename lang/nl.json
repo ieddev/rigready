@@ -266,6 +266,8 @@
  "test.meter": "De vermogensmeter van je set gaf ongeveer {percent}% aan.",
  "test.meter_zero": "De vermogensmeter van je set bleef op nul.",
  "test.stuck": "We weten niet zeker of je set gestopt is met zenden. Kijk op de set. Zendt hij nog, zet hem dan uit.",
+ "test.lost": "De besturing viel weg toen je set ging zenden. De toon is gestopt en je set ontvangt weer.",
+ "test.lost_why": "Dit kan komen door hoogfrequent op de kabels: probeer het met minder vermogen of op een dummyload, en met een ferrietkern om de CAT-kabel en de USB-kabel. Laat je interface de set zelf zenden zodra er geluid komt, zoals een SignaLink? Dan heeft je programma geen PTT via CAT nodig: kies daar VOX, of in MSHV PTT OFF. De frequentie kan dan nog wel via CAT.",
  "test.question": "Ging je set zenden?",
  "test.question_why": "Dat kan RigReady niet zelf zien. Pas na je antwoord telt de test.",
  "test.yes": "Ja, met vermogen",

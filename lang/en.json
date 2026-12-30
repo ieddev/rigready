@@ -266,6 +266,8 @@
  "test.meter": "The power meter of your transceiver showed about {percent}%.",
  "test.meter_zero": "The power meter of your transceiver stayed at zero.",
  "test.stuck": "We are not sure that your transceiver has stopped transmitting. Look at it. If it still transmits, switch it off.",
+ "test.lost": "The control dropped out when your transceiver started to transmit. The tone has stopped and your transceiver is receiving again.",
+ "test.lost_why": "This may be caused by radio waves on the cables: try less power or a dummy load, and a ferrite core around the CAT cable and the USB cable. Does your interface key the transceiver by itself as soon as there is sound, like a SignaLink? Then your program does not need PTT via CAT: choose VOX there, or PTT OFF in MSHV. The frequency can still go through CAT.",
  "test.question": "Did your transceiver transmit?",
  "test.question_why": "RigReady cannot see that itself. The test only counts after your answer.",
  "test.yes": "Yes, with power",

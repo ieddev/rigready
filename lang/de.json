@@ -266,6 +266,8 @@
  "test.meter": "Die Leistungsanzeige deines Geräts zeigte etwa {percent}%.",
  "test.meter_zero": "Die Leistungsanzeige deines Geräts blieb auf null.",
  "test.stuck": "Wir wissen nicht sicher, ob dein Funkgerät aufgehört hat zu senden. Sieh am Gerät nach. Sendet es noch, schalte es aus.",
+ "test.lost": "Die Steuerung fiel aus, als dein Funkgerät auf Senden ging. Der Ton ist gestoppt und dein Funkgerät empfängt wieder.",
+ "test.lost_why": "Das kann an Hochfrequenz auf den Kabeln liegen: Versuche es mit weniger Leistung oder an einer Dummyload, und mit einem Ferritkern um das CAT-Kabel und das USB-Kabel. Schaltet dein Interface das Funkgerät bei Ton selbst auf Senden, wie ein SignaLink? Dann braucht dein Programm kein PTT über CAT: Wähle dort VOX, oder in MSHV PTT OFF. Die Frequenz kann weiter über CAT laufen.",
  "test.question": "Hat dein Funkgerät gesendet?",
  "test.question_why": "Das kann RigReady nicht selbst sehen. Erst nach deiner Antwort zählt der Test.",
  "test.yes": "Ja, mit Leistung",

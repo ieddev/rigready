@@ -548,6 +548,7 @@ def status(rig):
         return {"error": "no_answer", "detail": str(error)}
 
 
+RAW = 1018                                   # Yaesu FRG-9600, see _let_go()
 # Transceivers of which we also read the meters while they transmit. Only these: with others it is not known how long an answer takes.
 METERS = {1035, 1037, 3073, 3081}            # FT-991/991A, FTDX3000, IC-7300, IC-9700
 
@@ -565,9 +566,28 @@ def _answers(out, meters):
     return {"meters": {"alc": level[0], "power": level[1], "set": level[4]}}, found[2:4]
 
 
-def key(rig, seconds=2):
+def _let_go(rig):
+    """Tell the transceiver to stop transmitting without waiting for any answer. If a Yaesu does not answer, Hamlib keeps asking whether
+    it is on when it opens the port, and T 0 is never sent. The driver of the FRG-9600 opens the port without a word, so it only passes
+    on these bytes (tried with Hamlib 4.5.5 and 4.7.2)."""
+    name, model = MODEL_NAME.get(rig["model"], ""), rig["model"]
+    if no_cat(rig) or model in FAMILY or model == 1001:    # these are opened without questions anyway
+        return
+    data = bytes([0xFE, 0xFE, civ(rig), 0xE0, 0x1C, 0, 0, 0xFD]) if civ(rig) else b";RX;" if name.startswith("Kenwood") else b";TX0;"
+    plain = dict(rig, model=RAW, handshake="none" if hamlib_model(model) in HANDSHAKE_HW else "")
+    try:
+        system.run(rigctl_cmd(plain, "W", "".join(f"\\0x{x:02X}" for x in data), "0"), timeout=4, errors="replace")
+    except (OSError, subprocess.SubprocessError) as error:
+        print(f"stop transmitting: {error}", flush=True)
+
+
+def key(rig, seconds=2, quiet=None):
     """Transmit for a few seconds. Returns {ok, off, detail}: ok = the transceiver accepted the command,
     off = we know for sure that it stopped transmitting. With a transceiver in METERS also meters, see _answers().
+    lost True: the control stopped answering halfway.
+
+    quiet() is called as soon as something went wrong, before trying again: it must stop the sound. An interface such as a SignaLink
+    transmits as long as there is sound, and radio waves on the cable may be the very reason that the transceiver does not answer.
 
     All commands go to rigctl at once, including the pause and PTT off. So it also stops transmitting if the caller
     crashes or is closed halfway. If it is not certain that PTT is off, it is switched off again, up to three times.
@@ -591,9 +611,15 @@ def key(rig, seconds=2):
         detail = last_line(r.stderr)
     except (OSError, subprocess.SubprocessError) as error:
         detail = str(error)
+        if isinstance(error, subprocess.TimeoutExpired):
+            more = {"lost": True}
+    if not off:
+        if quiet:
+            quiet()
     for _ in range(3):
         if off:
             break
+        _let_go(rig)
         try:
             r = system.run(rigctl_cmd(rig, "T", "0", "pause", "1", "t", retry=retry), timeout=12 if slow else 7, errors="replace")
             off = re.findall(r"^[01]$", r.stdout, re.M) == ["0"]

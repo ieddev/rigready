@@ -147,6 +147,9 @@ Linux en een willekeurig nummer mee, om te tellen hoeveel mensen RigReady gebrui
    de set in de goede mode staat, de frequentie in een amateurband ligt en er een geluidskaart is. De opdracht om te stoppen wordt
    vooraf al meegegeven, dus de set stopt ook als RigReady halverwege wordt afgesloten. Zie je de melding dat we niet zeker weten of
    de set gestopt is, kijk dan op de set en zet hem zo nodig uit.
+   Valt de besturing weg tijdens het zenden, dan stopt RigReady de toon en geeft het nog eens de opdracht om te stoppen. De toon duurt nooit langer dan 8 seconden.
+   Een oorzaak kan hoogfrequent op de kabels zijn: probeer minder vermogen, een dummyload of een ferrietkern om de CAT-kabel. Een interface die zelf zendt zodra er
+   geluid komt, zoals een SignaLink, heeft geen PTT via CAT nodig: kies in je programma dan VOX, of in MSHV *PTT OFF*.
    De toon is ongeveer even hard als het geluid van Fldigi. Zendt de set zonder vermogen, zet dan in Windows het uitvoervolume van de geluidskaart
    hoger (Windows+R, `mmsys.cpl`, tabblad *Afspelen*, dubbelklik op de geluidskaart van je set, tabblad *Niveaus*) en kijk in de Volumemixer of RigReady
    niet zacht of gedempt staat. Bij de test mag de ALC-meter uitslaan. Bij de FT-991(A), FTDX3000, IC-7300 en IC-9700 leest RigReady tijdens het zenden ook de vermogensmeter en de ALC. De stand van de vermogensmeter

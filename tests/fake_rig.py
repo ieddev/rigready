@@ -2,6 +2,7 @@
 A simulated transceiver on a pty, for tests with the real rigctl of Hamlib.
 
     python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft710 | ftdx101 | ft897 | ic7300 | ic9700 | ic7610 | g90  [usb]
+    python3 tests/fake_rig.py ftdx1200                            stops answering while it transmits, but does listen
     python3 tests/fake_rig.py g90 old | other                      firmware before 1.80 | only listens to address 88
 
 Prints the name of the pty on the first line. Every change of PTT and every menu that is read goes to stderr.
@@ -46,6 +47,8 @@ def yaesu(cmd):
         return "MD0C;"                                   # DATA-USB
     if cmd == "TX":
         return f"TX{state['ptt']};"
+    if cmd in ("TX0", "TX1") and state["id"] == "0583":
+        state["silent"] = cmd == "TX1"
     if cmd in ("TX0", "TX1"):
         state["ptt"] = int(cmd[2])
         log(f"PTT {state['ptt']}")
@@ -178,8 +181,8 @@ def main():
     tty.setraw(slave)
     print(os.ttyname(slave), flush=True)
     buf = b""
-    if kind in ("ft991a", "ftdx3000", "ftx1", "ft710", "ftdx101"):
-        state["id"] = {"ft991a": "0670", "ftdx3000": "0462", "ftx1": "0840", "ft710": "0800", "ftdx101": "0682"}[kind]
+    if kind in ("ft991a", "ftdx3000", "ftx1", "ft710", "ftdx101", "ftdx1200"):
+        state["id"] = {"ft991a": "0670", "ftdx3000": "0462", "ftx1": "0840", "ft710": "0800", "ftdx101": "0682", "ftdx1200": "0583"}[kind]
         if kind == "ftx1":
             YAESU_MENU.clear()
             YAESU_MENU.update(FTX1_MENU)
@@ -192,7 +195,9 @@ def main():
             buf += os.read(master, 256)
             while b";" in buf:
                 cmd, buf = buf.split(b";", 1)
-                os.write(master, yaesu(cmd.decode(errors="replace")).encode())
+                answer = yaesu(cmd.decode(errors="replace"))
+                if not state.get("silent"):
+                    os.write(master, answer.encode())
     if kind == "ft897":
         if sys.argv[2:]:                                  # the byte of its mode, in hex; without it DIG
             state.update(freq=144500100, byte=bytes.fromhex(sys.argv[2]))

@@ -1413,6 +1413,17 @@ class TestSstv(Site):
                 if hz == 7165000 and not sent:
                     self.assertIn("Zet hem op DATA-LSB", page)
 
+    def test_control_lost_while_sending(self):
+        self.until_test("mshv")
+        for off, key in ((True, "test.lost"), (False, "test.stuck")):
+            with mock.patch.object(self.wizard.backend, "status", return_value={"hz": 14074000, "mode": "PKTUSB"}), \
+                    mock.patch.object(self.wizard.backend, "send", return_value={"ok": False, "off": off, "lost": True}):
+                self.do("send", confirmed="1")
+                page = self.page()
+            self.assertIn(self.app.t(key), page)
+            self.assertIn(self.app.t("test.lost_why"), page)
+            self.assertNotIn(self.app.t("test.not_keyed"), page)
+
     def test_radio_command(self):
         for model, address in ((3073, "94"), (3081, "A2")):
             rows = sstv.radio_command(self.rig(model))
