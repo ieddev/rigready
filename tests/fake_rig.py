@@ -62,7 +62,7 @@ def yaesu(cmd):
         return ""
     if cmd in ("RM4", "RM5", "PC") and state["id"] in ("0670", "0462"):
         log(f"{cmd} with PTT {state['ptt']}")
-        return {"RM4": "RM4120;" if state["ptt"] else "RM4000;", "RM5": "RM5100;" if state["ptt"] else "RM5000;", "PC": "PC050;"}[cmd]
+        return {"RM4": "RM4000;", "RM5": "RM5054;" if state["ptt"] else "RM5000;", "PC": "PC015;"}[cmd]        # as a real FT-991A
     if cmd in YAESU_KNOBS:
         return cmd + YAESU_KNOBS[cmd] + ";"
     if cmd[:2] in ("SH", "NA", "NR", "BC", "BP", "CO", "PR", "NB", "ML", "VX", "GT", "PA", "RA") and len(cmd) > 2:

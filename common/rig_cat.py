@@ -550,16 +550,22 @@ def status(rig):
 METERS = {1035, 1037, 3073, 3081}            # FT-991/991A, FTDX3000, IC-7300, IC-9700
 
 
-def _meters(out):
-    """{alc, power, set} from what rigctl prints for the levels in key(): 0 to 1, None = no answer. power: the power meter while
-    transmitting; set: the power the user chose."""
-    found = [None if x.startswith("get") else round(float(x), 3) for x in re.findall(r"get_level: error|^-?\d+\.\d+$", out, re.M)]
-    return dict(zip(("alc", "power", "set"), found + [None] * 3))
+def _answers(out, meters):
+    """(meters, [PTT during, PTT after]) from what rigctl prints in key(). meters: {alc, power, set}, 0 to 1, None = no answer. power: the
+    power meter while transmitting; set: the power the user chose.
+
+    By place, not by looks: Hamlib 4.7 prints a level of 0 or 1 as '0' or '1', just like PTT."""
+    found = re.findall(r"^(?:(get)_\w+: error|(-?\d+(?:\.\d+)?(?:e[-+]\d+)?)\r?$)", out, re.M)
+    found = [None if error else number for error, number in found]
+    if not meters:
+        return {}, [x for x in found if x in ("0", "1")]
+    level = [None if x is None else round(float(x), 3) for x in (found + [None] * 5)[:5]]
+    return {"meters": {"alc": level[0], "power": level[1], "set": level[4]}}, found[2:4]
 
 
 def key(rig, seconds=2):
     """Transmit for a few seconds. Returns {ok, off, detail}: ok = the transceiver accepted the command,
-    off = we know for sure that it stopped transmitting. With a transceiver in METERS also meters, see _meters().
+    off = we know for sure that it stopped transmitting. With a transceiver in METERS also meters, see _answers().
 
     All commands go to rigctl at once, including the pause and PTT off. So it also stops transmitting if the caller
     crashes or is closed halfway. If it is not certain that PTT is off, it is switched off again, up to three times.
@@ -578,8 +584,7 @@ def key(rig, seconds=2):
         r = system.run(rigctl_cmd(rig, "T", "1", "pause", str(first), *during, "t", "T", "0", "pause", "1", "t",
                                   *(["l", "RFPOWER"] if meters else []), retry=retry),
                        timeout=seconds + (20 if slow else 11), errors="replace")
-        more = {"meters": _meters(r.stdout)} if meters else {}
-        ptt = re.findall(r"^[01]$", r.stdout, re.M)         # rigctl gives exit code 0 even if a command failed
+        more, ptt = _answers(r.stdout, meters)              # rigctl gives exit code 0 even if a command failed
         ok, off = ptt[:1] == ["1"], len(ptt) == 2 and ptt[1] == "0"
         detail = last_line(r.stderr)
     except (OSError, subprocess.SubprocessError) as error:
