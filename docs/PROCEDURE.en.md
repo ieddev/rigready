@@ -174,7 +174,7 @@ that question is on the card too. Without an answer the transmit test does not c
 ### Sharing what worked
 
 If you saw the transceiver transmit with power, step 5 shows *Your … works!* at the top for FT8 and SSTV, with the button *Share my …* and what is and is not sent.
-Nothing is sent before you click that button, and you may skip it.
+Nothing is sent before you click that button, and you may skip it. If all tests are good, RigReady goes on to step 6 after sharing, with the thanks at the top.
 *See what is sent along* shows everything: transceiver, speed, mode, sound card, USB chip without serial number, menu settings that were read, your program, versions and the random
 number. You can enter the firmware of your transceiver there; that is then sent too. For packet, RigReady only says that your
 transceiver works: AX25Chat asks you to share it, at the top of its tab *Set*, and there too nothing is sent before you click.

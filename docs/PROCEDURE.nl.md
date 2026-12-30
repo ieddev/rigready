@@ -174,7 +174,7 @@ die vraag ook op de kaart. Zonder antwoord telt de zendtest niet en kun je niet 
 ### Delen wat werkte
 
 Zag je de set zenden met vermogen, dan staat bij FT8 en SSTV bovenaan *Je … werkt!*, met de knop *Deel mijn …* en wat er wel en niet meegaat. Er gaat niets
-weg voordat je op die knop klikt, en overslaan mag.
+weg voordat je op die knop klikt, en overslaan mag. Zijn alle tests goed, dan gaat RigReady na het delen door naar stap 6, met het bedankje bovenaan.
 *Bekijk wat we meesturen* laat alles zien: set, snelheid, mode, geluidskaart, USB-chip zonder serienummer, uitgelezen menustanden, je programma, versies en het willekeurige
 nummer. Daar kun je ook de firmware van je set invullen; dan gaat die ook mee. Bij packet zegt
 RigReady alleen dat je set werkt: AX25Chat vraagt daar zelf om het delen, bovenaan het tabblad *Set*, en ook daar gaat er pas iets weg na je klik.

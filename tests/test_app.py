@@ -619,6 +619,30 @@ class TestSharing(Site):
         self.assertNotIn("roepnaam", share.call_args.args[0])
         self.assertNotIn("komt op de deelnemerslijst zodra", self.page())
 
+    def test_after_sharing_the_thanks_is_at_the_top_of_the_card(self):
+        def above(text):
+            page = self.page()
+            return text in page and page.index(text) < page.index('class="sheet"')
+        self.tested()                                      # control and receive not done: those tests are on step 5
+        self.do("share")
+        self.assertEqual(self.wizard.step, "test")
+        self.wizard.tests.pop("shared")
+        self.wizard.tests.update(control={"hz": 14074000, "mode": "PKTUSB"}, receive={"result": "good"})
+        self.do("share", call="gert")
+        self.assertEqual(self.wizard.step, "test", "not shared, so not finished")
+        self.do("go", step="card")
+        self.assertTrue(above("Dat lijkt geen roepnaam"))
+        self.do("share", call="")
+        self.assertEqual(self.wizard.step, "card")
+        self.assertTrue(above("Bedankt voor het delen"))
+        self.assertEqual(self.page().count("Bedankt voor het delen"), 1)
+        self.wizard.tests.pop("shared")
+        self.assertFalse(above("Deel mijn"), "not shared yet: below the card")
+        self.do("go", step="test")
+        self.do("share")
+        self.assertEqual(self.wizard.step, "card", "everything tested and shared")
+        self.assertTrue(above("Bedankt voor het delen"))
+
     def test_what_is_a_call_sign(self):
         for typed, call in (("pd3pam", "PD3PAM"), ("PA7HS/P", "PA7HS"), ("4x1 abc", "4X1ABC"), ("NL13494", "NL13494"),
                             ("gert", ""), ("12345", ""), ("a1", ""), ("PD3PAM<b>", ""), ("PD3PAM1234567", ""), ("", "")):

@@ -729,19 +729,25 @@ class App:
         return (f'<section class="card share noprint"><h2>{t("share.title", name=name)}</h2><p>{t("share.text")}</p>'
                 f'{self.share_failed(self.share_error)}{self.form("share", form)}</section>')
 
+    def shared(self):
+        """Sharing went well. With all tests good, step 5 is finished too: go on to the card, with the thanks at the top."""
+        self.wizard.tests["shared"], self.call = True, ""
+        if not self.open_tests():
+            self.wizard.go("card")
+
     def do_share(self, firmware, call=""):
         along = self.with_call(call)
         if along is None:
             return
         self.joined = along
         if self.wizard.backend.demo:                       # the example only shows how it goes
-            self.wizard.tests["shared"], self.call = True, ""
+            self.shared()
             return
         ok, detail, reason = report.share({**self.to_share(firmware), **along})
         print(f"result shared: {ok} {detail}", flush=True)
         self.share_error = None if ok else reason
         if ok:
-            self.wizard.tests["shared"], self.call = True, ""
+            self.shared()
             self.save(shared=rr_again.remember(self.settings["shared"], self.wizard, self.version))
             self.keep_unshared()
 
@@ -833,6 +839,13 @@ class App:
                 f'<p>{t("hrd.then", mhz=t.mhz(w.rig["hz"]))}</p>{out}'
                 f'<div class="noprint">{self.button("hrd", t("hrd.check"), "second")}</div></section>')
 
+    def open_tests(self):
+        """The tests that are not good yet."""
+        w = self.wizard
+        return [n for n, ok in (
+            ("control", self.without_cat() or "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") in ("good", "high") and not w.receive_outdated()),
+            ("send", w.tests.get("answer") == "yes")) if not ok]
+
     def page_card(self):
         t, w = self.t, self.wizard
         if w.job["name"] == "hrd":
@@ -850,9 +863,7 @@ class App:
                                ) if names else self.note("warn", t("wine.no_port", program=self.program, port=port))
         elif w.rig["port"].startswith("/dev/serial/") and not through and w.program != "ax25chat":
             parts += self.note("info", t("card.linux_port", port=usb.short_port(w.rig["port"]), fixed=w.rig["port"]))
-        open_ = [t.plain("test." + n) for n, ok in (
-            ("control", self.without_cat() or "mode" in (w.tests.get("control") or {})), ("receive", (w.tests.get("receive") or {}).get("result") in ("good", "high") and not w.receive_outdated()),
-            ("send", w.tests.get("answer") == "yes")) if not ok]
+        open_ = [t.plain("test." + n) for n in self.open_tests()]
         notes = self.note("warn", t("card.open_test", what=", ".join(open_).lower() if t.lang != "de" else ", ".join(open_))) if open_ else ""
         notes += self.enhancements_note()
         question = self.question()
@@ -875,10 +886,13 @@ class App:
                   "" if programs.PROGRAMS[w.program]["tested"] in (True, "nocat" if self.without_cat() else "cat") else self.note("info", self.own("card.from_source")))
         names = {x: self.mode_name(m) for x, m in (("lsb", "PKTLSB"), ("usb", "PKTUSB"), ("fm", "PKTFM"))}
         last = "".join(f"<li>{self.own('card.last' + n, **names)}</li>" for n in "123")
+        share = self.share_card()
+        if w.tests.get("shared") or self.share_error is not None or self.call_wrong:
+            notes, share = share + notes, ""               # the page starts at the top again: show there how the sharing went
         return (f'<h1>{self.own("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {self.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'
                 f'<div class="sheet">{parts}</div><p class="hint">{self.own("card.rest")}</p>{source}'
                 f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
-                + self.share_card() + (self.handy() + self.companions() if w.goal == "FT8" else "")
+                + share + (self.handy() + self.companions() if w.goal == "FT8" else "")
                 + self.foot("test", self.button("restart", t("card.restart"), "second"),
                             f'<button type="button" class="primary" data-print>{t("card.print")}</button>'))
 

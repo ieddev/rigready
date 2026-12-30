@@ -145,6 +145,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T136 | Daarna *Invoer in Windows openen* en *Uitvoer in Windows openen*, op beide schermen Audioverbeteringen uit, terug naar RigReady en *Kijk opnieuw* | Windows opent meteen het scherm van de goede geluidskaart, ook met twee sets aan de pc. De waarschuwing is weg en RigReady vraagt om *Test ontvangen* opnieuw te doen |
 | T137 | Dezelfde band een kwartier FT8 met Audioverbeteringen aan en een kwartier uit | Noteer het aantal gelezen stations en de zwakste (dB): zo weten we hoeveel het scheelt |
 | T138 | Windows 11 23H2, IC-7300 (0.38): de microfoon heeft daar geen keuze Audioverbeteringen | Geen waarschuwing over de invoer. Staan ze bij de uitvoer uit, dan is er helemaal geen waarschuwing |
+| T139 | T115 met alle drie de tests goed (0.39): delen vanuit stap 5. Daarna met een nieuwe test nog eens, nu delen vanuit stap 6 | Beide keren sta je na het delen op stap 6, *Klaar*, met *Bedankt voor het delen!* bovenaan |
 
 ## Met een echte set getest
 
@@ -198,3 +199,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 29-12-2026 | Icom IC-7610 | Windows | WS | 0.33 | Tweede melding via *Delen*, nu met uitgelezen menu's: DATA1 MOD = USB, USB SEND = OFF, USB MOD Level = 51%, AF Output Level = 50% en CI-V USB Port = Unlink from [REMOTE]. Alle vijf menu's geven antwoord en passen bij het advies; zenden met vermogen werkt (Hamlib 4.7.2, CP2102 met *IC-7610 A* in de naam). |
 | 29-12-2026 | Icom IC-7610 | Windows | WS | 0.33 | Zelfde station, met het scherm vergeleken. T128 en T130: alles gelijk, op twee na. USB MOD Level stond op 50% en RigReady toonde 51% (verkeerd afgerond). COMP staat in USB-D1 altijd uit en kan niet aan, maar RigReady toonde ON. Beide aangepast in 0.34. T129 goed: met DATA1 MOD op ACC waarschuwt RigReady |
 | 29-12-2026 | Icom IC-7300 en IC-9700 | niet genoteerd | geen | niet van toepassing | T75, op de set zelf bekeken in USB-D: de IC-7300 toont COMP, maar hij is niet te schakelen; de IC-9700 toont hem niet. Bij beide weggehaald in 0.35 (PD3PAM) |
+| 30-12-2026 | Icom IC-9700 | Windows 11 25H2 | WS | 0.38 | FT8, T135 en T136 goed voor de invoer: met Voice Clarity aan komt de waarschuwing, de knop opent het goede scherm in Windows. Stond de set op FM-D, dan meldt RigReady dat uitlezen niet lukt; op USB-D wel. Besturing goed, ontvangen 60 dB, zenden met vermogen, gedeeld met roepnaam. Punt: na het delen was niet duidelijk in welke stap je was; aangepast in 0.39 (T139) (PD3PAM) |
