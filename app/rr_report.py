@@ -64,8 +64,8 @@ def attachment(version, lang, wizard):
         if r.get("unsure"):
             lines.append("Not told yet which of " + ", ".join(cat.FAMILY.values()))
         enhanced = wizard.backend.enhancements(r)
-        if any(enhanced.values()):
-            lines.append("Audio enhancements in Windows: " + ", ".join(f"{k} {v or 'unknown'}" for k, v in enhanced.items()))
+        if any(enhanced.values()) or sys.platform == "win32":
+            lines.append("Audio enhancements in Windows: " + ", ".join(f"{k} {v or 'none found'}" for k, v in enhanced.items()))
     if wizard.menus:
         lines += ["", f"== Menus == {wizard.menus['error']} {wizard.menus['detail']}".rstrip()]
         if wizard.menus.get("mode"):
