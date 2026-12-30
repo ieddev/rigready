@@ -141,10 +141,13 @@ Nummer gesendet, um zu zählen, wie viele RigReady benutzen. Unter *Über* siehs
    Darüber funktioniert es noch, aber mit wenig Platz für starke Stationen; ab 80 dB, oder wenn der Ton ständig an die Grenze stößt, ist es zu
    laut. Stelle zuerst den Pegel im Menü des Geräts niedriger (bei Yaesu oft DATA OUT LEVEL). Ist er schon niedrig, stelle in Windows die
    Eingangslautstärke niedriger: Windows+R, `mmsys.cpl`, Reiter *Aufnahme*, Doppelklick auf die Soundkarte des Geräts, Reiter *Pegel*.
-3. **Senden** lässt das Gerät 2 Sekunden einen leisen Ton von 1500 Hz senden, auf der eingestellten Frequenz. Das geht nur, wenn du das
+3. **Senden** lässt das Gerät 2 Sekunden einen Ton von 1500 Hz senden, auf der eingestellten Frequenz. Das geht nur, wenn du das
    Häkchen setzt, das Gerät in der richtigen Betriebsart ist, die Frequenz in einem Amateurband liegt und eine Soundkarte da ist. Der Befehl
    zum Aufhören wird schon vorher mitgegeben, also hört das Gerät auch auf, wenn RigReady mittendrin beendet wird. Meldet RigReady, dass
    es nicht sicher ist, ob das Gerät aufgehört hat, sieh am Gerät nach und schalte es notfalls aus.
+   Der Ton ist ungefähr so laut wie der von Fldigi. Sendet das Gerät ohne Leistung, stelle in Windows die Ausgabelautstärke der Soundkarte höher
+   (Windows+R, `mmsys.cpl`, Reiter *Wiedergabe*, Doppelklick auf die Soundkarte des Geräts, Reiter *Pegel*) und prüfe im Lautstärkemixer, ob RigReady nicht
+   leise oder stumm gestellt ist. Beim Test darf die ALC-Anzeige ausschlagen. Stelle den Sendepegel danach in dem Programm ein, das du benutzen wirst.
 
 ### Audioverbesserungen in Windows
 

@@ -15,7 +15,9 @@ import rig_usb as usb
 
 RATE = 48000
 TONE_HZ = 1500
-TONE_LEVEL = 0.25            # part of full scale: a soft tone, about -12 dB
+# Part of full scale, about -3 dB: as loud as Fldigi sends by default. It was 0.25 (-12 dB), and an FT-991A that transmits well with
+# Fldigi then showed no power: 9 dB less sound is an eighth of the power.
+TONE_LEVEL = 0.7
 
 # Level like the meter of WSJT-X: 20*log10(rms) of 16-bit samples, 0 to 90 dB. The WSJT-X guide advises about 30 dB
 # with only background noise.
@@ -125,7 +127,7 @@ def listen(card, seconds=10, progress=None, fm=False):
 
 
 class Tone:
-    """'with Tone(card) as t:' plays a soft tone until the block ends. t.error is '' or a code, t.detail the reason."""
+    """'with Tone(card) as t:' plays a tone until the block ends. t.error is '' or a code, t.detail the reason."""
 
     def __init__(self, card):
         self.card, self.stream, self.error, self.detail, self.phase = card, None, "", "", 0

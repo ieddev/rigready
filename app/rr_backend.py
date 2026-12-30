@@ -45,7 +45,7 @@ class Backend:
         winsound.open_settings(rig["card"], direction)
 
     def send(self, rig):
-        """Key the transceiver for 2 seconds with a soft tone. The tone starts first: without sound we do not key."""
+        """Key the transceiver for 2 seconds with a tone. The tone starts first: without sound we do not key."""
         if cat.no_cat(rig):                                # with CAT, asking for the frequency already told this
             busy = system.port_busy(rig["port"])
             if busy is not None:
