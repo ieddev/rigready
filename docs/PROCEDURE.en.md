@@ -80,7 +80,8 @@ speed and the sound card. If there are more transceivers, you choose one.
 - **Icom IC-7300MK2:** see *Icom IC-7300MK2* below for connecting it and its settings.
 - **Icom IC-7610:** see *Icom IC-7610* below for connecting it and its settings.
 - **Xiegu G90:** has no USB of its own; read *Xiegu G90* below before you connect the cable.
-- **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For packet and SSTV you choose the transceiver yourself, see *A transceiver without
+- **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. An FT-817, 818, 857 or 897 with a CAT cable you choose yourself, see *An FT-817, 818, 857 or 897 on a
+  DigiRig or microHAM*. For packet and SSTV you choose the transceiver yourself, see *A transceiver without
   CAT on a DigiRig*. A transceiver that only does FM is not suitable for FT8 on the usual frequencies.
 - **AIOC:** RigReady sees that too, but not which handheld is on it. It does not try CAT there, because that may key the handheld for a moment.
   Choose packet and point out your transceiver yourself, see *A handheld on an AIOC*.
@@ -397,9 +398,46 @@ These transceivers have no USB of their own. RigReady was tested with an FT-818 
 On these transceivers PKT is FM with the sound from the computer; in ordinary FM they transmit the microphone. So use PKT for SSTV on 144.500 MHz and for packet.
 
 *Test control* warns if PKT RATE is on 9600. Only set PKT RATE to 9600 if you really work with 9600 baud: the sound then takes another way through the transceiver. The numbers of the FT-817 come from
-the manual. The FT-857 has other numbers; RigReady does not know its menus yet.
+the manual. The FT-857 has other numbers, see *Yaesu FT-857 and FT-897* below.
 
 After you click *Test transmit* it takes a few seconds before the transceiver transmits. That is how long Hamlib waits with these transceivers when it opens the port.
+
+### Yaesu FT-857 and FT-897
+
+These transceivers have no USB of their own either. The numbers come from the manuals and were not checked on a real one yet. They are also right for the FT-857D and FT-897D.
+The computer cannot read the menus, so check them yourself:
+
+| Menu | FT8, and SSTV on HF | Packet, and SSTV in FM | As it leaves the factory |
+|---|---|---|---|
+| Mode on the transceiver | DIG | PKT | |
+| 019 CAT RATE | 4800, 9600 or 38400: RigReady tries all three | the same | 4800 |
+| 020 CAT/LIN/TUN | CAT | CAT | CAT |
+| 036 DIG DISP | 0 Hz | | 0 Hz |
+| 037 DIG GAIN | around 50 | | 50 |
+| 038 DIG MODE | USER-U (SSTV below 10 MHz: USER-L) | | RTTY-L |
+| 039 DIG SHIFT | 0 Hz | | 0 Hz |
+| 040 DIG VOX | 0 | | 0 |
+| 071 PKT 1200 | | around 50 | 50 |
+| 073 PKT RATE | | 1200 | 1200 |
+
+If you do not see a menu, first set 001 EXT MENU to ON.
+
+### An FT-817, 818, 857 or 897 on a DigiRig or microHAM
+
+With these interfaces, opening the wrong port can make the transceiver transmit. So RigReady does not search there by itself; you choose it in step 3. Connect an antenna or
+dummy load. This was tried with a simulated transceiver, not with a real one yet.
+
+- **DigiRig with a CAT cable:** choose *Yaesu FT-817, 818, 857, 897*. You need two cables: one for sound and transmitting, and one for CAT. The DigiRig must be set to *logic levels*.
+- **Virtual port, as with the Router of microHAM (Windows):** under *Is your transceiver behind a virtual port?* RigReady shows the ports that another program made.
+  Choose the port that is for CAT in the Router, not the one for PTT. The Router must stay open, also when you use your FT8 program afterwards.
+  On such a port RigReady only looks for these four Yaesus.
+- **Sound card:** a microHAM USB Interface III has its own sound card (*USB Audio CODEC* or *USB Audio Device*), a USB Interface II does not. RigReady suggests a separate USB sound card; if that is not the right one, choose another.
+  RigReady cannot choose the sound card inside a Windows computer yet.
+- **Does your interface transmit by itself?** Choose *No* if your program transmits via CAT.
+- **In use:** first close flrig, CAT4OM, OmniRig and other programs that use the port. Leave the Router of microHAM open.
+- **RTS off:** on a DigiRig, CAT and transmitting use the same COM port, and RTS makes the transceiver transmit. So the card keeps RTS off, or on only while transmitting (MMSSTV). QSSTV, KOGGE Chat and
+  AX25Chat have no setting for it; with those the transceiver may keep transmitting. RigReady then warns on the card.
+- **AX25Chat** does not show virtual ports yet.
 
 ### Yaesu FT-710
 

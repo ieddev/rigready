@@ -950,6 +950,62 @@
    ]
   },
   {
+   "hamlib_model": 1022,
+   "name": "Yaesu FT-857",
+   "checks": [
+    {
+     "name": "038 DIG MODE",
+     "wanted": "USER-U",
+     "verified": false,
+     "why": {
+      "nl": "Anders werkt DIG als RTTY. Alleen voor SSTV onder 10 MHz kies je USER-L.",
+      "en": "Otherwise DIG works as RTTY. Only for SSTV below 10 MHz choose USER-L.",
+      "de": "Sonst arbeitet DIG als RTTY. Nur für SSTV unter 10 MHz wählst du USER-L."
+     }
+    },
+    {
+     "name": "037 DIG GAIN",
+     "wanted": "50",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+      "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+      "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+     }
+    },
+    {
+     "name": "036 DIG DISP",
+     "wanted": "0 Hz",
+     "verified": false,
+     "why": {
+      "nl": "Anders staat er een andere frequentie op de set dan in {program}.",
+      "en": "Otherwise the transceiver shows another frequency than {program}.",
+      "de": "Sonst zeigt das Funkgerät eine andere Frequenz als {program}."
+     }
+    },
+    {
+     "name": "039 DIG SHIFT",
+     "wanted": "0 Hz",
+     "verified": false,
+     "why": {
+      "nl": "Anders zend en ontvang je naast de frequentie.",
+      "en": "Otherwise you transmit and receive beside the frequency.",
+      "de": "Sonst sendest und empfängst du neben der Frequenz."
+     }
+    },
+    {
+     "name": "040 DIG VOX",
+     "wanted": "0",
+     "verified": false,
+     "why": {
+      "nl": "Anders gaat de set vanzelf zenden bij elk geluid van de computer.",
+      "en": "Otherwise the transceiver starts transmitting at any sound from the computer.",
+      "de": "Sonst sendet das Funkgerät bei jedem Ton des Computers von selbst."
+     }
+    }
+   ]
+  },
+  {
    "hamlib_model": 3088,
    "name": "Xiegu G90",
    "checks": [

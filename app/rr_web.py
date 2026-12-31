@@ -37,6 +37,8 @@ from rr_wizard import STEPS
 STATIC = os.path.join(rr_text.BASE, "app", "static")
 GITHUB = "https://github.com/ieddev/rigready"
 HRDPTT = "https://github.com/ja7ude/HRDPTT_vs2026"      # 0.60: the first that works with HRD 6.10
+# These have no choice for RTS with CAT, so on a DigiRig they may keep the transceiver transmitting
+RTS_UNKNOWN = ("qsstv", "koggechat", "ax25chat")
 WITHOUT_CAT = ("wsjtx", "ws", "wsjtz", "jtdx", "js8call", "mshv")      # can do without control if the interface keys by itself
 OMNIRIG = "https://dxatlas.com/omnirig/"
 FILES = {"rigready.css": "text/css", "rigready.js": "text/javascript", "rigready.svg": "image/svg+xml"}
@@ -388,23 +390,37 @@ class App:
     def known_without_cat(self):
         return rig_menus.without_cat(self.wizard.goal, self.cable())
 
+    def on_virtual(self):
+        """Tiles to tell on which virtual port of another program an FT-817, 818, 857 or 897 is, or '' if there are none. Smaller if
+        something was found already: many computers have such ports for other reasons."""
+        t, w = self.t, self.wizard
+        ports = [p for p in w.result.get("virtual", []) if p not in [r["port"] for r in w.result["rigs"]]]
+        if not ports:
+            return ""
+        tiles = "".join(self.button("virtual", f'<b>{e(p)}</b><small>{t("find.virtual_port")}</small>', "tile", port=p) for p in ports)
+        body = f'<p class="sub">{t("find.virtual_sub")}</p><div class="tiles three">{tiles}</div>'
+        if w.rig:
+            return f'<details><summary>{t("find.virtual")}</summary>{body}</details>'
+        return f'<h2>{t("find.virtual")}</h2>{body}'
+
     def on_digirig(self):
         """Tiles to tell which transceiver hangs on the DigiRig or AIOC, or '' if there is none or this goal has nothing for it."""
         t, w = self.t, self.wizard
         known = self.known_without_cat()
         if not cat.without_cat(w.result, ""):
             return ""
-        aioc = self.cable() == "aioc"                      # the plug of a handheld: no G90 there
+        aioc = self.cable() == "aioc"                      # the plug of a handheld: nothing with CAT there
         if aioc and not known:
             return ""
         title = t("find.digirig", cable=t.plain("kind." + self.cable()))
-        g90 = self.button("digirig", f'<b>Xiegu G90</b><small>{t("find.digirig_g90")}</small>', "tile")
+        with_cat = "".join(self.button("digirig", f'<b>{name}</b><small>{t("find.digirig_cat")}</small>', "tile", model=model)
+                           for name, model in (("Yaesu FT-817, 818, 857, 897", cat.FAMILY_SEARCH), ("Xiegu G90", cat.G90)))
         if not known:
-            return f'<h2>{title}</h2><div class="tiles three">{g90}</div>'
+            return f'<h2>{title}</h2><div class="tiles three">{with_cat}</div>'
         now = w.rig["name"] if self.without_cat() else ""
         names = [(k["name"], t("find.digirig_known")) for k in known] + [(t.plain("find.digirig_other"), t("find.digirig_other_sub"))]
         tiles = "".join(self.button("nocat", f"<b>{e(name)}</b><small>{sub}</small>", "tile" + (" on" if name == now else ""), name=name)
-                        for name, sub in names) + ("" if aioc else g90)
+                        for name, sub in names) + ("" if aioc else with_cat)
         return f'<h2>{title}</h2><p class="sub">{t("find.digirig_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def working(self, title, more=""):
@@ -458,6 +474,7 @@ class App:
             why = "" if blocked or choice and suits else f'<p class="sub">{text}</p>'
             if why and only_sound and not digirig and w.link == "direct" and w.program in WITHOUT_CAT:
                 why += self.note("info", self.own("find.without_cat"))
+            choice += self.on_virtual()
             log = f'<details><summary>{t("find.log")}</summary><pre>{e(self.attachment())}</pre></details>'
             return (f'<h1>{t("find.none_cat" if choice and suits else "find.none")}</h1>{why}{self.events()}{choice}{seen}{log}'
                     + self.foot("link", self.link_ask(t("find.help"), "problem"), self.button("search", t("find.again"))))
@@ -471,7 +488,7 @@ class App:
         guess = "find.sound_none" if not r["card"] else "find.sound_builtin" if self.builtin(r["card"]) else "find.sound_guess"
         sound = (f'{ok}{t("find.sound_ok")}</span>' if r["card"] and not r["guessed"] else
                  f'<span class="state warn">{t(guess)}</span>')
-        choice += self.which_model() + self.which_card() + self.who_keys() + self.on_digirig()
+        choice += self.which_model() + self.which_card() + self.who_keys() + self.on_digirig() + self.on_virtual()
         port, later = usb.short_port(r["port"]), f'<td><span class="state">{t("find.test_later")}</span></td></tr>'
         by = "–" if w.asks_keying() and r.get("self_keying") is None else t("find.via_self" if w.self_keying() else "find.via_cat")
         control = (f'<tr><td>{t("find.control")}</td><td>{t("find.no_cat")}</td><td></td></tr>'
@@ -915,6 +932,10 @@ class App:
             notes += self.note("warn", t("sstv.no_commands", program=self.program, name=w.rig["name"]))
         if w.program == "ax25chat" and not programs.ax25chat.knows(w.rig):
             notes += self.note("warn", t("packet.unknown_rig", program=self.program, name=w.rig["name"]))
+        elif w.program == "ax25chat" and w.rig["kind"] == "virtual":
+            notes += self.note("warn", t("packet.virtual", program=self.program, port=w.rig["port"]))
+        if cat.rts_keys(w.rig) and not (w.program == "ax25chat" and w.rig["kind"] == "virtual"):
+            notes += self.note("warn", t("card.rts_unknown" if w.program in RTS_UNKNOWN and not through else "card.rts", program=self.program))
         if w.link == "flrig":
             notes += self.note("info", t("flrig.menus")) if programs.fldigi.flrig_name(w.rig) else self.note(
                 "warn", t("flrig.unknown_rig", program=self.program, name=w.rig["name"]))
@@ -1007,7 +1028,9 @@ class App:
             if names and form.get("name") in names + [self.t.plain("find.digirig_other")]:
                 w.choose_without_cat(form["name"])
         elif action == "digirig" and w.step == "find" and self.cable() == "digirig" and self.on_digirig():
-            w.search_digirig()
+            w.search_digirig(int(form["model"]) if form.get("model", "").isdigit() else cat.G90)
+        elif action == "virtual" and w.step == "find" and w.result and form.get("port") in w.result.get("virtual", []):
+            w.search_virtual(form["port"])
         elif action == "card" and w.rig:
             w.choose_card(form.get("card", ""))
         elif action == "keying" and form.get("answer") in ("yes", "no"):

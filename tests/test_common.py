@@ -306,6 +306,47 @@ class TestG90(unittest.TestCase):
         self.assertEqual([a["result"] for a in self.attempts], ["skipped_no_cat", "found"], "a search must not open its port")
         self.assertEqual((rig["name"], rig["card"], rig["kind"], result["rigs"]), ("Xiegu G90", "USB Audio Device", "digirig", [rig]))
 
+    def ft897(self, port, look, busy=None):
+        """What find() makes of a computer with a DigiRig and two virtual ports, with an FT-897 that answers at 4800 baud on port."""
+        self.commands, self.attempts = [], []
+
+        def run(cmd, **_):
+            self.commands.append(" ".join(cmd))
+            good = f"{port} -s 4800" in self.commands[-1] and "-m 1041" in self.commands[-1]
+            return Result("14074000\n") if good else Result(returncode=2, stderr="rig_open: error = Communication timed out")
+        groups = [{"hub": "", "card": card, "card_text": "", "guessed": False, "name": "", "kind": kind, "ports": ports}
+                  for kind, card, ports in (("digirig", "Digi", [("COM9", "digirig")]), ("sound", "Codec", []))]
+        with mock.patch.object(cat.usb, "inventory", return_value=groups), mock.patch.object(cat.usb, "virtual_ports", return_value=["COM10", "COM11"]), \
+                mock.patch.object(cat.system, "port_busy", return_value=busy), mock.patch.object(cat.system, "run", run):
+            result = cat.find()
+            self.assertEqual(self.commands, [], "nothing may be opened before the user chose")
+            return result, look(result)
+
+    def test_ft897_on_a_virtual_port(self):
+        result, rig = self.ft897("COM10", lambda r: cat.find_on_virtual(r, "COM10", self.attempts))
+        self.assertEqual((rig["port"], rig["baud"], rig["kind"], rig["card"], rig["guessed"], rig["unsure"]), ("COM10", 4800, "virtual", "Codec", True, True))
+        self.assertEqual(len(self.attempts), 3)
+        for command in self.commands:                     # COM11 may be the PTT line; and RTS on may transmit
+            self.assertNotIn("COM11", command)
+            self.assertIn("rts_state=OFF,dtr_state=OFF", command)
+        self.assertEqual([g["kind"] for g in result["groups"]], ["digirig", "sound", "virtual"])
+
+    def test_nothing_on_a_virtual_port(self):
+        for busy, code in ((None, "virtual_silent"), (["flrig"], "port_busy")):
+            result, rig = self.ft897("COM10", lambda r: cat.find_on_virtual(r, "COM11"), busy)
+            self.assertEqual((rig, [e["code"] for e in result["events"]], len(result["groups"])), (None, [code], 2))
+        _, rig = self.ft897("COM12", lambda r: cat.find_on_virtual(r, "COM12"))
+        self.assertEqual((rig, self.commands), (None, []), "only a port from the list")
+
+    def test_ft897_on_a_digirig(self):
+        _, rig = self.ft897("COM9", lambda r: cat.find_on_digirig(r, self.attempts, model=cat.FAMILY_SEARCH))
+        self.assertEqual((rig["port"], rig["baud"], rig["kind"], rig["card"], rig["guessed"], rig["unsure"]), ("COM9", 4800, "digirig", "Digi", False, True))
+        self.assertTrue(all("rts_state=OFF" in c for c in self.commands))
+        result, rig = self.ft897("COM1", lambda r: cat.find_on_digirig(r, model=cat.FAMILY_SEARCH))
+        self.assertEqual((rig, result["events"][0]["code"]), (None, "digirig_silent_yaesu"))
+        _, rig = self.ft897("COM9", lambda r: cat.find_on_digirig(r, model=1035))
+        self.assertEqual((rig, self.commands), (None, []), "that one would keep RTS on")
+
     def test_an_icom_on_the_same_address_is_no_g90(self):
         with mock.patch.object(cat.system, "run", lambda cmd, **_: Result("" if "W" in cmd else "14074000\n")):
             self.assertIsNone(cat.probe(3088, "COM5", 19200, address=0x88)["hz"])

@@ -135,6 +135,16 @@ class TestWithHamlib(unittest.TestCase):
         self.assertLess(time.time() - begin, 5.5, "Hamlib must not open the port again because the answer comes a moment later")
         self.assertEqual([x for x in self.lines() if x.startswith("PTT")][-1], "PTT 0")
 
+    def test_ft897_only_on_request(self):
+        """On a DigiRig or a virtual port, with the real Hamlib: found, and never keyed."""
+        port = self.start("ft897")
+        for kind in ("digirig", "virtual"):
+            result = {"rigs": [], "events": [], "virtual": [port] if kind == "virtual" else [],
+                      "groups": [{"card": "x", "kind": "digirig", "guessed": False, "ports": [(port, "digirig")]}] if kind == "digirig" else []}
+            rig = cat.find_on_digirig(result, model=cat.FAMILY_SEARCH) if kind == "digirig" else cat.find_on_virtual(result, port)
+            self.assertEqual((rig["hz"], rig["kind"]), (14074000, kind))
+        self.assertNotIn("PTT 1", self.lines())
+
     def test_pkt_of_an_ft818(self):
         for byte, wanted in (("0c", {"mode": "PKTFM"}), ("8c", {"mode": "PKTFM"}), ("fc", {"mode": "PKTFM", "pkt_9600": True}), ("55", {"mode": ""})):
             rig = {"model": 1041, "name": "Yaesu FT-818", "port": self.start("ft897", byte), "baud": 38400, "handshake": ""}

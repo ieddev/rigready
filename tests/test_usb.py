@@ -143,6 +143,7 @@ class TestWindows(unittest.TestCase):
         groups = self.inventory(signalink, NOT_USB, others)
         self.assertEqual([(g["kind"], g["ports"]) for g in groups], [("sound", []), ("com", [("COM1", "com")])])
         self.assertEqual(usb.skipped_ports(), {"COM3": "PCI", "COM4": "BTHENUM", "COM9": "COM0COM"})
+        self.assertEqual(usb.virtual_ports(), ["COM9"], "not Bluetooth, nor the port of Intel AMT")
         self.assertEqual(cat.candidates("COM1", "com")[0], cat.YAESU_SEARCH)
 
         def probe(model, port, baud, handshake="", **_):

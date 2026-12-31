@@ -1675,10 +1675,79 @@ class TestWithoutCat(Site):
         self.assertEqual([radio[x] for x in ("Rig", "Baud Rate", "Force Control Lines, RTS", "PTT Method", "Mode")], ["Xiegu G90", "19200", "Low", "CAT", "None"])
         self.assertIn("Force Control Lines, RTS", self.page())
 
+    def test_ft857_on_the_digirig(self):
+        self.assertIn("<b>Yaesu FT-817, 818, 857, 897</b>", self.search("wsjtx"))
+        self.do("digirig", model="1041")
+        self.wait()
+        self.do("go", step="menus")
+        self.assertEqual(self.wizard.step, "find", "first tell which one")
+        self.do("model", model="1022")
+        self.assertIn("Gekozen: Yaesu FT-857", self.page())
+        self.do("go", step="menus")
+        page = self.page()
+        for name in ("036 DIG DISP", "037 DIG GAIN", "038 DIG MODE", "039 DIG SHIFT", "040 DIG VOX", "uit de handleiding"):
+            self.assertIn(name, page)
+        radio = dict(programs.settings("wsjtx", self.wizard.rig)[0][1])
+        self.assertEqual([radio[x] for x in ("Rig", "Force Control Lines, RTS", "PTT Method", "Mode")], ["Yaesu FT-857", "Low", "CAT", "Data/Pkt"])
+
+    def test_rts_stays_off_where_it_transmits(self):
+        """On a DigiRig RTS keys the transceiver: with RTS on as for an SCU-17 it would transmit as soon as the program opens."""
+        for kind, mm, omni, mshv in (("yaesu", "☐", "High", True), ("digirig", "✓", "Low", False), ("virtual", "✓", "Low", False)):
+            rig = {"model": 1023, "name": "Yaesu FT-897", "port": "COM10", "baud": 38400, "handshake": "", "card": "", "kind": kind}
+            values = lambda program: {k: v for _, fields in programs.settings(program, rig) for k, v in fields}      # noqa: E731
+            self.assertEqual((values("mmsstv")["DTR/RTS: PTT"], values("yoniq")["RTS"], "Enable Read RTS ON" in values("mshv")), (mm, omni, mshv), kind)
+        for program, text in (("wsjtx", "Houd RTS uit"), ("qsstv", "geen instelling voor RTS")):
+            self.search(program)
+            self.do("digirig", model="1041")
+            self.wait()
+            self.do("model", model="1023")
+            for step in ("menus", "test", "card"):
+                self.do("go", step=step)
+                self.wait()
+            self.assertIn(text, self.page())
+            self.do("restart")
+
+    def test_ft897_on_a_virtual_port(self):
+        self.wizard.backend.demo = "microham"
+        page = self.search("wsjtx")
+        for text in ("Geen set gevonden", "Zit je set achter een virtuele poort?", "<b>COM10</b>", "<b>COM11</b>"):
+            self.assertIn(text, page)
+        self.do("virtual", port="COM3")
+        self.wait()
+        self.assertIsNone(self.wizard.rig, "only a port from the list")
+        self.do("virtual", port="COM10")
+        self.wait()
+        self.do("model", model="1023")
+        self.do("keying", answer="no")
+        page = self.page()
+        self.assertIn("Gekozen: Yaesu FT-897", page)
+        self.assertIn("<details><summary>Zit je set achter een virtuele poort?", page, "now out of the way")
+        self.assertNotIn("<b>COM10</b></button>", page)
+        for step in ("menus", "test", "card"):
+            self.do("go", step=step)
+            self.wait()
+            self.page()
+            self.assertEqual(self.wizard.step, step)
+        radio = dict(programs.settings("wsjtx", self.wizard.rig)[0][1])
+        self.assertEqual([radio[x] for x in ("Rig", "Serial Port", "Force Control Lines, RTS", "PTT Method")], ["Yaesu FT-897", "COM10", "Low", "CAT"])
+
+    def test_nothing_on_a_virtual_port(self):
+        self.wizard.backend.demo = "microham"
+        self.search("wsjtx")
+
+        def nothing(result, port, attempts, progress):
+            result["events"] = [{"code": "virtual_silent", "port": port}]
+        with mock.patch.object(self.wizard.backend, "find_on_virtual", nothing):
+            self.do("virtual", port="COM11")
+            self.wait()
+        page = self.page()
+        self.assertIn("Op COM11 antwoordt geen Yaesu", page)
+        self.assertIn("<b>COM10</b>", page, "try the other one")
+
     def test_no_g90_on_the_digirig(self):
         self.search("wsjtx")
 
-        def nothing(result, attempts, progress):
+        def nothing(result, attempts, progress, model):
             result["events"] = [{"code": "digirig_silent", "port": "/dev/ttyUSB0"}]
         with mock.patch.object(self.wizard.backend, "find_on_digirig", nothing):
             self.do("digirig")

@@ -191,6 +191,32 @@
    ]
   },
   {
+   "hamlib_model": 1022,
+   "name": "Yaesu FT-857",
+   "checks": [
+    {
+     "name": "073 PKT RATE",
+     "wanted": "1200",
+     "verified": false,
+     "why": {
+      "nl": "De snelheid van packet op 2 m. Kies 9600 alleen als je met 9600 baud werkt.",
+      "en": "The speed of packet on 2 m. Only choose 9600 if you work with 9600 baud.",
+      "de": "Die Geschwindigkeit von Packet auf 2 m. Wähle 9600 nur, wenn du mit 9600 Baud arbeitest."
+     }
+    },
+    {
+     "name": "071 PKT 1200",
+     "wanted": "50",
+     "verified": false,
+     "why": {
+      "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+      "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+      "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+     }
+    }
+   ]
+  },
+  {
    "hamlib_model": 1041,
    "name": "Yaesu FT-818",
    "checks": [
