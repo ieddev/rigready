@@ -158,7 +158,7 @@ Nummer gesendet, um zu zählen, wie viele RigReady benutzen. Unter *Über* siehs
    steht beim Ergebnis, und alles kommt ins Protokoll, wenn du ein Problem meldest.
    Siehst du selbst keine Leistung, RigReady aber schon, prüfe, ob die Anzeige am Gerät auf PO steht und ob ein separates Messgerät am richtigen Antennenanschluss sitzt.
    **FT-991 und FT-991A:** Bleibt die ALC in DATA-USB auf null und kommt wenig oder keine Leistung, während es in normalem USB geht, stelle *DT GAIN* höher:
-   Taste *F*, *DT GAIN*, an *MULTI* drehen. Das ist der Eingangspegel in DATA. RigReady kann ihn nicht auslesen. Drehe, bis die ALC sich gerade bewegt.
+   Taste *F (M-LIST)*, mit *FWD* oder *BACK* zu *DT GAIN* blättern, auf *DT GAIN* tippen und an *MULTI* drehen. Das ist der Eingangspegel in DATA. RigReady kann ihn nicht auslesen. Drehe, bis die ALC sich gerade bewegt.
    Hängt eine Endstufe hinter deinem Gerät, schalte sie während des Tests auf Standby. Stelle den Sendepegel danach in dem Programm ein, das du benutzen wirst.
 
 ### Audioverbesserungen in Windows

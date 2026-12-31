@@ -157,8 +157,8 @@ many people use RigReady. *About* shows which list you have.
    not turned down or muted. During the test the ALC meter may move. With the FT-991(A), FTDX3000, IC-7300 and IC-9700, RigReady also reads the power meter and the ALC while transmitting. The power meter
    is shown with the result, and everything goes into the log if you report a problem.
    If you see no power yourself but RigReady does, check that the meter on your transceiver is set to PO, and that a separate meter is on the right antenna connector.
-   **FT-991 and FT-991A:** if the ALC stays at zero in DATA-USB and there is little or no power, while plain USB does work, turn up *DT GAIN*: button
-   *F*, *DT GAIN*, turn *MULTI*. That is the input level in DATA. RigReady cannot read it. Turn until the ALC just moves.
+   **FT-991 and FT-991A:** if the ALC stays at zero in DATA-USB and there is little or no power, while plain USB does work, turn up *DT GAIN*: press
+   *F (M-LIST)*, go to *DT GAIN* with *FWD* or *BACK*, touch *DT GAIN* and turn *MULTI*. That is the input level in DATA. RigReady cannot read it. Turn until the ALC just moves.
    If there is a power amplifier behind your transceiver, put it on standby during the test. Set the transmit level afterwards in the program you are going to use.
 
 ### Audio enhancements in Windows
