@@ -1,7 +1,7 @@
 """
 A simulated transceiver on a pty, for tests with the real rigctl of Hamlib.
 
-    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft710 | ftdx101 | ft897 | ic7300 | ic9700 | ic7610 | g90  [usb]
+    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft710 | ftdx101 | ft897 | ic7300 | ic7300mk2 | ic9700 | ic7610 | g90  [usb]
     python3 tests/fake_rig.py ftdx1200                            stops answering while it transmits, but does listen
     python3 tests/fake_rig.py g90 old | other                      firmware before 1.80 | only listens to address 88
 
@@ -18,6 +18,7 @@ import tty
 state = {"freq": 14074000, "ptt": 0, "mode": 1, "data": 1, "id": "0670", "since": 0, "byte": b"\x0a"}
 ICOM = {
     "ic7300": (0x94, {"0067": "03", "0078": "00", "0065": "0128", "0060": "0128", "0074": "01"}),
+    "ic7300mk2": (0xB6, {"0085": "02", "0096": "00", "0081": "0128", "0070": "0128"}),
     "ic9700": (0xA2, {"0116": "03", "0120": "04", "0113": "0128", "0106": "0100", "0129": "00"}),
     "ic7610": (0x98, {"0092": "01", "0095": "00", "0089": "0128", "0082": "0128", "0115": "01"}),      # as it leaves the factory
 }

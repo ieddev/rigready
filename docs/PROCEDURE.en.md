@@ -77,6 +77,7 @@ speed and the sound card. If there are more transceivers, you choose one.
   you need an interface with CAT and sound for them, such as an SCU-17.
 - **Yaesu FT-710:** see *Yaesu FT-710* below for connecting it and its settings.
 - **Yaesu FTDX101D and FTDX101MP:** see *Yaesu FTDX101D and FTDX101MP* below for connecting them and their settings.
+- **Icom IC-7300MK2:** see *Icom IC-7300MK2* below for connecting it and its settings.
 - **Icom IC-7610:** see *Icom IC-7610* below for connecting it and its settings.
 - **Xiegu G90:** has no USB of its own; read *Xiegu G90* below before you connect the cable.
 - **DigiRig:** RigReady sees the DigiRig, but not which transceiver is on it. For packet and SSTV you choose the transceiver yourself, see *A transceiver without
@@ -99,7 +100,7 @@ Some menus cannot be read by the computer, for example on the FT-817, 818, 857 a
 
 ### Buttons outside the menu
 
-Buttons on the screen or the front of your transceiver matter too. RigReady reads them on the FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300, IC-7610 and IC-9700, and only if the transceiver is in
+Buttons on the screen or the front of your transceiver matter too. RigReady reads them on the FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300, IC-7300MK2, IC-7610 and IC-9700, and only if the transceiver is in
 DATA-USB, DATA-LSB, USB-D or LSB-D. In another mode RigReady asks you to set that first. RigReady does not change them.
 For packet and SSTV in FM-D, RigReady reads a list of its own on the IC-9700: FILTER on FIL1, and TSQL, TONE, DUP, NR, AN and VOX off. P.AMP, ATT and MONI are free.
 With TSQL on you receive no packet, and with DUP on you transmit on another frequency. On the other transceivers the buttons for FM are not read yet. If your transceiver does not answer for a button, it says *check yourself*.
@@ -427,6 +428,18 @@ the Yaesu manuals, the source code of Hamlib and guides by other amateurs. The D
 - **SSTV in FM on 10 and 6 metres:** the same menus under *MODE FM* matter for that. RigReady shows them if the transceiver is above 28 MHz.
 - **Names in other programs:** flrig calls it *FTdx101D* or *FTdx101MP*. Whether MSHV and OmniRig call it exactly that has not been checked yet.
 - **AX25Chat** does not know the FTDX101 yet.
+
+### Icom IC-7300MK2
+
+To RigReady this is another transceiver than the IC-7300: it has another CI-V address and other menu numbers. New, and not tested with a real one yet; what
+follows comes from the CI-V guide of Icom and the source code of Hamlib.
+
+- **Connecting:** with one USB cable. Windows shows two COM ports (A and B) and a sound card called *USB Audio Device*. Control is on port A.
+- **CI-V address:** B6 from the factory. If you changed it to 94 (the address of the IC-7300), set it back to B6; otherwise RigReady does not find it.
+- **Data mode:** set it to *USB-D*.
+- **Menus:** they are under *MENU > SET > Connectors*. *DATA MOD* should be USB and *USB SEND* should be OFF.
+- **Your program:** choose *Icom IC-7300MK2*, not *IC-7300*. If it is not in the list, your program is too old: Hamlib knows it from version 4.7.
+- **AX25Chat** does not know this transceiver yet.
 
 ### Icom IC-7610
 

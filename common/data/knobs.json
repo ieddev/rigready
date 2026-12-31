@@ -116,6 +116,22 @@
    ]
   },
   {
+   "hamlib_model": 3094,
+   "name": "Icom IC-7300MK2",
+   "knobs": [
+    {"command": "1A03", "name": "FILTER (BW)", "path": "FIL (1 s) > BW", "values": {"0": "50 Hz", "1": "100 Hz", "2": "150 Hz", "3": "200 Hz", "4": "250 Hz", "5": "300 Hz", "6": "350 Hz", "7": "400 Hz", "8": "450 Hz", "9": "500 Hz", "10": "600 Hz", "11": "700 Hz", "12": "800 Hz", "13": "900 Hz", "14": "1000 Hz", "15": "1100 Hz", "16": "1200 Hz", "17": "1300 Hz", "18": "1400 Hz", "19": "1500 Hz", "20": "1600 Hz", "21": "1700 Hz", "22": "1800 Hz", "23": "1900 Hz", "24": "2000 Hz", "25": "2100 Hz", "26": "2200 Hz", "27": "2300 Hz", "28": "2400 Hz", "29": "2500 Hz", "30": "2600 Hz", "31": "2700 Hz", "32": "2800 Hz", "33": "2900 Hz", "34": "3000 Hz", "35": "3100 Hz", "36": "3200 Hz", "37": "3300 Hz", "38": "3400 Hz", "39": "3500 Hz", "40": "3600 Hz"}, "good": [34, 35, 36, 37, 38, 39, 40], "verified": false, "why": "width"},
+    {"command": "1640", "name": "NR", "path": "NR", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "nr"},
+    {"command": "1641", "name": "AN (auto notch)", "path": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "autonotch"},
+    {"command": "1648", "name": "MN (manual notch)", "path": "NOTCH", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "notch"},
+    {"command": "1646", "name": "VOX", "path": "FUNCTION > VOX", "values": {"0": "OFF", "1": "ON"}, "good": [0], "verified": false, "why": "vox"},
+    {"command": "1622", "name": "NB", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "nb"},
+    {"command": "1612", "name": "AGC", "path": "FUNCTION > AGC", "values": {"1": "FAST", "2": "MID", "3": "SLOW"}, "verified": false, "why": "agc"},
+    {"command": "1602", "name": "P.AMP", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "1": "P.AMP1", "2": "P.AMP2"}, "verified": false, "why": "preamp"},
+    {"command": "11", "name": "ATT", "path": "FUNCTION > P.AMP/ATT", "values": {"0": "OFF", "20": "20 dB"}, "verified": false, "why": "att"},
+    {"command": "1645", "name": "MONI", "path": "FUNCTION > MONI", "values": {"0": "OFF", "1": "ON"}, "verified": false, "why": "moni"}
+   ]
+  },
+  {
    "hamlib_model": 3078,
    "name": "Icom IC-7610",
    "knobs": [

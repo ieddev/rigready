@@ -37,6 +37,10 @@ FT991A = [port("Silicon Labs Dual CP2105 USB to UART Bridge: Enhanced COM Port (
           sound("Microphone (3- USB Audio CODEC)", 1, "", ""),
           sound("Speakers (3- USB Audio CODEC)", 0, "USB\\VID_08BB&PID_29B3\\6&3&0&2", R + "#USB(6)#USB(2)")]
 NOT_USB = [sound("Luidsprekers (Realtek(R) Audio)", 0, "", ""), port("Communicatiepoort (COM1)", "ACPI\\PNP0501\\0", "")]
+# As the log of a tester on Windows 11 showed it
+IC7300MK2 = [port("IC-7300MK2 Serial Port A (CI-V) (COM6)", "USB\\VID_0C26&PID_0052&MI_00\\7&1&0&0000", "USB\\VID_0C26&PID_0052\\IC-7300MK2 12003544", R + "#USB(4)"),
+             port("IC-7300MK2 Serial Port B (COM7)", "USB\\VID_0C26&PID_0052&MI_02\\7&1&0&0002", "USB\\VID_0C26&PID_0052\\IC-7300MK2 12003544", R + "#USB(4)"),
+             sound("Microphone (USB Audio Device)", 1, "USB\\VID_0C26&PID_0052\\IC-7300MK2 12003544", R + "#USB(4)")]
 IC705 = [port("IC-705 Serial Port A (CI-V) (COM8)", "USB\\VID_0C26&PID_0036&MI_00\\7&1&0&0000", "USB\\VID_0C26&PID_0036\\12008004", R + "#USB(2)"),
          port("IC-705 Serial Port B (COM9)", "USB\\VID_0C26&PID_0036&MI_02\\7&1&0&0002", "USB\\VID_0C26&PID_0036\\12008004", R + "#USB(2)"),
          sound("Microfoon (IC-705)", 1, "USB\\VID_0C26&PID_0036\\12008004", R + "#USB(2)")]
@@ -90,6 +94,15 @@ class TestWindows(unittest.TestCase):
         g = self.inventory(IC705)[0]
         self.assertEqual((g["kind"], g["name"], g["card"], [usb.port_letter(usb.name(p)) for p, _ in g["ports"]]),
                          ("icom", "Icom IC-705", "IC-705", ["A", "B"]))
+
+    def test_ic7300mk2_is_no_ic7300(self):
+        g = self.inventory(IC7300MK2)[0]
+        ports = [p for p, _ in g["ports"]]
+        self.assertEqual((g["kind"], g["name"], g["card"], [usb.port_letter(usb.name(p)) for p in ports]),
+                         ("icom", "Icom IC-7300MK2", "USB Audio Device", ["A", "B"]))
+        self.assertEqual([cat.candidates(usb.name(p), "icom") for p in ports], [[3094], [3094]])
+        self.assertTrue(cat._same_rig(*ports), "found on port A, then port B stays closed")
+        self.assertEqual(cat.candidates("usb-Silicon_Labs_CP2102_USB_to_UART_IC-7300_03001234-if00-port0"), [3073])
 
     def test_aioc_is_never_searched(self):
         """Every attempt would key the handheld for a moment. The owner may have given it another USB number."""

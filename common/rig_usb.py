@@ -9,6 +9,7 @@ the transceiver or cable:
   Yaesu FT-991A     hub with USB Audio CODEC + CP2105 (if00 = Enhanced = CAT, if01 = Standard = PTT); SCU-17 the same
   DigiRig Mobile    hub with C-Media CM108 (sound) + CP2102N (PTT via RTS only, no CAT)
   AIOC              no hub: one USB device with sound and one serial port (PTT via DTR on with RTS off, no CAT)
+  Icom IC-7300MK2   VID 0c26, two serial ports (A = CI-V, B) and "USB Audio Device"
   Icom IC-705       no hub: one USB device (VID 0c26) with two serial ports (A = CI-V, B) and sound
 
 By looking at which sound card and which port hang on the same hub (Linux: /sys, Windows: LocationPaths from
@@ -48,7 +49,7 @@ NOT_A_RADIO_NAME = [(re.compile(r"\bHRI[-_ ]?200", re.I), "Yaesu HRI-200 (WIRES-
 WEBCAM = re.compile(r"webcam|camera|\bcam\b|lifecam|brio|\bc(170|270|310|505|920|922|930)\b|displaylink", re.I)
 AIOC = "1209:7388"    # All-In-One-Cable for handhelds (github.com/skuep/AIOC). Its owner can change these numbers, but not the name
 AIOC_NAME = re.compile(r"all[-_ ]?in[-_ ]?one[-_ ]?cable|\baioc\b", re.I)
-ICOM_VID = "0c26"     # Icom with its own USB chip (IC-705, IC-905, ID-52, ID-50): ports are called 'IC-705 Serial Port A'
+ICOM_VID = "0c26"     # Icom with its own USB chip (IC-705, IC-905, IC-7300MK2, ID-52, ID-50): ports are called 'IC-705 Serial Port A'
 
 # Serial ports inside a Windows computer, by the start of their id: on the main board (ACPI) or on a card (PCI, MF). Not
 # Bluetooth, whose ports can take very long to open, not the virtual ports of other programs, and not Intel AMT (SOL).
@@ -228,7 +229,7 @@ def port_kind(port, card_text=""):
 
 def rig_name(port):
     """'Icom IC-9700' from the port name, or ''."""
-    m = re.search(r"(I[CD])-?(\d{3,4}[A-Z]?)", name(port), re.I)
+    m = re.search(r"(I[CD])-?(\d{3,4}(?:MK\d|[A-Z])?)", name(port), re.I)
     return f"Icom {m.group(1).upper()}-{m.group(2).upper()}" if m else ""
 
 
@@ -518,7 +519,7 @@ def _by_id_name(x, usb):
     vidpid = (m.group(1) + ":" + m.group(2)).upper() if m else ""
     chip = {"10C4:EA60": "Silicon_Labs_CP2102", "10C4:EA70": "Silicon_Labs_CP2105", "10C4:EA71": "Silicon_Labs_CP2108",
             "0403:6001": "FTDI_FT232R", "0403:6015": "FTDI_FT231X", "067B:2303": "Prolific_PL2303"}.get(vidpid)
-    model = re.search(r"\b(I[CDR]-?\d{2,4}[A-Z]*)\b", x.get("name", ""), re.I)
+    model = re.search(r"\b(I[CDR]-?\d{2,4}(?:MK\d|[A-Z]*))\b", x.get("name", ""), re.I)
     if vidpid[:4] == ICOM_VID.upper() and model:
         # IC-705: 'IC-705 Serial Port A (CI-V) (COM5)' -> like on Linux: usb-Icom_Inc._IC-705_12008004-if00 / -if02
         chip = "Icom_Inc._" + model.group(1).upper()
