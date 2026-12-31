@@ -91,6 +91,12 @@ class TestWithHamlib(unittest.TestCase):
         self.assertEqual(len(quiet), 1, "the sound must stop before anything else is tried")
         self.assertEqual([x for x in self.lines() if x.startswith("PTT")][-1], "PTT 0")
 
+    def test_only_asks_whether_it_transmits(self):
+        rig = {"model": 1035, "name": "Yaesu FT-991A", "port": self.start("ft991a"), "baud": 38400, "handshake": "", "hz": 14074000}
+        with mock.patch.object(cat.time, "sleep"):
+            self.assertIs(cat.still_on(rig), False)
+        self.assertFalse([x for x in self.lines() if x.startswith("PTT")])
+
     def test_let_go_sends_only_that(self):
         for model, wanted in ((1034, b";TX0;"), (2014, b";RX;"), (3073, bytes.fromhex("fefe94e01c0000fd")), (1041, b"")):
             master, slave = os.openpty()

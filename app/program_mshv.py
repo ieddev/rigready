@@ -24,12 +24,17 @@ def kind(path):
     return "mshv" if name.startswith("mshv_win") and name.endswith(".exe") else ""
 
 
+def ptt(rig):
+    """PTT OFF: MSHV does nothing to transmit, the interface keys on the sound. The frequency still goes through CAT."""
+    return "PTT OFF" if rig.get("self_keying") else "PTT Via CAT COMMAND"
+
+
 def settings(program, rig):
     """[(menu, [(field, value)])]. The order counts: choosing a RIG changes the Baud Rate, and choosing the Port opens it."""
     yaesu = cat.MODEL_NAME[rig["model"]].startswith("Yaesu")
     control = [("RIG", RIG_NAMES.get(rig["model"]) or cat.MODEL_NAME[rig["model"]]),
                ("RIG Mode", "None" if rig["model"] == cat.G90 else "DIGU"),          # see program_wsjtx.py
-               ("PTT Method", "PTT Via CAT COMMAND"),
+               ("PTT Method", ptt(rig)),
                ("Baud Rate", str(rig["baud"]))]
     if yaesu:                                            # MSHV opens the port with RTS off; menu CAT RTS may wait for it
         control.append(("Enable Read RTS ON", "✓"))
@@ -40,7 +45,7 @@ def settings(program, rig):
 def settings_hrd(rig, data):
     """Through Ham Radio Deluxe. data: MSHV can choose the data mode itself."""
     return [("Options > Interface Control (Ctrl+I)",
-             [("RIG", "Ham Radio Deluxe"), ("RIG Mode", "DIGU" if data else "None"), ("PTT Method", "PTT Via CAT COMMAND"),
+             [("RIG", "Ham Radio Deluxe"), ("RIG Mode", "DIGU" if data else "None"), ("PTT Method", ptt(rig)),
               ("Network: Server", hrd.HOST), ("Network: Port", str(hrd.PORT))])] + sound(rig)
 
 

@@ -23,7 +23,7 @@ def settings(program, rig):
                    ("Radio Model", f"{cat.hamlib_model(rig['model'])} {cat.MODEL_NAME[rig['model']].replace(' ', ',', 1)}"),
                    ("Serial Port/Host", port), ("Baudrate", str(rig["baud"])), ("Parity", "None"), ("Databits", "8"),
                    ("StopBits", sstv.stop_bits(rig["model"])), ("Handshake", "Hardware" if hardware else "None"),
-                   ("PTT Control via", "CAT (Voice port)")]
+                   ("PTT Control via", "None" if rig.get("self_keying") else "CAT (Voice port)")]
     # The list also has the names of ALSA; the one with hw: is the sound card itself. PulseAudio would always take the
     # standard sound card of the computer: QSSTV cannot choose another one there.
     device = f"hw:CARD={rig['card']},DEV=0"

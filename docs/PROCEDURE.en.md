@@ -86,6 +86,11 @@ speed and the sound card. If there are more transceivers, you choose one.
   Choose packet and point out your transceiver yourself, see *A handheld on an AIOC*.
 - **Probably of this rig:** Windows did not tell which transceiver the sound card belongs to. It is the only one, so it is nearly always right.
   If your transceiver has a separate cable for control and there are more sound cards, you can choose the right one yourself.
+- **Does your interface transmit by itself, like a SignaLink?** RigReady asks this if your transceiver has a separate cable for control. A SignaLink keys the
+  transceiver as soon as sound comes from the computer, but to the computer it looks like any other sound card. Choose *Yes* for a SignaLink or another interface
+  that keys on sound: the test then only plays the tone, and your program gets PTT on VOX, or *PTT OFF* in MSHV. The frequency still goes through CAT, except in
+  MMSSTV and YONIQ: those use CAT to transmit as well, so there CAT stays off. If you do not know, choose *No*; you can change it later.
+  For AX25Chat RigReady does not ask this, because that cannot use CAT for the frequency only.
 
 ## 4 Menus
 
@@ -150,15 +155,18 @@ many people use RigReady. *About* shows which list you have.
    given beforehand, so the transceiver also stops if RigReady is closed halfway. If RigReady says it is not sure that the transceiver has
    stopped, look at the transceiver and switch it off if necessary.
    If the control drops out while transmitting, RigReady stops the tone and gives the command to stop once more. The tone never lasts longer than 8 seconds.
-   One cause may be radio waves on the cables: try less power, a dummy load or a ferrite core around the CAT cable. An interface that transmits by itself as soon
-   as there is sound, such as a SignaLink, does not need PTT via CAT: choose VOX in your program, or *PTT OFF* in MSHV.
+   One cause may be radio waves on the cables: try less power, a dummy load or a ferrite core around the CAT cable. If your interface transmits by itself as soon
+   as there is sound, such as a SignaLink, answer *Yes* to that question in step 3.
+   If you chose *Yes* there, RigReady only plays the tone for 2 seconds and gives no command to transmit. Afterwards it asks your transceiver whether it has stopped.
+   If the transceiver does not transmit, watch the PTT light of the interface: if it stays off, too little sound comes from the computer; if it lights up, look at the
+   cable to the transceiver and the jumpers. If it transmits without power, turn up the TX knob of the interface.
    The tone is about as loud as the sound of Fldigi. If the transceiver transmits without power, turn up the output volume of the sound card in Windows
    (Windows+R, `mmsys.cpl`, tab *Playback*, double-click the sound card of your transceiver, tab *Levels*) and check in the Volume mixer that RigReady is
    not turned down or muted. During the test the ALC meter may move. With the FT-991(A), FTDX3000, IC-7300 and IC-9700, RigReady also reads the power meter and the ALC while transmitting. The power meter
    is shown with the result, and everything goes into the log if you report a problem.
    If you see no power yourself but RigReady does, check that the meter on your transceiver is set to PO, and that a separate meter is on the right antenna connector.
-   **FT-991 and FT-991A:** if the ALC stays at zero in DATA-USB and there is little or no power, while plain USB does work, turn up *DT GAIN*: button
-   *F*, *DT GAIN*, turn *MULTI*. That is the input level in DATA. RigReady cannot read it. Turn until the ALC just moves.
+   **FT-991 and FT-991A:** if the ALC stays at zero in DATA-USB and there is little or no power, while plain USB does work, turn up *DT GAIN*: press
+   *F (M-LIST)*, go to *DT GAIN* with *FWD* or *BACK*, touch *DT GAIN* and turn *MULTI*. That is the input level in DATA. RigReady cannot read it. Turn until the ALC just moves.
    If there is a power amplifier behind your transceiver, put it on standby during the test. Set the transmit level afterwards in the program you are going to use.
 
 ### Audio enhancements in Windows

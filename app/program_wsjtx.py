@@ -32,6 +32,11 @@ def kind(path):
     return {"ws.exe": "ws", "jtdx.exe": "jtdx"}.get(name, "")
 
 
+def ptt(rig):
+    """VOX: the program does nothing to transmit, the interface keys on the sound. The frequency still goes through CAT."""
+    return "VOX" if rig.get("self_keying") else "CAT"
+
+
 def settings(program, rig):
     """[(tab, [(field, value)])] for File > Settings."""
     radio = [("Rig", RIG_NAMES.get(rig["model"]) or cat.MODEL_NAME[rig["model"]]),
@@ -45,13 +50,13 @@ def settings(program, rig):
     if rig.get("kind") == "digirig":                     # RTS on would key the transceiver all the time
         radio += [("Force Control Lines, DTR", "Low"), ("Force Control Lines, RTS", "Low")]
     # Hamlib 4.5, which Linux distributions still have, cannot set the data mode of a G90; so the user does that
-    radio += [("PTT Method", "CAT"), ("Mode", "None" if rig["model"] == cat.G90 else "Data/Pkt"), ("Split Operation", "Fake It")]
+    radio += [("PTT Method", ptt(rig)), ("Mode", "None" if rig["model"] == cat.G90 else "Data/Pkt"), ("Split Operation", "Fake It")]
     return [("Radio", radio)] + audio(rig)
 
 
 def settings_hrd(rig, data):
     """Through Ham Radio Deluxe. data: the program can choose the data mode itself."""
-    return [("Radio", [("Rig", "Ham Radio Deluxe"), ("Network Server", f"{hrd.HOST}:{hrd.PORT}"), ("PTT Method", "CAT"),
+    return [("Radio", [("Rig", "Ham Radio Deluxe"), ("Network Server", f"{hrd.HOST}:{hrd.PORT}"), ("PTT Method", ptt(rig)),
                        ("Mode", "Data/Pkt" if data else "None"), ("Split Operation", "Fake It")])] + audio(rig)
 
 

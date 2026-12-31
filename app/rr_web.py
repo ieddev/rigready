@@ -371,6 +371,8 @@ class App:
         keys = [f"{key}.{w.program}", f"{key}.{w.goal.lower()}", key]
         if w.link != "direct":
             keys = [f"{key}.{w.link}_{w.program}", f"{key}.{w.link}_{w.goal.lower()}", f"{key}.{w.link}"] + keys
+        if w.self_keying():
+            keys = ([f"{key}.self_{w.link}"] if w.link != "direct" else [f"{key}.self_{w.program}"]) + [f"{key}.self"] + keys
         if self.without_cat():
             keys = [f"{key}.nocat_{w.program}", f"{key}.nocat"] + keys
         return self.t(next(filter(self.t.has, keys)), program=self.program, goal=self.goal, cable=self.t.plain("kind." + self.cable()), **values)
@@ -469,12 +471,13 @@ class App:
         guess = "find.sound_none" if not r["card"] else "find.sound_builtin" if self.builtin(r["card"]) else "find.sound_guess"
         sound = (f'{ok}{t("find.sound_ok")}</span>' if r["card"] and not r["guessed"] else
                  f'<span class="state warn">{t(guess)}</span>')
-        choice += self.which_model() + self.which_card() + self.on_digirig()
+        choice += self.which_model() + self.which_card() + self.who_keys() + self.on_digirig()
         port, later = usb.short_port(r["port"]), f'<td><span class="state">{t("find.test_later")}</span></td></tr>'
+        by = "–" if w.asks_keying() and r.get("self_keying") is None else t("find.via_self" if w.self_keying() else "find.via_cat")
         control = (f'<tr><td>{t("find.control")}</td><td>{t("find.no_cat")}</td><td></td></tr>'
                    f'<tr><td>{t("find.ptt")}</td><td>{t("find.via_rts", port=port, line=r["ptt"], cable=t.plain("kind." + self.cable()))}</td>{later}' if self.without_cat() else
                    f'<tr><td>{t("find.control")}</td><td>{t("find.baud", port=port, baud=r["baud"])}</td>'
-                   f'<td>{ok}{t("find.answers")}</span></td></tr><tr><td>{t("find.ptt")}</td><td>{t("find.via_cat")}</td>{later}')
+                   f'<td>{ok}{t("find.answers")}</span></td></tr><tr><td>{t("find.ptt")}</td><td>{by}</td>{later}')
         table = (f'<table><tr><th>{t("find.part")}</th><th>{t("find.what")}</th><th></th></tr>{control}'
                  f'<tr><td>{t("find.sound")}</td><td>{e(usb.card_label(r["card"])) or "–"}</td><td>{sound}</td></tr></table>')
         unknown = "" if r.get("unsure") or self.has_profile() else self.note("info", t("find.no_profile"))
@@ -484,7 +487,7 @@ class App:
         return (f'<h1>{title}</h1><p class="sub">{self.own("find.found_sub", mhz=t.mhz(r["hz"]))}</p>'
                 f'{choice}{table}{unknown}{self.events()}'
                 + self.foot("link", self.link_ask(t("find.not_mine"), "rig"), self.button("search", t("find.again"), "second"),
-                            f'<button class="primary" disabled>{t("find.right")}</button>' if r.get("unsure") else
+                            f'<button class="primary" disabled>{t("find.right")}</button>' if not w.known() else
                             self.next("menus", t("find.right"))))
 
     def which_model(self):
@@ -509,6 +512,16 @@ class App:
         tiles = "".join(self.button("card", f'<b>{e(usb.card_label(c))}</b><small>{t("find.card_builtin" if self.builtin(c) else "find.card_usb")}</small>',
                                     "tile" + (" on" if c == r["card"] else ""), card=c) for c in cards)
         return f'<h2>{t("find.card")}</h2><p class="sub">{t("find.card_sub")}</p><div class="tiles three">{tiles}</div>'
+
+    def who_keys(self):
+        """Tiles to tell whether the interface keys the transceiver by itself, like a SignaLink, or '' if that cannot be."""
+        t, w = self.t, self.wizard
+        if not w.asks_keying():
+            return ""
+        now = w.rig.get("self_keying")
+        tiles = "".join(self.button("keying", f'<b>{t("find.self_" + a)}</b><small>{t(f"find.self_{a}_sub")}</small>',
+                                    "tile" + (" on" if now is (a == "yes") else ""), answer=a) for a in ("yes", "no"))
+        return f'<h2>{t("find.self")}</h2><p class="sub">{t("find.self_sub")}</p><div class="tiles">{tiles}</div>'
 
     def has_profile(self):
         return self.without_cat() or not self.wizard.rig.get("unidentified") and bool(rig_menus.profile(self.wizard.rig["model"], programs.application(self.wizard.goal)))
@@ -632,11 +645,11 @@ class App:
             error = s["error"]
             if not error:
                 answer = tests.get("answer")
-                name = answer + ("_linux" if answer == "nopower" and sys.platform != "win32" and not w.backend.demo else "") if answer else ""
-                text = self.own("test.answer_" + name) if answer else t("test.sent")
+                name = answer + ("_linux" if answer == "nopower" and sys.platform != "win32" and not w.backend.demo and not w.self_keying() else "") if answer else ""
+                text = self.own("test.answer_" + name) if answer else self.own("test.sent")
                 meters = s.get("meters") or {}
                 power = meters.get("power")
-                if answer == "nopower" and w.rig["model"] == 1035 and (meters.get("alc") or 0) < 0.02 \
+                if answer == "nopower" and w.rig["model"] == 1035 and not w.self_keying() and (meters.get("alc") or 0) < 0.02 \
                         and (tests.get("control") or {}).get("mode") in ("PKTUSB", "PKTLSB"):
                     # Its input level for DATA is not in the menu and cannot be read via CAT. Too low: ALC at zero, little power,
                     # while everything we read looks right and the same sound card works in USB.
@@ -656,7 +669,7 @@ class App:
                 say("send", "bad" if error == "stuck" else "warn", t(
                     "test." + error, mode=self.mode_name(s.get("mode", "")), wanted=self.wanted(s.get("hz") or 0), mhz=t.mhz(s.get("hz") or 0))
                     + (self.pkt_is_fm(s["mode"], s["hz"]) if error == "not_mode" else "")
-                    + (" " + t("test.lost_why") if s.get("lost") else ""))
+                    + (" " + t("test.lost_why") + (" " + t("test.lost_self") if w.asks_keying() else "") if s.get("lost") else ""))
         warn = "".join(f"<li>{t('test.warn' + n)}</li>" for n in "1234")
         send = self.form("send", f'<div class="before"><b>{t("test.warn")}</b><ul>{warn}</ul></div><label class="tick"><input type="checkbox" '
                          f'name="confirmed" value="1" required{off}><span>{self.own("test.confirm")}</span></label>'
@@ -819,9 +832,11 @@ class App:
         elif found:
             if not rig_hrd.same_radio(found, w.rig["name"]):
                 out += self.note("bad", t("hrd.other_radio", name=w.rig["name"]), "alert")
-            if not found["ptt"]:
+            if not found["ptt"] and not w.self_keying():
                 out += self.note("bad", t("hrd.no_tx", program=self.program), "alert")
             out = self.note("warn" if out else "good", t("hrd.sees", radio=found["radio"], mhz=t.mhz(found["hz"]), mode=found["mode"] or "?")) + out
+        if w.self_keying():                                # then the plug-in has nothing to do
+            return out + self.note("info", t("sstv.hrd_mode", program=self.program, wanted=wanted))
         return (self.note("warn", f'{t("sstv.hrdptt", program=self.program)} {self.link(HRDPTT, t("sstv.hrdptt_get"))}') + out
                 + self.note("info", t("sstv.hrd_mode", program=self.program, wanted=wanted)))
 
@@ -850,7 +865,7 @@ class App:
                 out += self.note("bad", t("hrd.other_radio", name=w.rig["name"]), "alert")
             if not found["data"]:
                 out += self.note("warn", t("hrd.not_data", wanted=wanted, goal=self.goal))
-            if not found["ptt"]:
+            if not found["ptt"] and not w.self_keying():
                 out += self.note("bad", t("hrd.no_tx", program=self.program), "alert")
             out = (self.note("warn", sees) if out else self.note("good", sees)) + out
             out += self.note("info", t("hrd.mode_known" if programs.hrd_data(w.program, found) else "hrd.mode_unknown",
@@ -891,9 +906,12 @@ class App:
             notes += f'<section class="card noprint">{question}</section>'
         if w.menus and any(c["status"] == "change" for c in w.menus["checked"]):
             notes += self.note("warn", t("card.open_menus", goal=self.goal))
-        if w.goal == "SSTV" and not through and w.program == "yoniq" and not self.without_cat():
+        if w.self_keying():
+            notes += self.note("info", t("card.self", program=self.program))
+        sstv_cat = w.goal == "SSTV" and not through and not self.without_cat() and not w.self_keying()
+        if sstv_cat and w.program == "yoniq":
             notes += self.note("info", f'{t("sstv.omnirig", program=self.program)} {self.link(OMNIRIG, t("sstv.omnirig_get"))}')
-        if w.goal == "SSTV" and not through and w.program == "mmsstv" and not self.without_cat() and not programs.sstv.radio_command(w.rig):
+        if sstv_cat and w.program == "mmsstv" and not programs.sstv.radio_command(w.rig):
             notes += self.note("warn", t("sstv.no_commands", program=self.program, name=w.rig["name"]))
         if w.program == "ax25chat" and not programs.ax25chat.knows(w.rig):
             notes += self.note("warn", t("packet.unknown_rig", program=self.program, name=w.rig["name"]))
@@ -992,6 +1010,8 @@ class App:
             w.search_digirig()
         elif action == "card" and w.rig:
             w.choose_card(form.get("card", ""))
+        elif action == "keying" and form.get("answer") in ("yes", "no"):
+            w.choose_keying(form["answer"] == "yes")
         elif action == "model" and form.get("model", "").isdigit():
             w.choose_model(int(form["model"]))
         elif action == "share" and self.may_share() and not w.tests.get("shared") and not w.busy():

@@ -1943,6 +1943,119 @@ class TestCompanions(Site):
             self.assertIn(dict(companions.sender("wsjtx")[1])["UDP Server port number"], receivers)
 
 
+class TestSignalink(Site):
+    """An FTDX1200 on COM1 with a SignaLink: the interface may key the transceiver by itself, and only the user can tell."""
+    demo = "ftdx1200"
+
+    def find(self, program="mshv"):
+        self.choose(program=program)
+        for step in ("link", "find"):
+            self.do("go", step=step)
+        self.do("search")
+        self.wait()
+
+    def test_answer_first(self):
+        self.find()
+        self.assertIn(self.app.t("find.self"), self.page())
+        self.assertNotIn("<td>via CAT</td>", self.page())
+        self.do("go", step="menus")
+        self.assertEqual(self.wizard.step, "find")
+        self.do("keying", answer="x")
+        self.assertIsNone(self.wizard.rig.get("self_keying"))
+        self.assertIn("not told yet", self.app.attachment())
+        self.do("keying", answer="no")
+        self.assertIn("<td>via CAT</td>", self.page())
+        self.do("go", step="menus")
+        self.assertEqual(self.wizard.step, "menus")
+
+    def test_no_question_with_its_own_sound_card(self):
+        self.wizard.backend = rr_backend.Demo("ft991a")
+        self.find()
+        self.assertNotIn(self.app.t("find.self"), self.page())
+        self.do("keying", answer="yes")
+        self.assertNotIn("self_keying", self.wizard.rig)
+
+    def test_not_for_ax25chat(self):
+        """It cannot use CAT for the frequency only, so there everything stays as it was."""
+        self.find()
+        self.do("keying", answer="yes")
+        self.assertTrue(self.wizard.self_keying())
+        self.do("goal", goal="Packet")
+        self.do("program", program="ax25chat")
+        self.assertFalse(self.wizard.self_keying())
+        self.assertTrue(self.wizard.known())
+
+    def test_round(self):
+        self.find()
+        self.do("keying", answer="yes")
+        self.assertIn(self.app.t("find.via_self"), self.page())
+        self.do("go", step="menus")
+        self.wait()
+        self.do("go", step="test")
+        with mock.patch.object(self.wizard.backend, "send", return_value={"ok": True, "off": True}) as send:
+            self.do("send", confirmed="1")
+            self.wait()
+        send.assert_called_once_with(self.wizard.rig, True)
+        self.assertIn("De toon is afgespeeld", self.page())
+        for answer, text in (("no", "PTT-lampje"), ("nopower", "TX-knop")):
+            self.wizard.tests.pop("answer", None)
+            self.do("answer", answer=answer)
+            self.assertIn(text, self.page())
+        self.do("answer", answer="yes")
+        body = report.result("x", "0.47", self.wizard, "MSHV")
+        self.assertEqual((body["profiel"]["ptt_methode"], body["profiel"]["cat_baud"]), ("VOX", 38400))
+        self.assertIn("by itself when there is sound: yes", self.app.attachment())
+        self.do("go", step="card")
+        page = self.page()
+        self.assertIn("PTT OFF", page)
+        self.assertNotIn("PTT Via CAT COMMAND", page)
+        self.assertNotIn("START PTT TEST", page)
+        # Another answer: the test of transmitting counts no more
+        self.do("go", step="find")
+        self.do("keying", answer="no")
+        self.assertNotIn("send", self.wizard.tests)
+        self.assertNotIn("answer", self.wizard.tests)
+
+    def test_lost_points_to_the_question(self):
+        self.find()
+        self.do("keying", answer="no")
+        self.do("go", step="menus")
+        self.wait()
+        self.do("go", step="test")
+        with mock.patch.object(self.wizard.backend, "send", return_value={"ok": False, "off": True, "lost": True}):
+            self.do("send", confirmed="1")
+            self.wait()
+        self.assertIn(self.app.t("test.lost_self"), self.page())
+
+    def test_cards(self):
+        rig = {"model": 1035, "name": "Yaesu FT-991A", "port": "COM5", "baud": 38400, "handshake": "", "card": "USB Audio CODEC", "kind": "com"}
+        for program, link, field, by_cat, by_sound in (
+                ("wsjtx", "direct", "PTT Method", "CAT", "VOX"), ("jtdx", "direct", "PTT Method", "CAT", "VOX"),
+                ("js8call", "direct", "PTT Method", "CAT", "VOX"), ("wsjtx", "hrd", "PTT Method", "CAT", "VOX"),
+                ("mshv", "direct", "PTT Method", "PTT Via CAT COMMAND", "PTT OFF"), ("mshv", "hrd", "PTT Method", "PTT Via CAT COMMAND", "PTT OFF"),
+                ("fldigi", "direct", "PTT via Hamlib command", "✓", "☐"), ("fldigi", "flrig", "PTT on CAT Serial Port: CAT", "✓", "☐"),
+                ("koggechat", "direct", "@kogge.ptt", "@kogge.ptt_cat", "VOX"), ("qsstv", "direct", "PTT Control via", "CAT (Voice port)", "None"),
+                ("yoniq", "direct", "Omni-Rig", "✓", "☐")):
+            for by_itself, wanted in ((None, by_cat), (False, by_cat), (True, by_sound)):
+                fields = [f for _, tab in programs.settings(program, dict(rig, self_keying=by_itself), link) for f in tab]
+                self.assertEqual([v for k, v in fields if k == field], [wanted], (program, link))
+        for link in ("direct", "hrd"):
+            tabs = programs.settings("mmsstv", dict(rig, self_keying=True), link)
+            self.assertEqual([v for _, tab in tabs for k, v in tab if k == "Port"], ["NONE", "NONE"])
+
+    def test_only_sound(self):
+        """No command to transmit goes to the transceiver; afterwards we do ask whether it stopped."""
+        tone = mock.MagicMock()
+        tone.__enter__.return_value = mock.Mock(error="", about=lambda: {})
+        for on, off in ((False, True), (None, True), (True, False)):
+            with mock.patch.object(rr_backend.audio, "Tone", return_value=tone), mock.patch.object(rr_backend.time, "sleep"), \
+                    mock.patch.object(rr_backend.cat, "key") as key, mock.patch.object(rr_backend.cat, "still_on", return_value=on), \
+                    mock.patch.object(rr_backend.cat, "no_cat", return_value=False):
+                result = rr_backend.Backend().send({"card": "x"}, True)
+            key.assert_not_called()
+            self.assertEqual((result["ok"], result["off"]), (True, off))
+
+
 class TestDigirig(Site):
     def test_only_a_sound_card(self):
         """A SignaLink: it is not true that nothing was seen, and the program can do without CAT."""

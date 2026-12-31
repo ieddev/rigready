@@ -1,6 +1,6 @@
 """
 rr_backend.py - everything the wizard asks of the transceiver, in one place: the real one (Backend) and a simulated one
-(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic7300mk2, ic9700, ic7610, ft897, ft710, ftdx101, g90, digirig, aioc, busy, none).
+(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic7300mk2, ic9700, ic7610, ft897, ft710, ftdx101, ftdx1200, g90, digirig, aioc, busy, none).
 """
 
 import sys
@@ -44,8 +44,9 @@ class Backend:
     def open_sound(self, rig, direction):
         winsound.open_settings(rig["card"], direction)
 
-    def send(self, rig):
-        """Key the transceiver for 2 seconds with a tone. The tone starts first: without sound we do not key."""
+    def send(self, rig, by_sound=False):
+        """Key the transceiver for 2 seconds with a tone. The tone starts first: without sound we do not key.
+        by_sound: the interface keys as long as there is sound, so we only play it."""
         if cat.no_cat(rig):                                # with CAT, asking for the frequency already told this
             busy = system.port_busy(rig["port"])
             if busy is not None:
@@ -53,8 +54,11 @@ class Backend:
         with audio.Tone(rig["card"]) as tone:
             if tone.error:
                 return {"error": tone.error, "detail": tone.detail}
-            result = cat.key(rig, 2, tone.quiet)
-            return dict(result, sound=tone.about())
+            if by_sound:
+                time.sleep(2)
+            else:
+                return dict(cat.key(rig, 2, tone.quiet), sound=tone.about())
+        return {"ok": True, "off": not cat.still_on(rig), "detail": "", "by_sound": True, "sound": tone.about()}
 
     def hrd(self, rig):
         """What Ham Radio Deluxe sees. Only asks; we never transmit through HRD, because we cannot give it the command to stop
@@ -70,6 +74,7 @@ class Demo(Backend):
             "ic7610": (3078, "Icom IC-7610", "icom", 115200, 14074000),
             "ft710": (1049, "Yaesu FT-710", "yaesu", 38400, 14074000),
             "ftdx101": (1044, "Yaesu FTDX101MP", "yaesu", 38400, 14074000),
+            "ftdx1200": (1034, "Yaesu FTDX1200", "com", 38400, 14074000),    # its own RS-232, and a SignaLink for the sound
             "g90": (3088, "Xiegu G90", "serial", 19200, 14074000),
             "ft897": (1041, "Yaesu FT-818", "yaesu", 38400, 14074000)}       # what the search really says for an FT-897
     # The menu values of the simulated transceivers; EX070 = MIC is wrong until the menu is read for the second time
@@ -111,20 +116,23 @@ class Demo(Backend):
             return {"rigs": [], "events": [], "groups": [{"card": card, "kind": self.demo, "name": "", "guessed": False,
                                                           "ports": [(port, self.demo)]}]}
         model, name, kind, baud, hz = self.RIGS.get(self.demo, self.RIGS["ft991a"])
+        loose = kind == "com"
+        port = "COM1" if loose else "COM5"
         for speed in (cat.SPEEDS[model] or cat.SPEEDS[cat.YAESU_SEARCH])[:2]:
-            progress("COM5", cat.MODEL_NAME[model], speed)
+            progress(port, cat.MODEL_NAME[model], speed)
             time.sleep(self.pause)
-        group = {"card": "USB Audio CODEC", "kind": kind, "name": "", "guessed": False, "ports": [("COM5", kind)]}
+        group = {"card": "" if loose else "USB Audio CODEC", "kind": kind, "name": "", "guessed": False, "ports": [(port, kind)]}
+        others = [{"card": "USB Audio CODEC", "kind": "sound", "name": "", "guessed": False, "ports": []}] if loose else []
         if self.demo == "none":
             return {"rigs": [], "groups": [group], "events": []}
         if self.demo == "busy" and self.first_search:
             self.first_search = False
             return {"rigs": [], "groups": [group],
                     "events": [{"code": "port_busy", "port": "COM5", "programs": ["Ham Radio Deluxe"]}]}
-        attempts.append({"port": "COM5", "model": model, "baud": baud, "hz": hz, "result": "found", "detail": "demo",
+        attempts.append({"port": port, "model": model, "baud": baud, "hz": hz, "result": "found", "detail": "demo",
                          "seconds": 0.4})
-        return {"rigs": [{"model": model, "name": name, "port": "COM5", "baud": baud, "handshake": "", "hz": hz,
-                          "card": "USB Audio CODEC", "guessed": False, "kind": kind, "unsure": model in cat.FAMILY}], "groups": [group], "events": []}
+        return {"rigs": [{"model": model, "name": name, "port": port, "baud": baud, "handshake": "", "hz": hz,
+                          "card": "USB Audio CODEC", "guessed": loose, "kind": kind, "unsure": model in cat.FAMILY}], "groups": [group, *others], "events": []}
 
     def find_on_digirig(self, result, attempts, progress):
         port, card = result["groups"][0]["ports"][0][0], result["groups"][0]["card"]
@@ -139,7 +147,7 @@ class Demo(Backend):
         time.sleep(self.pause)
         if cat.no_cat(rig):
             return menus.to_look_at(rig, goal)
-        if rig["model"] in cat.FAMILY or rig["model"] == cat.G90:      # nothing to read, so the real one does not ask it either
+        if rig["model"] in cat.FAMILY or rig["model"] not in self.VALUES:      # nothing to read, so the real one does not ask it either
             return menus.check(rig, programs.application(goal))
         p, values = menus.profile(rig["model"], programs.application(goal), rig["hz"]), self.values[rig["model"]]
         mode = programs.modes(goal, rig["hz"])[0]
@@ -167,8 +175,10 @@ class Demo(Backend):
     def open_sound(self, rig, direction):                  # "the user switches it off"
         self.enhanced[direction] = "off"
 
-    def send(self, rig):
+    def send(self, rig, by_sound=False):
         time.sleep(self.pause * 3)
+        if by_sound:
+            return {"ok": True, "off": True, "detail": "", "by_sound": True}
         return {"ok": True, "off": True, "detail": "", **({} if cat.no_cat(rig) else {"meters": {"alc": 0.1, "power": 0.1, "set": 0.1}})}
 
     def hrd(self, rig):

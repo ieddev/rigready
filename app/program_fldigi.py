@@ -55,7 +55,7 @@ def settings(program, rig):
     port = os.path.realpath(rig["port"]) if "/" in rig["port"] else rig["port"]
     return [("Rig Control > Hamlib", [
         ("Rig", wsjtx.RIG_NAMES.get(rig["model"]) or cat.MODEL_NAME[rig["model"]]), ("Device", port), ("Baud rate", str(rig["baud"])),
-        ("Stopbits", sstv.stop_bits(rig["model"])), ("Sideband", "Rig mode"), ("PTT via Hamlib command", "✓"),
+        ("Stopbits", sstv.stop_bits(rig["model"])), ("Sideband", "Rig mode"), ("PTT via Hamlib command", tick(not rig.get("self_keying"))),
         ("RTS/CTS flow control", tick(hardware)), ("RTS +12", tick(rts)), ("DTR +12", "☐"), ("Use Hamlib", "✓")])] + sound(rig)
 
 
@@ -69,7 +69,7 @@ def settings_flrig(rig):
              ("RTS/CTS", tick(hardware)), ("RTS +12 v", tick(rts)), ("DTR +12 v", "☐")]
     if cat.civ(rig):
         first.append(("CI-V adr", f"{cat.civ(rig):02X}"))
-    return [(XCVR, first), ("flrig: Config > Setup > Transceiver > PTT-Generic", [("PTT on CAT Serial Port: CAT", "✓")]),
+    return [(XCVR, first), ("flrig: Config > Setup > Transceiver > PTT-Generic", [("PTT on CAT Serial Port: CAT", tick(not rig.get("self_keying")))]),
             ("Fldigi: Rig Control > Hamlib", [("Use Hamlib", "☐")]),
             ("Fldigi: Rig Control > flrig", [("Enable flrig xcvr control with fldigi as client", "✓"), ("Addr", "127.0.0.1"),
                                              ("Port", "12345")])] + sound(rig, "Fldigi: ")

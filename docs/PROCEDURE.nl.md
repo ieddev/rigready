@@ -85,6 +85,11 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
   Kies packet en wijs je set zelf aan, zie *Een portofoon aan een AIOC*.
 - **Waarschijnlijk van deze set:** Windows vertelde niet bij welke set de geluidskaart hoort. Het is de enige, dus het klopt bijna altijd.
   Heeft je set een losse kabel voor de besturing, dan kun je bij meer geluidskaarten zelf de goede kiezen.
+- **Zendt je interface zelf, zoals een SignaLink?** RigReady vraagt dit als je set een losse kabel voor de besturing heeft. Een SignaLink zet de set op zenden
+  zodra er geluid uit de computer komt, maar ziet er voor de computer uit als een gewone geluidskaart. Kies *Ja* bij een SignaLink of een andere interface die op
+  geluid zendt: de test speelt dan alleen de toon af, en je programma krijgt PTT op VOX, of in MSHV op *PTT OFF*. De frequentie loopt gewoon via CAT, behalve bij
+  MMSSTV en YONIQ: die gebruiken CAT ook om te zenden, dus daar blijft CAT uit. Weet je het niet, kies dan *Nee*; je kunt het later veranderen.
+  Voor AX25Chat vraagt RigReady dit niet, want dat kan CAT niet alleen voor de frequentie gebruiken.
 
 ## 4 Menu's
 
@@ -149,15 +154,18 @@ Linux en een willekeurig nummer mee, om te tellen hoeveel mensen RigReady gebrui
    vooraf al meegegeven, dus de set stopt ook als RigReady halverwege wordt afgesloten. Zie je de melding dat we niet zeker weten of
    de set gestopt is, kijk dan op de set en zet hem zo nodig uit.
    Valt de besturing weg tijdens het zenden, dan stopt RigReady de toon en geeft het nog eens de opdracht om te stoppen. De toon duurt nooit langer dan 8 seconden.
-   Een oorzaak kan hoogfrequent op de kabels zijn: probeer minder vermogen, een dummyload of een ferrietkern om de CAT-kabel. Een interface die zelf zendt zodra er
-   geluid komt, zoals een SignaLink, heeft geen PTT via CAT nodig: kies in je programma dan VOX, of in MSHV *PTT OFF*.
+   Een oorzaak kan hoogfrequent op de kabels zijn: probeer minder vermogen, een dummyload of een ferrietkern om de CAT-kabel. Zendt je interface zelf zodra er
+   geluid komt, zoals een SignaLink, antwoord dan in stap 3 *Ja* op die vraag.
+   Heb je daar *Ja* gekozen, dan speelt RigReady alleen 2 seconden de toon af en stuurt het geen opdracht om te zenden. Daarna vraagt het je set of hij gestopt is.
+   Zendt de set niet, kijk dan naar het PTT-lampje van de interface: blijft het uit, dan komt er te weinig geluid uit de computer; brandt het wel, kijk dan naar de
+   kabel naar de set en de draadbruggen. Zendt hij zonder vermogen, draai dan de TX-knop van de interface verder open.
    De toon is ongeveer even hard als het geluid van Fldigi. Zendt de set zonder vermogen, zet dan in Windows het uitvoervolume van de geluidskaart
    hoger (Windows+R, `mmsys.cpl`, tabblad *Afspelen*, dubbelklik op de geluidskaart van je set, tabblad *Niveaus*) en kijk in de Volumemixer of RigReady
    niet zacht of gedempt staat. Bij de test mag de ALC-meter uitslaan. Bij de FT-991(A), FTDX3000, IC-7300 en IC-9700 leest RigReady tijdens het zenden ook de vermogensmeter en de ALC. De stand van de vermogensmeter
    staat bij de uitslag, en alles gaat mee in het logboek als je een probleem meldt.
    Zie je zelf geen vermogen en RigReady wel, kijk dan of de meter op je set op PO staat, en bij een losse meter of hij op de goede antenneaansluiting zit.
    **FT-991 en FT-991A:** blijft de ALC in DATA-USB op nul en komt er weinig of geen vermogen, terwijl het in gewoon USB wel werkt, zet dan *DT GAIN* hoger: knop
-   *F*, *DT GAIN*, draaien aan *MULTI*. Dat is het ingangsniveau in DATA. RigReady kan het niet uitlezen. Draai tot de ALC net beweegt.
+   *F (M-LIST)*, met *FWD* of *BACK* naar *DT GAIN* bladeren, op *DT GAIN* tikken en draaien aan *MULTI*. Dat is het ingangsniveau in DATA. RigReady kan het niet uitlezen. Draai tot de ALC net beweegt.
    Staat er een eindtrap achter je set, zet die dan tijdens de test op stand-by. Stel het zendniveau daarna af in het programma dat je gaat gebruiken.
 
 ### Audioverbeteringen in Windows

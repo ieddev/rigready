@@ -584,6 +584,21 @@ def _let_go(rig):
         print(f"stop transmitting: {error}", flush=True)
 
 
+def still_on(rig):
+    """Does the transceiver say it transmits, after the sound stopped? For an interface that keys on sound: nothing is sent to the transceiver
+    but the question. It may hold on for a moment, so we ask up to three times. None: it does not tell."""
+    for _ in range(3):
+        time.sleep(1)
+        try:
+            r = system.run(rigctl_cmd(rig, "t"), timeout=6, errors="replace")
+        except (OSError, subprocess.SubprocessError):
+            return None
+        ptt = re.findall(r"^[0-3]$", r.stdout, re.M)       # 2 and 3: keyed at another connector
+        if ptt in ([], ["0"]):
+            return False if ptt else None
+    return True
+
+
 def key(rig, seconds=2, quiet=None):
     """Transmit for a few seconds. Returns {ok, off, detail}: ok = the transceiver accepted the command,
     off = we know for sure that it stopped transmitting. With a transceiver in METERS also meters, see _answers().
