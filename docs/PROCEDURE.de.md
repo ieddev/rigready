@@ -407,7 +407,7 @@ Nach dem Klick auf *Senden testen* dauert es ein paar Sekunden, bis das Gerät s
 Auch diese Geräte haben kein eigenes USB. Die Nummern stammen aus den Handbüchern und wurden noch nicht an einem echten Gerät geprüft. Sie gelten auch für das FT-857D und FT-897D.
 Der Computer kann die Menüs nicht auslesen, prüfe sie also selbst:
 
-| Menü | FT8, und SSTV auf KW | Packet in FM | Werkseinstellung |
+| Menü | FT8, und SSTV auf KW | Packet, und SSTV in FM | Werkseinstellung |
 |---|---|---|---|
 | Betriebsart am Gerät | DIG | PKT | |
 | 019 CAT RATE | 4800, 9600 oder 38400: RigReady probiert alle drei | gleich | 4800 |
@@ -431,11 +431,13 @@ Dummyload an. Das wurde mit einem simulierten Gerät probiert, noch nicht mit ei
 - **Virtueller Port, wie beim Router von microHAM (Windows):** unter *Ist dein Funkgerät hinter einem virtuellen Port?* zeigt RigReady die Ports, die ein anderes Programm angelegt hat.
   Wähle den Port, der im Router für CAT ist, nicht den für PTT. Der Router muss offen bleiben, auch wenn du danach mit deinem FT8-Programm arbeitest.
   An so einem Port sucht RigReady nur nach diesen vier Yaesus.
-- **Soundkarte:** ein microHAM USB Interface II hat keine eigene Soundkarte. RigReady schlägt eine einzelne USB-Soundkarte vor; stimmt sie nicht, wähle eine andere.
+- **Soundkarte:** ein microHAM USB Interface III hat eine eigene Soundkarte (*USB Audio CODEC* oder *USB Audio Device*), ein USB Interface II nicht. RigReady schlägt eine einzelne USB-Soundkarte vor; stimmt sie nicht, wähle eine andere.
   Die Soundkarte im Windows-Computer selbst kann RigReady noch nicht auswählen.
 - **Sendet dein Interface von selbst?** Wähle *Nein*, wenn dein Programm über CAT sendet.
 - **Belegt:** schließe zuerst flrig, CAT4OM, OmniRig und andere Programme, die den Port benutzen. Den Router von microHAM lässt du offen.
-- **AX25Chat** zeigt virtuelle Ports noch nicht an. An einem DigiRig kannst du das Gerät dort von Hand einrichten, mit den Angaben auf der Karte.
+- **RTS aus:** an einem DigiRig laufen CAT und Senden über denselben COM-Port, und RTS lässt das Gerät senden. Die Karte lässt RTS deshalb aus, oder nur beim Senden an (MMSSTV). QSSTV, KOGGE Chat und
+  AX25Chat haben dafür keine Einstellung; damit kann das Gerät dauernd senden. RigReady warnt dann auf der Karte.
+- **AX25Chat** zeigt virtuelle Ports noch nicht an.
 
 ### Yaesu FT-710
 

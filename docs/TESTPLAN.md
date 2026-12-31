@@ -164,12 +164,13 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T155 | De kaart van T154 overnemen in MSHV (*PTT OFF*) of WSJT-X (*VOX*) (0.47) | Het programma toont de frequentie van de set, de set zendt door het geluid en stopt weer |
 | T156 | Zelfde set, bij de vraag *Nee* kiezen (0.47) | Alles werkt zoals in 0.46: zenden via CAT |
 | T157 | Set met eigen USB, zoals een IC-7300, IC-9700 of FT-991A (0.47): zoeken | De vraag over de SignaLink komt niet |
-| T158 | FT-897 aan een microHAM USB Interface II, FT8 (0.48): Router open, andere CAT-programma's dicht. *Zoek mijn set*, daarna onder *Zit je set achter een virtuele poort?* de CAT-poort kiezen | De set antwoordt en RigReady vraagt welke van de vijf het is. Tijdens het zoeken zendt de set niet; noteer het als dat even wel gebeurt |
+| T158 | FT-897 aan een microHAM USB Interface II of III, FT8 (0.48): Router open, andere CAT-programma's dicht. *Zoek mijn set*, daarna onder *Zit je set achter een virtuele poort?* de CAT-poort kiezen | De set antwoordt en RigReady vraagt welke van de vijf het is. Tijdens het zoeken zendt de set niet; noteer het als dat even wel gebeurt |
 | T159 | Zelfde opstelling (0.48): de andere virtuele poort kiezen, met een dummyload aan de set | Melding dat er geen Yaesu antwoordt. Noteer of de set even zendt |
 | T160 | FT-897, FT-857 of FT-817 met geluid- en CAT-kabel aan een DigiRig, FT8 (0.48): in stap 3 *Yaesu FT-817, 818, 857, 897* kiezen, met een dummyload | Set gevonden, geluidskaart van de DigiRig hoort erbij. Noteer of de set bij het zoeken even zendt |
 | T161 | Na T158 of T160: *Test besturing*, ontvangsttest, *Test zenden* en de kaart overnemen in het programma (0.48) | Besturing toont DIG (USER-U); de set zendt 2 seconden en stopt; het programma werkt met de kaart |
 | T162 | FT-857 en FT-897, stap 4 (0.48): menu 036 tot en met 040, 071 en 073 vergelijken met de set | Nummers en namen kloppen |
 | T163 | Windows met virtuele poorten van een ander programma en een IC-7300 of IC-9700 (0.48): zoeken | De set wordt gevonden zoals altijd; de virtuele poorten staan ingeklapt en worden niet vanzelf geopend |
+| T164 | FT-897, FT-857 of FT-817 met CAT aan een DigiRig, SSTV met MMSSTV (0.48), met een dummyload: de kaart overnemen | De set zendt niet als MMSSTV opengaat, wel bij het zenden van een plaatje, en stopt daarna |
 
 ## Met een echte set getest
 

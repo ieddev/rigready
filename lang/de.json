@@ -412,6 +412,8 @@
  "sstv.hrdptt_get": "Zu HRDPTT",
  "sstv.hrd_mode": "{program} ändert die Betriebsart nicht. Stelle dein Funkgerät selbst auf {wanted}; in der normalen Betriebsart sendet es vielleicht das Mikrofon.",
  "packet.unknown_rig": "{program} kennt das {name} noch nicht und kann es daher nicht steuern. Unten steht nur der Ton. Schreib uns, wenn du dieses Gerät für Packet benutzen willst.",
+ "card.rts": "**Lass RTS in {program} aus.** Bei diesem Interface kann RTS das Gerät senden lassen. Sendet es, sobald {program} startet, schließe es sofort und prüfe die Karte.",
+ "card.rts_unknown": "**{program} hat keine Einstellung für RTS, und bei diesem Interface kann RTS das Gerät senden lassen.** Es kann also dauernd senden, sobald {program} startet. Probiere das nur mit einer Dummyload, und schließe {program} sofort, wenn es passiert.",
  "packet.virtual": "{program} zeigt virtuelle Ports wie {port} noch nicht an, du kannst dieses Gerät dort also jetzt nicht wählen. Mit einem CAT-Kabel direkt an USB geht es.",
  "with.title": "GridTracker2 oder Log4OM daneben",
  "with.port": "**Das Funkgerät:** Nur {program} darf den Port deines Funkgeräts öffnen. Lass Rig Control in GridTracker2 aus (Settings > Features) und schalte in Log4OM den automatischen Start von CAT aus (Auto start CAT). Die Frequenz jeder Verbindung bekommen sie von {program}.",

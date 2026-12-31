@@ -180,6 +180,11 @@ def no_cat(rig):
     return rig.get("ptt") in NO_CAT.values()
 
 
+def rts_keys(rig):
+    """A transceiver with CAT on an interface where RTS on the same port transmits, or may do so. Programs must keep RTS off there."""
+    return not no_cat(rig) and rig.get("kind") in ("digirig", "virtual")
+
+
 def rigctl_cmd(rig, *commands, timeout=500, retry=0):
     """The rigctl command line for a rig {model, port, baud, handshake} plus rigctl commands. Without CAT, Hamlib's own dummy
     transceiver does nothing with the commands, except that T switches RTS or DTR and t reads it back."""

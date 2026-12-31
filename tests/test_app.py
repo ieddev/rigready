@@ -1690,6 +1690,23 @@ class TestWithoutCat(Site):
         radio = dict(programs.settings("wsjtx", self.wizard.rig)[0][1])
         self.assertEqual([radio[x] for x in ("Rig", "Force Control Lines, RTS", "PTT Method", "Mode")], ["Yaesu FT-857", "Low", "CAT", "Data/Pkt"])
 
+    def test_rts_stays_off_where_it_transmits(self):
+        """On a DigiRig RTS keys the transceiver: with RTS on as for an SCU-17 it would transmit as soon as the program opens."""
+        for kind, mm, omni, mshv in (("yaesu", "☐", "High", True), ("digirig", "✓", "Low", False), ("virtual", "✓", "Low", False)):
+            rig = {"model": 1023, "name": "Yaesu FT-897", "port": "COM10", "baud": 38400, "handshake": "", "card": "", "kind": kind}
+            values = lambda program: {k: v for _, fields in programs.settings(program, rig) for k, v in fields}      # noqa: E731
+            self.assertEqual((values("mmsstv")["DTR/RTS: PTT"], values("yoniq")["RTS"], "Enable Read RTS ON" in values("mshv")), (mm, omni, mshv), kind)
+        for program, text in (("wsjtx", "Houd RTS uit"), ("qsstv", "geen instelling voor RTS")):
+            self.search(program)
+            self.do("digirig", model="1041")
+            self.wait()
+            self.do("model", model="1023")
+            for step in ("menus", "test", "card"):
+                self.do("go", step=step)
+                self.wait()
+            self.assertIn(text, self.page())
+            self.do("restart")
+
     def test_ft897_on_a_virtual_port(self):
         self.wizard.backend.demo = "microham"
         page = self.search("wsjtx")

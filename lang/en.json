@@ -412,6 +412,8 @@
  "sstv.hrdptt_get": "Go to HRDPTT",
  "sstv.hrd_mode": "{program} does not change the mode. Set your transceiver to {wanted} yourself; in the plain mode it may transmit the microphone.",
  "packet.unknown_rig": "{program} does not know the {name} yet, so it cannot control it. Below is only the sound. Send us a message if you want to use this transceiver for packet.",
+ "card.rts": "**Keep RTS off in {program}.** With this interface RTS can make the transceiver transmit. If it transmits as soon as {program} opens, close it at once and check the card.",
+ "card.rts_unknown": "**{program} has no setting for RTS, and with this interface RTS can make the transceiver transmit.** So it may keep transmitting as soon as {program} opens. Only try this with a dummy load, and close {program} at once if it happens.",
  "packet.virtual": "{program} does not show virtual ports such as {port} yet, so you cannot choose this transceiver there now. With a CAT cable directly on USB you can.",
  "with.title": "Using GridTracker2 or Log4OM as well",
  "with.port": "**The transceiver:** only {program} may open the port of your transceiver. Leave Rig Control off in GridTracker2 (Settings > Features) and switch off the automatic start of CAT in Log4OM (Auto start CAT). With every contact they get the frequency from {program}.",

@@ -406,7 +406,7 @@ Na de klik op *Test zenden* duurt het een paar tellen voor de set zendt. Zo lang
 Ook deze sets hebben zelf geen USB. De nummers komen uit de handleidingen en zijn nog niet op een echte set nagekeken. Ze gelden ook voor de FT-857D en FT-897D. De computer
 kan de menu's niet uitlezen, dus loop ze zelf na:
 
-| Menu | FT8 en SSTV op HF | Packet in FM | Fabrieksstand |
+| Menu | FT8 en SSTV op HF | Packet en SSTV in FM | Fabrieksstand |
 |---|---|---|---|
 | Mode op de set | DIG | PKT | |
 | 019 CAT RATE | 4800, 9600 of 38400: RigReady probeert ze alle drie | zelfde | 4800 |
@@ -430,11 +430,13 @@ dummyload aan. Dit is met een nagebootste set geprobeerd, nog niet met een echte
 - **Virtuele poort, zoals bij de Router van microHAM (Windows):** RigReady toont onder *Zit je set achter een virtuele poort?* de poorten die een ander programma heeft gemaakt.
   Kies de poort die in de Router voor CAT is, niet die voor PTT. De Router moet open blijven, ook als je daarna met je FT8-programma werkt.
   RigReady zoekt op zo'n poort alleen naar deze vier Yaesu's.
-- **Geluidskaart:** een microHAM USB Interface II heeft zelf geen geluidskaart. RigReady stelt een losse USB-geluidskaart voor; klopt die niet, kies dan een andere.
+- **Geluidskaart:** een microHAM USB Interface III heeft zelf een geluidskaart (*USB Audio CODEC* of *USB Audio Device*), een USB Interface II niet. RigReady stelt een losse USB-geluidskaart voor; klopt die niet, kies dan een andere.
   De geluidskaart in een Windows-computer zelf kan RigReady nog niet kiezen.
 - **Zendt je interface zelf?** Kies *Nee* als je programma via CAT laat zenden.
 - **Bezet:** sluit eerst flrig, CAT4OM, OmniRig en andere programma's die de poort gebruiken. De Router van microHAM laat je open.
-- **AX25Chat** laat virtuele poorten nog niet zien. Aan een DigiRig kun je de set daar met de hand instellen, met de gegevens van de kaart.
+- **RTS uit:** op een DigiRig lopen CAT en zenden over dezelfde COM-poort, en RTS laat de set zenden. De kaart zet RTS daarom uit, of alleen aan tijdens het zenden (MMSSTV). QSSTV, KOGGE Chat en
+  AX25Chat hebben daar geen instelling voor; daarmee kan de set blijven zenden. RigReady waarschuwt dan op de kaart.
+- **AX25Chat** laat virtuele poorten nog niet zien.
 
 ### Yaesu FT-710
 

@@ -37,6 +37,8 @@ from rr_wizard import STEPS
 STATIC = os.path.join(rr_text.BASE, "app", "static")
 GITHUB = "https://github.com/ieddev/rigready"
 HRDPTT = "https://github.com/ja7ude/HRDPTT_vs2026"      # 0.60: the first that works with HRD 6.10
+# These have no choice for RTS with CAT, so on a DigiRig they may keep the transceiver transmitting
+RTS_UNKNOWN = ("qsstv", "koggechat", "ax25chat")
 WITHOUT_CAT = ("wsjtx", "ws", "wsjtz", "jtdx", "js8call", "mshv")      # can do without control if the interface keys by itself
 OMNIRIG = "https://dxatlas.com/omnirig/"
 FILES = {"rigready.css": "text/css", "rigready.js": "text/javascript", "rigready.svg": "image/svg+xml"}
@@ -932,6 +934,8 @@ class App:
             notes += self.note("warn", t("packet.unknown_rig", program=self.program, name=w.rig["name"]))
         elif w.program == "ax25chat" and w.rig["kind"] == "virtual":
             notes += self.note("warn", t("packet.virtual", program=self.program, port=w.rig["port"]))
+        if cat.rts_keys(w.rig) and not (w.program == "ax25chat" and w.rig["kind"] == "virtual"):
+            notes += self.note("warn", t("card.rts_unknown" if w.program in RTS_UNKNOWN and not through else "card.rts", program=self.program))
         if w.link == "flrig":
             notes += self.note("info", t("flrig.menus")) if programs.fldigi.flrig_name(w.rig) else self.note(
                 "warn", t("flrig.unknown_rig", program=self.program, name=w.rig["name"]))

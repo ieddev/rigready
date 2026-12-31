@@ -36,7 +36,7 @@ def settings(program, rig):
                ("RIG Mode", "None" if rig["model"] == cat.G90 else "DIGU"),          # see program_wsjtx.py
                ("PTT Method", ptt(rig)),
                ("Baud Rate", str(rig["baud"]))]
-    if yaesu:                                            # MSHV opens the port with RTS off; menu CAT RTS may wait for it
+    if yaesu and not cat.rts_keys(rig):                                     # MSHV opens the port with RTS off; menu CAT RTS may wait for it
         control.append(("Enable Read RTS ON", "✓"))
     control.append(("Port", os.path.realpath(rig["port"]) if "/" in rig["port"] else rig["port"]))
     return [("Options > Interface Control (Ctrl+I)", control)] + sound(rig)

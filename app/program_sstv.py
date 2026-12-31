@@ -73,11 +73,11 @@ def radio_command(rig):
     else:
         return []
     # DTR/RTS PTT off: MMSSTV keeps RTS on all the time. A Yaesu or Kenwood may wait for that; an Icom could start to
-    # transmit by it (menu USB SEND), so there RTS only goes on together with the command to transmit.
+    # transmit by it (menu USB SEND), and so does a DigiRig, so there RTS only goes on together with the command to transmit.
     return rows + [("Port", rig["port"]), ("Baud", str(rig["baud"])), ("Data length", "8bits"),
                    ("Stop", stop_bits(model) + ("bit" if stop_bits(model) == "1" else "bits")), ("Parity", "None"),
                    ("flow control: XON/XOFF", "☐"), ("flow control: CTS", "☐"),
-                   ("DTR/RTS: PTT", "✓" if icom else "☐")]
+                   ("DTR/RTS: PTT", "✓" if icom or cat.rts_keys(rig) else "☐")]
 
 
 def type_baud(program, rig):
@@ -94,7 +94,7 @@ def omnirig(rig):
     name = cat.MODEL_NAME[model]
     return [("Rig type", OMNIRIG.get(model) or name.split(" ", 1)[1]), ("Port", rig["port"].replace("COM", "COM ")),
             ("Baud rate", str(rig["baud"])), ("Data bits", "8"), ("Parity", "None"), ("Stop bits", stop_bits(model)),
-            ("RTS", "Low" if speaks_civ(rig) else "High"), ("DTR", "Low")]
+            ("RTS", "Low" if speaks_civ(rig) or cat.rts_keys(rig) else "High"), ("DTR", "Low")]
 
 
 def settings_hrd(rig, data):

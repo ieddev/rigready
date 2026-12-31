@@ -412,6 +412,8 @@
  "sstv.hrdptt_get": "Naar HRDPTT",
  "sstv.hrd_mode": "{program} verandert de mode niet. Zet je set zelf op {wanted}; in de gewone stand kan hij de microfoon uitzenden.",
  "packet.unknown_rig": "{program} kent de {name} nog niet, dus daarmee besturen kan niet. Hieronder staat alleen het geluid. Stuur ons een bericht als je deze set voor packet wilt gebruiken.",
+ "card.rts": "**Houd RTS uit in {program}.** Bij deze interface kan RTS de set laten zenden. Zendt je set zodra {program} opengaat, sluit het dan meteen en kijk de kaart na.",
+ "card.rts_unknown": "**{program} heeft geen instelling voor RTS, en bij deze interface kan RTS de set laten zenden.** De set kan dus blijven zenden zodra {program} opengaat. Probeer dit alleen met een dummyload, en sluit {program} meteen als het gebeurt.",
  "packet.virtual": "{program} laat virtuele poorten zoals {port} nog niet zien, dus daar kun je deze set nu niet kiezen. Met een CAT-kabel rechtstreeks op USB kan het wel.",
  "with.title": "GridTracker2 of Log4OM ernaast",
  "with.port": "**De set:** alleen {program} mag de poort van je set openen. Laat in GridTracker2 Rig Control uit (Settings > Features) en zet in Log4OM het automatisch starten van CAT uit (Auto start CAT). Bij elke verbinding krijgen ze de frequentie van {program}.",

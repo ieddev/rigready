@@ -407,7 +407,7 @@ After you click *Test transmit* it takes a few seconds before the transceiver tr
 These transceivers have no USB of their own either. The numbers come from the manuals and were not checked on a real one yet. They are also right for the FT-857D and FT-897D.
 The computer cannot read the menus, so check them yourself:
 
-| Menu | FT8, and SSTV on HF | Packet in FM | As it leaves the factory |
+| Menu | FT8, and SSTV on HF | Packet, and SSTV in FM | As it leaves the factory |
 |---|---|---|---|
 | Mode on the transceiver | DIG | PKT | |
 | 019 CAT RATE | 4800, 9600 or 38400: RigReady tries all three | the same | 4800 |
@@ -431,11 +431,13 @@ dummy load. This was tried with a simulated transceiver, not with a real one yet
 - **Virtual port, as with the Router of microHAM (Windows):** under *Is your transceiver behind a virtual port?* RigReady shows the ports that another program made.
   Choose the port that is for CAT in the Router, not the one for PTT. The Router must stay open, also when you use your FT8 program afterwards.
   On such a port RigReady only looks for these four Yaesus.
-- **Sound card:** a microHAM USB Interface II has no sound card of its own. RigReady suggests a separate USB sound card; if that is not the right one, choose another.
+- **Sound card:** a microHAM USB Interface III has its own sound card (*USB Audio CODEC* or *USB Audio Device*), a USB Interface II does not. RigReady suggests a separate USB sound card; if that is not the right one, choose another.
   RigReady cannot choose the sound card inside a Windows computer yet.
 - **Does your interface transmit by itself?** Choose *No* if your program transmits via CAT.
 - **In use:** first close flrig, CAT4OM, OmniRig and other programs that use the port. Leave the Router of microHAM open.
-- **AX25Chat** does not show virtual ports yet. On a DigiRig you can set up the transceiver there by hand, with the values on the card.
+- **RTS off:** on a DigiRig, CAT and transmitting use the same COM port, and RTS makes the transceiver transmit. So the card keeps RTS off, or on only while transmitting (MMSSTV). QSSTV, KOGGE Chat and
+  AX25Chat have no setting for it; with those the transceiver may keep transmitting. RigReady then warns on the card.
+- **AX25Chat** does not show virtual ports yet.
 
 ### Yaesu FT-710
 
