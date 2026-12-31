@@ -79,7 +79,8 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
 - **Icom IC-7300MK2:** aansluiten en instellen staat bij *Icom IC-7300MK2* verderop.
 - **Icom IC-7610:** aansluiten en instellen staat bij *Icom IC-7610* verderop.
 - **Xiegu G90:** heeft geen eigen USB; lees *Xiegu G90* verderop voordat je de kabel aansluit.
-- **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
+- **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Een FT-817, 818, 857 of 897 met CAT-kabel kies je zelf, zie *Een FT-817, 818, 857 of 897 aan een
+  DigiRig of microHAM*. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
   DigiRig*. Een set die alleen FM doet, is niet geschikt voor FT8 op de gebruikelijke frequenties.
 - **AIOC:** ook die ziet RigReady, maar niet welke portofoon eraan hangt. RigReady probeert er geen CAT op, want daar kan de portofoon kort van gaan zenden.
   Kies packet en wijs je set zelf aan, zie *Een portofoon aan een AIOC*.
@@ -396,9 +397,44 @@ Deze sets hebben zelf geen USB. RigReady is getest met een FT-818 aan een SCU-17
 PKT is op deze set FM met het geluid van de computer; in gewoon FM zendt hij de microfoon uit. Gebruik dus PKT voor SSTV op 144,500 MHz en voor packet.
 
 *Test besturing* waarschuwt als PKT RATE op 9600 staat. Zet PKT RATE alleen op 9600 als je echt met 9600 baud werkt: het geluid loopt dan anders door de set. De nummers van de FT-817 komen uit de
-handleiding. De FT-857 heeft andere nummers; daarvan kent RigReady de menu's nog niet.
+handleiding. De FT-857 heeft andere nummers, zie *Yaesu FT-857 en FT-897* hieronder.
 
 Na de klik op *Test zenden* duurt het een paar tellen voor de set zendt. Zo lang wacht Hamlib bij deze sets bij het openen van de poort.
+
+### Yaesu FT-857 en FT-897
+
+Ook deze sets hebben zelf geen USB. De nummers komen uit de handleidingen en zijn nog niet op een echte set nagekeken. Ze gelden ook voor de FT-857D en FT-897D. De computer
+kan de menu's niet uitlezen, dus loop ze zelf na:
+
+| Menu | FT8 en SSTV op HF | Packet in FM | Fabrieksstand |
+|---|---|---|---|
+| Mode op de set | DIG | PKT | |
+| 019 CAT RATE | 4800, 9600 of 38400: RigReady probeert ze alle drie | zelfde | 4800 |
+| 020 CAT/LIN/TUN | CAT | CAT | CAT |
+| 036 DIG DISP | 0 Hz | | 0 Hz |
+| 037 DIG GAIN | rond 50 | | 50 |
+| 038 DIG MODE | USER-U (SSTV onder 10 MHz: USER-L) | | RTTY-L |
+| 039 DIG SHIFT | 0 Hz | | 0 Hz |
+| 040 DIG VOX | 0 | | 0 |
+| 071 PKT 1200 | | rond 50 | 50 |
+| 073 PKT RATE | | 1200 | 1200 |
+
+Zie je een menu niet, zet dan eerst 001 EXT MENU op ON.
+
+### Een FT-817, 818, 857 of 897 aan een DigiRig of microHAM
+
+Bij deze interfaces kan het openen van een verkeerde poort de set laten zenden. RigReady zoekt daar daarom niet vanzelf; je kiest het zelf in stap 3. Sluit een antenne of
+dummyload aan. Dit is met een nagebootste set geprobeerd, nog niet met een echte.
+
+- **DigiRig met CAT-kabel:** kies *Yaesu FT-817, 818, 857, 897*. Je hebt twee kabels nodig: een voor geluid en zenden, en een voor CAT. De DigiRig moet op *logic levels* staan.
+- **Virtuele poort, zoals bij de Router van microHAM (Windows):** RigReady toont onder *Zit je set achter een virtuele poort?* de poorten die een ander programma heeft gemaakt.
+  Kies de poort die in de Router voor CAT is, niet die voor PTT. De Router moet open blijven, ook als je daarna met je FT8-programma werkt.
+  RigReady zoekt op zo'n poort alleen naar deze vier Yaesu's.
+- **Geluidskaart:** een microHAM USB Interface II heeft zelf geen geluidskaart. RigReady stelt een losse USB-geluidskaart voor; klopt die niet, kies dan een andere.
+  De geluidskaart in een Windows-computer zelf kan RigReady nog niet kiezen.
+- **Zendt je interface zelf?** Kies *Nee* als je programma via CAT laat zenden.
+- **Bezet:** sluit eerst flrig, CAT4OM, OmniRig en andere programma's die de poort gebruiken. De Router van microHAM laat je open.
+- **AX25Chat** laat virtuele poorten nog niet zien. Aan een DigiRig kun je de set daar met de hand instellen, met de gegevens van de kaart.
 
 ### Yaesu FT-710
 

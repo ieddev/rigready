@@ -449,6 +449,7 @@ def search(ports, loose=(), preferred=None, attempts=None, progress=None, max_se
 
 def find(preferred=None, attempts=None, progress=None):
     """Everything at once: look at USB, search via CAT and combine. Returns {rigs, groups, events}.
+    virtual: ports of other programs that were not searched, see find_on_virtual().
     A rig: the result of probe() plus {card, guessed, kind, unsure}; unsure: one of FAMILY, ask which. groups: the USB groups, also those without CAT answer;
     for a transceiver on a separate cable also the sound cards inside the computer (kind 'builtin')."""
     groups = usb.inventory()
@@ -457,7 +458,8 @@ def find(preferred=None, attempts=None, progress=None):
     found, events = search(ports, loose, preferred, attempts, progress, together=[[p for p, _ in g["ports"]] for g in groups])
     if any(f["port"] in [p for p, _ in g["ports"]] and not g["card"] for f in found for g in groups):
         groups += usb.builtin_groups()                    # last, so that a USB sound card is the first guess
-    return {"rigs": [_with_sound(f, groups) for f in found], "groups": groups, "events": events}
+    return {"rigs": [_with_sound(f, groups) for f in found], "groups": groups, "events": events,
+            "virtual": usb.virtual_ports()}
 
 
 def loose_cards(groups):
@@ -473,29 +475,61 @@ def _with_sound(f, groups):
     return dict(f, card=g["card"] or guess, guessed=g["guessed"] or bool(guess), kind=g["kind"], unsure=f["model"] in FAMILY)
 
 
-def find_on_digirig(result, attempts=None, progress=None):
-    """Look for a G90 on the DigiRigs in the result of find(), and add it there. Only if the user says that it is there: opening
-    the port may switch RTS on for a moment, and that is how a DigiRig keys a transceiver. Returns the rig or None."""
+# What can be asked on a port where RTS may key the transceiver. Not the models in HANDSHAKE_HW: those keep RTS on.
+ON_REQUEST = (G90, FAMILY_SEARCH)
+
+
+def _look(result, group, port, model, silent, attempts, progress):
+    """Look for one model on one port, because the user says that it is there. Adds the rig to the result and returns it, or returns
+    None and adds an event; silent: its code if nothing answered."""
+    busy = system.port_busy(port)
+    if busy is not None:
+        result["events"].append({"code": "port_busy", "port": port, "programs": busy})
+        return None
+    code = silent
+    for model, baud, handshake, address in _rounds([model], True):
+        if _stuck(port):
+            code = "port_stuck"
+            break
+        if progress:
+            progress(port, "Yaesu" if model in FAMILY else MODEL_NAME[model], baud)
+        t = time.time()
+        f = probe(model, port, baud, handshake, address=address)
+        attempts.append(dict(f, seconds=round(time.time() - t, 1)))
+        if f["result"] == "no_hamlib":
+            code = "no_hamlib"
+            break
+        if f["hz"]:
+            if group not in result["groups"]:
+                result["groups"].append(group)
+            result["rigs"].append(_with_sound(f, result["groups"]))
+            return result["rigs"][-1]
+    result["events"].append({"code": code, "port": port})
+    return None
+
+
+def find_on_virtual(result, port, attempts=None, progress=None):
+    """Look for an FT-817, 818, 857 or 897 on a virtual port in the result of find(). Only on the port that the user chose: another one
+    may be the PTT line of the same interface. Returns the rig or None."""
+    result["events"] = []
+    if port not in result.get("virtual", []) or port in [r["port"] for r in result["rigs"]]:
+        return None
+    group = {"hub": "", "card": "", "card_text": "", "guessed": False, "ports": [(port, "virtual")], "kind": "virtual", "name": ""}
+    return _look(result, group, port, FAMILY_SEARCH, "virtual_silent", [] if attempts is None else attempts, progress)
+
+
+def find_on_digirig(result, attempts=None, progress=None, model=G90):
+    """Look for a transceiver of ON_REQUEST on the DigiRigs in the result of find(), and add it there. Only if the user says that it is
+    there: opening the port may switch RTS on for a moment, and that is how a DigiRig keys a transceiver. Returns the rig or None."""
+    if model not in ON_REQUEST:
+        return None
     attempts = [] if attempts is None else attempts
     result["events"] = []
     for g in result["groups"]:
         for port in [p for p, k in g["ports"] if k == "digirig" and p not in [r["port"] for r in result["rigs"]]]:
-            busy = system.port_busy(port)
-            if busy is not None:
-                result["events"].append({"code": "port_busy", "port": port, "programs": busy})
-                continue
-            for model, baud, handshake, address in _rounds([G90], True):
-                if progress:
-                    progress(port, MODEL_NAME[model], baud)
-                t = time.time()
-                f = probe(model, port, baud, handshake, address=address)
-                attempts.append(dict(f, seconds=round(time.time() - t, 1)))
-                if f["result"] == "stuck":
-                    break
-                if f["hz"]:
-                    result["rigs"].append(_with_sound(f, result["groups"]))
-                    return result["rigs"][-1]
-            result["events"].append({"code": "port_stuck" if f["result"] == "stuck" else "digirig_silent", "port": port})
+            rig = _look(result, g, port, model, "digirig_silent" if model == G90 else "digirig_silent_yaesu", attempts, progress)
+            if rig:
+                return rig
     return None
 
 

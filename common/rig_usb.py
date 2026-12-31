@@ -55,6 +55,8 @@ ICOM_VID = "0c26"     # Icom with its own USB chip (IC-705, IC-905, IC-7300MK2, 
 # Bluetooth, whose ports can take very long to open, not the virtual ports of other programs, and not Intel AMT (SOL).
 NATIVE = re.compile(r"^(ACPI|PCI|MF)\\", re.I)
 NOT_NATIVE = re.compile(r"\bSOL\b|active management", re.I)
+# Where the ports come from that are no virtual port of another program: Bluetooth, and what is on USB or in the computer
+NOT_VIRTUAL = re.compile(r"^(BTH|USB|FTDIBUS|ACPI|PCI|MF|$)", re.I)
 
 _NAMES = {}           # Windows: "COM5" -> name like the ones in /dev/serial/by-id
 _VIDPID = {}          # Windows: "COM5" -> "10c4:ea70"
@@ -287,6 +289,12 @@ def inventory():
 def skipped_ports():
     """{port: where it comes from} of the ports that inventory() left out, for the log. Only on Windows."""
     return dict(_WIN_SKIPPED) if WINDOWS else {}
+
+
+def virtual_ports():
+    """Windows: the ports that inventory() left out because another program made them, such as the Router of microHAM. A transceiver
+    can be behind one, but another may be its PTT line, so only the user can tell which one to open."""
+    return sorted((p for p, where in skipped_ports().items() if not NOT_VIRTUAL.search(where)), key=lambda p: int(p[3:]))
 
 
 # For a program where the user can also choose by hand, and for its log. inventory() always asks Windows again; these use its last

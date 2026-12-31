@@ -80,7 +80,8 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
 - **Icom IC-7300MK2:** Anschluss und Einstellungen stehen weiter unten bei *Icom IC-7300MK2*.
 - **Icom IC-7610:** Anschluss und Einstellungen stehen weiter unten bei *Icom IC-7610*.
 - **Xiegu G90:** hat kein eigenes USB; lies *Xiegu G90* weiter unten, bevor du das Kabel anschließt.
-- **DigiRig:** RigReady sieht den DigiRig, aber nicht, welches Funkgerät daran hängt. Für Packet und SSTV wählst du das Gerät selbst, siehe *Ein Funkgerät ohne
+- **DigiRig:** RigReady sieht den DigiRig, aber nicht, welches Funkgerät daran hängt. Ein FT-817, 818, 857 oder 897 mit CAT-Kabel wählst du selbst, siehe *Ein FT-817, 818, 857 oder 897 an einem
+  DigiRig oder microHAM*. Für Packet und SSTV wählst du das Gerät selbst, siehe *Ein Funkgerät ohne
   CAT an einem DigiRig*. Ein Gerät, das nur FM kann, eignet sich nicht für FT8 auf den üblichen Frequenzen.
 - **AIOC:** Auch den sieht RigReady, aber nicht, welches Handfunkgerät daran hängt. CAT probiert es dort nicht, denn davon kann das Gerät kurz senden.
   Wähle Packet und gib dein Gerät selbst an, siehe *Ein Handfunkgerät an einem AIOC*.
@@ -397,9 +398,44 @@ Diese Geräte haben kein eigenes USB. RigReady wurde mit einem FT-818 an einem S
 PKT ist bei diesen Geräten FM mit dem Ton vom Computer; in normalem FM senden sie das Mikrofon. Nimm also PKT für SSTV auf 144,500 MHz und für Packet.
 
 Der Test der Steuerung warnt, wenn PKT RATE auf 9600 steht. Stelle PKT RATE nur auf 9600, wenn du wirklich mit 9600 Baud arbeitest: Der Ton läuft dann anders durch das Gerät. Die Nummern des FT-817 stammen aus
-dem Handbuch. Das FT-857 hat andere Nummern; dessen Menüs kennt RigReady noch nicht.
+dem Handbuch. Das FT-857 hat andere Nummern, siehe *Yaesu FT-857 und FT-897* weiter unten.
 
 Nach dem Klick auf *Senden testen* dauert es ein paar Sekunden, bis das Gerät sendet. So lange wartet Hamlib bei diesen Geräten beim Öffnen des Ports.
+
+### Yaesu FT-857 und FT-897
+
+Auch diese Geräte haben kein eigenes USB. Die Nummern stammen aus den Handbüchern und wurden noch nicht an einem echten Gerät geprüft. Sie gelten auch für das FT-857D und FT-897D.
+Der Computer kann die Menüs nicht auslesen, prüfe sie also selbst:
+
+| Menü | FT8, und SSTV auf KW | Packet in FM | Werkseinstellung |
+|---|---|---|---|
+| Betriebsart am Gerät | DIG | PKT | |
+| 019 CAT RATE | 4800, 9600 oder 38400: RigReady probiert alle drei | gleich | 4800 |
+| 020 CAT/LIN/TUN | CAT | CAT | CAT |
+| 036 DIG DISP | 0 Hz | | 0 Hz |
+| 037 DIG GAIN | etwa 50 | | 50 |
+| 038 DIG MODE | USER-U (SSTV unter 10 MHz: USER-L) | | RTTY-L |
+| 039 DIG SHIFT | 0 Hz | | 0 Hz |
+| 040 DIG VOX | 0 | | 0 |
+| 071 PKT 1200 | | etwa 50 | 50 |
+| 073 PKT RATE | | 1200 | 1200 |
+
+Siehst du ein Menü nicht, stelle zuerst 001 EXT MENU auf ON.
+
+### Ein FT-817, 818, 857 oder 897 an einem DigiRig oder microHAM
+
+Bei diesen Interfaces kann das Öffnen des falschen Ports das Gerät senden lassen. RigReady sucht dort deshalb nicht von selbst; du wählst es in Schritt 3. Schließe eine Antenne oder
+Dummyload an. Das wurde mit einem simulierten Gerät probiert, noch nicht mit einem echten.
+
+- **DigiRig mit CAT-Kabel:** wähle *Yaesu FT-817, 818, 857, 897*. Du brauchst zwei Kabel: eines für Ton und Senden und eines für CAT. Der DigiRig muss auf *Logic Levels* stehen.
+- **Virtueller Port, wie beim Router von microHAM (Windows):** unter *Ist dein Funkgerät hinter einem virtuellen Port?* zeigt RigReady die Ports, die ein anderes Programm angelegt hat.
+  Wähle den Port, der im Router für CAT ist, nicht den für PTT. Der Router muss offen bleiben, auch wenn du danach mit deinem FT8-Programm arbeitest.
+  An so einem Port sucht RigReady nur nach diesen vier Yaesus.
+- **Soundkarte:** ein microHAM USB Interface II hat keine eigene Soundkarte. RigReady schlägt eine einzelne USB-Soundkarte vor; stimmt sie nicht, wähle eine andere.
+  Die Soundkarte im Windows-Computer selbst kann RigReady noch nicht auswählen.
+- **Sendet dein Interface von selbst?** Wähle *Nein*, wenn dein Programm über CAT sendet.
+- **Belegt:** schließe zuerst flrig, CAT4OM, OmniRig und andere Programme, die den Port benutzen. Den Router von microHAM lässt du offen.
+- **AX25Chat** zeigt virtuelle Ports noch nicht an. An einem DigiRig kannst du das Gerät dort von Hand einrichten, mit den Angaben auf der Karte.
 
 ### Yaesu FT-710
 

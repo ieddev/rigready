@@ -131,7 +131,7 @@ class Wizard:
 
     def found_so_far(self):
         """Name of the transceiver that was found while the search goes on, or ''."""
-        if self.job["name"] != "find" or self.result:      # with a result it is the search on a DigiRig
+        if self.job["name"] != "find" or self.result:      # with a result it is _search_more()
             return ""
         return next(("Yaesu" if a["model"] in cat.FAMILY else a["name"] for a in list(self.attempts) if a["hz"] and a.get("name")), "")
 
@@ -165,12 +165,18 @@ class Wizard:
             for test in ("send", "answer", "shared"):
                 self.tests.pop(test, None)
 
-    def search_digirig(self):
-        """The user tells that a Xiegu G90 hangs on the DigiRig: look for it there."""
+    def search_digirig(self, model):
+        """The user tells that a Xiegu G90, or an FT-817, 818, 857 or 897, hangs on the DigiRig: look for it there."""
+        return self._search_more(lambda progress: self.backend.find_on_digirig(self.result, self.attempts, progress, model))
+
+    def search_virtual(self, port):
+        """The user tells which virtual port of another program (microHAM Router) leads to the CAT of the transceiver."""
+        return self._search_more(lambda progress: self.backend.find_on_virtual(self.result, port, self.attempts, progress))
+
+    def _search_more(self, find):
         def work():
             self.programs = self.backend.programs()
-            rig = self.backend.find_on_digirig(self.result, self.attempts, lambda port, model, baud:
-                                               self.tell("find.trying", port=usb.short_port(port), model=model, baud=baud))
+            rig = find(lambda port, model, baud: self.tell("find.trying", port=usb.short_port(port), model=model, baud=baud))
             if rig:
                 self.rig, self.menus, self.tests, self.furthest = rig, None, {}, STEPS.index("find")
         return bool(self.result) and self.start("find", work)

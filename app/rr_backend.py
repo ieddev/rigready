@@ -1,6 +1,6 @@
 """
 rr_backend.py - everything the wizard asks of the transceiver, in one place: the real one (Backend) and a simulated one
-(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic7300mk2, ic9700, ic7610, ft897, ft710, ftdx101, ftdx1200, g90, digirig, aioc, busy, none).
+(Demo) with which the screens can be seen without a transceiver: rigready.py --demo ft991a (ic7300, ic7300mk2, ic9700, ic7610, ft897, ft710, ftdx101, ftdx1200, g90, digirig, aioc, microham, busy, none).
 """
 
 import sys
@@ -25,8 +25,11 @@ class Backend:
     def find(self, attempts, progress):
         return cat.find(lambda usb_id: profiles.preferred(usb_id, "windows" if sys.platform == "win32" else "linux"), attempts, progress)
 
-    def find_on_digirig(self, result, attempts, progress):
-        return cat.find_on_digirig(result, attempts, progress)
+    def find_on_digirig(self, result, attempts, progress, model=cat.G90):
+        return cat.find_on_digirig(result, attempts, progress, model)
+
+    def find_on_virtual(self, result, port, attempts, progress):
+        return cat.find_on_virtual(result, port, attempts, progress)
 
     def menus(self, rig, goal):
         return menus.to_look_at(rig, goal) if cat.no_cat(rig) else menus.check(
@@ -100,7 +103,7 @@ class Demo(Backend):
     goal = "FT8"
 
     def __init__(self, kind):
-        self.demo = kind if kind in (*self.RIGS, "digirig", "aioc", "busy", "none") else "ft991a"
+        self.demo = kind if kind in (*self.RIGS, "digirig", "aioc", "microham", "busy", "none") else "ft991a"
         self.values = {m: {**v, **self.KNOBS[m]} for m, v in self.VALUES.items()}
         self.first_search = self.first_menus = True
         self.enhanced = {"in": "default", "out": "default"}
@@ -109,6 +112,10 @@ class Demo(Backend):
         return ["Ham Radio Deluxe"] if self.demo == "busy" and self.first_search else []
 
     def find(self, attempts, progress):
+        if self.demo == "microham":                        # ports of its Router, and a sound card of its own on USB
+            time.sleep(self.pause)
+            return {"rigs": [], "events": [], "virtual": ["COM10", "COM11"],
+                    "groups": [{"card": "USB Audio CODEC", "kind": "sound", "name": "", "guessed": False, "ports": []}]}
         if self.demo in cat.NO_CAT:
             port, card = {"digirig": ("COM6", "USB Audio Device") if sys.platform == "win32" else ("/dev/ttyUSB0", "Device"),
                           "aioc": ("COM6", "AIOC Audio") if sys.platform == "win32" else ("/dev/ttyACM0", "AllInOneCable")}[self.demo]
@@ -134,12 +141,20 @@ class Demo(Backend):
         return {"rigs": [{"model": model, "name": name, "port": port, "baud": baud, "handshake": "", "hz": hz,
                           "card": "USB Audio CODEC", "guessed": loose, "kind": kind, "unsure": model in cat.FAMILY}], "groups": [group, *others], "events": []}
 
-    def find_on_digirig(self, result, attempts, progress):
+    def find_on_digirig(self, result, attempts, progress, model=cat.G90):
         port, card = result["groups"][0]["ports"][0][0], result["groups"][0]["card"]
-        progress(port, "Xiegu G90", 19200)
+        return self._found(result, progress, {"model": model, "port": port, "card": card, "guessed": False, "kind": "digirig"})
+
+    def find_on_virtual(self, result, port, attempts, progress):
+        result["groups"].append({"card": "", "kind": "virtual", "name": "", "guessed": False, "ports": [(port, "virtual")]})
+        return self._found(result, progress, {"model": cat.FAMILY_SEARCH, "port": port, "card": "USB Audio CODEC", "guessed": True, "kind": "virtual"})
+
+    def _found(self, result, progress, rig):
+        family = rig["model"] in cat.FAMILY
+        baud = cat.SPEEDS[rig["model"]][0]
+        progress(rig["port"], "Yaesu" if family else cat.MODEL_NAME[rig["model"]], baud)
         time.sleep(self.pause)
-        result["rigs"].append({"model": cat.G90, "name": "Xiegu G90", "port": port, "baud": 19200, "handshake": "", "hz": 14074000,
-                               "card": card, "guessed": False, "kind": "digirig", "unsure": False})
+        result["rigs"].append({"name": cat.MODEL_NAME[rig["model"]], "baud": baud, "handshake": "", "hz": 14074000, "unsure": family, **rig})
         return result["rigs"][-1]
 
     def menus(self, rig, goal):
