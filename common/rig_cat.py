@@ -47,6 +47,7 @@ MODELS = [
 # Only tried if the USB name tells that it is this one (an Icom), or recognised by the answer to ID; (a Yaesu)
 BY_NAME = [
     (3078, "Icom", "IC-7610", [115200, 19200, 9600]),
+    (3094, "Icom", "IC-7300MK2", [115200, 19200, 9600]),               # before the IC-7300, whose name is in its name; Hamlib 4.7+
     (3063, "Icom", "IC-7600", [19200, 9600]),
     (3067, "Icom", "IC-7410", [19200, 9600]),
     (3061, "Icom", "IC-7200", [19200, 9600]),
@@ -85,14 +86,14 @@ YAESU_NEWCAT = {m for m, _ in YAESU_ID.values()}
 YAESU_SEARCH = 1040
 SPEEDS[YAESU_SEARCH] = [4800, 38400, 9600, 19200]
 # Models that only exist in a new Hamlib, with an older one that speaks (nearly) the same CAT protocol.
-SUBSTITUTE = {1051: 1035, 1049: 1035}
+SUBSTITUTE = {1051: 1035, 1049: 1035, 3094: 3073}
 # Hamlib 4.6 (Debian 13) has another transceiver, the Guohe Q900, under the number that is the FTX-1 from 4.7 on.
 RENUMBERED = {1051: "FTX-1"}
 # These answer the same way, so whichever is tried first seems to be found: the user has to tell which one it is.
 FAMILY = {1020: "Yaesu FT-817", 1041: "Yaesu FT-818", 1022: "Yaesu FT-857", 1023: "Yaesu FT-897", 1043: "Yaesu FT-897D"}
 FAMILY_SEARCH = 1041      # so one of them is enough: the others would only cost time
 ICOM_ADDRESS = {3081: 0xA2, 3073: 0x94, 3085: 0xA4, 3070: 0x88, 3068: 0x7C, 3044: 0x60, 3071: 0x8C,
-                3078: 0x98, 3063: 0x7A, 3067: 0x80, 3061: 0x76, 3088: 0x70}                        # default CI-V
+                3078: 0x98, 3094: 0xB6, 3063: 0x7A, 3067: 0x80, 3061: 0x76, 3088: 0x70}                        # default CI-V
 
 # The Xiegu G90 speaks the CI-V of Icom, but has no USB of its own. It listens to more than one address: 0x70 according to its
 # manual, 0x88 (that of an IC-7100) according to others. Hamlib uses another one per version, so we always tell it which.
@@ -187,8 +188,10 @@ def rigctl_cmd(rig, *commands, timeout=500, retry=0):
         port = "\\\\.\\" + port
     if no_cat(rig):
         return [RIGCTL, "-m", "1", "-p", port, "-P", rig["ptt"], *commands]
-    return [RIGCTL, "-m", str(hamlib_model(rig["model"])), "-r", port, "-s", str(rig["baud"]),
-            "-C", _conf(hamlib_model(rig["model"]), rig.get("handshake", ""), timeout, retry), *(["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 else []), *commands]
+    known = hamlib_model(rig["model"])                    # an Icom with a substitute still listens to its own address
+    address = ["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 or known != rig["model"] and civ(rig) else []
+    return [RIGCTL, "-m", str(known), "-r", port, "-s", str(rig["baud"]),
+            "-C", _conf(known, rig.get("handshake", ""), timeout, retry), *address, *commands]
 
 
 def civ(rig):

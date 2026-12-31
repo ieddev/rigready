@@ -137,6 +137,10 @@ class TestWithHamlib(unittest.TestCase):
     def test_ic7300(self):
         self.full_round("ic7300", 3073, "Icom IC-7300", "icom", 115200, [], ["FILTER (BW)", "AN (auto notch)"])
 
+    def test_ic7300mk2(self):
+        """It listens to another address than the IC-7300. An older Hamlib does not know it: then as an IC-7300, with that address."""
+        self.full_round("ic7300mk2", 3094, "Icom IC-7300MK2", "icom", 115200, ["DATA MOD"], ["FILTER (BW)", "AN (auto notch)"])
+
     def test_ic9700_with_echo(self):
         self.full_round("ic9700", 3081, "Icom IC-9700", "icom", 115200, ["USB SEND", "CI-V USB Port"], ["FILTER (BW)", "AN (auto notch)"])
 

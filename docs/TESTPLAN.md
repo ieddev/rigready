@@ -157,6 +157,9 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T148 | FT-991A in DATA-USB met DT GAIN heel laag (0.44): *Test zenden* en *Ja, maar geen vermogen* antwoorden. Daarna DT GAIN hoger en opnieuw | Eerst de tip over DT GAIN; de weg via *F*, *DT GAIN* en *MULTI* klopt met de set. Daarna zendt de set met vermogen en beweegt de ALC |
 | T149 | FTDX1200 op COM1 met een SignaLink (0.45): *Test zenden* op een dummyload met weinig vermogen | De set stopt met zenden, ook als de besturing wegvalt; de toon duurt nooit langer dan 8 seconden. Viel de besturing weg, dan zegt RigReady dat en noemt het HF op de kabels en PTT zonder CAT |
 | T150 | IC-7300 of IC-9700 en een FT-991A (0.45): *Test zenden* | Werkt zoals in 0.44: 2 seconden, en de toon loopt door tot de set stopt |
+| T151 | IC-7300MK2 op Windows met FT8 (0.46): zoeken | Gevonden als *Icom IC-7300MK2* op poort A, geluidskaart *USB Audio Device* hoort bij deze set. Tijdens het zoeken zendt de set niet |
+| T152 | IC-7300MK2, stap 4 op USB-D (0.46): DATA MOD, USB SEND, USB MOD Level, AF Output Level en de knoppen vergelijken met het scherm | De standen zijn gelijk aan het scherm en de plek erboven klopt |
+| T153 | IC-7300MK2 op een dummyload met weinig vermogen (0.46): ontvangsttest en *Test zenden*, daarna de kaart overnemen in het programma | Ontvangen en zenden werken. Noteer hoe de set in het programma heet |
 
 ## Met een echte set getest
 
@@ -222,3 +225,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | niet genoteerd | Oorzaak van *geen vermogen* gevonden: DT GAIN stond te laag. In USB werkte het wel, in DATA-USB niet. Menu 070, 072, 106 en 109 stonden goed. Tip in 0.44, zie T148 |
 | 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | 0.43 | T144 goed: geen onterechte melding meer. Met DT GAIN hoger geeft de set 16,6% bij 16% ingesteld, eerder ongeveer 9% bij 15%. De ALC sloeg vol uit. Gedeeld |
 | 30-12-2026 | Yaesu FTDX1200 op een ingebouwde COM-poort, met een SignaLink | Windows 10 | MSHV | 0.44 | T145: set gevonden op COM1 (38400 baud, ID0583), SignaLink als waarschijnlijke geluidskaart. Besturing en ontvangen goed (47 dB). *Test zenden*: de besturing viel weg na de opdracht om te zenden, de toon duurde 34 seconden en de opdracht om te stoppen kwam niet aan. Aangepast in 0.45, zie T149 (PA3DJV) |
+| 31-12-2026 | Icom IC-7300MK2 | Windows 11 | WSJT-X | 0.45 | Niet gevonden: RigReady zag de set voor een IC-7300 aan en vroeg op CI-V-adres 94, terwijl de MK2 op B6 luistert. Daardoor ook geen geluidskaart te kiezen. Aangepast in 0.46, zie T151 |

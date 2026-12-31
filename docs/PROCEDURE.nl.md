@@ -76,6 +76,7 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
   USB; je hebt er een interface met CAT en geluid voor nodig, zoals een SCU-17.
 - **Yaesu FT-710:** aansluiten en instellen staat bij *Yaesu FT-710* verderop.
 - **Yaesu FTDX101D en FTDX101MP:** aansluiten en instellen staat bij *Yaesu FTDX101D en FTDX101MP* verderop.
+- **Icom IC-7300MK2:** aansluiten en instellen staat bij *Icom IC-7300MK2* verderop.
 - **Icom IC-7610:** aansluiten en instellen staat bij *Icom IC-7610* verderop.
 - **Xiegu G90:** heeft geen eigen USB; lees *Xiegu G90* verderop voordat je de kabel aansluit.
 - **DigiRig:** RigReady ziet de DigiRig, maar niet welke set eraan hangt. Voor packet en SSTV kies je de set zelf, zie *Een set zonder CAT aan een
@@ -98,7 +99,7 @@ Bij *Test besturing* zie je wel of DIG MODE (menu 26 van de FT-817 en 818, menu 
 
 ### Knoppen buiten het menu
 
-Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300, IC-7610 en IC-9700, en voor FT8 en andere programma's in SSB alleen als de set op
+Ook knoppen op het scherm of het front van je set tellen mee. RigReady leest ze uit bij de FT-991, FT-991A, FTDX3000, FT-710, FTDX101D/MP, IC-7300, IC-7300MK2, IC-7610 en IC-9700, en voor FT8 en andere programma's in SSB alleen als de set op
 DATA-USB, DATA-LSB, USB-D of LSB-D staat. Staat hij anders, dan vraagt RigReady om dat eerst te doen. RigReady verandert ze niet.
 Voor packet en SSTV in FM-D leest RigReady bij de IC-9700 een eigen lijst: FILTER op FIL1, en TSQL, TONE, DUP, NR, AN en VOX uit. P.AMP, ATT en MONI zijn vrij.
 Met TSQL aan ontvang je geen packet, en met DUP aan zend je op een andere frequentie. Bij de andere sets worden de knoppen voor FM nog niet uitgelezen. Geeft je set op een knop geen antwoord, dan staat er *zelf nakijken*.
@@ -426,6 +427,18 @@ de handleidingen van Yaesu, de broncode van Hamlib en gidsen van andere amateurs
 - **SSTV in FM op 10 en 6 meter:** daarvoor tellen dezelfde menu's bij *MODE FM*. RigReady toont ze als de set boven 28 MHz staat.
 - **Namen in andere programma's:** in flrig heet hij *FTdx101D* of *FTdx101MP*. Of MSHV en OmniRig hem precies zo noemen, is nog niet nagekeken.
 - **AX25Chat** kent de FTDX101 nog niet.
+
+### Icom IC-7300MK2
+
+Dit is voor RigReady een andere set dan de IC-7300: hij heeft een ander CI-V-adres en andere menunummers. Nieuw en nog niet met een echte set getest; wat hier
+staat, komt uit de CI-V-gids van Icom en de broncode van Hamlib.
+
+- **Aansluiten:** met één USB-kabel. Windows laat twee COM-poorten zien (A en B) en een geluidskaart die *USB Audio Device* heet. De besturing gaat over poort A.
+- **CI-V-adres:** af fabriek B6. Heb je hem op 94 gezet (het adres van de gewone IC-7300), zet hem dan terug op B6; anders vindt RigReady hem niet.
+- **Datamode:** zet hem op *USB-D*.
+- **Menu's:** ze staan bij *MENU > SET > Connectors*. *DATA MOD* hoort op USB en *USB SEND* op OFF.
+- **Je programma:** kies *Icom IC-7300MK2*, niet *IC-7300*. Staat hij niet in de lijst, dan is je programma te oud: Hamlib kent hem pas vanaf versie 4.7.
+- **AX25Chat** kent deze set nog niet.
 
 ### Icom IC-7610
 
