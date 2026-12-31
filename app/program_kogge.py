@@ -38,5 +38,5 @@ def settings(program, rig):
     names = usb.sound_names(rig["card"])
     if "/" in rig["port"]:                                                     # Linux, so it runs in Wine
         names = {way: name[:WINE_NAME].rstrip() or "@kogge.see_below" for way, name in (usb.desktop_sound(rig["card"]) or names).items()}
-    return [("@kogge.radio", fields + [("@kogge.ptt", "@kogge.ptt_cat")])] + (
+    return [("@kogge.radio", fields + [("@kogge.ptt", "VOX" if rig.get("self_keying") else "@kogge.ptt_cat")])] + (
         [("@kogge.audio", [("@kogge.audio_in", names["in"]), ("@kogge.audio_out", names["out"])])] if rig["card"] else [])

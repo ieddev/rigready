@@ -312,6 +312,15 @@ class TestG90(unittest.TestCase):
             self.assertEqual(cat.probe(3088, "COM5", 19200, address=0x70)["hz"], 14074000, "older firmware has no ID")
 
 
+class TestStillOn(unittest.TestCase):
+    def test_answers(self):
+        for answers, wanted in ((["0\n"], False), (["2\n", "0\n"], False), (["1\n"] * 3, True), ([""], None), (["get_ptt: error\n"], None)):
+            with mock.patch.object(cat.time, "sleep"), mock.patch.object(
+                    cat.system, "run", side_effect=[mock.Mock(stdout=x) for x in answers]) as run:
+                self.assertIs(cat.still_on({"model": 1035, "port": "COM5", "baud": 38400, "handshake": ""}), wanted)
+                self.assertEqual(run.call_count, len(answers))
+
+
 class TestKey(unittest.TestCase):
     RIG = {"model": 3073, "port": "COM3", "baud": 115200, "handshake": ""}
 

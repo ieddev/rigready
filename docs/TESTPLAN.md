@@ -160,6 +160,10 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T151 | IC-7300MK2 op Windows met FT8 (0.46): zoeken | Gevonden als *Icom IC-7300MK2* op poort A, geluidskaart *USB Audio Device* hoort bij deze set. Tijdens het zoeken zendt de set niet |
 | T152 | IC-7300MK2, stap 4 op USB-D (0.46): DATA MOD, USB SEND, USB MOD Level, AF Output Level en de knoppen vergelijken met het scherm | De standen zijn gelijk aan het scherm en de plek erboven klopt |
 | T153 | IC-7300MK2 op een dummyload met weinig vermogen (0.46): ontvangsttest en *Test zenden*, daarna de kaart overnemen in het programma | Ontvangen en zenden werken. Noteer hoe de set in het programma heet |
+| T154 | FTDX1200 of een andere set op een losse CAT-kabel, met een SignaLink (0.47): zoeken en bij *Zendt je interface zelf, zoals een SignaLink?* *Ja* kiezen, daarna *Test zenden* op een dummyload | Je kunt pas verder na een antwoord. De set zendt 2 seconden door het geluid van de SignaLink en stopt daarna |
+| T155 | De kaart van T154 overnemen in MSHV (*PTT OFF*) of WSJT-X (*VOX*) (0.47) | Het programma toont de frequentie van de set, de set zendt door het geluid en stopt weer |
+| T156 | Zelfde set, bij de vraag *Nee* kiezen (0.47) | Alles werkt zoals in 0.46: zenden via CAT |
+| T157 | Set met eigen USB, zoals een IC-7300, IC-9700 of FT-991A (0.47): zoeken | De vraag over de SignaLink komt niet |
 
 ## Met een echte set getest
 
@@ -227,3 +231,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 30-12-2026 | Yaesu FTDX1200 op een ingebouwde COM-poort, met een SignaLink | Windows 10 | MSHV | 0.44 | T145: set gevonden op COM1 (38400 baud, ID0583), SignaLink als waarschijnlijke geluidskaart. Besturing en ontvangen goed (47 dB). *Test zenden*: de besturing viel weg na de opdracht om te zenden, de toon duurde 34 seconden en de opdracht om te stoppen kwam niet aan. Aangepast in 0.45, zie T149 (PA3DJV) |
 | 30-12-2026 | Yaesu FT-991A | Windows 11 | Fldigi | niet genoteerd | T148, alleen de weg naar DT GAIN: *F (M-LIST)*, met *FWD* of *BACK* naar *DT GAIN*, aantikken en draaien. Het bladeren ontbrak in de tekst van 0.44 en 0.45 en is toegevoegd. De tip zelf in RigReady is nog niet op een echte set bekeken |
 | 31-12-2026 | Icom IC-7300MK2 | Windows 11 | WSJT-X | 0.45 | Niet gevonden: RigReady zag de set voor een IC-7300 aan en vroeg op CI-V-adres 94, terwijl de MK2 op B6 luistert. Daardoor ook geen geluidskaart te kiezen. Aangepast in 0.46, zie T151 |
+| 31-12-2026 | Yaesu FTDX1200 op een ingebouwde COM-poort, met een SignaLink | Windows | MSHV | 0.46 | T149 goed wat zenden en stoppen betreft: de zendtest slaagde, met vermogen, en de set is gedeeld. Wat RigReady doet als de besturing wegvalt, is daarbij niet gezien (PA3DJV) |

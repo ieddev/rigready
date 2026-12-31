@@ -61,8 +61,18 @@ class Wizard:
         return STEPS.index(step) <= self.furthest
 
     def known(self):
-        """Do we know which transceiver it is? Some answer the same way as another; then the user tells first."""
-        return bool(self.rig) and not self.rig.get("unsure")
+        """Do we know which transceiver it is, and how it is keyed? Some answer the same way as another; then the user tells first."""
+        return bool(self.rig) and not self.rig.get("unsure") and not (self.asks_keying() and self.rig.get("self_keying") is None)
+
+    def asks_keying(self):
+        """Could the interface key the transceiver by itself as soon as there is sound, like a SignaLink? Only with a separate cable for
+        CAT; and nobody but the user can tell, because a SignaLink looks like any other sound card. Not for AX25Chat, which cannot use CAT for
+        the frequency only."""
+        return bool(self.rig and self.result and self.rig.get("guessed") and self.program != "ax25chat"
+                    and self.rig["card"] in cat.loose_cards(self.result["groups"]))
+
+    def self_keying(self):
+        return self.asks_keying() and bool(self.rig.get("self_keying"))
 
     def go(self, step):
         i = STEPS.index(step)
@@ -148,6 +158,13 @@ class Wizard:
             for test in ("receive", "send", "answer"):
                 self.tests.pop(test, None)
 
+    def choose_keying(self, by_itself):
+        """The user tells whether the interface keys the transceiver by itself. Menus and reception have nothing to do with that."""
+        if self.asks_keying() and not self.busy():
+            self.rig["self_keying"] = by_itself
+            for test in ("send", "answer", "shared"):
+                self.tests.pop(test, None)
+
     def search_digirig(self):
         """The user tells that a Xiegu G90 hangs on the DigiRig: look for it there."""
         def work():
@@ -230,7 +247,7 @@ class Wizard:
         return self._sent()
 
     def _sent(self):
-        result = self.backend.send(self.rig)
+        result = self.backend.send(self.rig, self.self_keying())
         if result.get("error"):
             return result
         # Uncertain whether it stopped is always worth a warning, also if the command itself seemed to fail

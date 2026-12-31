@@ -5,7 +5,7 @@ Edge WebView2, Linux: GTK WebKit or Qt).
 
     python3 app/rigready.py                  own window, or the browser if pywebview is missing
     python3 app/rigready.py --browser        in the browser
-    python3 app/rigready.py --demo ft991a    with a simulated transceiver (also: ic7300, ic7300mk2, ic9700, ic7610, ft710, ftdx101, g90, digirig, aioc, busy, none)
+    python3 app/rigready.py --demo ft991a    with a simulated transceiver (also: ic7300, ic7300mk2, ic9700, ic7610, ft710, ftdx101, ftdx1200, g90, digirig, aioc, busy, none)
     python3 app/rigready.py --server         only the server; prints the address (for tests)
 """
 
@@ -184,7 +184,7 @@ def main():
     p = argparse.ArgumentParser(prog="rigready")
     p.add_argument("--browser", action="store_true")
     p.add_argument("--server", action="store_true")
-    p.add_argument("--demo", nargs="?", const="ft991a", choices=["ft991a", "ic7300", "ic7300mk2", "ic9700", "ic7610", "ft897", "ft710", "ftdx101", "g90", "digirig", "aioc", "busy", "none"])
+    p.add_argument("--demo", nargs="?", const="ft991a", choices=["ft991a", "ic7300", "ic7300mk2", "ic9700", "ic7610", "ft897", "ft710", "ftdx101", "ftdx1200", "g90", "digirig", "aioc", "busy", "none"])
     p.add_argument("--port", type=int, default=0)
     args = p.parse_args()
     rig_https.install()
