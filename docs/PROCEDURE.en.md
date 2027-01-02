@@ -230,6 +230,9 @@ share before, or do you want to be taken off the list? Send a message with the c
 **Skipped it?** RigReady then asks once more at the next start, at step 1. *Share my …* sends what worked last time, without testing again. After *No, thanks*,
 or if you close RigReady, the question about that test does not come back. Until then the result is only on your own computer.
 
+**No answer from ied.nl.** RigReady waits 45 seconds. If no answer comes, it probably did arrive, and RigReady says so. Sharing again is fine: you only count
+once. If it says that sharing failed, there was no connection or the server refused it; try again later.
+
 **Testing again.** If a newer version reads more menus of a transceiver you shared before, RigReady asks once, at step 1, whether you want to test again. *Test again*
 has your goal and program ready; sharing is still up to you afterwards. After *Not now* the question does not come back, until a later version reads still more menus.
 RigReady remembers which transceiver you shared only on your own computer.
@@ -243,6 +246,9 @@ MSHV is different: there you fill in two windows from the menu *Options*, and th
 comes from the source code of that program and has not been tested with a real transceiver yet; the card says so too.
 
 On Linux the port is called `/dev/ttyUSB0`, for example. That number can change when you plug the cable in again, so the card also gives the fixed name.
+
+If the transmit test was good (*Yes, with power*), the card is followed by *Done testing? Going on the air*: disconnect the dummy load and connect your antenna (never while the
+transceiver transmits), set the power back, switch an amplifier on only once everything works without it, and check receiving and transmitting in your program.
 
 ### JS8Call
 

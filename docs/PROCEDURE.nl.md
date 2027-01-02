@@ -230,6 +230,9 @@ eerder, of wil je van de lijst af, stuur dan een berichtje via het contactformul
 **Overgeslagen?** Dan vraagt RigReady het bij de volgende start nog één keer, bij stap 1. Met *Deel mijn …* gaat weg wat er de vorige keer werkte, zonder
 opnieuw te testen. Na *Nee, bedankt*, of als je RigReady sluit, komt de vraag voor die test niet terug. Tot die tijd staat het resultaat alleen op je eigen computer.
 
+**Geen antwoord van ied.nl.** RigReady wacht 45 seconden. Komt er dan geen antwoord, dan is het waarschijnlijk wel aangekomen, en dat staat er ook. Nog eens delen
+mag: je telt maar één keer mee. Staat er *Delen lukte niet*, dan was er geen verbinding of weigerde de server het; probeer het later nog eens.
+
 **Nog eens testen.** Leest een nieuwere versie meer menu's uit van een set die je eerder deelde, dan vraagt RigReady bij stap 1 één keer of je nog
 eens wilt testen. Met *Nog eens testen* staan je doel en programma al klaar; delen doe je daarna weer zelf. Na *Nu niet* komt de vraag niet terug, tot een latere
 versie er weer menu's bij leest. Welke set je deelde, onthoudt RigReady alleen op je eigen computer.
@@ -243,6 +246,9 @@ MSHV werkt anders: daar vul je twee schermen uit het menu *Options* in, en de vo
 MSHV komt uit de broncode van dat programma en is nog niet met een echte set getest; dat staat er ook bij.
 
 Op Linux heet de poort bijvoorbeeld `/dev/ttyUSB0`. Dat nummer kan veranderen als je de kabel opnieuw aansluit; de kaart noemt daarom ook de vaste naam.
+
+Kreeg je met *Ja, met vermogen* een geslaagde zendtest, dan staat onder de kaart *Test klaar? Zo ga je de lucht in*: dummyload los en antenne aansluiten (nooit terwijl
+de set zendt), het vermogen terugzetten, een eindtrap pas weer aan als alles zonder werkt, en in je programma kijken of ontvangen en zenden goed gaan.
 
 ### JS8Call
 

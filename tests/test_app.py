@@ -606,9 +606,13 @@ class TestSharing(Site):
             answer = mock.MagicMock()
             answer.__enter__.return_value.read.return_value = b'{"ok": true}'
             return answer
-        with mock.patch.object(report.urllib.request, "urlopen", side_effect=OSError("offline")):
+        with mock.patch.object(report.urllib.request, "urlopen", side_effect=urllib.error.URLError("offline")):
             self.do("share")
         self.assertIn("Delen lukte niet", self.page())
+        with mock.patch.object(report.urllib.request, "urlopen", side_effect=TimeoutError("timed out")):
+            self.do("share")                               # sent, but the server was slow: it may have arrived (2 January 2027)
+        self.assertNotIn("Delen lukte niet", self.page())
+        self.assertIn("waarschijnlijk is het wel aangekomen", self.page())
         with mock.patch.object(report.urllib.request, "urlopen", urlopen):
             self.do("share", firmware=" 2.10 ")
             self.do("share")
@@ -627,6 +631,14 @@ class TestSharing(Site):
                                      "profiel", "uitkomst", "yaesu_id", "menus", "firmware"})
         self.assertIn("Bedankt voor het delen", self.page())
         self.assertIn("Bedankt voor het delen", (self.do("go", step="card"), self.page())[1])
+
+    def test_back_to_normal_use_after_a_good_test(self):
+        for answer, shown in (("yes", True), ("no", False)):
+            with self.subTest(answer):
+                self.tested(answer)
+                page = (self.do("go", step="card"), self.page())[1]
+                self.assertEqual("Test klaar? Zo ga je de lucht in" in page, shown)
+                self.assertEqual("Kijk in WSJT-X of alles werkt" in page, shown)
 
     def test_call_sign_only_if_typed(self):
         page = self.tested()

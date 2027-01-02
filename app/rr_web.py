@@ -792,6 +792,8 @@ class App:
         return report.result(self.settings["installation"], self.version, self.wizard, self.program, firmware)
 
     def share_failed(self, reason):
+        if reason == report.UNSURE:
+            return self.note("warn", self.t("share.unsure"), "alert")
         return "" if reason is None else self.note("bad", self.t("share.failed") + (f"<br>{e(reason)}" if reason else ""), "alert")
 
     def call_field(self, form=""):
@@ -819,6 +821,13 @@ class App:
             t("share.what_program", program=programs.PROGRAMS[program]["name"] if program in programs.PROGRAMS else program), t("share.what_number")]
         return (f'<p class="stays">{t("share.what")}</p><ul class="goes">{"".join(f"<li>{CHECK}<span>{x}</span></li>" for x in items)}</ul><p class="stays">{t("share.not")}</p>'
                 f'<details><summary>{t("ask.look")}</summary>{extra}<pre>{e(json.dumps(body, ensure_ascii=False, indent=2))}</pre></details>')
+
+    def on_the_air(self):
+        """After a test with low power, perhaps on a dummy load: back to normal use. Only if that test went well."""
+        if self.wizard.tests.get("answer") != "yes":
+            return ""
+        steps = "".join(f"<li>{self.t('card.air' + n, program=self.program)}</li>" for n in "1234")
+        return f'<section class="card"><h2>{self.t("card.air")}</h2><ol class="last">{steps}</ol></section>'
 
     def share_card(self):
         t, name = self.t, self.wizard.rig["name"]
@@ -1010,7 +1019,7 @@ class App:
             notes, share = share + notes, ""               # the page starts at the top again: show there how the sharing went
         return (f'<h1>{self.own("card.title")}</h1><p class="sub"><b>{e(w.rig["name"])}</b>, {self.goal}. {self.own("card.sub")}</p>{notes}{self.hrd_card() if through else ""}'
                 f'<div class="sheet">{parts}</div><p class="hint">{self.own("card.rest")}</p>{source}'
-                f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>'
+                f'<section class="card"><h2>{t("card.last")}</h2><ol class="last">{last}</ol></section>{self.on_the_air()}'
                 + share + (self.handy() + self.companions() if w.goal == "FT8" else "")
                 + self.foot("test", self.button("restart", t("card.restart"), "second"),
                             f'<button type="button" class="primary" data-print>{t("card.print")}</button>'))

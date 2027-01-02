@@ -230,6 +230,9 @@ schon früher geteilt oder möchtest du von der Liste herunter? Schreibe über d
 **Übersprungen?** Dann fragt RigReady beim nächsten Start noch einmal, bei Schritt 1. Mit *Mein … teilen* wird gesendet, was beim letzten Mal funktioniert hat,
 ohne neuen Test. Nach *Nein, danke*, oder wenn du RigReady schließt, kommt die Frage zu diesem Test nicht wieder. Bis dahin steht das Ergebnis nur auf deinem eigenen Computer.
 
+**Keine Antwort von ied.nl.** RigReady wartet 45 Sekunden. Kommt keine Antwort, ist es wahrscheinlich doch angekommen, und das steht dann auch da. Noch einmal teilen ist in
+Ordnung: Du zählst nur einmal. Steht da, dass das Teilen nicht geklappt hat, gab es keine Verbindung oder der Server hat abgelehnt; versuche es später noch einmal.
+
 **Noch einmal testen.** Liest eine neuere Version mehr Menüs eines Funkgeräts aus, das du schon geteilt hast, fragt RigReady bei Schritt 1 einmal, ob du noch einmal testen
 möchtest. Mit *Noch einmal testen* stehen Ziel und Programm schon bereit; teilen musst du danach wieder selbst. Nach *Jetzt nicht* kommt die Frage nicht wieder, bis eine
 spätere Version noch mehr Menüs ausliest. Welches Funkgerät du geteilt hast, merkt sich RigReady nur auf deinem eigenen Computer.
@@ -243,6 +246,9 @@ MSHV ist anders: Dort füllst du zwei Fenster aus dem Menü *Options* aus, und d
 für MSHV stammt aus dem Quellcode dieses Programms und wurde noch nicht mit einem echten Gerät getestet; das steht auch dabei.
 
 Unter Linux heißt der Port zum Beispiel `/dev/ttyUSB0`. Diese Nummer kann sich ändern, wenn du das Kabel neu einsteckst; die Karte nennt deshalb auch den festen Namen.
+
+War der Sendetest gut (*Ja, mit Leistung*), steht unter der Karte *Test fertig? So gehst du auf Sendung*: Dummyload abnehmen und Antenne anschließen (nie, während das Gerät
+sendet), die Leistung zurückstellen, eine Endstufe erst wieder einschalten, wenn alles ohne sie funktioniert, und im Programm Empfang und Senden prüfen.
 
 ### JS8Call
 
