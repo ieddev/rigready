@@ -19,11 +19,13 @@ def settings(program, rig):
         # It switches the handshake off itself unless told otherwise, and always asks for the plain command to transmit with
         # CAT (Voice port): the one that our own test uses too.
         hardware = rig["model"] in cat.HANDSHAKE_HW and rig.get("handshake") != "none"
-        control = [("Enable PTT serial Interface", "☐"), ("Enable Hamlib Cat Interface", "✓"),
+        line = [("Enable PTT serial Interface", "✓"), ("PTT Serial Port", rig["ptt_port"]), ("+RTS", "✓")] if rig.get("ptt_port") else [
+            ("Enable PTT serial Interface", "☐")]
+        control = [*line, ("Enable Hamlib Cat Interface", "✓"),
                    ("Radio Model", f"{cat.hamlib_model(rig['model'])} {cat.MODEL_NAME[rig['model']].replace(' ', ',', 1)}"),
                    ("Serial Port/Host", port), ("Baudrate", str(rig["baud"])), ("Parity", "None"), ("Databits", "8"),
                    ("StopBits", sstv.stop_bits(rig["model"])), ("Handshake", "Hardware" if hardware else "None"),
-                   ("PTT Control via", "None" if rig.get("self_keying") else "CAT (Voice port)")]
+                   ("PTT Control via", "None" if rig.get("self_keying") or rig.get("ptt_port") else "CAT (Voice port)")]
     # The list also has the names of ALSA; the one with hw: is the sound card itself. PulseAudio would always take the
     # standard sound card of the computer: QSSTV cannot choose another one there.
     device = f"hw:CARD={rig['card']},DEV=0"

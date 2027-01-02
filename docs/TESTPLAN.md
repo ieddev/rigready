@@ -171,6 +171,9 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T162 | FT-857 en FT-897, stap 4 (0.48): menu 036 tot en met 040, 071 en 073 vergelijken met de set | Nummers en namen kloppen |
 | T163 | Windows met virtuele poorten van een ander programma en een IC-7300 of IC-9700 (0.48): zoeken | De set wordt gevonden zoals altijd; de virtuele poorten staan ingeklapt en worden niet vanzelf geopend |
 | T164 | FT-897, FT-857 of FT-817 met CAT aan een DigiRig, SSTV met MMSSTV (0.48), met een dummyload: de kaart overnemen | De set zendt niet als MMSSTV opengaat, wel bij het zenden van een plaatje, en stopt daarna |
+| T165 | FT-897 aan een microHAM met CAT op COM10 en PTT op COM11 (0.49): in stap 3 *RTS op COM11* kiezen, daarna *Test zenden* op een dummyload | De set zendt 2 seconden met vermogen en stopt daarna. Tijdens het zoeken en de andere tests zendt hij niet |
+| T166 | De kaart van T165 overnemen in WSJT-X: PTT Method *RTS*, poort COM11 (0.49) | *Test CAT* wordt groen, *Test PTT* laat de set zenden en weer stoppen |
+| T167 | Windows, geluidskaart met een eigen naam in de geluidsinstellingen (0.49): zoeken | RigReady toont die eigen namen in stap 3 |
 
 ## Met een echte set getest
 
@@ -241,3 +244,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 31-12-2026 | Yaesu FTDX1200 op een ingebouwde COM-poort, met een SignaLink | Windows | MSHV | 0.46 | T149 goed wat zenden en stoppen betreft: de zendtest slaagde, met vermogen, en de set is gedeeld. Wat RigReady doet als de besturing wegvalt, is daarbij niet gezien (PA3DJV) |
 | 31-12-2026 | Yaesu FTDX1200 op een ingebouwde COM-poort, met een SignaLink USB | Windows | MSHV | niet genoteerd | T155 goed wat zenden betreft: met PTT Method op *PTT OFF* zendt de set door het geluid van de SignaLink en stopt hij netjes. Of MSHV de frequentie overneemt, en of T154 (de vraag en *Test zenden* in 0.47) is gedaan, is niet gemeld (PA3DJV) |
 | 31-12-2026 | Icom IC-7300MK2 | Windows | WSJT-X | 0.47 | T151 en T153 grotendeels goed, uit een anonieme melding via *Delen*: gevonden als model 3094 op 115200 baud, geluidskaart *USB Audio Device*, zenden met vermogen via CAT in USB-D. Menu's uitgelezen: DATA MOD USB, USB SEND OFF, USB MOD Level en AF Output Level 50%. Niet vergeleken met het scherm (T152) |
+| 01-01-2027 | Yaesu FT-897 aan een microHAM, CAT op COM10 en PTT via RTS op COM11 | Windows 11 | WSJT-X | 0.48 | T158 goed: set gevonden op COM10 (9600 baud), met de goede geluidskaart. *Test zenden* lukte niet: RigReady kende geen PTT via RTS op een tweede poort, en bij de vraag over de SignaLink was *Ja* gekozen. De eigen namen van de geluidskaarten stonden niet in stap 3. Beide aangepast in 0.49, zie T165 en T167 (PD1EG) |

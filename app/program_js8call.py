@@ -9,7 +9,7 @@ import os
 import program_wsjtx as wsjtx
 
 CAT, OPTIONS = "Radio > CAT Control", "Radio > Rig Options"
-ON_OPTIONS = ("PTT Method", "Mode", "Split Operation")
+ON_OPTIONS = ("PTT Method", "PTT Method: Port", "Mode", "Split Operation")
 
 
 def places(drive, program_files):

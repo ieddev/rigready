@@ -185,18 +185,24 @@ def rts_keys(rig):
     return not no_cat(rig) and rig.get("kind") in ("digirig", "virtual")
 
 
+def _device(port):
+    """Windows: COM10 and up need a prefix."""
+    return "\\\\.\\" + port if re.fullmatch(r"COM\d{2,}", port) else port
+
+
 def rigctl_cmd(rig, *commands, timeout=500, retry=0):
     """The rigctl command line for a rig {model, port, baud, handshake} plus rigctl commands. Without CAT, Hamlib's own dummy
-    transceiver does nothing with the commands, except that T switches RTS or DTR and t reads it back."""
-    port = rig["port"]
-    if re.fullmatch(r"COM\d{2,}", port):                  # Windows: COM10 and up need the \\.\ prefix
-        port = "\\\\.\\" + port
+    transceiver does nothing with the commands, except that T switches RTS or DTR and t reads it back.
+    With ptt_port, T switches RTS on that port instead of sending a command; t still asks the transceiver itself."""
+    port, keys = _device(rig["port"]), []
+    if rig.get("ptt_port") and "T" in commands:            # only open the port that transmits if we are going to transmit
+        keys = ["-p", _device(rig["ptt_port"]), "-P", "RTS"]
     if no_cat(rig):
         return [RIGCTL, "-m", "1", "-p", port, "-P", rig["ptt"], *commands]
     known = hamlib_model(rig["model"])                    # an Icom with a substitute still listens to its own address
     address = ["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 or known != rig["model"] and civ(rig) else []
     return [RIGCTL, "-m", str(known), "-r", port, "-s", str(rig["baud"]),
-            "-C", _conf(known, rig.get("handshake", ""), timeout, retry), *address, *commands]
+            "-C", _conf(known, rig.get("handshake", ""), timeout, retry), *address, *keys, *commands]
 
 
 def civ(rig):

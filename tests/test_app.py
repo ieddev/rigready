@@ -1731,6 +1731,55 @@ class TestWithoutCat(Site):
         radio = dict(programs.settings("wsjtx", self.wizard.rig)[0][1])
         self.assertEqual([radio[x] for x in ("Rig", "Serial Port", "Force Control Lines, RTS", "PTT Method")], ["Yaesu FT-897", "COM10", "Low", "CAT"])
 
+    def test_rts_on_the_second_virtual_port(self):
+        """The Router of a microHAM: CAT on COM10, PTT by RTS on COM11."""
+        self.wizard.backend.demo = "microham"
+        self.search("wsjtx")
+        self.do("virtual", port="COM10")
+        self.wait()
+        self.do("model", model="1023")
+        self.assertFalse(self.wizard.known(), "first the question about PTT")
+        page = self.page()
+        for text in ("Waarmee gaat je set zenden?", "<b>RTS op COM11</b>", "Een opdracht via CAT"):
+            self.assertIn(text, page)
+        self.assertNotIn("RTS op COM10", page)
+        for port in ("COM10", "COM3"):
+            self.do("keying", answer="rts", port=port)
+            self.assertFalse(self.wizard.known(), "only the other port")
+        self.do("keying", answer="rts", port="COM11")
+        self.assertIn("via RTS op COM11", self.page())
+        for step in ("menus", "test"):
+            self.do("go", step=step)
+            self.wait()
+        with mock.patch.object(self.wizard.backend, "send", return_value={"ok": False, "off": True, "detail": ""}):
+            self.do("send", confirmed="1")
+            self.wait()
+        self.assertIn("Je set ging niet zenden via RTS op COM11", self.page())
+        with mock.patch.object(self.wizard.backend, "send", return_value={"error": "port_busy", "port": "COM11", "programs": ["flrig"]}):
+            self.do("send", confirmed="1")
+            self.wait()
+        self.assertIn("COM11", self.page())
+        self.do("go", step="card")
+        self.assertIn("Zenden gaat via RTS op COM11, niet op COM10", self.page())
+        self.assertIn("Transmits by RTS on COM11", self.app.attachment())
+        self.assertEqual(report.result("x", "0.49", self.wizard, "wsjtx")["profiel"]["ptt_methode"], "RTS")
+        rig = self.wizard.rig
+        for program, link, wanted, without in (
+                ("wsjtx", "direct", {"PTT Method": "RTS", "PTT Method: Port": "COM11", "Serial Port": "COM10", "Force Control Lines, RTS": "Low"}, ()),
+                ("wsjtx", "hrd", {"PTT Method": "RTS", "PTT Method: Port": "COM11"}, ()),
+                ("js8call", "direct", {"PTT Method": "RTS", "PTT Method: Port": "COM11", "Port": "COM10"}, ()),
+                ("mshv", "direct", {"PTT Method": "PTT OFF", "Port": "COM10", "Port 2: PTT Method": "PTT Via RTS", "Port 2: Port": "COM11"}, ()),
+                ("yoniq", "direct", {"Port": "COM11", "Omni-Rig": "☐"}, ()),
+                ("fldigi", "direct", {"PTT via Hamlib command": "☐", "Device": "COM11", "Use RTS": "✓", "RTS = +V": "☐"}, ()),
+                ("fldigi", "flrig", {"PTT on CAT Serial Port: CAT": "OFF", "PTT control on Separate Serial Port: Port": "COM11", "RTS": "BOTH"}, ())):
+            fields = dict(f for _, tab in programs.settings(program, rig, link) for f in tab)
+            self.assertEqual({k: fields[k] for k in wanted}, wanted, (program, link))
+        self.assertEqual([tab[0] for _, tab in programs.settings("mmsstv", rig)[:2]], [("Port", "COM11"), ("Port", "NONE")],
+                         "its commands for CAT would transmit as well")
+        self.do("go", step="find")
+        self.do("keying", answer="no")
+        self.assertEqual(self.wizard.ptt_port(), "")
+
     def test_nothing_on_a_virtual_port(self):
         self.wizard.backend.demo = "microham"
         self.search("wsjtx")
@@ -2102,7 +2151,7 @@ class TestSignalink(Site):
                 ("wsjtx", "direct", "PTT Method", "CAT", "VOX"), ("jtdx", "direct", "PTT Method", "CAT", "VOX"),
                 ("js8call", "direct", "PTT Method", "CAT", "VOX"), ("wsjtx", "hrd", "PTT Method", "CAT", "VOX"),
                 ("mshv", "direct", "PTT Method", "PTT Via CAT COMMAND", "PTT OFF"), ("mshv", "hrd", "PTT Method", "PTT Via CAT COMMAND", "PTT OFF"),
-                ("fldigi", "direct", "PTT via Hamlib command", "✓", "☐"), ("fldigi", "flrig", "PTT on CAT Serial Port: CAT", "✓", "☐"),
+                ("fldigi", "direct", "PTT via Hamlib command", "✓", "☐"), ("fldigi", "flrig", "PTT on CAT Serial Port: CAT", "BOTH", "OFF"),
                 ("koggechat", "direct", "@kogge.ptt", "@kogge.ptt_cat", "VOX"), ("qsstv", "direct", "PTT Control via", "CAT (Voice port)", "None"),
                 ("yoniq", "direct", "Omni-Rig", "✓", "☐")):
             for by_itself, wanted in ((None, by_cat), (False, by_cat), (True, by_sound)):

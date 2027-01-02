@@ -42,9 +42,9 @@ def kind(path):
 
 def settings(program, rig):
     """[(window, [(field, value)])]. The order counts: choosing the brand fills in the commands and changes xx."""
-    if cat.no_cat(rig) or rig.get("self_keying"):          # PTT > Port keys with RTS and DTR; nothing else to control
+    if cat.no_cat(rig) or rig.get("self_keying") or rig.get("ptt_port"):          # PTT > Port keys with RTS and DTR; nothing else to control
         # An interface that keys on sound needs no port. Both use the port for CAT to transmit too, so then not that one either.
-        port = [("Port", "NONE" if rig.get("self_keying") else rig["port"])] + ([("Omni-Rig", "☐")] if program == "yoniq" else [])
+        port = [("Port", "NONE" if rig.get("self_keying") else rig.get("ptt_port") or rig["port"])] + ([("Omni-Rig", "☐")] if program == "yoniq" else [])
         return [(SETUP + "TX > PTT", port)] + ([] if program == "yoniq" else [
             (SETUP + "TX > PTT > Radio command", [("Port", "NONE")])]) + sound(rig)
     if program == "yoniq":
@@ -82,7 +82,7 @@ def radio_command(rig):
 
 def type_baud(program, rig):
     """Must the user type the speed, because MMSSTV does not have it in its list? (OmniRig has all of them.)"""
-    return program == "mmsstv" and not cat.no_cat(rig) and not rig.get("self_keying") and rig["baud"] > LAST_BAUD and bool(radio_command(rig))
+    return program == "mmsstv" and not cat.no_cat(rig) and not rig.get("self_keying") and not rig.get("ptt_port") and rig["baud"] > LAST_BAUD and bool(radio_command(rig))
 
 
 def stop_bits(model):
@@ -99,7 +99,8 @@ def omnirig(rig):
 
 def settings_hrd(rig, data):
     """MMSSTV through Ham Radio Deluxe, with the plug-in HRDPTT. It never changes the mode, so data does not matter."""
-    return [(SETUP + "TX > PTT", [("Port", "NONE")]), (SETUP + "TX > PTT > Radio command", [("Port", "NONE" if rig.get("self_keying") else "HRDPTT")])] + sound(rig)
+    return [(SETUP + "TX > PTT", [("Port", rig.get("ptt_port") or "NONE")]),
+            (SETUP + "TX > PTT > Radio command", [("Port", "NONE" if rig.get("self_keying") or rig.get("ptt_port") else "HRDPTT")])] + sound(rig)
 
 
 def sound(rig):
