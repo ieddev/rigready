@@ -95,6 +95,22 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
   MMSSTV en YONIQ: die gebruiken CAT ook om te zenden, dus daar blijft CAT uit. Weet je het niet, kies dan *Nee*; je kunt het later veranderen.
   Voor AX25Chat vraagt RigReady dit niet, want dat kan CAT niet alleen voor de frequentie gebruiken.
 
+### Zelf je set en poort kiezen
+
+RigReady zoekt altijd eerst zelf. Vindt het niets, dan staat onder de melding *Ik weet zelf welke set en poort het is*. Kies daar je set en de poort, en klik op *Probeer deze set*.
+RigReady probeert dan alleen die poort, met alle snelheden die bij de set horen.
+
+- **Weet je de poort niet zeker?** Probeer er dan niet zomaar een: op een verkeerde poort kan een set heel even zenden. Sluit eerst een antenne of dummyload aan. Op Windows zie je de
+  poorten in Apparaatbeheer: trek de kabel los en kijk welke verdwijnt.
+- **Welke sets:** alle sets die RigReady kent, en daarnaast sets van Kenwood (zoals TS-480, TS-590 en TS-890), Elecraft (K2, K3, K4, KX2, KX3), Icom (zoals IC-7000, IC-7700 en IC-7800) en Xiegu. Ze werken via Hamlib.
+- **Welke niet:** sets die RigReady niet veilig kan laten zenden en weer stoppen, zoals de IC-706, IC-718, IC-756PRO en oudere Yaesu's. Mis je een set, klik dan op *Vraag ons om hulp*.
+- **DigiRig, microHAM en andere virtuele poorten:** daar blijft RTS uit, omdat de set daardoor kan gaan zenden.
+- **Icom en Xiegu:** het CI-V-adres moet nog dat van de fabriek zijn.
+- **Menu's:** van een set die RigReady nog niet kent, kan het de menu's niet nakijken.
+- **Geen datamode:** kent Hamlib bij jouw set geen datamode, dan staat op de kaart *Mode: None*. Je zet de set dan zelf in USB.
+
+Geprobeerd met nagebootste sets (TS-590SG, IC-7000, FT-991A en FT-857), nog niet met een echte.
+
 ## 4 Menu's
 
 RigReady leest de menu's uit die voor FT8, SSTV of packet tellen. Wat anders moet, staat bovenaan in oranje, met de reden erbij. Pas het aan op je
@@ -214,6 +230,9 @@ eerder, of wil je van de lijst af, stuur dan een berichtje via het contactformul
 **Overgeslagen?** Dan vraagt RigReady het bij de volgende start nog één keer, bij stap 1. Met *Deel mijn …* gaat weg wat er de vorige keer werkte, zonder
 opnieuw te testen. Na *Nee, bedankt*, of als je RigReady sluit, komt de vraag voor die test niet terug. Tot die tijd staat het resultaat alleen op je eigen computer.
 
+**Geen antwoord van ied.nl.** RigReady wacht 45 seconden. Komt er dan geen antwoord, dan is het waarschijnlijk wel aangekomen, en dat staat er ook. Nog eens delen
+mag: je telt maar één keer mee. Staat er *Delen lukte niet*, dan was er geen verbinding of weigerde de server het; probeer het later nog eens.
+
 **Nog eens testen.** Leest een nieuwere versie meer menu's uit van een set die je eerder deelde, dan vraagt RigReady bij stap 1 één keer of je nog
 eens wilt testen. Met *Nog eens testen* staan je doel en programma al klaar; delen doe je daarna weer zelf. Na *Nu niet* komt de vraag niet terug, tot een latere
 versie er weer menu's bij leest. Welke set je deelde, onthoudt RigReady alleen op je eigen computer.
@@ -227,6 +246,9 @@ MSHV werkt anders: daar vul je twee schermen uit het menu *Options* in, en de vo
 MSHV komt uit de broncode van dat programma en is nog niet met een echte set getest; dat staat er ook bij.
 
 Op Linux heet de poort bijvoorbeeld `/dev/ttyUSB0`. Dat nummer kan veranderen als je de kabel opnieuw aansluit; de kaart noemt daarom ook de vaste naam.
+
+Kreeg je met *Ja, met vermogen* een geslaagde zendtest, dan staat onder de kaart *Test klaar? Zo ga je de lucht in*: dummyload los en antenne aansluiten (nooit terwijl
+de set zendt), het vermogen terugzetten, een eindtrap pas weer aan als alles zonder werkt, en in je programma kijken of ontvangen en zenden goed gaan.
 
 ### JS8Call
 

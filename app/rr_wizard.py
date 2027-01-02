@@ -23,6 +23,7 @@ class Wizard:
         self.closing = False
         self.goal = self.program = ""                      # nothing chosen beforehand
         self.link = "direct"                               # or "hrd" or "flrig": the program goes through that one. One of VIA: that
+        self.by_hand = ("", "")                            # what the user chose: (name of the transceiver, port)
         self.via_port = {}                                 # program controls the transceiver already, and we go through it too
         self.reset()
 
@@ -219,6 +220,11 @@ class Wizard:
     def search_virtual(self, port):
         """The user tells which virtual port of another program (microHAM Router) leads to the CAT of the transceiver."""
         return self._search_more(lambda progress: self.backend.find_on_virtual(self.result, port, self.attempts, progress))
+
+    def search_by_hand(self, name, port):
+        """The user tells which transceiver it is and on which port, because the search found nothing."""
+        self.by_hand = (name, port)
+        return self._search_more(lambda progress: self.backend.find_by_hand(self.result, name, port, self.attempts, progress))
 
     def _search_more(self, find):
         def work():

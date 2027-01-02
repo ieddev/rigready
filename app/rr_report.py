@@ -5,6 +5,7 @@ rr_report.py - what goes to ied.nl (plugin setprofielen), only after a click and
 Standard Python only.
 """
 
+import http.client
 import json
 import os
 import platform
@@ -97,7 +98,8 @@ def send(installation, version, lang, kind, text, call="", mail="", extra="", ti
             "platform": "windows" if sys.platform == "win32" else "linux", "roepnaam": call.strip().upper(),
             "contact": mail, "omschrijving": f"[{KINDS.get(kind, KINDS['problem'])}, taal {lang}]\n{text.strip()}",
             "bijlage": extra}
-    return _post(URL, body, timeout)
+    ok, detail, reason = _post(URL, body, timeout)
+    return ok, detail, "" if reason == UNSURE else reason
 
 
 def callsign(text):
@@ -130,9 +132,13 @@ def result(installation, version, wizard, program, firmware=""):
     return body
 
 
-def share(body, timeout=20):
-    """Returns (sent, detail for the log, reason of the server or '')."""
+def share(body, timeout=45):
+    """Returns (sent, detail for the log, reason of the server, UNSURE or ''). The server may take long: until plugin 0.28 of setprofielen it
+    first sent two mails. Sharing twice does no harm, it counts once per installation."""
     return _post(RESULT_URL, body, timeout)
+
+
+UNSURE = "?"               # as the reason: it was sent, but no proper answer came back, so it may well have arrived
 
 
 def _post(url, body, timeout):
@@ -150,5 +156,7 @@ def _post(url, body, timeout):
         except (ValueError, AttributeError):
             reason = ""
         return False, f"HTTP {error.code}: {data[:300]!r}", f"{reason[:200]} (HTTP {error.code})".strip()
-    except (OSError, ValueError) as error:
+    except urllib.error.URLError as error:                 # no connection, so nothing was sent
         return False, str(error), ""
+    except (OSError, ValueError, http.client.HTTPException) as error:
+        return False, f"{type(error).__name__}: {error}", UNSURE

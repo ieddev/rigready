@@ -73,6 +73,7 @@ HANDSHAKE_HW = {1035, 1037, 2014, 2034, 2007,      # FT-991/991A, FTDX3000, TS-2
 # If that handshake does not work (the transceiver does not set CTS, for instance by menu CAT RTS or the driver), try
 # once more without handshake and with RTS on. If that works, other programs need the same setting: handshake 'none'.
 CONF_NO_HANDSHAKE = "serial_handshake=None,rts_state=ON"
+# Handshake 'off': without handshake and with RTS off, for such a model on a port where RTS transmits (DigiRig, microHAM).
 # Yaesu with the 'newcat' protocol (FA; ID; ...): the answer to ID; tells which model it really is.
 YAESU_ID = {"0570": (1035, "Yaesu FT-991"), "0670": (1035, "Yaesu FT-991A"), "0462": (1037, "Yaesu FTDX3000"),
             "0840": (1051, "Yaesu FTX-1"), "0800": (1049, "Yaesu FT-710"), "0761": (1042, "Yaesu FTDX10"),
@@ -94,6 +95,15 @@ FAMILY = {1020: "Yaesu FT-817", 1041: "Yaesu FT-818", 1022: "Yaesu FT-857", 1023
 FAMILY_SEARCH = 1041      # so one of them is enough: the others would only cost time
 ICOM_ADDRESS = {3081: 0xA2, 3073: 0x94, 3085: 0xA4, 3070: 0x88, 3068: 0x7C, 3044: 0x60, 3071: 0x8C,
                 3078: 0x98, 3094: 0xB6, 3063: 0x7A, 3067: 0x80, 3061: 0x76, 3088: 0x70}                        # default CI-V
+
+# More transceivers that the user can choose himself, see by_hand(): their CI-V address. Only those that Hamlib can key and ask whether they
+# still transmit, so no IC-706, IC-718 or IC-756PRO. Without the address we could not tell them to stop transmitting, see _let_go(). From Hamlib 4.7.2; a user may have changed it in the menu.
+MORE_CIV = {3023: 0x56, 3046: 0x66, 3055: 0x68, 3056: 0x6A, 3060: 0x70, 3062: 0x74, 3075: 0x8E,
+            3090: 0xAC, 3092: 0xB2, 3076: 0x70, 3087: 0xA4, 3089: 0x70, 3091: 0xA4}
+ICOM_ADDRESS.update(MORE_CIV)
+NO_PTT_ANSWER = {2006, 2008, 2024, 2025, 2039}            # TS-711, 811, 680, 140 and 990: Hamlib cannot ask whether they transmit
+USUAL_SPEEDS = (38400, 9600, 19200, 4800, 115200, 57600)
+STOP_BITS = {}             # model -> '1' or '2', for those of by_hand()
 
 # The Xiegu G90 speaks the CI-V of Icom, but has no USB of its own. It listens to more than one address: 0x70 according to its
 # manual, 0x88 (that of an IC-7100) according to others. Hamlib uses another one per version, so we always tell it which.
@@ -167,6 +177,8 @@ def _conf(model, handshake="", timeout=500, retry=0):
     base = f"timeout={timeout},retry={retry},"
     if handshake == "none":
         return base + CONF_NO_HANDSHAKE + ",dtr_state=OFF"
+    if handshake == "off":
+        return base + "serial_handshake=None,rts_state=OFF,dtr_state=OFF"
     return base + ("dtr_state=OFF" if model in HANDSHAKE_HW else "rts_state=OFF,dtr_state=OFF")
 
 
@@ -182,7 +194,7 @@ def no_cat(rig):
 
 def rts_keys(rig):
     """A transceiver with CAT on an interface where RTS on the same port transmits, or may do so. Programs must keep RTS off there."""
-    return not no_cat(rig) and rig.get("kind") in ("digirig", "virtual")
+    return not no_cat(rig) and (rig.get("kind") in ("digirig", "virtual") or rig.get("handshake") == "off")
 
 
 # A rig with 'via' is controlled by another program, and we ask that one (see rig_via.py): Hamlib's drivers for flrig and for rigctld
@@ -206,7 +218,7 @@ def rigctl_cmd(rig, *commands, timeout=500, retry=0):
     if no_cat(rig):
         return [RIGCTL, "-m", "1", "-p", port, "-P", rig["ptt"], *commands]
     known = hamlib_model(rig["model"])                    # an Icom with a substitute still listens to its own address
-    address = ["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 or known != rig["model"] and civ(rig) else []
+    address = ["-c", f"0x{civ(rig):02X}"] if rig["model"] == G90 or rig["model"] in MORE_CIV or known != rig["model"] and civ(rig) else []
     return [RIGCTL, "-m", str(known), "-r", port, "-s", str(rig["baud"]),
             "-C", _conf(known, rig.get("handshake", ""), timeout, retry), *address, *keys, *commands]
 
@@ -496,7 +508,7 @@ def _with_sound(f, groups):
 ON_REQUEST = (G90, FAMILY_SEARCH)
 
 
-def _look(result, group, port, model, silent, attempts, progress):
+def _look(result, group, port, model, silent, attempts, progress, rounds=None):
     """Look for one model on one port, because the user says that it is there. Adds the rig to the result and returns it, or returns
     None and adds an event; silent: its code if nothing answered."""
     busy = system.port_busy(port)
@@ -504,7 +516,7 @@ def _look(result, group, port, model, silent, attempts, progress):
         result["events"].append({"code": "port_busy", "port": port, "programs": busy})
         return None
     code = silent
-    for model, baud, handshake, address in _rounds([model], True):
+    for model, baud, handshake, address in rounds or _rounds([model], True):
         if _stuck(port):
             code = "port_stuck"
             break
@@ -548,6 +560,78 @@ def find_on_digirig(result, attempts=None, progress=None, model=G90):
             if rig:
                 return rig
     return None
+
+
+def by_hand():
+    """{name: Hamlib model} of what the user can choose if the search finds nothing: everything in the tables above, and what this Hamlib
+    knows more of Kenwood, Elecraft, Icom and Xiegu. Not the brands or older Yaesus that we cannot tell to stop transmitting, see
+    _let_go(), and not those without HF: handhelds, receivers and mobile FM."""
+    names = {**{name: m for m, name in MODEL_NAME.items()}, **{name: m for m, name in YAESU_ID.values()}}
+    try:
+        out = system.run([RIGCTL, "-l"]).stdout or ""
+    except (OSError, subprocess.SubprocessError):
+        out = ""
+    for number, brand, name in re.findall(r"^ *(\d+) +(Kenwood|Elecraft|Icom|Xiegu) +(\S+(?: \S+)*?) {2,}", out, re.M):
+        model = int(number)
+        if model not in {*MODEL_NAME, *NO_PTT_ANSWER} and (model in MORE_CIV or brand in ("Kenwood", "Elecraft") and re.match(r"TS-|KX?\d", name)):
+            names[f"{brand} {name}"] = model
+    return names
+
+
+def _abilities(model):
+    """What Hamlib can do with this model: {speeds, hardware, stop, usable, data}, or None. Does not open a port."""
+    try:
+        out = system.run([RIGCTL, "-m", str(model), "--dump-caps"], timeout=10, errors="replace").stdout or ""
+    except (OSError, subprocess.SubprocessError):
+        return None
+    serial = re.search(r"^Serial speed: (\d+)\.\.(\d+) bauds?, \d\w(\d)(.*)", out, re.M)
+    if not serial:
+        return None
+    low, high, stop, handshake = serial.groups()
+    can = all(re.search(rf"^Can {what}:\s*Y", out, re.M) for what in ("get Frequency", "set PTT", "get PTT"))
+    modes = re.search(r"^Mode list: (.*)", out, re.M)
+    return {"speeds": [s for s in USUAL_SPEEDS if int(low) <= s <= int(high)], "hardware": "CTS/RTS" in handshake, "stop": stop, "usable": can,
+            "data": bool(modes) and "PKTUSB" in modes.group(1).split()}
+
+
+def ports_by_hand(result):
+    """[(port, kind)] to choose from, for a transceiver that the search did not find. Not those that only transmit: of an AIOC, and
+    port B of a CP2105. On a DigiRig and on a virtual port RTS can transmit as well, but there it stays off."""
+    found = [r["port"] for r in result["rigs"]]
+    ports = [(p, k) for g in result["groups"] for p, k in g["ports"] if k not in ("aioc", "ptt")] + [(p, "virtual") for p in result.get("virtual", [])]
+    return [(p, k) for p, k in dict(ports).items() if p not in found]
+
+
+def find_by_hand(result, name, port, attempts=None, progress=None):
+    """Look for the transceiver that the user chose, only on the port that the user chose. Returns the rig or None."""
+    result["events"] = []
+    model, kind = by_hand().get(name), dict(ports_by_hand(result)).get(port)
+    if not model or not kind:
+        return None
+    if model not in MODEL_NAME:
+        can = _abilities(model)
+        if not can or not can["usable"] or not can["speeds"]:
+            result["events"].append({"code": "by_hand_cannot", "port": port})
+            return None
+        MODEL_NAME[model], SPEEDS[model], STOP_BITS[model] = name, can["speeds"], can["stop"]
+        if can["hardware"]:
+            HANDSHAKE_HW.add(model)
+        MORE[model] = can["data"]
+    ask = YAESU_SEARCH if model in YAESU_NEWCAT else model
+    rounds = _rounds([ask], True)
+    if kind in ("digirig", "virtual", "other"):            # RTS must stay off there, so no handshake
+        rounds = [(m, baud, "off" if m in HANDSHAKE_HW else "", address) for m, baud, handshake, address in rounds if handshake != "none"]
+    group = next((g for g in result["groups"] if port in [p for p, _ in g["ports"]]), None) or {
+        "hub": "", "card": "", "card_text": "", "guessed": False, "ports": [(port, kind)], "kind": kind, "name": ""}
+    rig = _look(result, group, port, ask, "by_hand_silent", [] if attempts is None else attempts, progress, rounds)
+    if rig:
+        rig.update(by_hand=True, unsure=False)             # an FT-817, 818, 857 or 897: the user has told already
+        if model in MORE:
+            rig.update(more=True, data=MORE[model])
+    return rig
+
+
+MORE = {}                  # model -> does it have a data mode, for the transceivers that are not in the tables above
 
 
 def without_cat(result, name):
@@ -624,11 +708,11 @@ def _let_go(rig):
     """Tell the transceiver to stop transmitting without waiting for any answer. If a Yaesu does not answer, Hamlib keeps asking whether
     it is on when it opens the port, and T 0 is never sent. The driver of the FRG-9600 opens the port without a word, so it only passes
     on these bytes (tried with Hamlib 4.5.5 and 4.7.2)."""
-    name, model = MODEL_NAME.get(rig["model"], ""), rig["model"]
+    name, model, handshake = MODEL_NAME.get(rig["model"], ""), rig["model"], rig.get("handshake", "")
     if rig.get("via") or no_cat(rig) or model in FAMILY or model == 1001:    # these are opened without questions anyway
         return
-    data = bytes([0xFE, 0xFE, civ(rig), 0xE0, 0x1C, 0, 0, 0xFD]) if civ(rig) else b";RX;" if name.startswith("Kenwood") else b";TX0;"
-    plain = dict(rig, model=RAW, handshake="none" if hamlib_model(model) in HANDSHAKE_HW else "")
+    data = bytes([0xFE, 0xFE, civ(rig), 0xE0, 0x1C, 0, 0, 0xFD]) if civ(rig) else b";RX;" if name.startswith(("Kenwood", "Elecraft")) else b";TX0;"
+    plain = dict(rig, model=RAW, handshake=handshake if handshake == "off" else "none" if hamlib_model(model) in HANDSHAKE_HW else "")
     try:
         system.run(rigctl_cmd(plain, "W", "".join(f"\\0x{x:02X}" for x in data), "0"), timeout=4, errors="replace")
     except (OSError, subprocess.SubprocessError) as error:

@@ -39,6 +39,55 @@ class TestWithHamlib(unittest.TestCase):
         self.log.seek(0)
         return self.log.read().splitlines()
 
+    def choose(self, name, fake, kind, *more):
+        port = self.start(fake, *more)
+        groups = [{"hub": "", "card": "x", "card_text": "", "guessed": False, "ports": [(port, kind)], "kind": kind, "name": ""}]
+        result = {"rigs": [], "groups": groups, "events": [], "virtual": []}
+        return cat.find_by_hand(result, name, port), result
+
+    def forget(self):
+        for model in list(cat.MORE):
+            for table in (cat.MORE, cat.MODEL_NAME, cat.SPEEDS, cat.STOP_BITS):
+                table.pop(model, None)
+            cat.HANDSHAKE_HW.discard(model)
+
+    def test_by_hand(self):
+        self.addCleanup(self.forget)
+        rig, _ = self.choose("Kenwood TS-590SG", "ts590", "serial")
+        self.assertEqual((rig["model"], rig["hz"], rig["handshake"], rig["more"], rig["data"]), (2037, 14074000, "", True, True))
+        self.assertEqual(cat.status(rig)["mode"], "PKTUSB")
+        self.assertNotIn("PTT 1", self.lines(), "searching must never transmit")
+        k = cat.key(rig, 1)
+        self.assertEqual((k["ok"], k["off"]), (True, True), k)
+        before = self.lines().count("PTT 0")
+        cat._let_go(rig)
+        self.assertGreater(self.lines().count("PTT 0"), before, "also stops without an answer")
+
+    def test_by_hand_icom_without_data_mode(self):
+        self.addCleanup(self.forget)
+        rig, _ = self.choose("Icom IC-7000", "ic7000", "serial", "usb")
+        self.assertEqual((rig["model"], rig["data"], cat.status(rig)["mode"]), (3060, False, "USB"))
+        cat._let_go(rig)
+        self.assertEqual(self.lines()[-1:], ["PTT 0"])
+
+    def test_by_hand_on_a_digirig(self):
+        """RTS transmits there, so every attempt is without handshake and with RTS off."""
+        rig, _ = self.choose("Yaesu FT-991A", "ft991a", "digirig")
+        self.assertEqual((rig["model"], rig["name"], rig["handshake"]), (1035, "Yaesu FT-991A", "off"))
+        self.assertTrue(cat.rts_keys(rig))
+
+    def test_by_hand_nothing(self):
+        for name, kind, code in (("Made up", "serial", []), ("Icom IC-7300", "aioc", []), ("Icom IC-7300", "serial", ["by_hand_silent"])):
+            rig, result = self.choose(name, "ic7000", kind)
+            self.assertEqual((rig, [e["code"] for e in result["events"]]), (None, code))
+
+    def test_names_by_hand(self):
+        names = cat.by_hand()
+        for name in ("Yaesu FT-991A", "Icom IC-7300", "Kenwood TS-590S", "Elecraft K3", "Icom IC-7000"):
+            self.assertIn(name, names)
+        for name in names:
+            self.assertNotRegex(name, r"IC-R|TH-F|IC-706|IC-718|TS-990")           # only receives, or Hamlib cannot ask whether it transmits
+
     def full_round(self, kind, model, name, port_kind, baud, changes, knobs=()):
         port = self.start(kind)
         with mock.patch.object(cat.usb, "name", lambda p: "usb-Silicon_Labs_CP2105_X-if00-port0" if port_kind == "yaesu"

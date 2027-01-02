@@ -34,7 +34,7 @@ def settings(program, rig):
     """[(menu, [(field, value)])]. The order counts: choosing a RIG changes the Baud Rate, and choosing the Port opens it."""
     yaesu = cat.MODEL_NAME[rig["model"]].startswith("Yaesu")
     control = [("RIG", RIG_NAMES.get(rig["model"]) or cat.MODEL_NAME[rig["model"]]),
-               ("RIG Mode", "None" if rig["model"] == cat.G90 else "DIGU"),          # see program_wsjtx.py
+               ("RIG Mode", "None" if rig["model"] == cat.G90 or not rig.get("data", True) else "DIGU"),          # see program_wsjtx.py
                ("PTT Method", ptt(rig)),
                ("Baud Rate", str(rig["baud"]))]
     if yaesu and not cat.rts_keys(rig):                                     # MSHV opens the port with RTS off; menu CAT RTS may wait for it

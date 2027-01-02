@@ -35,6 +35,12 @@ class Backend:
     def find_on_virtual(self, result, port, attempts, progress):
         return cat.find_on_virtual(result, port, attempts, progress)
 
+    def names_by_hand(self):
+        return cat.by_hand()
+
+    def find_by_hand(self, result, name, port, attempts, progress):
+        return cat.find_by_hand(result, name, port, attempts, progress)
+
     def menus(self, rig, goal):
         return menus.to_look_at(rig, goal) if cat.no_cat(rig) else menus.check(
             rig, programs.application(goal), lambda hz: programs.modes(goal, hz))
@@ -165,6 +171,20 @@ class Demo(Backend):
     def find_on_virtual(self, result, port, attempts, progress):
         result["groups"].append({"card": "", "kind": "virtual", "name": "", "guessed": False, "ports": [(port, "virtual")]})
         return self._found(result, progress, {"model": cat.FAMILY_SEARCH, "port": port, "card": "USB Audio CODEC", "guessed": True, "kind": "virtual"})
+
+    def find_by_hand(self, result, name, port, attempts, progress):
+        """Only COM5 answers, or the first virtual port."""
+        model, ports = cat.by_hand().get(name), cat.ports_by_hand(result)
+        if not model or port != ports[0][0]:
+            result["events"] = [{"code": "by_hand_silent", "port": port}]
+            return None
+        known = model in cat.MODEL_NAME
+        cat.MODEL_NAME.setdefault(model, name)
+        cat.SPEEDS[model] = cat.SPEEDS.get(model) or [38400]
+        rig = self._found(result, progress, {"model": model, "port": port, "card": "USB Audio CODEC", "guessed": True, "kind": ports[0][1]})
+        rig.update(name=name, by_hand=True, unsure=False, **({} if known else {"more": True, "data": True}))
+        result["events"] = []
+        return rig
 
     def _found(self, result, progress, rig):
         family = rig["model"] in cat.FAMILY

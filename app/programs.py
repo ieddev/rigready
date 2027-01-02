@@ -52,7 +52,7 @@ VIA_NAMES = {"flrig": "flrig", "cat4om": "CAT4OM"}
 HAS_VIA = {"wsjtx", "jtdx", "ws", "wsjtz", "js8call", "mshv", "fldigi"}         # the others cannot use flrig or rigctld
 
 # Hamlib's names of the modes with sound from the computer -> what the transceiver calls them
-MODE_NAMES = {"Icom": {"PKTUSB": "USB-D", "PKTLSB": "LSB-D", "PKTFM": "FM-D"},
+MODE_NAMES = {"Elecraft": {"PKTUSB": "DATA A"}, "Icom": {"PKTUSB": "USB-D", "PKTLSB": "LSB-D", "PKTFM": "FM-D"},
               "Yaesu": {"PKTUSB": "DATA-USB", "PKTLSB": "DATA-LSB", "PKTFM": "DATA-FM"},
               "Xiegu": {"PKTUSB": "U-D", "PKTLSB": "L-D", "PKTFM": "NFM"},
               "Kenwood": {"PKTUSB": "USB DATA", "PKTLSB": "LSB DATA", "PKTFM": "FM DATA"}}
@@ -80,6 +80,11 @@ def modes(goal, hz):
     if goal != "SSTV" or 5000000 <= hz < 6000000 or 10000000 <= hz < 28000000:
         return ("PKTUSB",)
     return ("PKTLSB",) if hz < 10000000 else ("PKTUSB", "PKTFM") if hz < 144000000 else ("PKTFM", "PKTUSB")
+
+
+def modes_of(rig, goal, hz):
+    """modes() for this transceiver: without a data mode, plain USB, LSB or FM is right."""
+    return tuple(m if rig.get("data", True) else m.replace("PKT", "") for m in modes(goal, hz))
 
 
 def mode_name(rig, mode):

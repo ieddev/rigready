@@ -42,7 +42,7 @@ def flrig_name(rig):
 def lines(rig):
     """(RTS/CTS handshake, RTS always on) as they worked while searching."""
     none = rig.get("handshake") == "none"
-    return rig["model"] in cat.HANDSHAKE_HW and not none, none
+    return rig["model"] in cat.HANDSHAKE_HW and not rig.get("handshake"), none
 
 
 def tick(on):

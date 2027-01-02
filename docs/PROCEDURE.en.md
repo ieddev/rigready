@@ -96,6 +96,22 @@ speed and the sound card. If there are more transceivers, you choose one.
   MMSSTV and YONIQ: those use CAT to transmit as well, so there CAT stays off. If you do not know, choose *No*; you can change it later.
   For AX25Chat RigReady does not ask this, because that cannot use CAT for the frequency only.
 
+### Choosing your transceiver and port yourself
+
+RigReady always searches by itself first. If it finds nothing, *I know which transceiver and port it is* appears below the message. Choose your transceiver and the port there, and click *Try this transceiver*.
+RigReady then only tries that port, at all speeds that go with the transceiver.
+
+- **Not sure about the port?** Do not just try one: on a wrong port a transceiver may transmit for a moment. First connect an antenna or dummy load. On Windows you see the
+  ports in Device Manager: unplug the cable and see which one disappears.
+- **Which transceivers:** all that RigReady knows, and also those of Kenwood (such as the TS-480, TS-590 and TS-890), Elecraft (K2, K3, K4, KX2, KX3), Icom (such as the IC-7000, IC-7700 and IC-7800) and Xiegu. They work through Hamlib.
+- **Which not:** transceivers that RigReady cannot safely make transmit and stop, such as the IC-706, IC-718, IC-756PRO and older Yaesus. If yours is missing, click *Ask us for help*.
+- **DigiRig, microHAM and other virtual ports:** RTS stays off there, because it can make the transceiver transmit.
+- **Icom and Xiegu:** the CI-V address must still be the factory one.
+- **Menus:** RigReady cannot check the menus of a transceiver that it does not know yet.
+- **No data mode:** if Hamlib knows no data mode for your transceiver, the card says *Mode: None*. Then put the transceiver in USB yourself.
+
+Tried with simulated transceivers (TS-590SG, IC-7000, FT-991A and FT-857), not yet with a real one.
+
 ## 4 Menus
 
 RigReady reads the menus that matter for FT8, SSTV or packet. What must change is at the top in orange, with the reason. Change it on your transceiver and
@@ -214,6 +230,9 @@ share before, or do you want to be taken off the list? Send a message with the c
 **Skipped it?** RigReady then asks once more at the next start, at step 1. *Share my …* sends what worked last time, without testing again. After *No, thanks*,
 or if you close RigReady, the question about that test does not come back. Until then the result is only on your own computer.
 
+**No answer from ied.nl.** RigReady waits 45 seconds. If no answer comes, it probably did arrive, and RigReady says so. Sharing again is fine: you only count
+once. If it says that sharing failed, there was no connection or the server refused it; try again later.
+
 **Testing again.** If a newer version reads more menus of a transceiver you shared before, RigReady asks once, at step 1, whether you want to test again. *Test again*
 has your goal and program ready; sharing is still up to you afterwards. After *Not now* the question does not come back, until a later version reads still more menus.
 RigReady remembers which transceiver you shared only on your own computer.
@@ -227,6 +246,9 @@ MSHV is different: there you fill in two windows from the menu *Options*, and th
 comes from the source code of that program and has not been tested with a real transceiver yet; the card says so too.
 
 On Linux the port is called `/dev/ttyUSB0`, for example. That number can change when you plug the cable in again, so the card also gives the fixed name.
+
+If the transmit test was good (*Yes, with power*), the card is followed by *Done testing? Going on the air*: disconnect the dummy load and connect your antenna (never while the
+transceiver transmits), set the power back, switch an amplifier on only once everything works without it, and check receiving and transmitting in your program.
 
 ### JS8Call
 
