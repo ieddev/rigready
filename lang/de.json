@@ -486,6 +486,8 @@
  "about.makers": "Erstellt von Gert de Haan (PD3PAM) und Claude.AI.",
  "about.license": "Freie Software unter der EUPL-1.2. Funkgeräte werden über Hamlib (LGPL) gesteuert.",
  "about.code": "Quellcode auf GitHub",
+ "about.donate": "Ein Beitrag ist willkommen, aber kein Muss. RigReady bleibt kostenlos.",
+ "about.donate_link": "Mit PayPal spenden",
  "find.family_found": "Ein Yaesu antwortet",
  "find.family": "Welches Funkgerät ist es?",
  "find.family_sub": "Diese Funkgeräte geben dem Computer genau dieselbe Antwort. Wähle selbst, welches du hast; dann stimmen die Menüs und die Karte.",

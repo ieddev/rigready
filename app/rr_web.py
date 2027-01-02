@@ -37,6 +37,7 @@ from rr_wizard import STEPS
 
 STATIC = os.path.join(rr_text.BASE, "app", "static")
 GITHUB = "https://github.com/ieddev/rigready"
+DONATE = ""                                    # PayPal page for a voluntary contribution; empty = nothing in About
 HRDPTT = "https://github.com/ja7ude/HRDPTT_vs2026"      # 0.60: the first that works with HRD 6.10
 # These have no choice for RTS with CAT, so on a DigiRig they may keep the transceiver transmitting
 RTS_UNKNOWN = ("qsstv", "koggechat", "ax25chat")
@@ -1033,10 +1034,12 @@ class App:
         if self.update.ending and not self.update.new:
             check = f'<p>{t(self.checked)}</p>' if self.checked else self.button("check", t("update.check"), "second")
         self.checked, data = "", rig_profiles.about()
+        donate = (f'<p>{t("about.donate")} <a href="{e(DONATE)}" data-extern target="_blank" rel="noopener">{t("about.donate_link")}</a></p>'
+                  if DONATE else "")
         return self.page(f'<h1>{t("about.title")}</h1><section class="card about"><img src="/rigready.svg" alt=""><div>'
                          f'<p><b>{t("about.version", version=self.version)}</b></p>{check}<p>{t("about.text")}</p><p>{t("about.makers")}</p>'
                          f'<p>{t("about.data", date=self.day(data["updated"]), n=data["version"]) if data["version"] else t("about.data_own")}</p>'
-                         f'<p>{t("about.license")}</p><p><a href="{GITHUB}" data-extern target="_blank" rel="noopener">{t("about.code")}</a></p>'
+                         f'<p>{t("about.license")}</p><p><a href="{GITHUB}" data-extern target="_blank" rel="noopener">{t("about.code")}</a></p>{donate}'
                          f'</div></section><div class="foot"><a class="quiet" href="/">{t("back")}</a></div>')
 
     # -------------------------------------------------------------- actions
