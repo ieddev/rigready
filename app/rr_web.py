@@ -37,7 +37,7 @@ from rr_wizard import STEPS
 
 STATIC = os.path.join(rr_text.BASE, "app", "static")
 GITHUB = "https://github.com/ieddev/rigready"
-DONATE = ""                                    # PayPal page for a voluntary contribution; empty = nothing in About
+DONATE = "https://www.paypal.biz/ieddev"        # PayPal page for a voluntary contribution; empty = nothing in About
 HRDPTT = "https://github.com/ja7ude/HRDPTT_vs2026"      # 0.60: the first that works with HRD 6.10
 # These have no choice for RTS with CAT, so on a DigiRig they may keep the transceiver transmitting
 RTS_UNKNOWN = ("qsstv", "koggechat", "ax25chat")
