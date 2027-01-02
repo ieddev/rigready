@@ -226,6 +226,8 @@ def check(rig, application="ft8", modes=None):
            "note": (p or {}).get("note")}
     if not p:
         return out
+    if rig.get("via"):                                     # the other program does not pass on our questions
+        return dict(out, checked=judged(p["checks"], {}), by_hand=True)
     readable = [c for c in p["checks"] if c.get("command")]
     if not readable:
         return dict(out, checked=[to_do_by_hand(c) for c in p["checks"]], by_hand=True)

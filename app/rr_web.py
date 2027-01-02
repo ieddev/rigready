@@ -27,6 +27,7 @@ import rig_menus
 import rig_profiles
 import rig_system as system
 import rig_usb as usb
+import rig_via
 import rr_again
 import rr_backend
 import rr_report as report
@@ -319,24 +320,34 @@ class App:
         def choice(link, title, sub, tag=""):
             return self.button("link", f"<b>{title}</b><small>{sub}</small>{tag}", "tile" + (" on" if w.link == link else ""), link=link)
 
+        possible, via = programs.links(w.program), ""
+        for link, name in programs.VIA.items() if set(programs.VIA) & set(possible) else ():
+            via += choice(link, t("link.via", via=programs.VIA_NAMES[name]), t("link.via_sub_" + name, program=self.program),
+                          f'<span class="tag good">{t("link.open_now")}</span>' if programs.VIA_NAMES[name] in w.programs else "")
         name, sub = "Ham Radio Deluxe", t("link.hrd_sub", program=self.program)
         tiles = (choice("direct", t("link.direct", program=self.program), self.own("link.direct_sub"),
                         f'<span class="tag good">{t("link.advice")}</span>')
                  + (choice("flrig", "flrig", t("link.flrig_sub", program=self.program)) if "flrig" in programs.links(w.program) else
                     choice("hrd", name, sub) if self.link_possible("hrd") else
                     self.option(name, sub, "off", t("link.hrd_not" if self.on_windows() else "link.hrd_windows", program=self.program)))
-                 + self.option(t("link.other"), self.own("link.other_sub"), "off", later))
-        close = [p for p in w.programs if p != companions.GRIDTRACKER]
+                 + via + self.option(t("link.other"), t("link.other_sub_via") if via else self.own("link.other_sub"), "off", later))
+        now = programs.VIA_NAMES.get(w.via()[0], "")
+        # With CAT4OM it may be any program that answers like rigctld, and programs that go through it may stay open too
+        close = [p for p in w.programs if p != companions.GRIDTRACKER] if not now else []
         note = self.note("warn", t("link.running", programs=t.names(close))) if close else ""
         if companions.GRIDTRACKER in w.programs:             # may stay open, it usually leaves the port alone
             note += self.note("info", t("link.gridtracker"))
+        if now:
+            port = (f'<label class="field"><span>{t("link.via_port", via=now)}</span><input name="port" form="next" type="number" min="1" max="65535" required '
+                    f'value="{w.via()[1]}"></label>')      # goes along with the button to the next step
+            note += self.note("info", t("link.via_how", via=now, program=self.program)) + f"<details{' open' if w.via()[0] == 'cat4om' else ''}><summary>{t('link.via_other_port')}</summary>{port}</details>"
         note = note or self.note("good", t("link.free"))
         if w.link == "hrd":
             note = self.note("info", t("link.hrd_how")) + note
         if w.link == "flrig":
             note = self.note("info", f'{t("link.flrig_how", program=self.program)} {self.link(programs.fldigi.FLRIG, t("link.flrig_get"))}') + note
         return (f'<h1>{t("link.title")}</h1><p class="sub">{t("link.sub")}</p><div class="tiles three">{tiles}</div>{note}'
-                + self.foot("goal", self.next("find")))
+                + self.foot("goal", self.form("go", f'<button class="primary">{t("next")}</button>', "inline", "next", step="find")))
 
     def choices(self):
         """The programs for the chosen goal; the example shows those for other systems too."""
@@ -373,6 +384,8 @@ class App:
         keys = [f"{key}.{w.program}", f"{key}.{w.goal.lower()}", key]
         if w.link != "direct":
             keys = [f"{key}.{w.link}_{w.program}", f"{key}.{w.link}_{w.goal.lower()}", f"{key}.{w.link}"] + keys
+        if w.via()[0]:
+            keys = [f"{key}.{w.link}", f"{key}.via_{w.program}", f"{key}.via", *keys[2:]]
         if w.self_keying():
             keys = ([f"{key}.self_{w.link}"] if w.link != "direct" else [f"{key}.self_{w.program}"]) + [f"{key}.self"] + keys
         if w.rig and w.ptt_port():
@@ -380,7 +393,7 @@ class App:
         if self.without_cat():
             keys = [f"{key}.nocat_{w.program}", f"{key}.nocat"] + keys
         return self.t(next(filter(self.t.has, keys)), program=self.program, goal=self.goal, cable=self.t.plain("kind." + self.cable()),
-                      **{"ptt_port": w.rig and w.ptt_port() or "", **values})
+                      **{"ptt_port": w.rig and w.ptt_port() or "", "via": programs.VIA_NAMES.get(w.via()[0], ""), **values})
 
     def without_cat(self):
         return bool(self.wizard.rig) and cat.no_cat(self.wizard.rig)
@@ -437,7 +450,7 @@ class App:
             if ev["code"] == "port_busy":
                 out += self.busy_note(ev["port"], ev["programs"])
             else:
-                out += self.note("warn", t("event." + ev["code"], port=usb.short_port(ev.get("port", ""))))
+                out += self.note("warn", self.own("event." + ev["code"], port=usb.short_port(ev.get("port", ""))))
         return out
 
     def busy_note(self, port, programs):
@@ -453,9 +466,13 @@ class App:
                                           f'{t("find.so_far", name=w.found_so_far())}</b></p>{self.button("enough", t("find.enough"))}</div>')
             return self.working(t("find.busy_title"), enough)
         if not w.result:
-            todo = "".join(f"<li>{t('find.before' + n)}</li>" for n in "123")
+            todo = "".join(f"<li>{self.own('find.before' + n)}</li>" for n in "123")
             return (f'<h1>{t("find.title")}</h1><p class="sub">{t("find.sub")}</p><section class="card"><h2>{t("find.before")}</h2>'
                     f'<ul class="todo">{todo}</ul></section>' + self.foot("link", self.button("search", t("find.start"))))
+        if not w.rig and w.via()[0]:
+            log = f'<details><summary>{t("find.log")}</summary><pre>{e(self.attachment())}</pre></details>'
+            return (f'<h1>{t("find.none")}</h1>{self.events()}{log}'
+                    + self.foot("link", self.link_ask(t("find.help"), "problem"), self.button("search", t("find.again"))))
         if not w.rig:
             silent = any(g["kind"] in ("icom", "yaesu", "serial") for g in w.result["groups"])
             rows = "".join(f'<tr><td>{e(g["name"]) or t("kind." + g["kind"])}</td>'
@@ -491,19 +508,19 @@ class App:
         guess = "find.sound_none" if not r["card"] else "find.sound_builtin" if self.builtin(r["card"]) else "find.sound_guess"
         sound = (f'{ok}{t("find.sound_ok")}</span>' if r["card"] and not r["guessed"] else
                  f'<span class="state warn">{t(guess)}</span>')
-        choice += self.which_model() + self.which_card() + self.who_keys() + self.on_digirig() + self.on_virtual()
+        choice += self.which_model() + self.which_card() + self.who_keys() + ("" if r.get("via") else self.on_digirig() + self.on_virtual())
         port, later = usb.short_port(r["port"]), f'<td><span class="state">{t("find.test_later")}</span></td></tr>'
         by = "–" if w.asks_keying() and r.get("self_keying") is None else t("find.via_self") if w.self_keying() else t(
-            "find.via_port", port=w.ptt_port()) if w.ptt_port() else t("find.via_cat")
+            "find.via_port", port=w.ptt_port()) if w.ptt_port() else t("find.via", via=programs.VIA_NAMES[r["via"]], port=port) if r.get("via") else t("find.via_cat")
         control = (f'<tr><td>{t("find.control")}</td><td>{t("find.no_cat")}</td><td></td></tr>'
                    f'<tr><td>{t("find.ptt")}</td><td>{t("find.via_rts", port=port, line=r["ptt"], cable=t.plain("kind." + self.cable()))}</td>{later}' if self.without_cat() else
-                   f'<tr><td>{t("find.control")}</td><td>{t("find.baud", port=port, baud=r["baud"])}</td>'
+                   f'<tr><td>{t("find.control")}</td><td>{t("find.via", via=programs.VIA_NAMES[r["via"]], port=port) if r.get("via") else t("find.baud", port=port, baud=r["baud"])}</td>'
                    f'<td>{ok}{t("find.answers")}</span></td></tr><tr><td>{t("find.ptt")}</td><td>{by}</td>{later}')
         table = (f'<table><tr><th>{t("find.part")}</th><th>{t("find.what")}</th><th></th></tr>{control}'
                  f'<tr><td>{t("find.sound")}</td><td>{"<br>".join(map(e, usb.own_names(r["card"]))) or "–"}</td><td>{sound}</td></tr></table>')
         unknown = "" if r.get("unsure") or self.has_profile() else self.note("info", t("find.no_profile"))
-        title = (t("find.family_found") if r.get("unsure") else
-                 t("find.chosen" if self.without_cat() or r["model"] in cat.FAMILY else
+        title = (t("find.via_found" if r.get("via") else "find.family_found") if r.get("unsure") else
+                 t("find.chosen" if self.without_cat() or r["model"] in cat.FAMILY and r.get("via") != "flrig" or r.get("via") == "cat4om" else
                    "demo.found" if w.backend.demo else "find.found", name=r["name"]))
         return (f'<h1>{title}</h1><p class="sub">{self.own("find.found_sub", mhz=t.mhz(r["hz"]))}</p>'
                 f'{choice}{table}{unknown}{self.events()}'
@@ -514,7 +531,14 @@ class App:
     def which_model(self):
         """Tiles for the transceivers that answer the same way, or '' if the search is certain."""
         t, r = self.t, self.wizard.rig
-        if r["model"] not in cat.FAMILY:
+        if r.get("via") == "cat4om":                       # it does not tell
+            names = "".join(f'<option{" selected" if name == r["name"] else ""}>{e(name)}</option>' for name in sorted(rig_via.models()))
+            other = not r["unsure"] and not r["model"]
+            pick = f'<option value="" disabled selected>{t("find.via_pick")}</option>' if r["unsure"] else ""
+            return (f'<h2>{t("find.family")}</h2><p class="sub">{t("find.via_which")}</p>' + self.form("name",
+                    f'<label class="field"><select name="name" aria-label="{t("find.family")}" required>{pick}<option value="other"{" selected" if other else ""}>{t("find.via_unlisted")}</option>{names}</select></label>'
+                    f'<button class="second">{t("find.via_choose")}</button>'))
+        if r["model"] not in cat.FAMILY or r.get("via"):        # flrig told it
             return ""
         tiles = "".join(self.button("model", f"<b>{e(name)}</b>", "tile" + (" on" if m == r["model"] and not r.get("unsure") else ""), model=m)
                         for m, name in cat.FAMILY.items())
@@ -527,12 +551,12 @@ class App:
     def which_card(self):
         """Tiles for the sound cards that may belong to a transceiver on a separate CAT cable, or '' if there is no choice."""
         t, r = self.t, self.wizard.rig
-        cards = cat.loose_cards(self.wizard.result["groups"]) if r.get("guessed") else []
+        cards = self.wizard.cards()
         if len(cards) < 2:
             return ""
         tiles = "".join(self.button("card", f'<b>{"<br>".join(map(e, usb.own_names(c)))}</b><small>{t("find.card_builtin" if self.builtin(c) else "find.card_usb")}</small>',
                                     "tile" + (" on" if c == r["card"] else ""), card=c) for c in cards)
-        return f'<h2>{t("find.card")}</h2><p class="sub">{t("find.card_sub")}</p><div class="tiles three">{tiles}</div>'
+        return f'<h2>{t("find.card")}</h2><p class="sub">{t("find.card_sub_via" if r.get("via") else "find.card_sub")}</p><div class="tiles three">{tiles}</div>'
 
     def who_keys(self):
         """Tiles to tell whether the interface keys the transceiver by itself, like a SignaLink, or RTS on a second port does, like a
@@ -562,7 +586,7 @@ class App:
         if w.job["name"] == "menus" or not w.menus:
             return self.working(t("menus.busy"))
         m = w.menus
-        head = f'<h1>{t("menus.title", name=w.rig["name"].split(" ", 1)[1])}</h1><p class="sub">{t("menus.sub.nocat", goal=self.goal) if m.get("by_hand") else self.own("menus.sub")}</p>'
+        head = f'<h1>{t("menus.title", name=w.rig["name"].split(" ", 1)[1])}</h1><p class="sub">{t("menus.sub.via" if w.rig.get("via") else "menus.sub.nocat", goal=self.goal) if m.get("by_hand") else self.own("menus.sub")}</p>'
         again = "" if m.get("by_hand") else self.button("menus", t("menus.again"), "second")
         if m["error"] == "port_busy":
             return head + self.busy_note(w.rig["port"], m["programs"]) + self.foot("find", again, self.next("test"))
@@ -646,7 +670,7 @@ class App:
             if c.get("error") == "port_busy":
                 say("control", "warn", f'{t("busy.title", port=usb.short_port(w.rig["port"]))}. {t("busy.do")}')
             elif "error" in c:
-                say("control", "warn", t("test.no_answer"))
+                say("control", "warn", self.own("test.no_answer"))
             else:
                 right = c["mode"] in programs.modes(w.goal, c["hz"])
                 say("control", "good" if right and not c.get("pkt_9600") else "warn", t("test.mode_ok" if right else "test.mode_wrong", mhz=t.mhz(c["hz"]),
@@ -742,6 +766,7 @@ class App:
         itself. An unknown transceiver without CAT says nothing to others."""
         w = self.wizard
         return bool(w.tests.get("answer") == "yes" and programs.application(w.goal) in ("ft8", "sstv")
+                    and not w.rig.get("via")               # the server wants to know how the transceiver itself is connected
                     and (not self.without_cat() or any(k["name"] == w.rig["name"] for k in self.known_without_cat())))
 
     def to_share(self, firmware=""):
@@ -920,7 +945,9 @@ class App:
             parts += f'<section><h2>{self.own("card.tab", tab=t.plain(tab[1:]) if tab[0] == "@" else tab)}</h2>{self.values(fields, ("Baud",) if type_baud else ())}</section>'
         if sys.platform != "win32" and w.rig["card"] and not w.backend.demo and w.program not in ("qsstv", "ax25chat"):
             parts += self.wine_sound() if self.in_wine() else self.note("info", t("card.linux_sound" + (".builtin" if self.builtin(w.rig["card"]) else ""), program=self.program, card=w.rig["card"]))
-        if self.in_wine():
+        if w.rig.get("via"):
+            pass
+        elif self.in_wine():
             names, port = programs.system.wine_ports(w.rig["port"]), usb.short_port(w.rig["port"])
             parts += self.note("info", t("wine.ports" if names[1:] else "wine.port", program=self.program, port=port, name=" / ".join(names))
                                ) if names else self.note("warn", t("wine.no_port", program=self.program, port=port))
@@ -953,6 +980,7 @@ class App:
         if type_baud:
             notes += self.note("warn", t("sstv.type_baud", program=self.program, baud=w.rig["baud"]))
         source = (self.note("info", self.own("hrd.untested")) if through else
+                  self.note("info", t("via.untested", via=programs.VIA_NAMES[w.rig["via"]])) if w.rig.get("via") else
                   "" if programs.PROGRAMS[w.program]["tested"] in (True, "nocat" if self.without_cat() else "cat") else self.note("info", self.own("card.from_source")))
         names = {x: self.mode_name(m) for x, m in (("lsb", "PKTLSB"), ("usb", "PKTUSB"), ("fm", "PKTFM"))}
         last = "".join(f"<li>{self.own('card.last' + n, **names)}</li>" for n in "123")
@@ -1018,13 +1046,15 @@ class App:
         w, action = self.wizard, form.get("action", "")
         self.thanks = self.thanks if action == "unshared" else ""      # until the user goes on
         if action == "go" and form.get("step") in STEPS:
+            if w.step == "link" and form.get("port") and w.via()[0] and not w.busy():
+                w.choose_link(w.link, form["port"])
             w.go(form["step"])
         elif action == "goal" and form.get("goal") in programs.GOALS and not w.busy():
             w.choose_goal(form["goal"])
         elif action == "program" and form.get("program") in self.choices() and not w.busy():
             w.choose_program(form["program"])
         elif action == "link" and not w.busy() and self.link_possible(form.get("link")):
-            w.link = form["link"]
+            w.choose_link(form["link"], form.get("port", ""))
         elif action == "lang" and form.get("lang") in rr_text.LANGUAGES:
             self.t = rr_text.Text(form["lang"])
             self.save(lang=form["lang"])
@@ -1042,6 +1072,8 @@ class App:
             w.search_digirig(int(form["model"]) if form.get("model", "").isdigit() else cat.G90)
         elif action == "virtual" and w.step == "find" and w.result and form.get("port") in w.result.get("virtual", []):
             w.search_virtual(form["port"])
+        elif action == "name" and w.rig:
+            w.choose_name(form.get("name", "").replace("other", ""))
         elif action == "card" and w.rig:
             w.choose_card(form.get("card", ""))
         elif action == "keying" and (form.get("answer") in ("yes", "no") or form.get("answer") == "rts" and form.get("port")):

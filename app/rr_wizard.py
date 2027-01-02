@@ -9,6 +9,7 @@ import traceback
 import programs
 import rig_cat as cat
 import rig_usb as usb
+import rig_via as via
 
 STEPS = ("goal", "link", "find", "menus", "test", "card")
 
@@ -21,7 +22,8 @@ class Wizard:
         self.programs = []
         self.closing = False
         self.goal = self.program = ""                      # nothing chosen beforehand
-        self.link = "direct"                               # or "hrd" or "flrig": the program goes through that one
+        self.link = "direct"                               # or "hrd" or "flrig": the program goes through that one. One of VIA: that
+        self.via_port = {}                                 # program controls the transceiver already, and we go through it too
         self.reset()
 
     def reset(self):
@@ -46,11 +48,32 @@ class Wizard:
             if self.rig and cat.no_cat(self.rig):          # chosen from the list of that goal
                 self.rig = None
             self.step, self.menus, self.tests, self.furthest = "goal", None, {}, min(self.furthest, STEPS.index("find"))
+            self.check_via()
 
     def choose_program(self, program):
         self.program = program
         if self.link not in programs.links(program):
             self.link = "direct"
+        self.check_via()
+
+    def choose_link(self, link, port=""):
+        """port: where that program listens, if the user changed it."""
+        self.link = link
+        if link in programs.VIA and str(port).isdigit() and 0 < int(port) < 65536:
+            self.via_port[link] = int(port)
+        self.check_via()
+
+    def via(self):
+        """(program, port) of the program that controls the transceiver already, or ("", 0)."""
+        name = programs.VIA.get(self.link, "")
+        return name, name and self.via_port.get(self.link, via.PORTS[name])
+
+    def check_via(self):
+        """A transceiver that was found another way than the user wants now does not count any more."""
+        name, port = self.via()
+        if self.result and self.result.get("via", ("", 0)) != (name, port):
+            self.forget_rig()
+            self.furthest = min(self.furthest, STEPS.index("link"))
 
     # ------------------------------------------------------------------ steps
 
@@ -68,7 +91,7 @@ class Wizard:
         """Could something else than CAT key the transceiver: the interface itself as soon as there is sound, like a SignaLink, or RTS on a
         second port, like a microHAM? Only with a separate cable for CAT; and nobody but the user can tell, because a SignaLink looks
         like any other sound card. Not for AX25Chat, which cannot use CAT for the frequency only."""
-        return bool(self.rig and self.result and self.program != "ax25chat" and (self.ptt_ports() or self.rig.get("guessed")
+        return bool(self.rig and self.result and not self.rig.get("via") and self.program != "ax25chat" and (self.ptt_ports() or self.rig.get("guessed")
                     and self.rig["card"] in cat.loose_cards(self.result["groups"])))
 
     def ptt_ports(self):
@@ -131,8 +154,10 @@ class Wizard:
             def progress(port, model, baud):
                 self.tell("find.trying", port=usb.short_port(port), model=model, baud=baud)
                 return self.enough
-            result = self.backend.find(self.attempts, progress)
-            self.result = result
+            name, port = self.via()
+            result = self.backend.find_via(name, port, self.attempts, lambda *_: self.tell("find.via_busy", program=programs.VIA_NAMES[name])
+                                           ) if name else self.backend.find(self.attempts, progress)
+            self.result = dict(result, via=(name, port))
             if result["rigs"]:
                 self.rig = result["rigs"][0]
         return self.start("find", work)
@@ -159,9 +184,22 @@ class Wizard:
             self.menus, self.tests = None, {}
             self.furthest = STEPS.index("find")
 
+    def choose_name(self, name):
+        """The user tells which transceiver the other program controls, because that does not tell itself. Name "": not in the list."""
+        if self.rig and self.rig.get("via") and not self.busy() and (not name or name in via.models()):
+            self.rig.update(model=via.models().get(name, 0), name=name or "Transceiver (CAT4OM)", unsure=False, card=via.likely_card(self.result["groups"], name))
+            self.menus, self.tests = None, {}
+            self.furthest = STEPS.index("find")
+
+    def cards(self):
+        """The sound cards to choose from, if nothing tells which one belongs to the transceiver."""
+        if not self.rig or not self.rig.get("guessed"):
+            return []
+        return via.cards(self.result["groups"]) if self.rig.get("via") else cat.loose_cards(self.result["groups"])
+
     def choose_card(self, card):
         """The user tells which sound card belongs to a transceiver on a separate CAT cable."""
-        if self.rig and self.rig.get("guessed") and card in cat.loose_cards(self.result["groups"]) and not self.busy():
+        if card in self.cards() and not self.busy():
             self.rig["card"] = card
             for test in ("receive", "send", "answer"):
                 self.tests.pop(test, None)

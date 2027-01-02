@@ -168,7 +168,7 @@ button:disabled { opacity: .5; cursor: default; }
 
 .field { display: block; margin: 1.1rem 0; }
 .field span { display: block; font-weight: 600; margin-bottom: .3rem; }
-input:not([type=checkbox], [type=radio], [type=hidden]), textarea { width: 100%; font: inherit; color: var(--text); background: var(--surface);
+input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--surface);
   border: 1px solid var(--soft); border-radius: 9px; padding: .6rem .8rem; }
 textarea { resize: vertical; }
 .two { display: grid; grid-template-columns: 1fr 2fr; gap: 1.2rem; align-items: end; }
@@ -251,4 +251,4 @@ dialog.share { max-width: 35rem; }
   .brand { color: #000; }
   main { padding: 1rem 0; }
 }
-.tiles + table { margin-top: 18px; }
+.tiles + table, form + table { margin-top: 18px; }

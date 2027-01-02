@@ -56,7 +56,7 @@ jobs:
       - run: echo "$VERSION_NAME" > version.txt
 
       - name: Tests
-        run: python -m unittest -v tests.test_usb tests.test_common tests.test_https tests.test_app
+        run: python -m unittest -v tests.test_usb tests.test_common tests.test_https tests.test_via tests.test_app
 
       - run: python -m pip install --upgrade pip pyinstaller pywebview sounddevice
 

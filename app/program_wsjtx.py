@@ -65,6 +65,15 @@ def settings_hrd(rig, data):
                        ("Mode", "Data/Pkt" if data else "None"), ("Split Operation", "Fake It")])] + audio(rig)
 
 
+VIA_NAMES = {"flrig": "FLRig FLRig", "cat4om": "Hamlib NET rigctl"}       # in the list Rig
+
+
+def settings_via(rig, via):
+    """Through flrig, or a program that answers like rigctld. How to transmit is up to that program, so here it is always CAT."""
+    return [("Radio", [("Rig", VIA_NAMES[via]), ("Network Server", rig["port"]), ("PTT Method", "CAT"),
+                       ("Mode", "None" if rig["model"] == cat.G90 else "Data/Pkt"), ("Split Operation", "Fake It")])] + audio(rig)
+
+
 def audio(rig):
     names = usb.sound_names(rig["card"])
     return [("Audio", [("Input", names["in"]), ("Output", names["out"])])] if rig["card"] else []

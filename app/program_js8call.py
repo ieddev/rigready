@@ -35,6 +35,10 @@ def settings_hrd(rig, data):
     return _tabs(wsjtx.settings_hrd(rig, data))
 
 
+def settings_via(rig, via):
+    return _tabs(wsjtx.settings_via(rig, via))
+
+
 def _tabs(tabs):
     out = []
     for tab, fields in tabs:

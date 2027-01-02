@@ -47,8 +47,11 @@ On the last page you open HRD.
 **AX25Chat** cannot go through HRD: it controls the transceiver itself, with Hamlib. If AX25Chat is still open, RigReady names it. Close it before you
 search.
 
-**JS8Call** can go through HRD too. **Fldigi** cannot, but it can go through **flrig**. Choose that if you already use flrig; otherwise *Only Fldigi* is
-simpler. Keep flrig closed until the last page.
+**JS8Call** can go through HRD too. **Fldigi** cannot, but it can go through **flrig**. With *flrig* you set up flrig together
+with Fldigi from scratch; then keep it closed until the last page. *Only Fldigi* is simpler.
+
+**Does flrig or CAT4OM already work?** Choose *Through flrig, which already works* or *Through CAT4OM, which already works*. That program then stays open. See
+*Through flrig or CAT4OM that already works* below.
 
 **KOGGE Chat** cannot go through HRD: it controls the transceiver itself and keeps the COM port occupied as long as it runs. Close it before you search.
 
@@ -437,7 +440,7 @@ dummy load. A real FT-897 behind a microHAM was found; transmitting through RTS 
   choose *RTS on* that port: RigReady only opens it for the transmit test, and your program gets PTT on RTS with that port. MMSSTV and YONIQ then only use that PTT port, without CAT.
   If there is no port at PTT, choose *A command via CAT*.
 - **Name of the sound card:** on Windows RigReady shows the names from the sound settings. If you give a sound card your own name there, such as *FT-897*, you see it in RigReady.
-- **In use:** first close flrig, CAT4OM, OmniRig and other programs that use the port. Leave the Router of microHAM open.
+- **In use:** first close flrig, CAT4OM, OmniRig and other programs that use the port, or leave flrig or CAT4OM open and choose that in step 2. Leave the Router of microHAM open.
 - **RTS off:** on a DigiRig, CAT and transmitting use the same COM port, and RTS makes the transceiver transmit. So the card keeps RTS off, or on only while transmitting (MMSSTV). QSSTV, KOGGE Chat and
   AX25Chat have no setting for it; with those the transceiver may keep transmitting. RigReady then warns on the card.
 - **AX25Chat** does not show virtual ports yet.
@@ -558,6 +561,26 @@ Baofeng UV-5R. RigReady supports it since 0.31 for packet with AX25Chat. This ha
 This needs the plug-in [HRDPTT](https://github.com/ja7ude/HRDPTT_vs2026), version 0.60 or newer. Older versions can make HRD 6.10 crash as soon as you
 transmit. Put `HRDPTT.mmr` in the folder of MMSSTV and choose the *Port* HRDPTT in *Radio command*. Its author tested it with MMTTY.
 
+### Through flrig or CAT4OM that already works
+
+If flrig or CAT4OM already controls your transceiver, choose *Through flrig, which already works* or *Through CAT4OM, which already works* in step 2. **That program then
+stays open.** RigReady asks it for the frequency and the mode, and uses it to test transmitting. This works with WSJT-X, JTDX, WS, WSJT-Z, MSHV, JS8Call and Fldigi.
+
+- **flrig:** make sure that flrig shows the frequency of your transceiver. You set up transmitting in flrig itself, in *Config > Setup > Transceiver > PTT-Generic*: through CAT, or
+  with RTS on a separate port, as with a microHAM.
+- **CAT4OM:** turn on *Hamlib Rigctl emulation*, for your radio and also for the group it is in. Give each radio its own group. The port is set in the group; enter the
+  same port in step 2 of RigReady. RigReady starts with 4532. Then restart CAT4OM and your FT8 program. In CAT4OM one program controls; the others only read.
+  So before *Test transmit*, close the program that already controls.
+- **Which transceiver:** flrig tells it. CAT4OM does not; choose it from the list there.
+- **Sound card:** choose it yourself if you have more than one. If a card has the name of your transceiver in Windows, such as *FT-897*, RigReady suggests that one.
+- **Menus:** RigReady cannot read them this way. You see which settings are needed and check them yourself.
+- **Test transmit:** look at the transceiver to see that it really transmits and stops. flrig and CAT4OM also report success when the transceiver no longer answers.
+- **Another port:** in step 2, under *Port of that program*. flrig normally uses 12345.
+- Another program that works like `rigctld` of Hamlib: choose CAT4OM for it too.
+- Sharing what worked is not possible this way: RigReady does not know how the transceiver itself is connected.
+
+Tried with the real flrig and with `rigctld`, both with a simulated FT-897. CAT4OM itself and a real transceiver not yet.
+
 ### Through Ham Radio Deluxe
 
 The top of the card tells how to connect HRD to your transceiver. Then click *Check HRD*. RigReady asks HRD which transceiver, frequency and
@@ -582,7 +605,7 @@ For FT8 and FT4, programs that go well with it are listed below the card, with a
 These programs get in each other's way in two places:
 
 - **The port of your transceiver.** Only your FT8 program opens it. GridTracker2 opens the port only if you use its *Rig Control* with
-  *Connect*; Log4OM does if CAT is on there. Leave that off. Sharing through OmniRig, flrig or Hamlib will come to RigReady later.
+  *Connect*; Log4OM does if CAT is on there. Leave that off. Sharing works through flrig or CAT4OM, see above; OmniRig will come to RigReady later.
 - **The messages of your FT8 program** (UDP, port 2237). Normally only one program can receive them. If you use one, that one receives
   them. If you use both, GridTracker2 receives them and passes logged contacts on to Log4OM through port 2236.
 

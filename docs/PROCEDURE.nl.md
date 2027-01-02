@@ -46,8 +46,11 @@ laatste pagina open je HRD.
 
 **AX25Chat** kan niet via HRD: het bestuurt de set zelf, met Hamlib. Staat AX25Chat nog open, dan noemt RigReady het. Sluit het voordat je zoekt.
 
-**JS8Call** kan ook via HRD. **Fldigi** niet, maar wel via **flrig**. Kies dat als je flrig al gebruikt; anders is *Alleen Fldigi* eenvoudiger.
-Houd flrig dicht tot de laatste pagina.
+**JS8Call** kan ook via HRD. **Fldigi** niet, maar wel via **flrig**. Met *flrig* stel je flrig samen met Fldigi nieuw in;
+houd het dan dicht tot de laatste pagina. *Alleen Fldigi* is eenvoudiger.
+
+**flrig of CAT4OM werkt al?** Kies *Via flrig, dat al werkt* of *Via CAT4OM, dat al werkt*. Dan blijft dat programma open. Zie
+*Via flrig of CAT4OM, dat al werkt* verderop.
 
 **KOGGE Chat** kan niet via HRD: het bestuurt de set zelf en houdt de COM-poort bezet zolang het draait. Sluit het voordat je zoekt.
 
@@ -436,7 +439,7 @@ dummyload aan. Een echte FT-897 achter een microHAM is gevonden; zenden via RTS 
   kies dan *RTS op* die poort: RigReady opent hem alleen voor de zendtest, en je programma krijgt PTT op RTS met die poort. MMSSTV en YONIQ gebruiken dan alleen die PTT-poort en geen CAT.
   Staat er geen poort bij PTT, kies dan *Een opdracht via CAT*.
 - **Naam van de geluidskaart:** RigReady toont op Windows de namen uit de geluidsinstellingen. Geef je een geluidskaart daar een eigen naam, zoals *FT-897*, dan zie je die terug.
-- **Bezet:** sluit eerst flrig, CAT4OM, OmniRig en andere programma's die de poort gebruiken. De Router van microHAM laat je open.
+- **Bezet:** sluit eerst flrig, CAT4OM, OmniRig en andere programma's die de poort gebruiken, of laat flrig of CAT4OM open en kies dat in stap 2. De Router van microHAM laat je open.
 - **RTS uit:** op een DigiRig lopen CAT en zenden over dezelfde COM-poort, en RTS laat de set zenden. De kaart zet RTS daarom uit, of alleen aan tijdens het zenden (MMSSTV). QSSTV, KOGGE Chat en
   AX25Chat hebben daar geen instelling voor; daarmee kan de set blijven zenden. RigReady waarschuwt dan op de kaart.
 - **AX25Chat** laat virtuele poorten nog niet zien.
@@ -555,6 +558,26 @@ de Baofeng UV-5R. RigReady ondersteunt hem sinds 0.31 voor packet met AX25Chat. 
 Daarvoor is het hulpbestand [HRDPTT](https://github.com/ja7ude/HRDPTT_vs2026) nodig, versie 0.60 of nieuwer. Oudere versies kunnen HRD 6.10 laten
 vastlopen zodra je zendt. Zet `HRDPTT.mmr` in de map van MMSSTV en kies bij *Radio command* de *Port* HRDPTT. De maker heeft het getest met MMTTY.
 
+### Via flrig of CAT4OM, dat al werkt
+
+Bestuurt flrig of CAT4OM je set al, kies dan in stap 2 *Via flrig, dat al werkt* of *Via CAT4OM, dat al werkt*. **Dat programma blijft dan open.** RigReady
+vraagt het om de frequentie en de mode, en test het zenden ermee. Het werkt met WSJT-X, JTDX, WS, WSJT-Z, MSHV, JS8Call en Fldigi.
+
+- **flrig:** zorg dat je in flrig de frequentie van je set ziet. Zenden stel je in flrig zelf in, bij *Config > Setup > Transceiver > PTT-Generic*: via CAT, of
+  met RTS op een aparte poort, zoals bij een microHAM.
+- **CAT4OM:** zet *Hamlib Rigctl emulation* aan, bij je set én bij de groep waar die set in zit. Geef elke set een eigen groep. De poort staat bij de groep; vul
+  diezelfde poort in stap 2 van RigReady in. RigReady begint met 4532. Start daarna CAT4OM en je FT8-programma opnieuw. In CAT4OM stuurt één programma; de andere lezen alleen mee.
+  Sluit voor *Test zenden* dus het programma dat al stuurt.
+- **Welke set:** flrig vertelt het zelf. CAT4OM niet; kies hem daar uit de lijst.
+- **Geluidskaart:** kies die zelf als je er meer hebt. Heeft een kaart in Windows de naam van je set, zoals *FT-897*, dan stelt RigReady die voor.
+- **Menu's:** die kan RigReady zo niet uitlezen. Je ziet welke standen nodig zijn en kijkt ze zelf na.
+- **Test zenden:** kijk op de set of hij echt zendt en weer stopt. flrig en CAT4OM melden ook dat het gelukt is als de set niet meer antwoordt.
+- **Andere poort:** in stap 2, onder *Poort van dat programma*. flrig gebruikt normaal 12345.
+- Een ander programma dat werkt als `rigctld` van Hamlib kies je ook als CAT4OM.
+- Delen wat werkte kan zo niet: RigReady weet niet hoe je set zelf is aangesloten.
+
+Geprobeerd met de echte flrig en met `rigctld`, allebei met een nagebootste FT-897. CAT4OM zelf en een echte set nog niet.
+
 ### Via Ham Radio Deluxe
 
 Bovenaan de kaart staat hoe je HRD met je set verbindt. Klik daarna op *Controleer HRD*. RigReady vraagt HRD dan welke set, frequentie en
@@ -582,7 +605,7 @@ Bij FT8 en FT4 staan onder de kaart programma's die er goed bij passen, met een 
 Deze programma's zitten elkaar op twee plekken in de weg:
 
 - **De poort van je set.** Alleen je FT8-programma opent die. GridTracker2 opent de poort alleen als je daar *Rig Control* met *Connect*
-  gebruikt; Log4OM als CAT daar aanstaat. Laat dat uit. Delen via OmniRig, flrig of Hamlib komt later in RigReady.
+  gebruikt; Log4OM als CAT daar aanstaat. Laat dat uit. Delen kan via flrig of CAT4OM, zie hierboven; via OmniRig komt later in RigReady.
 - **De berichten van je FT8-programma** (UDP, poort 2237). Normaal kan maar één programma die ontvangen. Gebruik je er één, dan ontvangt
   dat ze. Gebruik je ze allebei, dan ontvangt GridTracker2 ze en stuurt het gelogde verbindingen via poort 2236 door naar Log4OM.
 

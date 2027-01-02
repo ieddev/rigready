@@ -54,6 +54,14 @@ def settings_hrd(rig, data):
               ("Network: Server", hrd.HOST), ("Network: Port", str(hrd.PORT)), *port_2(rig)])] + sound(rig)
 
 
+def settings_via(rig, via):
+    """Through flrig, or a program that answers like rigctld."""
+    host, port = rig["port"].rsplit(":", 1)
+    return [("Options > Interface Control (Ctrl+I)",
+             [("RIG", {"flrig": "FLRig", "cat4om": "Hamlib NET rigctl"}[via]), ("RIG Mode", "None" if rig["model"] == cat.G90 else "DIGU"),
+              ("PTT Method", "PTT Via CAT COMMAND"), ("Network: Server", host), ("Network: Port", port)])] + sound(rig)
+
+
 def sound(rig):
     names = usb.sound_names(rig["card"])
     return [("Options > Sound Settings (Ctrl+S)", [("Output Devices", names["out"]), ("Input Devices", names["in"])])] if rig["card"] else []
