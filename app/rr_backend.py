@@ -13,6 +13,7 @@ import rig_hrd as hrd
 import rig_menus as menus
 import rig_profiles as profiles
 import rig_system as system
+import rig_via as via
 import rig_winsound as winsound
 
 
@@ -25,6 +26,9 @@ class Backend:
     def find(self, attempts, progress):
         return cat.find(lambda usb_id: profiles.preferred(usb_id, "windows" if sys.platform == "win32" else "linux"), attempts, progress)
 
+    def find_via(self, program, port, attempts, progress):
+        return via.find(program, port, attempts, progress)
+
     def find_on_digirig(self, result, attempts, progress, model=cat.G90):
         return cat.find_on_digirig(result, attempts, progress, model)
 
@@ -36,7 +40,8 @@ class Backend:
             rig, programs.application(goal), lambda hz: programs.modes(goal, hz))
 
     def status(self, rig):
-        return cat.status(rig)
+        status = cat.status(rig)
+        return dict(status, mode="PKTFM") if rig.get("via") == "flrig" and status.get("mode") and via.is_pkt(rig) else status
 
     def listen(self, rig, progress, fm=False):
         return audio.listen(rig["card"], 10, progress, fm)
@@ -145,6 +150,14 @@ class Demo(Backend):
         return {"rigs": [{"model": model, "name": name, "port": port, "baud": baud, "handshake": "", "hz": hz,
                           "card": "USB Audio CODEC", "guessed": loose, "kind": kind, "unsure": model in cat.FAMILY}], "groups": [group, *others], "events": []}
 
+    def find_via(self, program, port, attempts, progress):
+        """Whatever the example is: an FT-897 that flrig shares, or a transceiver of which CAT4OM does not tell the name."""
+        time.sleep(self.pause)
+        known = program == "flrig"
+        return {"events": [], "virtual": [], "groups": [{"card": "USB Audio CODEC", "kind": "sound", "name": "", "guessed": False, "ports": []}],
+                "rigs": [{"model": 1043 if known else 0, "name": "Yaesu FT-897D" if known else "", "port": f"{via.HOST}:{port}", "baud": 0, "handshake": "",
+                          "hz": 14074000, "via": program, "kind": "network", "guessed": True, "card": "USB Audio CODEC", "unsure": not known}]}
+
     def find_on_digirig(self, result, attempts, progress, model=cat.G90):
         port, card = result["groups"][0]["ports"][0][0], result["groups"][0]["card"]
         return self._found(result, progress, {"model": model, "port": port, "card": card, "guessed": False, "kind": "digirig"})
@@ -166,7 +179,7 @@ class Demo(Backend):
         time.sleep(self.pause)
         if cat.no_cat(rig):
             return menus.to_look_at(rig, goal)
-        if rig["model"] in cat.FAMILY or rig["model"] not in self.VALUES:      # nothing to read, so the real one does not ask it either
+        if rig.get("via") or rig["model"] in cat.FAMILY or rig["model"] not in self.VALUES:      # nothing to read, so the real one does not ask it either
             return menus.check(rig, programs.application(goal))
         p, values = menus.profile(rig["model"], programs.application(goal), rig["hz"]), self.values[rig["model"]]
         mode = programs.modes(goal, rig["hz"])[0]

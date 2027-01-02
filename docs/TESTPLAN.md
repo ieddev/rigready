@@ -174,6 +174,12 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T165 | FT-897 aan een microHAM met CAT op COM10 en PTT op COM11 (0.49): in stap 3 *RTS op COM11* kiezen, daarna *Test zenden* op een dummyload | De set zendt 2 seconden met vermogen en stopt daarna. Tijdens het zoeken en de andere tests zendt hij niet |
 | T166 | De kaart van T165 overnemen in WSJT-X: PTT Method *RTS*, poort COM11 (0.49) | *Test CAT* wordt groen, *Test PTT* laat de set zenden en weer stoppen |
 | T167 | Windows, geluidskaart met een eigen naam in de geluidsinstellingen (0.49): zoeken | RigReady toont die eigen namen in stap 3 |
+| T168 | flrig open met een echte set, met de frequentie in beeld (0.50): in stap 2 *Via flrig, dat al werkt*, dan zoeken en *Test besturing* | RigReady noemt de set bij naam, met de frequentie en mode van de set. De set zendt niet |
+| T169 | Zoals T168, met een dummyload: *Test zenden*. Bij een microHAM staat in flrig PTT op RTS, op de PTT-poort | De set zendt 2 seconden en stopt weer. Staat zenden in flrig niet ingesteld, dan zegt RigReady dat |
+| T170 | De kaart van T168 overnemen in WSJT-X, flrig blijft open | *Test CAT* wordt groen, *Test PTT* laat de set zenden en weer stoppen |
+| T171 | CAT4OM met *Hamlib Rigctl emulation* aan bij de set en bij de groep (0.50): in stap 2 *Via CAT4OM, dat al werkt*, de poort van de groep invullen, zoeken, de set kiezen | De frequentie klopt, de set zendt niet. Noteer welke poort CAT4OM zelf voorstelt |
+| T172 | Zoals T171, met een dummyload: *Test zenden*, daarna de kaart overnemen in WSJT-X | De set zendt 2 seconden en stopt weer; in WSJT-X wordt *Test CAT* groen. Noteer of RigReady eerst dicht moet |
+| T173 | flrig of CAT4OM dicht en dan zoeken via dat programma (0.50) | RigReady zegt dat het programma niet antwoordt, en waar je naar kijkt |
 
 ## Met een echte set getest
 

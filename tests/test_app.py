@@ -1780,6 +1780,83 @@ class TestWithoutCat(Site):
         self.do("keying", answer="no")
         self.assertEqual(self.wizard.ptt_port(), "")
 
+    def test_through_flrig_that_stays_open(self):
+        self.wizard.backend.programs = lambda: ["flrig"]
+        self.do("goal", goal="FT8")
+        self.do("program", program="wsjtx")
+        self.do("go", step="link")
+        page = self.page()
+        for text in ("Via flrig, dat al werkt", "nu open", "Via CAT4OM, dat al werkt", "Nu open: flrig"):
+            self.assertIn(text, page)
+        self.do("link", link="via_flrig")
+        page = self.page()
+        self.assertIn("Houd flrig open", page)
+        self.assertNotIn("Nu open: flrig", page)
+        self.do("go", step="find")
+        self.assertIn("open flrig", self.page())
+        self.do("search")
+        self.wait()
+        page = self.page()
+        for text in ("Yaesu FT-897D", "via flrig (127.0.0.1:12345)"):
+            self.assertIn(text, page)
+        self.assertNotIn("zoals een SignaLink", page)
+        self.do("go", step="menus")
+        self.wait()
+        self.assertIn("kan RigReady de menu&#x27;s niet uitlezen", self.page())
+        self.do("go", step="test")
+        for result, text in (({"ok": False, "off": True, "detail": ""}, "PTT-Generic"), ({"ok": True, "off": True, "detail": ""}, "zie je alleen op de set zelf")):
+            with mock.patch.object(self.wizard.backend, "send", return_value=result):
+                self.do("send", confirmed="1")
+                self.wait()
+            self.assertIn(text, self.page())
+        self.do("answer", answer="yes")
+        self.assertFalse(self.app.may_share(), "the server wants the connection of the transceiver itself")
+        self.do("go", step="card")
+        page = self.page()
+        for text in ("FLRig FLRig", "127.0.0.1:12345", "Laat flrig open", "nog niet met een echte set getest"):
+            self.assertIn(text, page)
+        self.assertIn("Controlled by another program: flrig", self.app.attachment())
+        self.do("go", step="link")
+        self.do("link", link="direct")
+        self.assertIsNone(self.wizard.rig, "found through flrig, so that does not count any more")
+
+    def test_through_cat4om(self):
+        self.do("goal", goal="FT8")
+        self.do("program", program="mshv")
+        self.do("go", step="link")
+        self.do("link", link="via_cat4om")
+        self.assertIn('value="4532"', self.page())
+        self.do("go", step="find", port="4540")
+        self.do("search")
+        self.wait()
+        self.assertFalse(self.wizard.known(), "first tell which one it is")
+        self.assertIn("CAT4OM vertelt niet welke set het is", self.page())
+        self.do("name", name="Made up")
+        self.assertFalse(self.wizard.known())
+        self.do("name", name="other")
+        self.assertTrue(self.wizard.known(), "not in the list")
+        self.do("name", name="Icom IC-7300")
+        self.assertIn("Gekozen: Icom IC-7300", self.page())
+        for step in ("menus", "test", "card"):
+            self.do("go", step=step)
+            self.wait()
+            self.page()
+        self.assertEqual((self.wizard.step, self.wizard.rig["port"]), ("card", "127.0.0.1:4540"))
+
+    def test_cards_through_another_program(self):
+        rig = {"model": 1023, "name": "Yaesu FT-897", "port": "127.0.0.1:4532", "baud": 0, "handshake": "", "card": "x", "kind": "network"}
+        for program, flrig, cat4om in (("wsjtx", "FLRig FLRig", "Hamlib NET rigctl"), ("js8call", "FLRig FLRig", "Hamlib NET rigctl"),
+                                       ("mshv", "FLRig", "Hamlib NET rigctl")):
+            for link, name in (("via_flrig", flrig), ("via_cat4om", cat4om)):
+                fields = dict(f for _, tab in programs.settings(program, dict(rig, via=link[4:]), link) for f in tab)
+                self.assertEqual(fields.get("Rig") or fields.get("RIG"), name, (program, link))
+                self.assertIn(fields["PTT Method"], ("CAT", "PTT Via CAT COMMAND"))
+        fields = dict(f for _, tab in programs.settings("fldigi", rig, "via_flrig") for f in tab)
+        self.assertEqual((fields["Use Hamlib"], fields["Addr"], fields["Port"]), ("☐", "127.0.0.1", "4532"))
+        self.assertEqual(dict(programs.settings("fldigi", rig, "via_cat4om")[0][1])["Device"], "127.0.0.1:4532")
+        for program in ("ax25chat", "mmsstv", "yoniq", "koggechat", "qsstv"):
+            self.assertFalse(set(programs.VIA) & set(programs.links(program)), program)
+
     def test_nothing_on_a_virtual_port(self):
         self.wizard.backend.demo = "microham"
         self.search("wsjtx")

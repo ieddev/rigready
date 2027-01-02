@@ -185,6 +185,10 @@ def rts_keys(rig):
     return not no_cat(rig) and rig.get("kind") in ("digirig", "virtual")
 
 
+# A rig with 'via' is controlled by another program, and we ask that one (see rig_via.py): Hamlib's drivers for flrig and for rigctld
+VIA = {"flrig": 4, "cat4om": 2}
+
+
 def _device(port):
     """Windows: COM10 and up need a prefix."""
     return "\\\\.\\" + port if re.fullmatch(r"COM\d{2,}", port) else port
@@ -197,6 +201,8 @@ def rigctl_cmd(rig, *commands, timeout=500, retry=0):
     port, keys = _device(rig["port"]), []
     if rig.get("ptt_port") and "T" in commands:            # only open the port that transmits if we are going to transmit
         keys = ["-p", _device(rig["ptt_port"]), "-P", "RTS"]
+    if rig.get("via"):
+        return [RIGCTL, "-m", str(VIA[rig["via"]]), "-r", rig["port"], *commands]
     if no_cat(rig):
         return [RIGCTL, "-m", "1", "-p", port, "-P", rig["ptt"], *commands]
     known = hamlib_model(rig["model"])                    # an Icom with a substitute still listens to its own address
@@ -577,18 +583,18 @@ def status(rig):
     mode '': Hamlib does not know it. It leaves that line empty; the 0 after it is the width, not the mode.
     pkt_9600 True: on PKT with PKT RATE on 9600. An FT-817, 818, 857 or 897 then says FC instead of 0C, which no version of
     Hamlib knows (flrig does, and calls it packet 9600)."""
-    busy = system.port_busy(rig["port"])
+    busy = None if rig.get("via") else system.port_busy(rig["port"])
     if busy is not None:
         return {"error": "port_busy", "programs": busy, "detail": ""}
     try:
-        g90 = rig["model"] == G90
+        g90 = rig["model"] == G90 and not rig.get("via")
         r = system.run(rigctl_cmd(rig, "f", *([] if g90 else ["m"])), timeout=6, errors="replace")
         lines = [x.strip() for x in r.stdout.splitlines()]
         if g90 and r.returncode == 0:
             lines = [*lines[:1], *filter(None, [_g90_mode(rig)])]
         if r.returncode == 0:
             hz, mode = int(float(lines[0])), SAME_MODE.get(lines[1], lines[1])
-            if not mode and rig["model"] in FAMILY and _family_byte(rig) == 0xFC:
+            if not mode and rig["model"] in FAMILY and not rig.get("via") and _family_byte(rig) == 0xFC:
                 return {"hz": hz, "mode": "PKTFM", "pkt_9600": True}
             return {"hz": hz, "mode": mode}
         return {"error": "no_answer", "detail": last_line(r.stderr)}
@@ -619,7 +625,7 @@ def _let_go(rig):
     it is on when it opens the port, and T 0 is never sent. The driver of the FRG-9600 opens the port without a word, so it only passes
     on these bytes (tried with Hamlib 4.5.5 and 4.7.2)."""
     name, model = MODEL_NAME.get(rig["model"], ""), rig["model"]
-    if no_cat(rig) or model in FAMILY or model == 1001:    # these are opened without questions anyway
+    if rig.get("via") or no_cat(rig) or model in FAMILY or model == 1001:    # these are opened without questions anyway
         return
     data = bytes([0xFE, 0xFE, civ(rig), 0xE0, 0x1C, 0, 0, 0xFD]) if civ(rig) else b";RX;" if name.startswith("Kenwood") else b";TX0;"
     plain = dict(rig, model=RAW, handshake="none" if hamlib_model(model) in HANDSHAKE_HW else "")
@@ -656,12 +662,14 @@ def key(rig, seconds=2, quiet=None):
     crashes or is closed halfway. If it is not certain that PTT is off, it is switched off again, up to three times.
     The pause before the last t is needed: Hamlib remembers PTT for half a second and would repeat its own command.
 
+    With 'via', ok and off are what the other program says: flrig even says so if the transceiver does not answer it any more.
+
     An FT-817, 818, 857 or 897 tells only a moment later that it transmits. Without retry Hamlib calls that an error and opens the
     port again, which takes 2.5 seconds, twice: the transceiver transmits too long and the question comes late."""
     ok, off, detail, more = False, False, "", {}
-    slow = rig["model"] in FAMILY
+    slow = rig["model"] in FAMILY and not rig.get("via")
     retry = 3 if slow else 0
-    meters = rig["model"] in METERS and not no_cat(rig)
+    meters = rig["model"] in METERS and not no_cat(rig) and not rig.get("via")
     # Halfway, because the meters need a moment. An error there does not stop rigctl: it goes on to PTT off.
     first = int(seconds) - int(seconds) // 2 if meters else int(seconds)
     during = ["l", "ALC", "l", "RFPOWER_METER", "pause", str(int(seconds) - first)] if meters else []

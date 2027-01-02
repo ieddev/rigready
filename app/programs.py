@@ -46,6 +46,11 @@ NO_HRD = {"yoniq", "qsstv", "ax25chat", "fldigi", "koggechat"}     # YONIQ uses 
                                             # AX25Chat only knows Hamlib; Fldigi knows Hamlib and flrig;
                                             # KOGGE Chat controls the transceiver itself
 
+# Links where another program controls the transceiver already and stays open -> that program, see rig_via.py
+VIA = {"via_flrig": "flrig", "via_cat4om": "cat4om"}
+VIA_NAMES = {"flrig": "flrig", "cat4om": "CAT4OM"}
+HAS_VIA = {"wsjtx", "jtdx", "ws", "wsjtz", "js8call", "mshv", "fldigi"}         # the others cannot use flrig or rigctld
+
 # Hamlib's names of the modes with sound from the computer -> what the transceiver calls them
 MODE_NAMES = {"Icom": {"PKTUSB": "USB-D", "PKTLSB": "LSB-D", "PKTFM": "FM-D"},
               "Yaesu": {"PKTUSB": "DATA-USB", "PKTLSB": "DATA-LSB", "PKTFM": "DATA-FM"},
@@ -62,7 +67,8 @@ def application(goal):
 
 def links(program):
     """The ways this program can reach the transceiver: itself, through Ham Radio Deluxe, through flrig."""
-    return ("direct",) + (() if program in NO_HRD else ("hrd",)) + (("flrig",) if program == "fldigi" else ())
+    return ("direct",) + (() if program in NO_HRD else ("hrd",)) + (("flrig",) if program == "fldigi" else ()) + (
+        tuple(VIA) if program in HAS_VIA else ())
 
 
 def modes(goal, hz):
@@ -134,6 +140,8 @@ def settings(program, rig, link="direct", found=None):
     family = PROGRAMS[program]["family"]
     if link == "flrig":
         return family.settings_flrig(rig)
+    if link in VIA:
+        return family.settings_via(rig, VIA[link])
     return family.settings(program, rig) if link == "direct" else family.settings_hrd(rig, hrd_data(program, found))
 
 

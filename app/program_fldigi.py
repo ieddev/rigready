@@ -81,9 +81,21 @@ def settings_flrig(rig):
         first.append(("CI-V adr", f"{cat.civ(rig):02X}"))
     return [(XCVR, first), ("flrig: Config > Setup > Transceiver > PTT-Generic", [("PTT on CAT Serial Port: CAT", "BOTH" if via_cat(rig) else "OFF")] + (
                 [("PTT control on Separate Serial Port: Port", rig["ptt_port"]), ("RTS", "BOTH"), ("DTR", "OFF"), ("RTS +12 v", "☐")] if rig.get("ptt_port") else [])),
-            ("Fldigi: Rig Control > Hamlib", [("Use Hamlib", "☐")]),
-            ("Fldigi: Rig Control > flrig", [("Enable flrig xcvr control with fldigi as client", "✓"), ("Addr", "127.0.0.1"),
-                                             ("Port", "12345")])] + sound(rig, "Fldigi: ")
+            *client("127.0.0.1", "12345", "Fldigi: ")] + sound(rig, "Fldigi: ")
+
+
+def client(host, port, program=""):
+    """Fldigi leaves the transceiver to flrig."""
+    return [(program + "Rig Control > Hamlib", [("Use Hamlib", "☐")]),
+            (program + "Rig Control > flrig", [("Enable flrig xcvr control with fldigi as client", "✓"), ("Addr", host), ("Port", port)])]
+
+
+def settings_via(rig, via):
+    """flrig, or a program that answers like rigctld, controls the transceiver already."""
+    if via == "flrig":
+        return client(*rig["port"].rsplit(":", 1)) + sound(rig)
+    return [("Rig Control > Hamlib", [("Rig", wsjtx.VIA_NAMES[via]), ("Device", rig["port"]), ("Sideband", "Rig mode"),
+                                      ("PTT via Hamlib command", "✓"), ("Use Hamlib", "✓")])] + sound(rig)
 
 
 def sound(rig, program=""):

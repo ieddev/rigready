@@ -66,6 +66,8 @@ def attachment(version, lang, wizard):
                   f"{r['handshake'] or 'default'}, card {r['card'] or '-'}{' (guessed)' if r.get('guessed') else ''}, {r['hz']} Hz{f', CI-V {cat.civ(r):02X}' if cat.civ(r) else ''}{', no CAT, PTT by ' + r['ptt'] if cat.no_cat(r) else ''}"]
         if wizard.asks_keying():
             lines.append("Interface transmits by itself when there is sound: " + {None: "not told yet", True: "yes", False: "no or unknown"}[r.get("self_keying")])
+        if r.get("via"):
+            lines.append(f"Controlled by another program: {r['via']} on {r['port']}")
         if wizard.ptt_port():
             lines.append(f"Transmits by RTS on {wizard.ptt_port()}")
         if r.get("unsure"):
