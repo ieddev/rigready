@@ -636,4 +636,4 @@ fails you can save the message as a file.
 - Settings (language, e-mail address, which transceiver you shared) are in `%APPDATA%\RigReady` (Windows) or `~/.local/share/rigready` (Linux).
 - On Linux the package gives whoever sits at the computer access to USB serial devices. You need not join the group `dialout`.
 - RigReady is free of charge and stays that way. If you would still like to contribute, **About** has the link *Donate with PayPal*. It opens in
-  your browser; you pay at PayPal itself. RigReady does not see whether you give anything and never asks for it.
+  your browser; you pay at PayPal itself, to *Innovative Electronics & Datasystems* (Gert, PD3PAM). RigReady does not see whether you give anything and never asks for it.

@@ -639,4 +639,4 @@ du das nicht möchtest. Klappt das Senden nicht, kannst du die Nachricht als Dat
 - Einstellungen (Sprache, E-Mail-Adresse, welches Funkgerät du geteilt hast) stehen in `%APPDATA%\RigReady` (Windows) oder `~/.local/share/rigready` (Linux).
 - Unter Linux gibt das Paket demjenigen, der am Computer sitzt, Zugriff auf serielle USB-Geräte. Mitglied der Gruppe `dialout` musst du nicht sein.
 - RigReady ist kostenlos und bleibt es. Möchtest du trotzdem etwas beitragen, findest du unter **Über** den Link *Mit PayPal spenden*. Er öffnet
-  sich in deinem Browser; du zahlst bei PayPal selbst. RigReady sieht nicht, ob du etwas gibst, und fragt nie danach.
+  sich in deinem Browser; du zahlst bei PayPal selbst, an *Innovative Electronics & Datasystems* (Gert, PD3PAM). RigReady sieht nicht, ob du etwas gibst, und fragt nie danach.
