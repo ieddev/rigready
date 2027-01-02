@@ -164,7 +164,7 @@ button:disabled { opacity: .5; cursor: default; }
 .sheet .note { grid-column: 1 / -1; }
 .values td:first-child { color: var(--soft); }
 .values td:last-child { text-align: right; padding-left: 0; min-width: 5.5rem; }
-.sheet + .hint + .card { margin-top: 1.2rem; }
+.sheet + .hint + .card, .card:has(> .last) + .card:has(> .last) { margin-top: 1.2rem; }
 
 .field { display: block; margin: 1.1rem 0; }
 .field span { display: block; font-weight: 600; margin-bottom: .3rem; }
