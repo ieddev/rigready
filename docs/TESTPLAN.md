@@ -180,9 +180,10 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T171 | CAT4OM met *Hamlib Rigctl emulation* aan bij de set en bij de groep (0.50): in stap 2 *Via CAT4OM, dat al werkt*, de poort van de groep invullen, zoeken, de set kiezen | De frequentie klopt, de set zendt niet. Noteer welke poort CAT4OM zelf voorstelt |
 | T172 | Zoals T171, met een dummyload: *Test zenden*, daarna de kaart overnemen in WSJT-X | De set zendt 2 seconden en stopt weer; in WSJT-X wordt *Test CAT* groen. Noteer of RigReady eerst dicht moet |
 | T173 | flrig of CAT4OM dicht en dan zoeken via dat programma (0.50) | RigReady zegt dat het programma niet antwoordt, en waar je naar kijkt |
-| T174 | Een set die RigReady niet zelf vindt (0.51): in stap 3 *Ik weet zelf welke set en poort het is*, set en CAT-poort kiezen | RigReady vindt de set, met de goede frequentie en mode. De set zendt niet |
+| T174 | Een set die RigReady niet zelf vindt (0.53): in stap 3 *Ik weet zelf welke set en poort het is*, set en CAT-poort kiezen | RigReady vindt de set, met de goede frequentie en mode. De set zendt niet |
 | T175 | Zoals T174, met een dummyload: *Test zenden*, daarna de kaart overnemen in WSJT-X | De set zendt 2 seconden en stopt weer; *Test CAT* wordt groen. Noteer of de naam van de set in de lijst van WSJT-X gelijk is |
 | T176 | Zoals T174, maar met een verkeerde set of poort (dummyload aangesloten) | RigReady zegt dat de set op die poort niet antwoordt; de keuze blijft staan |
+| T177 | **Over** openen in het Nederlands, Engels en Duits (0.52), daarna op *Doneren via PayPal* klikken | De PayPal-pagina van *Innovative Electronics & Datasystems* opent in de gewone browser, met een knop om te betalen |
 
 ## Met een echte set getest
 
@@ -254,3 +255,4 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | 31-12-2026 | Yaesu FTDX1200 op een ingebouwde COM-poort, met een SignaLink USB | Windows | MSHV | niet genoteerd | T155 goed wat zenden betreft: met PTT Method op *PTT OFF* zendt de set door het geluid van de SignaLink en stopt hij netjes. Of MSHV de frequentie overneemt, en of T154 (de vraag en *Test zenden* in 0.47) is gedaan, is niet gemeld (PA3DJV) |
 | 31-12-2026 | Icom IC-7300MK2 | Windows | WSJT-X | 0.47 | T151 en T153 grotendeels goed, uit een anonieme melding via *Delen*: gevonden als model 3094 op 115200 baud, geluidskaart *USB Audio Device*, zenden met vermogen via CAT in USB-D. Menu's uitgelezen: DATA MOD USB, USB SEND OFF, USB MOD Level en AF Output Level 50%. Niet vergeleken met het scherm (T152) |
 | 01-01-2027 | Yaesu FT-897 aan een microHAM, CAT op COM10 en PTT via RTS op COM11 | Windows 11 | WSJT-X | 0.48 | T158 goed: set gevonden op COM10 (9600 baud), met de goede geluidskaart. *Test zenden* lukte niet: RigReady kende geen PTT via RTS op een tweede poort, en bij de vraag over de SignaLink was *Ja* gekozen. De eigen namen van de geluidskaarten stonden niet in stap 3. Beide aangepast in 0.49, zie T165 en T167 (PD1EG) |
+| 02-01-2027 | Yaesu FT-897 aan een microHAM, PTT via RTS op een tweede poort | Windows 11 | WSJT-X | 0.50 | Profiel gedeeld: 9600 baud, PKTUSB, *Test zenden* lukte en er was vermogen (T165). De kaart in WSJT-X (T166) is nog niet gemeld (PD1EG) |

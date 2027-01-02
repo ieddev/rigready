@@ -651,3 +651,5 @@ versturen niet, dan kun je het bericht als bestand bewaren.
 - RigReady werkt alleen op je eigen computer. Andere computers in je netwerk kunnen er niet bij.
 - Instellingen (taal, e-mailadres, welke set je deelde) staan in `%APPDATA%\RigReady` (Windows) of `~/.local/share/rigready` (Linux).
 - Op Linux geeft het pakket wie achter de computer zit toegang tot USB-serieel apparaten. Lid worden van de groep `dialout` hoeft niet.
+- RigReady is gratis en blijft dat. Wil je toch iets bijdragen, dan staat bij **Over** de link *Doneren via PayPal*. Die opent in je browser; je
+  betaalt bij PayPal zelf, aan *Innovative Electronics & Datasystems* (Gert, PD3PAM). RigReady ziet niet of je iets geeft en vraagt er nooit om.

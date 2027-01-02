@@ -406,6 +406,15 @@ class TestUpdate(Site):
             self.do("check")
         self.assertIn("certificaat", self.page("/about"))
 
+    def test_donate(self):
+        """Without an address nothing; with one a link that opens in the normal browser."""
+        with mock.patch.object(rr_web, "DONATE", ""):
+            self.assertNotIn("PayPal", self.page("/about"))
+        with mock.patch.object(rr_web, "DONATE", "https://www.paypal.com/example?a=1&b=2"):
+            page = self.page("/about")
+        self.assertIn('<a href="https://www.paypal.com/example?a=1&amp;b=2" data-extern target="_blank" rel="noopener">Doneren via PayPal</a>', page)
+        self.assertIn("blijft gratis", page)
+
     def update(self, code, pkexec="/usr/bin/pkexec"):
         self.do("check")
         ran = []

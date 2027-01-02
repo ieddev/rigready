@@ -498,6 +498,8 @@
  "about.makers": "Made by Gert de Haan (PD3PAM) and Claude.AI.",
  "about.license": "Free software under the EUPL-1.2. Transceivers are controlled through Hamlib (LGPL).",
  "about.code": "Source code on GitHub",
+ "about.donate": "A contribution is welcome, but not needed. RigReady stays free of charge.",
+ "about.donate_link": "Donate with PayPal",
  "find.family_found": "A Yaesu answers",
  "find.family": "Which transceiver is it?",
  "find.family_sub": "These transceivers give the computer exactly the same answer. Choose the one you have; then the menus and the card are right.",
