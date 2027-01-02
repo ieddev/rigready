@@ -25,8 +25,9 @@ def kind(path):
 
 
 def ptt(rig):
-    """PTT OFF: MSHV does nothing to transmit, the interface keys on the sound. The frequency still goes through CAT."""
-    return "PTT OFF" if rig.get("self_keying") else "PTT Via CAT COMMAND"
+    """PTT OFF: MSHV does nothing to transmit, the interface keys on the sound. The frequency still goes through CAT. Also if RTS on a second
+    port transmits: that is its part Port 2, which always works next to the first."""
+    return "PTT OFF" if rig.get("self_keying") or rig.get("ptt_port") else "PTT Via CAT COMMAND"
 
 
 def settings(program, rig):
@@ -39,14 +40,18 @@ def settings(program, rig):
     if yaesu and not cat.rts_keys(rig):                                     # MSHV opens the port with RTS off; menu CAT RTS may wait for it
         control.append(("Enable Read RTS ON", "✓"))
     control.append(("Port", os.path.realpath(rig["port"]) if "/" in rig["port"] else rig["port"]))
-    return [("Options > Interface Control (Ctrl+I)", control)] + sound(rig)
+    return [("Options > Interface Control (Ctrl+I)", control + port_2(rig))] + sound(rig)
+
+
+def port_2(rig):
+    return [("Port 2: PTT Method", "PTT Via RTS"), ("Port 2: Port", rig["ptt_port"])] if rig.get("ptt_port") else []
 
 
 def settings_hrd(rig, data):
     """Through Ham Radio Deluxe. data: MSHV can choose the data mode itself."""
     return [("Options > Interface Control (Ctrl+I)",
              [("RIG", "Ham Radio Deluxe"), ("RIG Mode", "DIGU" if data else "None"), ("PTT Method", ptt(rig)),
-              ("Network: Server", hrd.HOST), ("Network: Port", str(hrd.PORT))])] + sound(rig)
+              ("Network: Server", hrd.HOST), ("Network: Port", str(hrd.PORT)), *port_2(rig)])] + sound(rig)
 
 
 def sound(rig):

@@ -425,7 +425,7 @@ Siehst du ein Menü nicht, stelle zuerst 001 EXT MENU auf ON.
 ### Ein FT-817, 818, 857 oder 897 an einem DigiRig oder microHAM
 
 Bei diesen Interfaces kann das Öffnen des falschen Ports das Gerät senden lassen. RigReady sucht dort deshalb nicht von selbst; du wählst es in Schritt 3. Schließe eine Antenne oder
-Dummyload an. Das wurde mit einem simulierten Gerät probiert, noch nicht mit einem echten.
+Dummyload an. Ein echtes FT-897 hinter einem microHAM wurde gefunden; Senden über RTS und der DigiRig wurden nur mit einem simulierten Gerät probiert.
 
 - **DigiRig mit CAT-Kabel:** wähle *Yaesu FT-817, 818, 857, 897*. Du brauchst zwei Kabel: eines für Ton und Senden und eines für CAT. Der DigiRig muss auf *Logic Levels* stehen.
 - **Virtueller Port, wie beim Router von microHAM (Windows):** unter *Ist dein Funkgerät hinter einem virtuellen Port?* zeigt RigReady die Ports, die ein anderes Programm angelegt hat.
@@ -433,7 +433,10 @@ Dummyload an. Das wurde mit einem simulierten Gerät probiert, noch nicht mit ei
   An so einem Port sucht RigReady nur nach diesen vier Yaesus.
 - **Soundkarte:** ein microHAM USB Interface III hat eine eigene Soundkarte (*USB Audio CODEC* oder *USB Audio Device*), ein USB Interface II nicht. RigReady schlägt eine einzelne USB-Soundkarte vor; stimmt sie nicht, wähle eine andere.
   Die Soundkarte im Windows-Computer selbst kann RigReady noch nicht auswählen.
-- **Sendet dein Interface von selbst?** Wähle *Nein*, wenn dein Programm über CAT sendet.
+- **Womit geht dein Funkgerät auf Senden?** RigReady fragt das bei einem virtuellen Port. Sieh im Router von microHAM nach, welcher Port hinter *PTT* steht. Steht dort ein Port mit RTS,
+  wähle *RTS an* diesem Port: RigReady öffnet ihn nur für den Sendetest, und dein Programm bekommt PTT auf RTS mit diesem Port. MMSSTV und YONIQ benutzen dann nur diesen PTT-Port, ohne CAT.
+  Steht bei PTT kein Port, wähle *Ein Befehl über CAT*.
+- **Name der Soundkarte:** unter Windows zeigt RigReady die Namen aus den Soundeinstellungen. Gibst du einer Soundkarte dort einen eigenen Namen, etwa *FT-897*, siehst du ihn in RigReady.
 - **Belegt:** schließe zuerst flrig, CAT4OM, OmniRig und andere Programme, die den Port benutzen. Den Router von microHAM lässt du offen.
 - **RTS aus:** an einem DigiRig laufen CAT und Senden über denselben COM-Port, und RTS lässt das Gerät senden. Die Karte lässt RTS deshalb aus, oder nur beim Senden an (MMSSTV). QSSTV, KOGGE Chat und
   AX25Chat haben dafür keine Einstellung; damit kann das Gerät dauernd senden. RigReady warnt dann auf der Karte.

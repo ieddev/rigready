@@ -424,7 +424,7 @@ Zie je een menu niet, zet dan eerst 001 EXT MENU op ON.
 ### Een FT-817, 818, 857 of 897 aan een DigiRig of microHAM
 
 Bij deze interfaces kan het openen van een verkeerde poort de set laten zenden. RigReady zoekt daar daarom niet vanzelf; je kiest het zelf in stap 3. Sluit een antenne of
-dummyload aan. Dit is met een nagebootste set geprobeerd, nog niet met een echte.
+dummyload aan. Een echte FT-897 achter een microHAM is gevonden; zenden via RTS en de DigiRig zijn alleen met een nagebootste set geprobeerd.
 
 - **DigiRig met CAT-kabel:** kies *Yaesu FT-817, 818, 857, 897*. Je hebt twee kabels nodig: een voor geluid en zenden, en een voor CAT. De DigiRig moet op *logic levels* staan.
 - **Virtuele poort, zoals bij de Router van microHAM (Windows):** RigReady toont onder *Zit je set achter een virtuele poort?* de poorten die een ander programma heeft gemaakt.
@@ -432,7 +432,10 @@ dummyload aan. Dit is met een nagebootste set geprobeerd, nog niet met een echte
   RigReady zoekt op zo'n poort alleen naar deze vier Yaesu's.
 - **Geluidskaart:** een microHAM USB Interface III heeft zelf een geluidskaart (*USB Audio CODEC* of *USB Audio Device*), een USB Interface II niet. RigReady stelt een losse USB-geluidskaart voor; klopt die niet, kies dan een andere.
   De geluidskaart in een Windows-computer zelf kan RigReady nog niet kiezen.
-- **Zendt je interface zelf?** Kies *Nee* als je programma via CAT laat zenden.
+- **Waarmee gaat je set zenden?** RigReady vraagt dit bij een virtuele poort. Kijk in de Router van microHAM welke poort achter *PTT* staat. Staat daar een poort met RTS,
+  kies dan *RTS op* die poort: RigReady opent hem alleen voor de zendtest, en je programma krijgt PTT op RTS met die poort. MMSSTV en YONIQ gebruiken dan alleen die PTT-poort en geen CAT.
+  Staat er geen poort bij PTT, kies dan *Een opdracht via CAT*.
+- **Naam van de geluidskaart:** RigReady toont op Windows de namen uit de geluidsinstellingen. Geef je een geluidskaart daar een eigen naam, zoals *FT-897*, dan zie je die terug.
 - **Bezet:** sluit eerst flrig, CAT4OM, OmniRig en andere programma's die de poort gebruiken. De Router van microHAM laat je open.
 - **RTS uit:** op een DigiRig lopen CAT en zenden over dezelfde COM-poort, en RTS laat de set zenden. De kaart zet RTS daarom uit, of alleen aan tijdens het zenden (MMSSTV). QSSTV, KOGGE Chat en
   AX25Chat hebben daar geen instelling voor; daarmee kan de set blijven zenden. RigReady waarschuwt dan op de kaart.

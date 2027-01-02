@@ -425,7 +425,7 @@ If you do not see a menu, first set 001 EXT MENU to ON.
 ### An FT-817, 818, 857 or 897 on a DigiRig or microHAM
 
 With these interfaces, opening the wrong port can make the transceiver transmit. So RigReady does not search there by itself; you choose it in step 3. Connect an antenna or
-dummy load. This was tried with a simulated transceiver, not with a real one yet.
+dummy load. A real FT-897 behind a microHAM was found; transmitting through RTS and the DigiRig were only tried with a simulated transceiver.
 
 - **DigiRig with a CAT cable:** choose *Yaesu FT-817, 818, 857, 897*. You need two cables: one for sound and transmitting, and one for CAT. The DigiRig must be set to *logic levels*.
 - **Virtual port, as with the Router of microHAM (Windows):** under *Is your transceiver behind a virtual port?* RigReady shows the ports that another program made.
@@ -433,7 +433,10 @@ dummy load. This was tried with a simulated transceiver, not with a real one yet
   On such a port RigReady only looks for these four Yaesus.
 - **Sound card:** a microHAM USB Interface III has its own sound card (*USB Audio CODEC* or *USB Audio Device*), a USB Interface II does not. RigReady suggests a separate USB sound card; if that is not the right one, choose another.
   RigReady cannot choose the sound card inside a Windows computer yet.
-- **Does your interface transmit by itself?** Choose *No* if your program transmits via CAT.
+- **What makes your transceiver transmit?** RigReady asks this for a virtual port. Look in the Router of microHAM which port is after *PTT*. If there is a port with RTS,
+  choose *RTS on* that port: RigReady only opens it for the transmit test, and your program gets PTT on RTS with that port. MMSSTV and YONIQ then only use that PTT port, without CAT.
+  If there is no port at PTT, choose *A command via CAT*.
+- **Name of the sound card:** on Windows RigReady shows the names from the sound settings. If you give a sound card your own name there, such as *FT-897*, you see it in RigReady.
 - **In use:** first close flrig, CAT4OM, OmniRig and other programs that use the port. Leave the Router of microHAM open.
 - **RTS off:** on a DigiRig, CAT and transmitting use the same COM port, and RTS makes the transceiver transmit. So the card keeps RTS off, or on only while transmitting (MMSSTV). QSSTV, KOGGE Chat and
   AX25Chat have no setting for it; with those the transceiver may keep transmitting. RigReady then warns on the card.

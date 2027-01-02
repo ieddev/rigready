@@ -355,6 +355,12 @@ def sound_names(card):
     return {"in": c.get("in") or card, "out": c.get("out") or card}
 
 
+def own_names(card):
+    """The names of its microphone and speaker as the user sees them in the sound settings of Windows, where he may have changed them:
+    'FT-897 Microphone (3- USB Audio CODEC)'. On Linux one readable name."""
+    return list(dict.fromkeys(" ".join(x.split()) for x in sound_names(card).values())) if WINDOWS and card else [card_label(card)] if card else []
+
+
 def endpoint(card, direction):
     """Windows: the id under which the registry keeps the settings of this microphone ('in') or speaker ('out'), or ''."""
     return _WIN_ENDPOINTS.get((card, direction), "")

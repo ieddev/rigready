@@ -322,6 +322,20 @@ class TestG90(unittest.TestCase):
             self.assertEqual(self.commands, [], "nothing may be opened before the user chose")
             return result, look(result)
 
+    def test_rts_on_another_port(self):
+        """Only opened to transmit, and the command for CAT is not used then."""
+        rig = {"model": 1023, "port": "COM10", "baud": 9600, "handshake": "", "ptt_port": "COM11"}
+        self.assertNotIn("-P", cat.rigctl_cmd(rig, "f", "m"))
+        cmd = cat.rigctl_cmd(rig, "T", "1")
+        self.assertEqual(cmd[cmd.index("-p"):], ["-p", "\\\\.\\COM11", "-P", "RTS", "T", "1"])
+        self.assertEqual(cmd[cmd.index("-r") + 1], "\\\\.\\COM10")
+
+    def test_own_names_of_a_sound_card(self):
+        names = {"3- USB Audio CODEC": {"in": "FT-897 Microphone (3- USB Audio CODEC )", "out": "FT-897 Speakers (3- USB Audio CODEC )"}}
+        with mock.patch.object(cat.usb, "WINDOWS", True), mock.patch.dict(cat.usb._WIN_CARDS, names):
+            self.assertEqual(cat.usb.own_names("3- USB Audio CODEC"), list(names["3- USB Audio CODEC"].values()))
+            self.assertEqual(cat.usb.own_names(""), [])
+
     def test_ft897_on_a_virtual_port(self):
         result, rig = self.ft897("COM10", lambda r: cat.find_on_virtual(r, "COM10", self.attempts))
         self.assertEqual((rig["port"], rig["baud"], rig["kind"], rig["card"], rig["guessed"], rig["unsure"]), ("COM10", 4800, "virtual", "Codec", True, True))

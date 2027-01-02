@@ -65,14 +65,22 @@ class Wizard:
         return bool(self.rig) and not self.rig.get("unsure") and not (self.asks_keying() and self.rig.get("self_keying") is None)
 
     def asks_keying(self):
-        """Could the interface key the transceiver by itself as soon as there is sound, like a SignaLink? Only with a separate cable for
-        CAT; and nobody but the user can tell, because a SignaLink looks like any other sound card. Not for AX25Chat, which cannot use CAT for
-        the frequency only."""
-        return bool(self.rig and self.result and self.rig.get("guessed") and self.program != "ax25chat"
-                    and self.rig["card"] in cat.loose_cards(self.result["groups"]))
+        """Could something else than CAT key the transceiver: the interface itself as soon as there is sound, like a SignaLink, or RTS on a
+        second port, like a microHAM? Only with a separate cable for CAT; and nobody but the user can tell, because a SignaLink looks
+        like any other sound card. Not for AX25Chat, which cannot use CAT for the frequency only."""
+        return bool(self.rig and self.result and self.program != "ax25chat" and (self.ptt_ports() or self.rig.get("guessed")
+                    and self.rig["card"] in cat.loose_cards(self.result["groups"])))
+
+    def ptt_ports(self):
+        """The other virtual ports of a transceiver behind one: in the Router of microHAM PTT has a port of its own."""
+        return [p for p in self.result.get("virtual", []) if p != self.rig["port"]] if self.rig.get("kind") == "virtual" else []
 
     def self_keying(self):
         return self.asks_keying() and bool(self.rig.get("self_keying"))
+
+    def ptt_port(self):
+        """The port on which RTS transmits, if that is another one than the port for CAT; otherwise ''."""
+        return self.asks_keying() and self.rig.get("ptt_port") or ""
 
     def go(self, step):
         i = STEPS.index(step)
@@ -158,10 +166,11 @@ class Wizard:
             for test in ("receive", "send", "answer"):
                 self.tests.pop(test, None)
 
-    def choose_keying(self, by_itself):
-        """The user tells whether the interface keys the transceiver by itself. Menus and reception have nothing to do with that."""
-        if self.asks_keying() and not self.busy():
-            self.rig["self_keying"] = by_itself
+    def choose_keying(self, by_itself, port=""):
+        """The user tells whether the interface keys the transceiver by itself, or RTS on this port does. Menus and reception have
+        nothing to do with that."""
+        if self.asks_keying() and not self.busy() and (not port or port in self.ptt_ports()):
+            self.rig.update(self_keying=by_itself, ptt_port=port)
             for test in ("send", "answer", "shared"):
                 self.tests.pop(test, None)
 

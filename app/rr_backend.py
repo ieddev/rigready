@@ -54,6 +54,10 @@ class Backend:
             busy = system.port_busy(rig["port"])
             if busy is not None:
                 return {"error": "port_busy", "programs": busy}
+        elif rig.get("ptt_port"):                          # another program may have that one open, such as a logbook
+            busy = system.port_busy(rig["ptt_port"])
+            if busy is not None:
+                return {"error": "port_busy", "port": rig["ptt_port"], "programs": busy}
         with audio.Tone(rig["card"]) as tone:
             if tone.error:
                 return {"error": tone.error, "detail": tone.detail}
