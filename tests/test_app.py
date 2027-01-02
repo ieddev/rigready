@@ -26,6 +26,7 @@ import companions  # noqa: E402
 import program_sstv as sstv  # noqa: E402
 import program_wsjtx as wsjtx  # noqa: E402
 import programs  # noqa: E402
+import rig_cat as cat  # noqa: E402
 import rr_backend  # noqa: E402
 import rr_again  # noqa: E402
 import rr_report as report  # noqa: E402
@@ -1819,6 +1820,48 @@ class TestWithoutCat(Site):
         self.do("go", step="link")
         self.do("link", link="direct")
         self.assertIsNone(self.wizard.rig, "found through flrig, so that does not count any more")
+
+    def test_by_hand_if_nothing_was_found(self):
+        self.wizard.backend = rr_backend.Demo("none")
+        names = {**{name: m for m, name in cat.MODEL_NAME.items()}, "Kenwood TS-590SG": 2037}
+        self.addCleanup(lambda: [d.pop(2037, None) for d in (cat.MODEL_NAME, cat.SPEEDS)])
+        with mock.patch.object(cat, "by_hand", lambda: names):
+            self.do("goal", goal="FT8")
+            self.do("program", program="wsjtx")
+            self.do("go", step="link")
+            self.do("go", step="find")
+            self.do("search")
+            self.wait()
+            page = self.page()
+            for text in ("Ik weet zelf welke set en poort het is", "Kenwood TS-590SG", "COM5", "probeer er dan niet zomaar een"):
+                self.assertIn(text, page)
+            self.assertNotIn("<details open><summary>Ik weet zelf", page)
+            self.do("by_hand", name="Kenwood TS-590SG", port="COM9")
+            self.wait()
+            page = self.page()
+            self.assertIn("Op COM9 antwoordt deze set niet", page)
+            self.assertIn("<details open><summary>Ik weet zelf", page)
+            self.assertIn('<option value="Kenwood TS-590SG" selected>', page)
+            self.do("by_hand", name="Kenwood TS-590SG", port="COM5")
+            self.wait()
+            self.assertEqual(self.wizard.rig["model"], 2037)
+            self.assertIn("Kenwood TS-590SG", self.page())
+            self.do("keying", answer="no")
+            for step in ("menus", "test", "card"):
+                self.do("go", step=step)
+                self.wait()
+                page = self.page()
+            self.assertEqual(self.wizard.step, "card")
+            self.assertIn("nog niet met RigReady getest", page)
+            for program in ("wsjtx", "jtdx", "mshv", "js8call", "fldigi", "qsstv", "mmsstv", "yoniq"):
+                programs.settings(program, self.wizard.rig)
+
+    def test_cards_without_data_mode_or_handshake(self):
+        rig = {"model": 1034, "name": "Yaesu FTDX1200", "port": "COM6", "baud": 9600, "handshake": "off", "card": "x", "kind": "digirig", "data": False}
+        fields = dict(programs.settings("wsjtx", rig)[0][1])
+        self.assertEqual((fields["Mode"], fields["Handshake"], fields["Force Control Lines, RTS"]), ("None", "None", "Low"))
+        self.assertEqual(programs.modes_of(rig, "FT8", 14074000), ("USB",))
+        self.assertEqual(programs.modes_of(dict(rig, data=True), "FT8", 14074000), ("PKTUSB",))
 
     def test_through_cat4om(self):
         self.do("goal", goal="FT8")

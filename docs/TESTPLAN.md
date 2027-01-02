@@ -180,6 +180,9 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T171 | CAT4OM met *Hamlib Rigctl emulation* aan bij de set en bij de groep (0.50): in stap 2 *Via CAT4OM, dat al werkt*, de poort van de groep invullen, zoeken, de set kiezen | De frequentie klopt, de set zendt niet. Noteer welke poort CAT4OM zelf voorstelt |
 | T172 | Zoals T171, met een dummyload: *Test zenden*, daarna de kaart overnemen in WSJT-X | De set zendt 2 seconden en stopt weer; in WSJT-X wordt *Test CAT* groen. Noteer of RigReady eerst dicht moet |
 | T173 | flrig of CAT4OM dicht en dan zoeken via dat programma (0.50) | RigReady zegt dat het programma niet antwoordt, en waar je naar kijkt |
+| T174 | Een set die RigReady niet zelf vindt (0.51): in stap 3 *Ik weet zelf welke set en poort het is*, set en CAT-poort kiezen | RigReady vindt de set, met de goede frequentie en mode. De set zendt niet |
+| T175 | Zoals T174, met een dummyload: *Test zenden*, daarna de kaart overnemen in WSJT-X | De set zendt 2 seconden en stopt weer; *Test CAT* wordt groen. Noteer of de naam van de set in de lijst van WSJT-X gelijk is |
+| T176 | Zoals T174, maar met een verkeerde set of poort (dummyload aangesloten) | RigReady zegt dat de set op die poort niet antwoordt; de keuze blijft staan |
 
 ## Met een echte set getest
 

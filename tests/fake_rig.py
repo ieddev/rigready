@@ -1,7 +1,7 @@
 """
 A simulated transceiver on a pty, for tests with the real rigctl of Hamlib.
 
-    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft710 | ftdx101 | ft897 | ic7300 | ic7300mk2 | ic9700 | ic7610 | g90  [usb]
+    python3 tests/fake_rig.py ft991a | ftdx3000 | ftx1 | ft710 | ftdx101 | ft897 | ic7300 | ic7300mk2 | ic9700 | ic7610 | ic7000 | ts590 | g90  [usb]
     python3 tests/fake_rig.py ftdx1200                            stops answering while it transmits, but does listen
     python3 tests/fake_rig.py g90 old | other                      firmware before 1.80 | only listens to address 88
 
@@ -20,6 +20,7 @@ ICOM = {
     "ic7300": (0x94, {"0067": "03", "0078": "00", "0065": "0128", "0060": "0128", "0074": "01"}),
     "ic7300mk2": (0xB6, {"0085": "02", "0096": "00", "0081": "0128", "0070": "0128"}),
     "ic9700": (0xA2, {"0116": "03", "0120": "04", "0113": "0128", "0106": "0100", "0129": "00"}),
+    "ic7000": (0x70, {}),
     "ic7610": (0x98, {"0092": "01", "0095": "00", "0089": "0128", "0082": "0128", "0115": "01"}),      # as it leaves the factory
 }
 YAESU_MENU = {"032": "0", "062": "1", "070": "0", "072": "1", "073": "050"}
@@ -170,6 +171,18 @@ def g90(cmd, data, old):
     return b"\xfa"
 
 
+def kenwood(cmd):
+    """A TS-590SG."""
+    if cmd in ("RX", "TX", "TX0", "TX1"):
+        state["ptt"] = int(cmd != "RX")
+        log(f"PTT {state['ptt']}")
+        return ""
+    data = {"FA": f"{state['freq']:011d}", "FB": f"{state['freq']:011d}", "ID": "023", "MD": "2", "DA": "1", "AI": "0", "PS": "1", "FV": "1.04", "TY": "K00",
+            "FR": "0", "FT": "0", "SL": "00", "SH": "00", "AG0": "100", "FW": "0000", "FL": "1", "TS": "0", "RD": "00000", "RU": "00000",
+            "IF": f"{state['freq']:011d}     +000000 00{state['ptt']}2000000 "}
+    return f"{cmd}{data[cmd]};" if cmd in data else "?;" if cmd not in ("AI0", "AI2") else ""
+
+
 def main():
     global ADDRESS
     kind = sys.argv[1]
@@ -199,6 +212,14 @@ def main():
                 answer = yaesu(cmd.decode(errors="replace"))
                 if not state.get("silent"):
                     os.write(master, answer.encode())
+    if kind == "ts590":
+        while True:
+            buf += os.read(master, 256)
+            while b";" in buf:
+                cmd, buf = buf.split(b";", 1)
+                if "-v" in sys.argv:
+                    log(cmd.decode(errors="replace"))
+                os.write(master, kenwood(cmd.decode(errors="replace")).encode())
     if kind == "ft897":
         if sys.argv[2:]:                                  # the byte of its mode, in hex; without it DIG
             state.update(freq=144500100, byte=bytes.fromhex(sys.argv[2]))

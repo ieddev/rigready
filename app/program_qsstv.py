@@ -18,7 +18,7 @@ def settings(program, rig):
     else:
         # It switches the handshake off itself unless told otherwise, and always asks for the plain command to transmit with
         # CAT (Voice port): the one that our own test uses too.
-        hardware = rig["model"] in cat.HANDSHAKE_HW and rig.get("handshake") != "none"
+        hardware = rig["model"] in cat.HANDSHAKE_HW and not rig.get("handshake")
         line = [("Enable PTT serial Interface", "✓"), ("PTT Serial Port", rig["ptt_port"]), ("+RTS", "✓")] if rig.get("ptt_port") else [
             ("Enable PTT serial Interface", "☐")]
         control = [*line, ("Enable Hamlib Cat Interface", "✓"),

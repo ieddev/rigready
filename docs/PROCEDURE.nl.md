@@ -95,6 +95,22 @@ snelheid en de geluidskaart. Hangen er meer sets aan, dan kies je er één.
   MMSSTV en YONIQ: die gebruiken CAT ook om te zenden, dus daar blijft CAT uit. Weet je het niet, kies dan *Nee*; je kunt het later veranderen.
   Voor AX25Chat vraagt RigReady dit niet, want dat kan CAT niet alleen voor de frequentie gebruiken.
 
+### Zelf je set en poort kiezen
+
+RigReady zoekt altijd eerst zelf. Vindt het niets, dan staat onder de melding *Ik weet zelf welke set en poort het is*. Kies daar je set en de poort, en klik op *Probeer deze set*.
+RigReady probeert dan alleen die poort, met alle snelheden die bij de set horen.
+
+- **Weet je de poort niet zeker?** Probeer er dan niet zomaar een: op een verkeerde poort kan een set heel even zenden. Sluit eerst een antenne of dummyload aan. Op Windows zie je de
+  poorten in Apparaatbeheer: trek de kabel los en kijk welke verdwijnt.
+- **Welke sets:** alle sets die RigReady kent, en daarnaast sets van Kenwood (zoals TS-480, TS-590 en TS-890), Elecraft (K2, K3, K4, KX2, KX3), Icom (zoals IC-7000, IC-7700 en IC-7800) en Xiegu. Ze werken via Hamlib.
+- **Welke niet:** sets die RigReady niet veilig kan laten zenden en weer stoppen, zoals de IC-706, IC-718, IC-756PRO en oudere Yaesu's. Mis je een set, klik dan op *Vraag ons om hulp*.
+- **DigiRig, microHAM en andere virtuele poorten:** daar blijft RTS uit, omdat de set daardoor kan gaan zenden.
+- **Icom en Xiegu:** het CI-V-adres moet nog dat van de fabriek zijn.
+- **Menu's:** van een set die RigReady nog niet kent, kan het de menu's niet nakijken.
+- **Geen datamode:** kent Hamlib bij jouw set geen datamode, dan staat op de kaart *Mode: None*. Je zet de set dan zelf in USB.
+
+Geprobeerd met nagebootste sets (TS-590SG, IC-7000, FT-991A en FT-857), nog niet met een echte.
+
 ## 4 Menu's
 
 RigReady leest de menu's uit die voor FT8, SSTV of packet tellen. Wat anders moet, staat bovenaan in oranje, met de reden erbij. Pas het aan op je

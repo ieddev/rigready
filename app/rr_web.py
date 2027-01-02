@@ -419,6 +419,23 @@ class App:
             return f'<details><summary>{t("find.virtual")}</summary>{body}</details>'
         return f'<h2>{t("find.virtual")}</h2>{body}'
 
+    def by_hand(self):
+        """For who knows it: choose the transceiver and the port. Closed, because the search finds most of them; open after a try."""
+        t, w = self.t, self.wizard
+        ports, (name, port) = cat.ports_by_hand(w.result), w.by_hand
+        if not ports:
+            return ""
+
+        def choose(field, label, options, now):
+            first = "" if now in options else f'<option value="" disabled selected>{t("find.hand_pick")}</option>'
+            rows = "".join(f'<option value="{e(value)}"{" selected" if value == now else ""}>{e(text)}</option>' for value, text in options.items())
+            return f'<label class="field"><span>{label}</span><select name="{field}" required>{first}{rows}</select></label>'
+        names = sorted(w.backend.names_by_hand())
+        where = {p: f'{usb.short_port(p)} ({t.plain("find.virtual_word") if k == "virtual" else usb.name(p) if "/" in p else t.plain("kind." + k)})' for p, k in ports}
+        fields = choose("name", t("find.hand_rig"), dict(zip(names, names)), name) + choose("port", t("find.hand_port"), where, port)
+        return (f'<details{" open" if name else ""}><summary>{t("find.hand")}</summary><p class="sub">{t("find.hand_sub")}</p>{self.note("warn", t("find.hand_warn"))}'
+                + self.form("by_hand", f'{fields}<button class="second">{t("find.hand_try")}</button>') + f'<p class="hint">{t("find.hand_missing")}</p></details>')
+
     def on_digirig(self):
         """Tiles to tell which transceiver hangs on the DigiRig or AIOC, or '' if there is none or this goal has nothing for it."""
         t, w = self.t, self.wizard
@@ -494,7 +511,7 @@ class App:
             why = "" if blocked or choice and suits else f'<p class="sub">{text}</p>'
             if why and only_sound and not digirig and w.link == "direct" and w.program in WITHOUT_CAT:
                 why += self.note("info", self.own("find.without_cat"))
-            choice += self.on_virtual()
+            choice += self.on_virtual() + ("" if any(x["code"] == "no_hamlib" for x in w.result["events"]) else self.by_hand())
             log = f'<details><summary>{t("find.log")}</summary><pre>{e(self.attachment())}</pre></details>'
             return (f'<h1>{t("find.none_cat" if choice and suits else "find.none")}</h1>{why}{self.events()}{choice}{seen}{log}'
                     + self.foot("link", self.link_ask(t("find.help"), "problem"), self.button("search", t("find.again"))))
@@ -636,7 +653,7 @@ class App:
 
     def wanted(self, hz):
         """The mode or modes that are right on this frequency, in the words of the transceiver."""
-        return self.t.names([self.mode_name(m) for m in programs.modes(self.wizard.goal, hz)
+        return self.t.names([self.mode_name(m) for m in programs.modes_of(self.wizard.rig, self.wizard.goal, hz)
                              if m != "PKTFM" or self.wizard.rig["model"] != cat.G90])      # that one has no data mode for FM
 
     def pkt_is_fm(self, mode, hz):
@@ -672,7 +689,7 @@ class App:
             elif "error" in c:
                 say("control", "warn", self.own("test.no_answer"))
             else:
-                right = c["mode"] in programs.modes(w.goal, c["hz"])
+                right = c["mode"] in programs.modes_of(w.rig, w.goal, c["hz"])
                 say("control", "good" if right and not c.get("pkt_9600") else "warn", t("test.mode_ok" if right else "test.mode_wrong", mhz=t.mhz(c["hz"]),
                     mode=self.mode_name(c["mode"]), wanted=self.wanted(c["hz"]), goal=self.goal) + self.pkt_is_fm(c["mode"], c["hz"])
                     + (". " + t("test.pkt_9600") if right and c.get("pkt_9600") else ""))
@@ -766,6 +783,7 @@ class App:
         itself. An unknown transceiver without CAT says nothing to others."""
         w = self.wizard
         return bool(w.tests.get("answer") == "yes" and programs.application(w.goal) in ("ft8", "sstv")
+                    and w.rig.get("handshake") != "off"    # the server has no word for that
                     and not w.rig.get("via")               # the server wants to know how the transceiver itself is connected
                     and (not self.without_cat() or any(k["name"] == w.rig["name"] for k in self.known_without_cat())))
 
@@ -979,6 +997,8 @@ class App:
                 "warn", t("flrig.unknown_rig", program=self.program, name=w.rig["name"]))
         if type_baud:
             notes += self.note("warn", t("sstv.type_baud", program=self.program, baud=w.rig["baud"]))
+        if w.rig.get("more"):
+            notes += self.note("info", t("card.by_hand", program=self.program))
         source = (self.note("info", self.own("hrd.untested")) if through else
                   self.note("info", t("via.untested", via=programs.VIA_NAMES[w.rig["via"]])) if w.rig.get("via") else
                   "" if programs.PROGRAMS[w.program]["tested"] in (True, "nocat" if self.without_cat() else "cat") else self.note("info", self.own("card.from_source")))
@@ -1072,6 +1092,8 @@ class App:
             w.search_digirig(int(form["model"]) if form.get("model", "").isdigit() else cat.G90)
         elif action == "virtual" and w.step == "find" and w.result and form.get("port") in w.result.get("virtual", []):
             w.search_virtual(form["port"])
+        elif action == "by_hand" and w.step == "find" and w.result and not w.rig and not w.via()[0]:
+            w.search_by_hand(form.get("name", ""), form.get("port", ""))
         elif action == "name" and w.rig:
             w.choose_name(form.get("name", "").replace("other", ""))
         elif action == "card" and w.rig:

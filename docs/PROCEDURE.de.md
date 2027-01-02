@@ -96,6 +96,22 @@ Gerät, Port, Geschwindigkeit und Soundkarte. Sind mehrere Geräte angeschlossen
   über CAT, außer bei MMSSTV und YONIQ: Die benutzen CAT auch zum Senden, dort bleibt CAT also aus. Weißt du es nicht, wähle *Nein*; du kannst es später ändern.
   Für AX25Chat fragt RigReady das nicht, denn das kann CAT nicht nur für die Frequenz benutzen.
 
+### Gerät und Port selbst wählen
+
+RigReady sucht immer zuerst selbst. Findet es nichts, steht unter der Meldung *Ich weiß selbst, welches Gerät und welcher Port es ist*. Wähle dort dein Gerät und den Port und klicke auf *Dieses Gerät probieren*.
+RigReady probiert dann nur diesen Port, mit allen Geschwindigkeiten, die zum Gerät gehören.
+
+- **Beim Port nicht sicher?** Dann probiere nicht einfach einen aus: An einem falschen Port kann ein Gerät ganz kurz senden. Schließe zuerst eine Antenne oder Dummyload an. In Windows siehst du die
+  Ports im Geräte-Manager: Zieh das Kabel ab und schau, welcher verschwindet.
+- **Welche Geräte:** alle, die RigReady kennt, und außerdem Geräte von Kenwood (wie TS-480, TS-590 und TS-890), Elecraft (K2, K3, K4, KX2, KX3), Icom (wie IC-7000, IC-7700 und IC-7800) und Xiegu. Sie laufen über Hamlib.
+- **Welche nicht:** Geräte, die RigReady nicht sicher senden und wieder aufhören lassen kann, wie IC-706, IC-718, IC-756PRO und ältere Yaesu. Fehlt deins, klicke auf *Frag uns um Hilfe*.
+- **DigiRig, microHAM und andere virtuelle Ports:** Dort bleibt RTS aus, weil das Gerät dadurch senden kann.
+- **Icom und Xiegu:** Die CI-V-Adresse muss noch die ab Werk sein.
+- **Menüs:** Bei einem Gerät, das RigReady noch nicht kennt, kann es die Menüs nicht prüfen.
+- **Kein Datenmodus:** Kennt Hamlib bei deinem Gerät keinen Datenmodus, steht auf der Karte *Mode: None*. Stelle das Gerät dann selbst auf USB.
+
+Ausprobiert mit simulierten Geräten (TS-590SG, IC-7000, FT-991A und FT-857), noch nicht mit einem echten.
+
 ## 4 Menüs
 
 RigReady liest die Menüs aus, die für FT8, SSTV oder Packet wichtig sind. Was geändert werden muss, steht oben in Orange, mit dem Grund dazu. Ändere es am

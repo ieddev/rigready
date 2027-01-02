@@ -28,6 +28,12 @@ class Result:
 
 
 class TestWhoHasThePort(unittest.TestCase):
+    def test_rts_stays_off(self):
+        for model in (1035, 3073):
+            conf = cat._conf(model, "off")
+            self.assertIn("serial_handshake=None,rts_state=OFF", conf)
+            self.assertNotIn("rts_state=ON", conf)
+
     def test_programs_that_may_not_be_read_are_skipped(self):
         """PD3PAM, 0.2.1 on Linux: /proc/1465/fd could be listed, but reading fd 0 was refused and the search crashed."""
         links = {"/proc/1465/fd/0": PermissionError(13, "Permission denied"), "/proc/1465/fd/1": FileNotFoundError(2, "gone"),
