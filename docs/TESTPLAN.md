@@ -180,6 +180,7 @@ Voor testers met een echte set. Gebruik een dummyload bij T8 en T9. Stuur wat ni
 | T171 | CAT4OM met *Hamlib Rigctl emulation* aan bij de set en bij de groep (0.50): in stap 2 *Via CAT4OM, dat al werkt*, de poort van de groep invullen, zoeken, de set kiezen | De frequentie klopt, de set zendt niet. Noteer welke poort CAT4OM zelf voorstelt |
 | T172 | Zoals T171, met een dummyload: *Test zenden*, daarna de kaart overnemen in WSJT-X | De set zendt 2 seconden en stopt weer; in WSJT-X wordt *Test CAT* groen. Noteer of RigReady eerst dicht moet |
 | T173 | flrig of CAT4OM dicht en dan zoeken via dat programma (0.50) | RigReady zegt dat het programma niet antwoordt, en waar je naar kijkt |
+| T177 | **Over** openen in het Nederlands, Engels en Duits (0.52), daarna op *Doneren via PayPal* klikken | De PayPal-pagina van *Innovative Electronics & Datasystems* opent in de gewone browser, met een knop om te betalen |
 
 ## Met een echte set getest
 

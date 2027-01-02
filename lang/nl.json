@@ -486,6 +486,8 @@
  "about.makers": "Gemaakt door Gert de Haan (PD3PAM) en Claude.AI.",
  "about.license": "Vrije software onder de EUPL-1.2. De besturing van sets gaat via Hamlib (LGPL).",
  "about.code": "Broncode op GitHub",
+ "about.donate": "Een bijdrage is welkom, maar hoeft niet. RigReady blijft gratis.",
+ "about.donate_link": "Doneren via PayPal",
  "find.family_found": "Er antwoordt een Yaesu",
  "find.family": "Welke set is het?",
  "find.family_sub": "Deze sets geven de computer precies hetzelfde antwoord. Kies zelf welke je hebt; dan kloppen de menu's en de kaart.",
